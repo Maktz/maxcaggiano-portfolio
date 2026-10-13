@@ -54,7 +54,7 @@ export default function AddProjectCard() {
       {/* Intestazione: stesso marcapunto `[…]` e stesso mono 9px delle card
           vere. A destra non c'è un anno ma `[ORA]`, che dice la stessa cosa in
           un altro modo — questa card non è ancora databile. */}
-      <span className="flex shrink-0 items-center justify-between gap-2 font-mono text-[9px] tracking-widest text-swiss-pink">
+      <span className="flex shrink-0 items-center justify-between gap-2 font-display text-[9px] tracking-widest text-swiss-pink">
         <span>[EXP.07]</span>
         <span>[ORA]</span>
       </span>
@@ -70,10 +70,10 @@ export default function AddProjectCard() {
         >
           +
         </span>
-        <span className="add-project-card__lead block font-display font-extrabold leading-[0.95] tracking-tight text-accent">
+        <span className="add-project-card__lead block font-display font-black leading-[0.95] tracking-tighter text-accent">
           Aggiungi il tuo progetto qui
         </span>
-        <span className="add-project-card__sub block font-mono text-[9px] leading-[1.4] text-swiss-pink/55">
+        <span className="add-project-card__sub block font-display text-[9px] leading-[1.4] text-swiss-pink/55">
           Il prossimo case study potrebbe essere il tuo.
         </span>
       </span>
@@ -81,7 +81,7 @@ export default function AddProjectCard() {
       {/* Piè di card: stessa grammatica di `[ESPLORA IL CASO ↗]`, stessa classe
           di grouping sulla freccia, così l'hover sposta l'icona esattamente
           come nelle card vere. Il testo cambia, la forma no. */}
-      <span className="flex shrink-0 items-center gap-1 self-start font-mono text-[10px] tracking-widest text-swiss-pink">
+      <span className="add-project-card__foot flex shrink-0 items-center gap-1 self-start font-display text-[10px] tracking-widest text-swiss-pink">
         [AVVIA UN PROGETTO
         <ArrowUpRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
         ]

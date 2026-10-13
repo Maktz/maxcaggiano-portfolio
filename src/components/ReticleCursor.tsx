@@ -100,6 +100,16 @@ const readHit = (target: EventTarget | null): Hit => {
 
   const found = node.closest<HTMLElement>('[data-reticle-label], a[href], button');
   if (!found) return { kind: 'frame', label: '', el: null };
+  // `data-reticle-plain`: il bersaglio esiste ma il reticolo non lo incornicia.
+  //
+  // Le card della Works sono il caso: ne sono sei in fila, ognuna un riquadro
+  // grande, e incorniciare l'elemento sotto il mouse vorrebbe dire cornice
+  // attorno a tutta la card invece che attorno al punto. La cornice quindi
+  // cadrebbe su un bordo che e' gia' li', e il segnale che dovrebbe dire «qui
+  // puoi premere» diventerebbe rumore. La label sparisce con lei perche' le
+  // due cose sono la stessa: `[ESPLORA]` appeso al bordo della card ripeterebbe
+  // la cornice a parole.
+  if (found.dataset.reticlePlain !== undefined) return { kind: 'frame', label: '', el: null };
   // `disabled` si controlla sul bersaglio trovato, non sull'antenato: un
   // bottone disabilitato dentro una card cliccabile e' comunque un bottone che
   // non riceve il click, e dirgli `[VAI]` sarebbe una promessa che il click non
@@ -382,7 +392,7 @@ export default function ReticleCursor() {
         style={{ width: DOT_SIZE, height: DOT_SIZE }}
       />
       {/* LA CORNICE. Due parentesi quadre disegnate con i bordi, non due
-          caratteri: un `[` di Space Mono ha lo spessore del testo e la sua
+          caratteri: un `[` di Epilogue ha lo spessore del testo e la sua
           dimensione dipende dalla stringa, mentre un bordo e' un pixel esatto e la
           sua lunghezza e' la lunghezza della cornice — che e' il numero che la
           molla sta animando. */}

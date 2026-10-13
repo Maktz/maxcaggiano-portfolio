@@ -20,6 +20,8 @@ export interface SanityKeyMetric {
 export interface SanityProject {
   _id: string;
   _type?: string;
+  /** Ordine manuale opzionale. Se assente, si conta sull'ordinamento per anno. */
+  order?: number | null;
   projectCode?: string | null;
   title?: string | null;
   year?: string | number | null;
@@ -59,8 +61,9 @@ export interface SanityProject {
  * dell'asset con @sanity/image-url, che è il modo economico di ottenerlo.
  */
 export const PROJECTS_QUERY = /* groq */ `
-  *[_type == "project" && !(_id in path("drafts.**"))] | order(year desc, projectCode asc) {
+  *[_type == "project" && !(_id in path("drafts.**"))] | order(coalesce(order, 999999) asc, year desc, projectCode asc) {
     _id,
+    order,
     projectCode,
     title,
     year,
@@ -88,6 +91,7 @@ export const PROJECTS_QUERY = /* groq */ `
 export const PROJECT_BY_ID_QUERY = /* groq */ `
   *[_type == "project" && _id == $id][0] {
     _id,
+    order,
     projectCode,
     title,
     year,

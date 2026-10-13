@@ -1,65 +1,19 @@
 
+/* Unica famiglia del sito: Epilogue, servita come variable font (asse wght
+   100-900) in un solo file per l'orientamento normale e uno per il corsivo.
+   Copre tutti i pesi usati (light 300 ... black 900) senza file separati. */
 @font-face {
-  font-family: Clab;
-  src: url("/fonts/Clab-Hairline.woff2") format("woff2");
-  font-weight: 100;
+  font-family: Epilogue;
+  src: url("/fonts/Epilogue-Variable.woff2") format("woff2");
+  font-weight: 100 900;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
-  font-family: Clab;
-  src: url("/fonts/Clab-Thin.woff2") format("woff2");
-  font-weight: 200;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: Clab;
-  src: url("/fonts/Clab-Light.woff2") format("woff2");
-  font-weight: 300;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: Clab;
-  src: url("/fonts/Clab-Regular.woff2") format("woff2");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: Clab;
-  src: url("/fonts/Clab-Medium.woff2") format("woff2");
-  font-weight: 500;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: Clab;
-  src: url("/fonts/Clab-SemiBold.woff2") format("woff2");
-  font-weight: 600;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: Clab;
-  src: url("/fonts/Clab-Bold.woff2") format("woff2");
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: Clab;
-  src: url("/fonts/Clab-ExtraBold.woff2") format("woff2");
-  font-weight: 800;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: Clab;
-  src: url("/fonts/Clab-Black.woff2") format("woff2");
-  font-weight: 900;
-  font-style: normal;
+  font-family: Epilogue;
+  src: url("/fonts/Epilogue-VariableItalic.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: italic;
   font-display: swap;
 }
 
@@ -102,10 +56,12 @@
        questo valore dalla telemetria invece di ricalcolarlo. */
     --page-gutter: clamp(24px, 4.9vw, 88px);
 
-    --color-canvas: 182 25 127;   /* #B6197F sfondo pagina, magenta */
-    --color-deep: 100 14 70;     /* #640E46 fondale scuro card/pulsanti */
-    --color-pink: 252 178 188;   /* #FCB2BC testo mono, hint, particelle */
-    --color-accent: 255 212 0;   /* #FFD400 tipografia display */
+    --color-canvas: 27 69 220;    /* #1B45DC sfondo pagina, blu */
+    --color-deep: 16 42 130;     /* #102A82 fondale blu scuro card/pulsanti */
+    --color-pink: 223 246 178;  /* #DFF6B2 testo mono, hint, particelle */
+    --color-accent: 255 229 0;   /* #FFE500 tipografia display */
+  --color-ink: 223 246 178;   /* #DFF6B2 bodycopy e sub-headline */
+  --color-mint: 217 247 170;  /* #D9F7AA hover card "aggiungi progetto" */
     --color-violet: 112 59 217;  /* #703BD9 */
     --color-orchid: 178 59 202;  /* #B23BCA */
     --color-amber: 225 138 14;   /* #E18A0E */
@@ -114,7 +70,7 @@
   body {
     background-color: rgb(var(--color-canvas));
     color: rgb(var(--color-pink));
-    font-family: 'Space Mono', monospace;
+    font-family: 'Epilogue', sans-serif;
     overflow-x: hidden;
     overflow-y: auto;
   }
@@ -281,17 +237,20 @@
 
   /* Misura del titolo della card, legata alla LARGHEZZA DELLA CARD e non a un
      breakpoint dello schermo.
-     KineticText compone il titolo lettera per lettera dentro un nowrap: il suo
-     min-content è quindi l'intera riga, e il titolo più lungo (CHROMATIC
-     PROTOCOL) misura 293px a 25.6px, cioè più dei 258px utili di una card da
-     300px. Su un flex item senza min-width:0 questo non fa traboccare il testo:
-     fa CRESCERE il item, e la card passerebbe a 335px, rompendo l'aspect 3:4 e
-     il passo di 360px fra gli slot da cui dipende tutta la corsa.
-     0.072 × card sta sotto la larghezza utile a ogni viewport (300 → 21.6px →
-     247px in 258px utili; 260 → 18.7px → 214px in 226px), quindi il titolo
-     entra a ogni larghezza e il contratto di 300px resta rispettato. */
+     Il titolo passa da KineticText in modalità `wrap`: le parole restano
+     blocchi non interrompibili e la rottura di riga avviene solo fra una
+     parola e l'altra, quindi il min-content del titolo è la PAROLA più lunga
+     (CHROMATIC, ~5.9em) e non l'intera riga. Su un flex item senza
+     min-width:0 la parola ancora crescerebbe il item oltre il contratto:
+     minWidth 0 + overflow-hidden della card restano la rete di sicurezza che
+     protegge l'aspect 3:4 e il passo di slot da cui dipende la corsa.
+     Il fattore è 0.1296 (×1.5 sul 0.0864, a sua volta ×1.2 sul 0.072
+     originale — entrambe richieste del 10/2026): a 300px di card fa 38.9px e
+     il titolo più lungo sta su due righe (~70px a leading 0.9) dentro i ~258px
+     utili, senza ritagli. La riga in più la assorbe il brief, che è flex-1 con
+     min-h-0. */
   .works-card-title {
-    font-size: calc(var(--works-card-w) * 0.072);
+    font-size: calc(var(--works-card-w) * 0.1296);
   }
 
   .grid-master {
@@ -311,18 +270,27 @@
     border: 1px solid rgb(var(--color-pink) / 0.2);
   }
 
-  /* ── IL BORDO CHE SI ACCENDE: DUE SEZIONI, UN SEGNO SOLO ──────────────────
-     Quattro card del metodo e sette della Works, e in entrambe le sezioni una
-     sola cosa accade: quando qualcosa ARRIVA, la sua card cambia stato.
+  /* ── IL BORDO CHE SI ACCENDE ────────────────────────────────────────────────
+     Quattro card del metodo e sette della Works, e per un tempo il gesto era lo
+     stesso in entrambe: quando qualcosa ARRIVA, la sua card cambia stato — nel
+     metodo è il razzo che raggiunge la stazione, nella Works la card che
+     finisce il ventaglio e atterra al suo slot.
 
-     Nel metodo è il razzo che raggiunge la stazione; nella Works è la card che
-     finisce il ventaglio e atterra al suo slot. Due eventi diversi, lo stesso
-     gesto — e per questo la regola sta qui, una sola volta, invece di essere
-     riscritta in due posti dove i due pezzi di CSS si allontanerebbero al primo
-     ritocco.
+     ORA LE DUE REGOLE SONO DIVERSE, e la ragione sta nel conteggio. `is-lit` è
+     un episodio: si accende e resta. Su quattro stazioni va bene, perché è
+     unico e dice «questa è la tappa che hai toccato». Ma sulla Works l'episodio
+     si ripete sette volte e si somma a uno stato permanente: a scena finita
+     tutte e sette sono gialle, e il giallo non distingue più l'una dall'altra
+     — dice solo «è qui». Sette riquauri accesi non è una selezione, perché non
+     è stata selezionata nessuna, e su un bordo che esiste già la cornice dice
+     il doppio.
+
+     Quindi `is-lit` resta per `method-card` e per `works-card` il giallo è il
+     solo `:hover`. La regola che si legge su tutto il sito torna una sola:
+     «giallo = interattivo».
 
      Il colore è giallo e non una tinta della Works: il giallo qui significa
-     «arrivata», in tutto il sito, e cambiarne il significato persezione
+     qualcosa in tutto il sito, e cambiarne il significato per sezione
      romperebbe la regola che lo rende leggibile.
 
      L'accensione è TOTALE e non un progressivo — bordo giallo pieno più un
@@ -338,15 +306,45 @@
      `box-shadow` e non `filter: brightness`: su un prugna come #640E46 il
      brightness satura le tre componenti e la card diventa bianca, perdendo
      il colore di fondo che la distingue dal testo. */
-  .method-card,
+  /* Le due regole sono DIVERSE e non per disordine.
+
+     `is-lit` è l'accensione d'ARRIVATA: la tappa che il razzo raggiunge, la
+     card che atterra al suo slot. È un episodio — si accende e resta — e su una
+     card sola ha senso proprio perché è unico.
+
+     Ma sulle SEI card della Works l'Episodio si ripete sei volte e si somma a
+     uno stato permanente: a scena finita tutte e sei sono gialle, il bordo
+     giallo non distingue più nessuna card dall'altra e non dice più «è arrivata
+     adesso», dice solo «è qui». E confonde: sei riquauri accesi non è una
+     selezione, perché non è stata selezionata nessuna.
+
+     Per questo `is-lit` resta solo per `method-card`, e per `works-card` il
+     giallo è l'HOVER. Le due sezioni hanno cosi una regola sola da leggere:
+     «giallo = interattivo». E la Works conserva comunque il segnale dell'arrivo,
+     che è il `:hover` stesso: il mouse che arriva sulla card è la notifica che
+     la card è a posto e la si può premere.
+
+     La transizione resta su entrambe, e su `works-card` il `is-lit` non fa
+     niente: è dichiarato qui per non lasciare a chi legge il pensiero che la
+     classe sia sparita per sbaglio. */
+  .method-card {
+    transition:
+      border-color 0.4s ease,
+      box-shadow 0.4s ease;
+  }
+
+  .method-card.is-lit {
+    border-color: rgb(var(--color-accent) / 0.85);
+    box-shadow: 0 0 30px -8px rgb(var(--color-accent) / 0.55);
+  }
+
   .works-card {
     transition:
       border-color 0.4s ease,
       box-shadow 0.4s ease;
   }
 
-  .method-card.is-lit,
-  .works-card.is-lit {
+  .works-card:hover {
     border-color: rgb(var(--color-accent) / 0.85);
     box-shadow: 0 0 30px -8px rgb(var(--color-accent) / 0.55);
   }
@@ -433,9 +431,82 @@
     pointer-events: none;
   }
 
+  /* Uniformazione pulsanti: PRIMARIO (avvia/invia/apri/esplora) si illumina
+     al passaggio — qui la card stessa diventa il pulsante primario, quindi
+     va a fondo chiaro come `TransmissionButton` e `[ESPLORA IL CASO]`. Con
+     lo sfondo rosa il testo passa a `--color-deep`: accent e swiss-pink
+     sarebbero illeggibili sul rosa. Il bagliore giallo resta: è il segnale
+     di selezione, e su rosa non è in competizione con il testo. */
   .add-project-card:hover {
-    background-color: rgb(var(--color-deep) / 0.35);
+    background-color: rgb(var(--color-mint));
     box-shadow: 0 0 34px -6px rgb(var(--color-accent) / 0.5);
+  }
+  .add-project-card:hover .add-project-card__plus,
+  .add-project-card:hover .add-project-card__lead,
+  .add-project-card:hover .add-project-card__sub,
+  .add-project-card:hover .add-project-card__foot {
+    color: rgb(var(--color-deep));
+  }
+
+  /* GLOW DEL VOLTO. Alone tenue attorno al contorno del ritratto, applicato al
+     contenitore del volto ([data-face-host]) con un drop-shadow: segue il
+     contorno dell'SVG e resta attaccato al nodo anche quando vola nell'header.
+     Il filtro vive nello spazio locale dell'elemento, quindi scala con il
+     ritratto durante salita e discesa (glow proporzionale al volto).
+     Colore, raggio e periodo arrivano da faceColors.ts come custom property
+     (applyFaceGlowVars); i fallback coprono il primo frame, prima dell'iniezione.
+     Il movimento è solo di luce: nessuna modifica a path, contorni o geometria. */
+  [data-face-host] {
+    filter: drop-shadow(
+      0 0 var(--face-contour-blur, 3px)
+        var(--face-contour-color, rgba(16, 42, 130, 0.55))
+    )
+      drop-shadow(
+        0 0 var(--face-glow-blur, 12px)
+          var(--face-glow-mid, rgba(255, 224, 16, 0.35))
+      );
+    animation: face-glow var(--face-glow-period, 4s) ease-in-out infinite;
+    will-change: filter;
+  }
+
+  @keyframes face-glow {
+    0%,
+    100% {
+      filter: drop-shadow(
+          0 0 var(--face-contour-blur, 3px)
+            var(--face-contour-color, rgba(16, 42, 130, 0.55))
+        )
+        drop-shadow(
+          0 0 var(--face-glow-blur, 12px)
+            var(--face-glow-min, rgba(255, 224, 16, 0.25))
+        );
+    }
+    50% {
+      filter: drop-shadow(
+          0 0 var(--face-contour-blur, 3px)
+            var(--face-contour-color, rgba(16, 42, 130, 0.55))
+        )
+        drop-shadow(
+          0 0 var(--face-glow-blur, 12px)
+            var(--face-glow-max, rgba(255, 224, 16, 0.45))
+        );
+    }
+  }
+
+  /* A movimento ridotto il glow resta come alone statico tenue: la resa di colore
+     non si perde, si ferma solo la pulsazione. Il contorno scuro resta. */
+  @media (prefers-reduced-motion: reduce) {
+    [data-face-host] {
+      animation: none;
+      filter: drop-shadow(
+          0 0 var(--face-contour-blur, 3px)
+            var(--face-contour-color, rgba(16, 42, 130, 0.55))
+        )
+        drop-shadow(
+          0 0 var(--face-glow-blur, 12px)
+            var(--face-glow-min, rgba(255, 224, 16, 0.3))
+        );
+    }
   }
 
   /* Il '+' grande: sottile e largo, quanto basta per essere l'elemento
@@ -635,8 +706,8 @@
     /* La label e' `whitespace-nowrap` perche' su una card stretta `[ESPLORA]`
        andrebbe a capo e la cornice sembrerebbe incorniciare due righe. */
     white-space: nowrap;
-    font-family: 'Space Mono', monospace;
-    /* 10px e non 11: sotto i 12px il mono di questa pagina non ha piu' aria
+    font-family: 'Epilogue', sans-serif;
+    /* 10px e non 11: sotto i 12px Epilogue non ha piu' aria
        fra le lettere, e `[VAI]` diventerebbe tre graffi illeggibili. Il
       Projects della Works usa 10px per la stessa ragione. */
     font-size: 10px;

@@ -1,17 +1,15 @@
 import { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
 import type { MotionValue } from 'framer-motion';
-import TransmissionButton from './TransmissionButton';
 import Reveal from './Reveal';
 import {
-  METHOD_CLOSING,
   METHOD_HEADLINE,
   METHOD_LABEL,
   METHOD_PHASES,
 } from '@/data/method';
-import { openAddProjectModal } from '@/lib/addProjectControl';
 import { useSmoothScroll } from '@/providers/smoothScrollContext';
 import { clamp01, phase, smoothstep } from '@/lib/scrollMath';
 import { readSceneHeight, readSceneTopPx } from '@/lib/scrollScene';
+import { offsetLeftWithin, offsetTopWithin } from '@/lib/revealMath';
 import { reducedMotion } from '@/lib/motionPreference';
 import { finePointer } from '@/lib/pointerCapability';
 import { createRocketSprite, ROCKET_ASPECT } from '@/lib/stickerRockets';
@@ -167,11 +165,25 @@ export default function MethodScene({ scrollY }: MethodSceneProps) {
     const points: Point[] = [];
     for (const node of nodeRefs.current) {
       if (!node) continue;
-      const rect = node.getBoundingClientRect();
-      points.push({
-        x: rect.left - trackRect.left + rect.width / 2,
-        y: rect.top - trackRect.top + rect.height / 2,
-      });
+      // Il centro del nodo in coordinate di tracciato, misurato in LAYOUT e non
+      // a schermo: il nodo è avvolto in un `Reveal` (entra dal centro con scala,
+      // rotazione e blur), e `getBoundingClientRect` seguirebbe QUEI transform
+      // dando una rotta scalata e ruotata — il razzo atterrerebbe fuori stazione.
+      // Gli offset ignorano i transform. Il `-translate-50%` del nodo centra il
+      // suo centro sull'ancora di layout, quindi il centro È l'offset medesimo,
+      // senza sommare mezza larghezza. Se la catena non risalisse al tracciato,
+      // ricorso sulla misura a schermo (raro, e comunque nel segno giusto).
+      const cx = offsetLeftWithin(node, track);
+      const cy = offsetTopWithin(node, track);
+      if (cx === null || cy === null) {
+        const rect = node.getBoundingClientRect();
+        points.push({
+          x: rect.left - trackRect.left + rect.width / 2,
+          y: rect.top - trackRect.top + rect.height / 2,
+        });
+      } else {
+        points.push({ x: cx, y: cy });
+      }
     }
     if (points.length < 2) return;
     routeRef.current = points;
@@ -259,11 +271,16 @@ export default function MethodScene({ scrollY }: MethodSceneProps) {
     const settle = window.requestAnimationFrame(() => window.requestAnimationFrame(measure));
     const fonts = (document as Document & { fonts?: FontFaceSet }).fonts;
     fonts?.ready.then(measure).catch(() => undefined);
+    // ANCHE IL BODY, e non solo il tracciato: la Works dichiara la propria
+    // altezza in px DOPO il primo paint e con quella sposta il bordo superiore
+    // della Method senza cambiare la dimensione del tracciato — un
+    // ResizeObserver sul solo tracciato non vedrebbe nulla e la finestra della
+    // barra resterebbe ancorata a uno `section.offsetTop` vecchio di centinaia
+    // di px. Stessa osservazione di `Reveal`, per la stessa ragione.
     const observer =
-      typeof ResizeObserver !== 'undefined' && trackRef.current
-        ? new ResizeObserver(measure)
-        : null;
+      typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
     if (trackRef.current) observer?.observe(trackRef.current);
+    observer?.observe(document.body);
     window.addEventListener('resize', measure);
     return () => {
       window.cancelAnimationFrame(settle);
@@ -319,7 +336,6 @@ export default function MethodScene({ scrollY }: MethodSceneProps) {
       subscribeFrame(() => {
         const points = routeRef.current;
         if (points.length < 2) return;
-        const rocket = rocketRef.current;
         // Sotto `prefers-reduced-motion` il viaggio NON esiste: `measure` ha
         // gia' messo il razzo all'ultima stazione e acceso le quattro card, e il
         // commento qui sotto lo dichiarava — ma il ramo esisteva solo per
@@ -328,11 +344,16 @@ export default function MethodScene({ scrollY }: MethodSceneProps) {
         // l'utente aveva chiesto di non vedere c'era, solo che non si vedeva.
         // (Misurato: sotto reduced-motion il razzo passava da tre posizioni
         // distinte muovendosi col scroll invece di restare fermo all'arrivo.)
+        //
+        // L'OPACITA' DELLA BARRA NON SI TOCCA PIU' QUI. Linea e razzo entrano
+        // ora con `Reveal`, come tutti gli altri elementi (fan dal centro,
+        // scala, rotazione, blur): è quel componente a governare la loro
+        // visibilità. Questo ramo resta solo per fermare il VIAGGIO dello
+        // scroll, non per spegnerli — e sotto reduced-motion `Reveal` li
+        // mostra con la sola dissolvenza, coerente col resto della pagina.
         if (reducedMotion) {
-          if (rocket) rocket.style.opacity = '0';
           return;
         }
-        if (rocket) rocket.style.opacity = '1';
 
         const top = readSceneTopPx('method');
         const height = readSceneHeight('method');
@@ -457,7 +478,7 @@ export default function MethodScene({ scrollY }: MethodSceneProps) {
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-[var(--page-gutter)] py-14 lg:max-w-[1560px]">
       <div className="flex flex-col gap-5">
         <Reveal scrollY={scrollY} scene="method" index={0}>
-          <span className="font-mono text-[10px] tracking-widest text-swiss-pink/70">
+          <span className="font-display text-[10px] tracking-widest text-swiss-pink/70">
             {METHOD_LABEL}
           </span>
         </Reveal>
@@ -465,7 +486,7 @@ export default function MethodScene({ scrollY }: MethodSceneProps) {
           {/* `max-w-[26ch]`: a `16ch` e con un font da 70px il titolo andava su
             cinque righe e da solo occupava 238px, un quarto della viewport.
             Allargato sta su due righe (~130px) e la sezione rientra. */}
-          <h2 className="max-w-[26ch] font-display font-extrabold leading-[0.92] tracking-tight text-accent [font-size:clamp(1.9rem,5.6vw,3.8rem)]">
+          <h2 className="max-w-[26ch] font-display font-black leading-[0.9] tracking-tighter text-accent [font-size:clamp(1.824rem,5.376vw,3.648rem)]">
             {METHOD_HEADLINE}
           </h2>
         </Reveal>
@@ -475,15 +496,42 @@ export default function MethodScene({ scrollY }: MethodSceneProps) {
           coordinate del razzo e della linea: senza, le loro posizioni sarebbero
           relative alla sezione e il razzo inseguirebbe la pagina invece della
           stazione. */}
-      <div ref={trackRef} className="relative">
-        {/* La linea tratteggiata: posizione e orientamento sono scritti dalla
-            misura, non dal markup. Tratteggiata perche' una rotta non e' un
-            riquadro — la stessa grammatica del bordo della card «+». */}
-        <div
-          ref={lineRef}
-          aria-hidden="true"
-          className="pointer-events-none absolute border-dashed border-swiss-pink/35"
-        />
+      <div ref={trackRef} className="relative isolate">
+        {/* LA BARRA (linea + razzo), avvolta in `Reveal` come tutti gli altri
+            elementi: entra con il fan dal centro, scala, rotazione e blur, non
+            piu' con un fade d'opacita' a parte. L'overlay e' `absolute inset-0`
+            cosi' il suo box coincide con quello del tracciato (nessun padding o
+            bordo): le posizioni che `measure` scrive su linea e razzo, in
+            coordinate di tracciato, restano valide. `pointer-events-none`: non
+            intercetta nulla, il razzo segue il puntatore tramite l'ascolto su
+            `window`. Sequenziato DOPO le card (`index={6}`, le card sono 2..5):
+            compare quando si sono posate, con la stessa animazione.
+            `isolate` sul contenitore del tracciato + `z-10` sulla barra: senza,
+            a `z-index auto` la verniciatura segue l'ordine del DOM e la griglia
+            delle card (con i puntini) dipingerebbe SOPRA linea e razzo — difetto
+            gia' visto. Cosi' la barra resta auto-contenuta nel proprio contesto
+            di impilamento e non alza nulla sopra header/nebulosa/altre sezioni. */}
+        <Reveal scrollY={scrollY} scene="method" index={6} className="pointer-events-none absolute inset-0 z-10">
+          {/* La linea tratteggiata: posizione e orientamento sono scritti dalla
+              misura, non dal markup. Tratteggiata perche' una rotta non e' un
+              riquadro — la stessa grammatica del bordo della card «+». */}
+          <div
+            ref={lineRef}
+            aria-hidden="true"
+            className="pointer-events-none absolute border-dashed border-swiss-pink/35"
+          />
+
+          {/* IL RAZZO. Ruota il nodo INTERNO: se a ruotare fosse quello esterno, la
+              rotazione si sommerebbe alla traslazione e l'angolo dipenderebbe dalla
+              posizione invece che dalla direzione del tracciato. */}
+          <div
+            ref={rocketRef}
+            aria-hidden="true"
+            className="pointer-events-none absolute left-0 top-0"
+          >
+            <div ref={rocketTiltRef} className="h-full w-full" />
+          </div>
+        </Reveal>
 
         {/* `lg:gap-7` (28px) invece di `lg:gap-6`: e' il gap della Works, che e' 28.8px.
             Le due sezioni mostrano card affiancate e il divario si vedeva. */}
@@ -492,15 +540,34 @@ export default function MethodScene({ scrollY }: MethodSceneProps) {
             <div key={step.code} className="relative flex flex-col gap-3 lg:pt-8">
               {/* IL NODO: il punto che il razzo attraversa e su cui la linea
                   passa. Sotto `lg` sta a sinistra (linea verticale), da `lg` in
-                  alto centrato (linea orizzontale). */}
-              <span
-                ref={(element) => {
-                  nodeRefs.current[index] = element;
-                }}
-                aria-hidden="true"
-                className="absolute left-0 top-0 -translate-x-1/2 -translate-y-1/2 rounded-full border border-accent bg-canvas lg:left-1/2"
-                style={{ height: NODE_SIZE_PX, width: NODE_SIZE_PX }}
-              />
+                  alto centrato (linea orizzontale).
+                  Avvolto in `Reveal` come tutti gli altri elementi: entra DAL
+                  CENTRO con scala, rotazione e blur invece di restare fermo lì
+                  (difetto per cui sembrava salire dal basso). `index={index + 2}`
+                  lo fa emergere insieme alla sua card. L'overlay è
+                  `pointer-events-none absolute inset-0`: non occupa spazio nel
+                  flusso (la card resta l'unico figlio in flusso) e il nodo
+                  conserva la sua posizione assoluta, ora relativa a questo
+                  overlay che è `inset-0` della card — stessa scatola di prima.
+                  Sta nella griglia (`z-index auto`), quindi SOTTO la barra
+                  `z-10`: emerge da dietro il tracciato. La misura del razzo è
+                  trasformata in offset-based, così il transform del `Reveal` non
+                  sfasala la rotta. */}
+              <Reveal
+                scrollY={scrollY}
+                scene="method"
+                index={index + 2}
+                className="pointer-events-none absolute inset-0"
+              >
+                <span
+                  ref={(element) => {
+                    nodeRefs.current[index] = element;
+                  }}
+                  aria-hidden="true"
+                  className="absolute left-0 top-0 -translate-x-1/2 -translate-y-1/2 rounded-full border border-accent bg-canvas lg:left-1/2"
+                  style={{ height: NODE_SIZE_PX, width: NODE_SIZE_PX }}
+                />
+              </Reveal>
 
               <Reveal scrollY={scrollY} scene="method" index={index + 2}>
                 <div
@@ -509,16 +576,22 @@ export default function MethodScene({ scrollY }: MethodSceneProps) {
                   }}
                   className="method-card grid-wireframe flex h-full flex-col gap-3 bg-dark-green p-5"
                 >
-                  <span className="font-mono text-[9px] tracking-widest text-swiss-pink/70">
+                  <span className="font-display text-[9px] tracking-widest text-swiss-pink/70">
                     [FASE {step.code} / 04]
                   </span>
-                  <span className="font-mono text-[9px] tracking-widest text-accent/80">
+                  <span className="font-display text-[9px] tracking-widest text-accent/80">
                     {step.name}
                   </span>
-                  <h3 className="font-display font-extrabold leading-[0.95] tracking-tight text-accent [font-size:clamp(1.3rem,2.5vw,1.85rem)]">
+                  {/* ×1.5 sul clamp precedente (1.3/2.5/1.85rem →
+                      1.95/3.75/2.775rem), richiesta del 10/2026. Il titolo
+                      può cadere su due righe ed è previsto; `break-words`
+                      copre il caso limite in cui una sola parola
+                      («aggiustiamo») a card stretta supererebbe la riga — la
+                      rottura avviene solo allora, mai su parole che stanno. */}
+                  <h3 className="font-display font-black leading-[0.95] tracking-tighter text-accent break-words [font-size:clamp(1.95rem,3.75vw,2.775rem)]">
                     {step.title}
                   </h3>
-                  <p className="font-mono text-[11px] leading-[1.65] text-swiss-pink md:text-[12px]">
+                  <p className="font-display font-normal text-[18.2px] leading-[1.55] tracking-tighter text-swiss-pink md:text-[20.8px]">
                     {step.body}
                   </p>
                 </div>
@@ -526,40 +599,6 @@ export default function MethodScene({ scrollY }: MethodSceneProps) {
             </div>
           ))}
         </div>
-
-        {/* IL RAZZO. Ruota il nodo INTERNO: se a ruotare fosse quello esterno, la
-            rotazione si sommerebbe alla traslazione e l'angolo dipenderebbe dalla
-            posizione invece che dalla direzione del tracciato. */}
-        <div
-          ref={rocketRef}
-          aria-hidden="true"
-          className="pointer-events-none absolute left-0 top-0 opacity-0"
-        >
-          <div ref={rocketTiltRef} className="h-full w-full" />
-        </div>
-      </div>
-
-      {/* LA CHIUSURA. Il bottone apre lo stesso modal della card «+» e gli passa
-          il proprio rettangolo come `origin`: senza, il pannello comparirebbe al
-          centro dello schermo e il legame fra la cosa premuta e il dialog che si
-          apre andrebbe perso — che e' il motivo per cui la card «+» fa lo stesso. */}
-      <div className="flex flex-col items-center gap-4 pt-2 text-center">
-        <Reveal scrollY={scrollY} scene="method" index={6}>
-          <span className="font-mono text-[11px] tracking-widest text-swiss-pink">
-            {METHOD_CLOSING}
-          </span>
-        </Reveal>
-        <Reveal scrollY={scrollY} scene="method" index={7}>
-          <TransmissionButton
-            label="AVVIA UN PROGETTO"
-            onClick={(event) =>
-              // `currentTarget` e' il bottone premuto, non il testo dentro: e' il
-              // bottone che si espande, quindi e' il suo rettangolo l'origine.
-              openAddProjectModal(event.currentTarget.getBoundingClientRect())
-            }
-            className="max-sm:gap-2 max-sm:px-5 max-sm:py-3 max-sm:text-[11px]"
-          />
-        </Reveal>
       </div>
     </div>
   );

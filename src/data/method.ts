@@ -20,31 +20,31 @@ export interface MethodPhase {
 }
 
 export const METHOD_LABEL = '[ROTTA DI VOLO]';
-export const METHOD_HEADLINE = 'Quattro tappe. Nessun salto nel vuoto.';
+export const METHOD_HEADLINE = 'Quattro tappe. nessun salto nel vuoto.';
 
 export const METHOD_PHASES: MethodPhase[] = [
   {
     code: '01',
-    name: 'ANALISI DI MERCATO',
+    name: 'Analisi di mercato',
     title: 'Mappo il territorio.',
     body: 'Studio settore, concorrenti e pubblico prima di toccare un pixel. Capire dove si trova il tuo brand e dove c’è spazio libero.',
   },
   {
     code: '02',
-    name: 'OBIETTIVI E TOUCH POINT',
+    name: 'Obiettivi e touch point',
     title: 'Fisso la rotta.',
     body: 'Definiamo cosa deve ottenere il progetto e in quali punti il brand incontra le persone: sito, social, packaging, suono. Ogni punto di contatto ha un ruolo.',
   },
   {
     code: '03',
-    name: 'PROGETTAZIONE E REVISIONI',
-    title: 'Costruisco. Poi aggiustiamo insieme.',
+    name: 'Progettazione e revisioni',
+    title: 'Costruisco. poi aggiustiamo insieme.',
     body: 'Disegno, animo, scrivo. Presento, ascolto, rifinisco. Le revisioni fanno parte del viaggio, non sono un imprevisto.',
   },
   {
     code: '04',
-    name: 'PUBBLICAZIONE E REPORTISTICA',
-    title: 'Atterriamo. E misuriamo.',
+    name: 'Pubblicazione e reportistica',
+    title: 'Atterriamo. e misuriamo.',
     body: 'Il progetto va online, poi leggiamo i numeri insieme: cosa funziona, cosa migliorare, dove andare dopo.',
   },
 ];
@@ -52,5 +52,3 @@ export const METHOD_PHASES: MethodPhase[] = [
 /** L'etichetta HUD della sezione, in basso a sinistra. */
 export const COORD_ROTTA = '[ROTTA - 4 TAPPE]';
 
-/** La riga di chiusura, sopra al bottone. */
-export const METHOD_CLOSING = '[PRONTO AL DECOLLO?]';

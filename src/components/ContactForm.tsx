@@ -66,10 +66,10 @@ export default function ContactForm({ source }: ContactFormProps) {
         animate={{ opacity: 1, scale: 1 }}
         className="grid-wireframe bg-dark-green p-8 md:p-12 text-center"
       >
-        <div className="font-display font-extrabold text-2xl md:text-4xl text-accent mb-3">
-          TRASMISSIONE RICEVUTA
+        <div className="font-display font-black text-2xl md:text-4xl tracking-tighter text-accent mb-3">
+          Trasmissione ricevuta
         </div>
-        <p className="font-mono text-sm text-swiss-pink">
+        <p className="font-display font-normal text-[20.8px] leading-[1.6] md:text-[23.4px] tracking-tighter text-swiss-pink">
           Grazie, {form.name}. Rispondo entro 48 ore.
         </p>
         <button
@@ -77,7 +77,7 @@ export default function ContactForm({ source }: ContactFormProps) {
             setSubmitted(false);
             setForm(EMPTY);
           }}
-          className="mt-5 font-mono text-xs tracking-widest text-swiss-pink hover:text-swiss-pink transition-colors"
+          className="mt-5 font-display text-[11px] tracking-widest text-swiss-pink hover:bg-swiss-pink hover:text-dark-green transition-colors"
         >
           [INVIA UN'ALTRA →]
         </button>
@@ -92,7 +92,7 @@ export default function ContactForm({ source }: ContactFormProps) {
           parte — qui serve proprio il contrario. */}
       <input type="hidden" name="source" value={source} readOnly />
       <div className="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-6 mb-5 items-center border-b border-swiss-pink/20 pb-5">
-        <label htmlFor={nameId} className="md:col-span-2 font-mono text-xs tracking-widest text-swiss-pink">
+        <label htmlFor={nameId} className="md:col-span-2 font-display text-[11px] tracking-widest text-swiss-pink">
           NOME:
         </label>
         <input
@@ -101,12 +101,12 @@ export default function ContactForm({ source }: ContactFormProps) {
           type="text"
           value={form.name}
           onChange={(e) => setForm({ ...form, name: e.target.value })}
-          className="md:col-span-10 bg-transparent font-mono text-base text-swiss-pink border-b border-swiss-pink/20 pb-2 focus:outline-none focus:border-swiss-pink transition-colors"
+          className="md:col-span-10 bg-transparent font-display text-base text-swiss-pink border-b border-swiss-pink/20 pb-2 focus:outline-none focus:border-swiss-pink transition-colors"
           placeholder="Il tuo nome"
         />
       </div>
       <div className="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-6 mb-5 items-center border-b border-swiss-pink/20 pb-5">
-        <label htmlFor={emailId} className="md:col-span-2 font-mono text-xs tracking-widest text-swiss-pink">
+        <label htmlFor={emailId} className="md:col-span-2 font-display text-[11px] tracking-widest text-swiss-pink">
           EMAIL:
         </label>
         <input
@@ -115,12 +115,12 @@ export default function ContactForm({ source }: ContactFormProps) {
           type="email"
           value={form.email}
           onChange={(e) => setForm({ ...form, email: e.target.value })}
-          className="md:col-span-10 bg-transparent font-mono text-base text-swiss-pink border-b border-swiss-pink/20 pb-2 focus:outline-none focus:border-swiss-pink transition-colors"
+          className="md:col-span-10 bg-transparent font-display text-base text-swiss-pink border-b border-swiss-pink/20 pb-2 focus:outline-none focus:border-swiss-pink transition-colors"
           placeholder="la-tua@email.it"
         />
       </div>
       <div className="grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-6 mb-6 items-start">
-        <label htmlFor={briefId} className="md:col-span-2 font-mono text-xs tracking-widest text-swiss-pink pt-2">
+        <label htmlFor={briefId} className="md:col-span-2 font-display text-[11px] tracking-widest text-swiss-pink pt-2">
           BRIEF DEL PROGETTO:
         </label>
         <textarea
@@ -129,12 +129,12 @@ export default function ContactForm({ source }: ContactFormProps) {
           value={form.brief}
           onChange={(e) => setForm({ ...form, brief: e.target.value })}
           rows={3}
-          className="md:col-span-10 bg-transparent font-mono text-base text-swiss-pink border border-swiss-pink/20 p-3 focus:outline-none focus:border-swiss-pink transition-colors resize-none"
+          className="md:col-span-10 bg-transparent font-display text-base text-swiss-pink border border-swiss-pink/20 p-3 focus:outline-none focus:border-swiss-pink transition-colors resize-none"
           placeholder="Raccontami il tuo progetto..."
         />
       </div>
       {error && (
-        <div role="alert" className="font-mono text-xs tracking-widest text-swiss-pink mb-4">
+        <div role="alert" className="font-display text-[11px] tracking-widest text-swiss-pink mb-4">
           [{error}]
         </div>
       )}

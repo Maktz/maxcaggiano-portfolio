@@ -156,19 +156,32 @@ export default function AddProjectModal({ onClose, origin }: AddProjectModalProp
   //
   // Il genitore non smonta niente finché il moto non è finito: se lo facesse
   // lui, l'elemento sparirebbe dal primo frame e la chiusura non si vedrebbe.
-  // Qui si scrive il transform di partenza e solo al termine si chiama
-  // `onClose`. Il tempo è quello dichiarato in `FLIP_DURATION`, più un piccolo
+  //
+  // L'uscita è NATURALE: una contrazione uniforme dal centro (`scale(0.94)`)
+  // con dissolvenza, non un ritorno alla geometria della card. Quel ritorno
+  // riscriveva lo scale asimmetrico del FLIP (sx ≠ sy) e per tutta la durata
+  // dell'uscita il pannello si rimpiccioliva STIRANDO il contenuto — un
+  // effetto innaturale, appunto. La card resta il punto di partenza
+  // dell'apertura, che è dove il legame visivo serve; alla chiusura basta
+  // che il dialog si chiuda.
+  // Il tempo è quello dichiarato in `FLIP_DURATION`, più un piccolo
   // margine: se lo smontaggio arrivasse prima della fine della transizione,
   // l'ultimo fotogramma verrebbe tagliato.
   const requestClose = useCallback(() => {
     if (closingRef.current) return;
     closingRef.current = true;
     const panel = panelRef.current;
-    const f = flipRef.current;
-    if (panel && f && !reducedMotion) {
-      panel.style.transformOrigin = 'top left';
-      panel.style.transform = `translate(${f.x}px, ${f.y}px) scale(${f.sx}, ${f.sy})`;
-    } else if (panel) {
+    if (panel) {
+      // Il transform e l'opacity sono scritti a mano qui, non in React:
+      // sono valori d'uscita e non devono comparire nello stato che React
+      // dipinge ad ogni render (lo stile dichiarato resta quello del FLIP,
+      // che non tocca questi valori finché `flipStage` non cambia).
+      // Con `prefers-reduced-motion` si dissolve e basta: anche una
+      // contrazione uniforme è comunque moto.
+      if (!reducedMotion) {
+        panel.style.transformOrigin = 'center center';
+        panel.style.transform = 'scale(0.94)';
+      }
       panel.style.opacity = '0';
     }
     setClosing(true);
@@ -273,36 +286,46 @@ export default function AddProjectModal({ onClose, origin }: AddProjectModalProp
             ? `translate(${flipRef.current.x}px, ${flipRef.current.y}px) scale(${flipRef.current.sx}, ${flipRef.current.sy})`
             : undefined,
           willChange: 'transform',
-          transitionProperty: 'transform',
+          // `transform, opacity`: la chiusura anima entrambe (contrazione +
+          // dissolvenza, vedi `requestClose`). Durante l'apertura l'opacity
+          // resta ferma a 1, quindi aggiungerla qui non cambia il FLIP.
+          transitionProperty: 'transform, opacity',
           // La transizione c'è solo dallo stadio 2: nello stadio 1 il pannello
           // deve essere sulla card SENZA animare, altrimenti arriverebbe al
-          // centro saltando la posizione di partenza.
-          transitionDuration: flipStage >= 2 ? (reducedMotion ? '0.15s' : `${FLIP_DURATION}s`) : '0s',
-          transitionTimingFunction: 'cubic-bezier(0.16, 1, 0.3, 1)',
+          // centro saltando la posizione di partenza. `closing` copre il caso
+          // in cui il dialog venga chiuso senza FLIP (nessuna origine): lì lo
+          // stadio resta 0 e senza questa clausola l'uscita sarebbe un
+          // lampo di un frame.
+          transitionDuration: closing || flipStage >= 2 ? (reducedMotion ? '0.15s' : `${FLIP_DURATION}s`) : '0s',
+          // In apertura la curva è ease-out (parte veloce, atterra piano).
+          // In chiusura è il contrario — ease-in — perché un'uscita che inizia
+          // di scatto sembra un divieto, non una transizione.
+          transitionTimingFunction: closing ? 'cubic-bezier(0.4, 0, 1, 1)' : 'cubic-bezier(0.16, 1, 0.3, 1)',
         }}
       >
         <div ref={dialogRef}>
           <div className="sticky top-0 z-10 flex items-start justify-between gap-4 bg-dark-green px-5 md:px-8 pt-5 md:pt-7 pb-4">
             <div className="min-w-0">
-              <div className="font-mono text-[10px] tracking-widest text-swiss-pink mb-2">
+              <div className="font-display text-[10px] tracking-widest text-swiss-pink mb-2">
                 [NUOVA MISSIONE]
               </div>
               <h2
                 id="add-project-title"
-                className="font-display font-extrabold text-2xl md:text-4xl leading-[0.9] tracking-tight text-accent"
+                className="font-display font-black text-2xl md:text-4xl leading-[0.9] tracking-tighter text-accent"
               >
                 Aggiungi il tuo progetto
               </h2>
-              <p className="font-mono text-[10px] md:text-xs tracking-widest text-swiss-pink/70 mt-2">
+              <p className="font-display font-normal text-[15.6px] leading-[1.5] md:text-[18.2px] tracking-tighter text-swiss-pink/70 mt-2">
                 Raccontami di cosa ha bisogno il tuo brand.
               </p>
             </div>
-            {/* Stile dei pulsanti già codificati: stesso mono, stesso tracking
-                largo, stesso colore dei bordi e delle etichette. Cambia solo il
-                simbolo, perché qui l'azione è chiudere e non andare avanti. */}
+            {/* Pulsante SECONDARIO (esci): resta scuro all'hover, come tutti
+                i pulsanti di uscita — a illuminarsi sono i primari
+                (avvia/invia/apri/esplora). Stile invariato: mono, tracking
+                largo, bordo e colore delle etichette come gli altri. */}
             <button
               onClick={requestClose}
-              className="group shrink-0 flex items-center gap-1 font-mono text-[10px] md:text-xs tracking-widest text-swiss-pink border border-swiss-pink px-3 py-2 transition-colors hover:bg-swiss-pink hover:text-dark-green"
+              className="group shrink-0 flex items-center gap-1 font-display text-[10px] md:text-[11px] tracking-widest text-swiss-pink border border-swiss-pink px-3 py-2 transition-colors"
             >
               [CHIUDI
               <X className="w-3 h-3" />

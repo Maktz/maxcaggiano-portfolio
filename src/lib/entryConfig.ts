@@ -31,7 +31,7 @@ export const ENTRY_CONFIG = {
   particleBoostDuration: 0.4,
 
   // -- t=0.30 - IL NOME VOLA VERSO L'HEADER -----------------------------
-  // Durata del viaggio di "MAX CAGGIANO" dal centro del preloader alla riga
+  // Durata del viaggio di "Max Caggiano" dal centro del preloader alla riga
   // dell'header. E' l'unico elemento che si muove: niente copia e niente
   // crossfade, quindi la durata e' quella di un movimento, non di una
   // sfumatura, e puo' essere piu' corta senza sembrare un salto.
@@ -153,14 +153,12 @@ export const ENTRY_CONFIG = {
   avatarSmileDuration: 300,
 
   // -- IL RAZZO COREIOGRAFATO ------------------------------------------------
-  // Il razzo parte a 2.00 e mette un secondo ad attraversare lo schermo, quindi
-  // esce a 3.00. Il suo orario e' FISSO e non e' stato toccato: com'e', pero',
-  // cade dentro la scrittura delle coordinate e la composizione del prompt, per
-  //che' la nuova sequenza finisce prima. Il movimento del razzo, la sua corsia
-  // e il suo sguardo sono esattamente quelli di prima; quello che e' cambiato e'
-  // solo che la sorpresa non e' piu' il suo effetto collaterale.
+  // Il razzo parte a 2.00 e attraversa lo schermo. La corsa e' stata allungata
+  // da 1.0s a 4.5s, in linea con i razzi ambienti (4.5-7s) e con il ritmo
+  // complessivo della sequenza: il razzo che passa subito dopo l'ingresso in
+  // hero non deve sembrare piu' veloce di quello ambientale.
   rocketScriptedStart: 2.0,
-  rocketScriptedDuration: 1.0,
+  rocketScriptedDuration: 4.5,
 
   // Quanto i razzi ambient restano fermi dopo che la pagina e' diventata 'hero'.
   // Non e' un semplice ritardo di comodo: e' la coda dell'ingresso. Durante quei

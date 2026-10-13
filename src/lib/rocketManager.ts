@@ -12,7 +12,11 @@
 //
 // Il razzo scripted quindi ha un elemento suo. NON cambia aspetto: riusa la
 // stessa identica sprite che disegna il canvas (stessa funzione, stessa tinta,
-// stesso aspetto 210/100, stessa altezza di base). Cambia solo il motore che la
+// stesso aspetto 210/100). Cambia solo il motore che la muove. Per essere
+// davvero lo stesso razzo, anche la TAGLIA a schermo deve coincidere: il canvas
+// proietta i razzi ambient sul piano focale e li rimpicciolisce a
+// `ROCKET_HERO_HEIGHT_PX`, quindi questo razzo — disegnato in spazio schermo,
+// senza proiezione — si disegna alla stessa altezza, non a quella di base.
 // posiziona.
 //
 // Il gate dei razzi ambient sta invece in stickerRockets.ts: e' li' che una
@@ -22,7 +26,7 @@
 import {
   createRocketSprite,
   ROCKET_ASPECT,
-  ROCKET_BASE_HEIGHT_PX,
+  ROCKET_HERO_HEIGHT_PX,
   type StickerTint,
 } from './stickerRockets';
 import { ENTRY_CONFIG } from './entryConfig';
@@ -44,6 +48,22 @@ const START_OFFSET_PX = 60;
 
 /** Quota del binario lungo la corsia: 0 = sotto l'header, 1 = sopra il testo. */
 const LANE_RATIO = 0.3;
+
+/** Larghezza e altezza della sprite a schermo: la stessa taglia degli ambient. */
+const ROCKET_W = ROCKET_HERO_HEIGHT_PX / ROCKET_ASPECT;
+const ROCKET_H = ROCKET_HERO_HEIGHT_PX;
+
+/**
+ * Il canvas e' un QUADRATO lato-diagonale della sprite, non il suo bounding box
+ * dritto. A ogni frame il razzo viene ruotato (rollio) per puntare il naso lungo
+ * il moto: ruotato di ~90° occupa ROCKET_H x ROCKET_W, cioe' sporge di lato
+ * rispetto al canvas dritto (ROCKET_W x ROCKET_H). Un canvas ritaglia tutto cio'
+ * che esce dal suo backing store, quindi su un canvas dritto verrebbero tagliate
+ * la PUNTA da un lato e la PARTE FINALE dall'altro, e resterebbe visibile solo
+ * la fascia centrale: un rettangolo piatto. Il quadrato di lato-diagonale
+ * contiene il razzo a QUALSIASI angolo di rollio, senza tagli.
+ */
+const ROCKET_BOX = Math.hypot(ROCKET_W, ROCKET_H);
 
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 
@@ -82,7 +102,7 @@ const readLane = (): Lane => {
   // Se i due limiti si incrociano (corsia piu' corta del razzo piu' arco) si
   // tiene il piu' basso: e' l'unica scelta che rispetta l'header, e coprire
   // l'header sarebbe peggio che graffiare il cappello.
-  const half = ROCKET_BASE_HEIGHT_PX / 2;
+  const half = ROCKET_HERO_HEIGHT_PX / 2;
   const lowest = top + half + ARC_PX;
   const highest = bottom - half;
   const wanted = top + Math.max(0, bottom - top) * LANE_RATIO;
@@ -106,11 +126,12 @@ class RocketManager {
     if (!this.sprite) return false;
 
     const dpr = window.devicePixelRatio || 1;
-    const width = ROCKET_BASE_HEIGHT_PX / ROCKET_ASPECT;
-    const height = ROCKET_BASE_HEIGHT_PX;
+    // Il canvas e' il quadrato lato-diagonale (ROCKET_BOX), cosi' il razzo
+    // ruotato non viene mai ritagliato: punta e parte finale restano intere a
+    // qualunque angolo di rollio.
     const canvas = document.createElement('canvas');
-    canvas.width = Math.round(width * dpr);
-    canvas.height = Math.round(height * dpr);
+    canvas.width = Math.round(ROCKET_BOX * dpr);
+    canvas.height = Math.round(ROCKET_BOX * dpr);
     canvas.setAttribute('aria-hidden', 'true');
     canvas.dataset.rocketScripted = 'layer';
     // Sopra i razzi ambient (z-25) e sotto i dischi bokeh del foreground
@@ -118,7 +139,7 @@ class RocketManager {
     // (z-50), che non si lascia coprire.
     canvas.style.cssText =
       'position:fixed;left:0;top:0;pointer-events:none;z-index:28;opacity:0;' +
-      `width:${width}px;height:${height}px;will-change:transform;`;
+      `width:${ROCKET_BOX}px;height:${ROCKET_BOX}px;will-change:transform;`;
     document.body.appendChild(canvas);
 
     this.canvas = canvas;
@@ -149,10 +170,8 @@ class RocketManager {
     // per prima, il primo frame mostrerebbe un canvas vuoto fermo nell'angolo
     // dello schermo: invisibile all'occhio, ma un.rect che misura 0,0 e che
     // farebbe pensare che il razzo parta dal basso a sinistra.
-    const width = ROCKET_BASE_HEIGHT_PX / ROCKET_ASPECT;
-    const height = ROCKET_BASE_HEIGHT_PX;
     if (this.canvas) {
-      this.canvas.style.transform = `translate(${p0.x - width / 2}px, ${p0.y - height / 2}px)`;
+      this.canvas.style.transform = `translate(${p0.x - ROCKET_BOX / 2}px, ${p0.y - ROCKET_BOX / 2}px)`;
       this.canvas.style.opacity = '1';
     }
 
@@ -174,22 +193,22 @@ class RocketManager {
       // il razzo volerebbe a coda.
       const angle = Math.atan2(vx, -vy);
 
-      this.ctx.clearRect(0, 0, width, height);
+      this.ctx.clearRect(0, 0, ROCKET_BOX, ROCKET_BOX);
       this.ctx.save();
       this.ctx.globalAlpha = SCRIPTED_ALPHA;
-      // Il centro del disegno e' il centro del canvas: si va al centro e da li' si
-      // disegna a partire da -meta', cosi' la sprite finisce centrata. I due
-      // segni NON si sommano: traslare di -meta' e poi disegnare a -meta' metterebbe
-      // la sprite per tre quarti fuori dal canvas, e il quarto che entra e' un
+      // Il centro del disegno e' il centro del canvas quadrato: si va al centro e
+      // da li' si disegna la sprite a partire da -meta'. I due segni NON si
+      // sommano: traslare di -meta' e poi disegnare a -meta' metterebbe la
+      // sprite per tre quarti fuori dal canvas, e il quarto che entra e' un
       // angolo di contorno quasi trasparente. Il nodo sembrerebbe vuoto.
-      this.ctx.translate(width / 2, height / 2);
+      this.ctx.translate(ROCKET_BOX / 2, ROCKET_BOX / 2);
       this.ctx.rotate(angle);
-      this.ctx.drawImage(this.sprite, -width / 2, -height / 2, width, height);
+      this.ctx.drawImage(this.sprite, -ROCKET_W / 2, -ROCKET_H / 2, ROCKET_W, ROCKET_H);
       this.ctx.restore();
       // Il nodo segue il razzo, cosi' il confine del DOM coincide con quello
       // del disegno: e' da li' che si misura, e i bordi del canvas non
       // farebbero da schermo a quello che ci ha dentro.
-      this.canvas.style.transform = `translate(${x - width / 2}px, ${y - height / 2}px)`;
+      this.canvas.style.transform = `translate(${x - ROCKET_BOX / 2}px, ${y - ROCKET_BOX / 2}px)`;
 
       this.onPosition?.(x, y, angle);
 
@@ -211,8 +230,7 @@ class RocketManager {
   private hide = () => {
     if (!this.canvas) return;
     this.canvas.style.opacity = '0';
-    const width = ROCKET_BASE_HEIGHT_PX / ROCKET_ASPECT;
-    this.ctx?.clearRect(0, 0, width, ROCKET_BASE_HEIGHT_PX);
+    this.ctx?.clearRect(0, 0, ROCKET_BOX, ROCKET_BOX);
   };
 
   private stopScripted = () => {

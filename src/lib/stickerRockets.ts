@@ -152,6 +152,38 @@ const STICKER_SCALE_GAIN = 0.75;
 const lerp = (from: number, to: number, amount: number) =>
   from + (to - from) * amount;
 
+// ── Ottica condivisa con il canvas ─────────────────────────────────────────
+//
+// FOCAL_LENGTH e FOCUS_TARGET_Z sono la lunghezza focale e la profondita' del
+// piano focale della camera della nebulosa. Vivono qui, e non nel componente,
+// perche' il piano focale e' un fatto che il canvas E i razzi condividono: e'
+// lo stesso piano su cui riposa la griglia Works, quindi averlo in un posto
+// solo evita che canvas e razzi descrivano due piani diversi. Il componente li
+// importa da qui: i valori non cambiano, smettono solo di essere scritti due
+// volte.
+export const FOCAL_LENGTH = 900;
+export const FOCUS_TARGET_Z = 4800;
+
+/**
+ * Altezza a schermo, in px, di un razzo che riposa sul piano focale con la
+ * camera a riposo — cioe' la situazione dell'hero.
+ *
+ * E' esattamente la scala che `sampleRocket` applica ai razzi ambient quando
+ * `flyIntensity` vale 0. Il canvas li rimpicciolisce a questa misura, quindi il
+ * razzo coreografato di `rocketManager` — che non passa dalla proiezione, essendo
+ * disegnato in spazio schermo — deve disegnarsi a QUESTA altezza per non
+ * sembrare un razzo diverso. Usare `ROCKET_BASE_HEIGHT_PX` (80) qui lo rende
+ * ~27% piu' grande di tutti gli altri razzi ambient, ed e' la sola differenza
+ * che l'occhio nota fra «il primo razzo dell'hero» e gli altri.
+ */
+export const ROCKET_HERO_HEIGHT_PX =
+  ROCKET_BASE_HEIGHT_PX *
+  lerp(
+    FOCAL_LENGTH / (FOCAL_LENGTH + FOCUS_TARGET_Z),
+    1,
+    STICKER_SCALE_GAIN,
+  );
+
 const pointOnSide = (side: Side): { x: number; y: number } => {
   const margin = randomBetween(0.08, 0.92);
   switch (side) {

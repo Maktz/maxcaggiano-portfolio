@@ -1,6 +1,8 @@
-import { motion } from 'framer-motion';
+import type { MotionValue } from 'framer-motion';
 import KineticText from './KineticText';
 import ContactForm from './ContactForm';
+import Reveal from './Reveal';
+import { openAddProjectModal } from '@/lib/addProjectControl';
 
 // LA SEZIONE "LET'S BUILD".
 //
@@ -13,33 +15,43 @@ import ContactForm from './ContactForm';
 //
 // `source` distingue le due provenienze: da qui arriva un contatto, dal modal
 // una proposta di progetto. È l'unica differenza, ed è voluta.
-export default function ContactScene() {
+//
+// L'INGRESSO È QUELLO DI TUTTE LE SEZIONI: titolo, form e crediti entrano con
+// la ricetta condivisa di `Reveal` (il ventaglio dal centro delle card Works),
+// scrubbato sullo scroll della sezione — non più la dissolvenza a orologio di
+// prima. Così «tutte le sezioni entrano allo stesso modo» vale anche per
+// l'ultima, e cambiare la ricetta in `entranceMath` la cambia ovunque.
+export default function ContactScene({ scrollY }: { scrollY: MotionValue<number> }) {
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.5 }}
-      className="h-screen w-full bg-transparent relative overflow-hidden flex flex-col items-center justify-center px-4"
-    >
+    <div className="min-h-screen w-full bg-transparent relative overflow-hidden flex flex-col items-center justify-center px-4 pt-16">
       <div className="relative z-10 w-full max-w-3xl">
-        <div className="text-center mb-8 md:mb-10">
-          <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
-            {/* intensity 0.4: a 5vw la stessa intensità del titolo (0.8) stirava le
-                lettere fino a 2.06x, facendole sbattere contro l'etichetta sopra e il form
-                sotto. Con 0.4 lo stiramento scende a 1.48x e il sollevamento a 7.2px. */}
-            <KineticText as="h2" intensity={0.4} className="font-display font-extrabold text-[10vw] md:text-[5vw] leading-[0.85] tracking-tight text-accent cursor-pointer">
-              COSTRUIAMO.
-            </KineticText>
-          </motion.div>
-        </div>
+        <Reveal scrollY={scrollY} scene="contact" index={0} className="text-center mb-8 md:mb-10">
+          {/* intensity 0.4: a 5vw la stessa intensità del titolo (0.8) stirava le
+              lettere fino a 2.06x, facendole sbattere contro l'etichetta sopra e il form
+              sotto. Con 0.4 lo stiramento scende a 1.48x e il sollevamento a 7.2px. */}
+          <KineticText
+            as="h2"
+            intensity={0.4}
+            // Il titolo apre il modal «Aggiungi il tuo progetto», come la card
+            // «+» della Works: il rettangolo del titolo è l'origine del FLIP,
+            // quindi il pannello CRESCE da qui invece di apparire al centro.
+            // Stesso contratto di `AddProjectCard` — chi apre passa il proprio
+            // rettangolo, il modal non sa nulla di chi lo ha aperto.
+            onClick={(event) => openAddProjectModal(event.currentTarget.getBoundingClientRect())}
+            className="font-display font-black text-[10vw] md:text-[5vw] leading-[0.85] tracking-tighter text-accent cursor-pointer"
+          >
+            Avvia un progetto
+          </KineticText>
+        </Reveal>
 
-        <ContactForm source="contact-section" />
+        <Reveal scrollY={scrollY} scene="contact" index={1}>
+          <ContactForm source="contact-section" />
+        </Reveal>
 
-        <div className="mt-8 text-center font-mono text-[10px] tracking-widest text-swiss-pink">
-          [MAX CAGGIANO // ART DIRECTION // © 2026]
-        </div>
+        <Reveal scrollY={scrollY} scene="contact" index={2} className="mt-8 text-center font-display text-[10px] tracking-widest text-swiss-pink">
+          [Max Caggiano // ART DIRECTION // © 2026]
+        </Reveal>
       </div>
-    </motion.div>
+    </div>
   );
 }

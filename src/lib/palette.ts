@@ -23,10 +23,10 @@ export type PaletteToken =
  * applicato il valore hardcoded evita che il renderer diventi trasparente.
  */
 const FALLBACKS: Record<PaletteToken, string> = {
-  canvas: '182 25 127',
-  deep: '100 14 70',
-  pink: '252 178 188',
-  accent: '255 212 0',
+  canvas: '27 69 220',
+  deep: '16 42 130',
+  pink: '223 246 178',
+  accent: '255 229 0',
   violet: '112 59 217',
   orchid: '178 59 202',
   amber: '225 138 14',

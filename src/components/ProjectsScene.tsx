@@ -5,6 +5,13 @@ import {
   invalidateSceneTops,
 
 } from '@/lib/scrollMath';
+import {
+  ENTRANCE_EASE,
+  ENTRANCE_STAGGER_RATIO,
+  ENTRANCE_START_SCALE,
+  entranceBlur,
+  entranceRotation,
+} from '@/lib/entranceMath';
 import { useSmoothScroll } from '@/providers/smoothScrollContext';
 import { reducedMotion } from '@/lib/motionPreference';
 import type { Project } from '@/data/projects';
@@ -64,24 +71,25 @@ const IN_BIRTH_END_RATIO = 0.08;
 // una funzione del PROGRESS dello scroll della fase di nascita, quindi è
 // scrubbato, reversibile e non ha nessuno stato accumulato.
 //
-//   scala     : da CARD_FAN_START_SCALE a 1 — la mazzetta si apre
+//   scala     : da ENTRANCE_START_SCALE a 1 — la mazzetta si apre
 //   posizione : dal centro della viewport al suo slot reale
-//   rotazione : da ±CARD_FAN_ROTATION gradi a 0 — le carte si raddrizzano
+//   rotazione : da ±ENTRANCE_ROTATION_DEG gradi a 0 — le carte si raddrizzano
 //   opacità   : da 0 a 1 — accendono mentre si aprono
 //
-// Lo STAGGER è una frazione della finestra di nascita, non un tempo in ms: il
-// moto è scrubbato, e in un moto scrubbato un ritardo ha senso solo in px di
-// scroll. CARD_FAN_STAGGER_RATIO = 0.12 vuol dire che ogni card aspetta circa
-// un ottavo della finestra prima di partire — circa 60-90ms alla velocità con
-// cui la sezione viene percorsa normalmente. Il valore non può superare 1/(card−1):
-// oltre, l'ultima card avrebbe un ritardo maggiore della finestra stessa e non
-// si aprirebbe mai.
-const CARD_FAN_START_SCALE = 0.25;
-const CARD_FAN_ROTATION = 4;
-const CARD_FAN_STAGGER_RATIO = 0.12;
-// L'ease del ventaglio: parte subito e si posa in fondo (ease-out cubico), così
-// la card si stacca dal centro e si ferma al suo posto invece di frenare.
-const cardFanEase = (t: number) => 1 - Math.pow(1 - t, 3);
+// LA RICETTA (scala, rotazione, curva, seed della rotazione) è UNA SOLA, in
+// `@/lib/entranceMath`: la stessa che usano le sezioni di testo via `Reveal`.
+// Cambiare un numero là lo cambia qui e là insieme — è il senso di «unica».
+// Qui resta L'OROLOGIO, che è legittimamente suo: la Works ha una fase di
+// nascita in px (`birthProgress`), non la finestra agganciata allo stop delle
+// sezioni di testo.
+//
+// Lo STAGGER è una frazione della finestra di nascita (`ENTRANCE_STAGGER_RATIO`),
+// non un tempo in ms: il moto è scrubbato, e in un moto scrubbato un ritardo ha
+// senso solo in px di scroll. Vuol dire che ogni card aspetta circa un ottavo
+// della finestra prima di partire. Il valore non può superare 1/(card−1): oltre,
+// l'ultima card avrebbe un ritardo maggiore della finestra stessa e non si
+// aprirebbe mai.
+//
 // Il trameggio in uscita: la card che esce a sinistra si spegne nell'ultima
 // CARD_EXIT_FADE_SPAN mezza card, e non sotto CARD_EXIT_FADE_MIN. Il minimo
 // serve perché una card già fuori campo resti accennata invece di flickering.
@@ -167,6 +175,26 @@ const RISE_SPAN_RATIO = 1.5;
 // Tetto inferiore dell'esponente, solo per il caso degenere riseSpan ≤ vh dove
 // K → 0 e la salita diventerebbe lineare. Con 1.5 non scatta mai.
 const RISE_EXPONENT_FLOOR = 0.05;
+
+/**
+ * La CODA dopo la salita, in frazione di viewport.
+ *
+ * È il tratto che c'era con un viewport intero e che non è animazione: è
+ * scroll morto. Dopo la salita la scena è già salita di un viewport, cioè di
+ * tutta la propria altezza, quindi è uscita e non si vede più; eppure la
+ * sezione restava alta un altro viewport e l'utente scorreva mezzo schermo
+ * vuoto prima che «Il mio metodo» arrivasse.
+ *
+ * Il minimo non è zero per una ragione sola: la sezione successiva sale dal
+ * basso mentre questa esce, e i due non devono trovarsi a schermo insieme —
+ * altrimenti il bordo superiore della Works taglierebbe il titolo della Method
+ * mentre questo sta ancora entrando. 0.35 viewport basta a far uscire la scena
+ * e lascia il posto alla sezione dopo senza sovrapporle.
+ *
+ * Prima: 1.5 + 1 = 2.5 viewport di scroll fra fine corsa e Method.
+ * Ora:   1.5 + 0.35 = 1.85, e il tratto tolto era quello senza contenuto.
+ */
+const RISE_TAIL_RATIO = 0.35;
 
 // RAMP-E DI ACCELERAZIONE E DECELERAZIONE DELLA CORSA, in frazione di corsa.
 // La corsa era lineare nello scroll, e la sua velocita' laterale partiva da 0
@@ -297,7 +325,19 @@ export default function ProjectsScene({
     const measureSlots = () => {
       // La scena viene rimessa nel flusso naturale solo per misurare il
       // layout. Il renderer riapplica subito dopo la compensazione viewport.
+      // Si salva lo stato visivo di scena, strip e card prima di neutralizzarlo
+      // per la misura. Senza un ripristino SINCRONO nello stesso task, la misura
+      // lasciava le card visibili al loro slot naturale (transform azzerato +
+      // opacity 1) per il frame che precede il render loop: era il flash "card
+      // visibili un attimo, poi via, poi di nuovo nel ventaglio" nel passaggio
+      // Nebula → Works. Nascondendole con `visibility: hidden` (che preserva il
+      // layout, quindi i rect restano validi) e rimettendo subito tutto com'era,
+      // il browser non dipinge mai quello stato intermedio.
+      let savedSceneTransform = '';
+      let savedSceneWillChange = '';
       if (sceneRef.current) {
+        savedSceneTransform = sceneRef.current.style.transform;
+        savedSceneWillChange = sceneRef.current.style.willChange;
         sceneRef.current.style.transform = '';
         sceneRef.current.style.willChange = 'auto';
       }
@@ -362,6 +402,7 @@ export default function ProjectsScene({
       // la sua coda al CENTRO della scena. Lo strip viene riportato a zero
       // prima di misurare, altrimenti la corsa risulterebbe gia' consumata.
       if (scene && strip) {
+        const savedStripWillChange = strip.style.willChange;
         strip.style.transform = '';
         // Anche i transform delle CARD vanno tolti prima di misurare: azzerare
         // quello dello STRIP toglie solo la traslazione della corsa, non la
@@ -369,12 +410,28 @@ export default function ProjectsScene({
         // subito dopo erano quindi larghi un quarto e ruotati, e `travel` — da
         // cui derivano `raceSpan` e l'altezza della sezione — ne usciva falsato:
         // l'altezza oscillava fra 4714px e 2251px e la sezione successiva
-        // saltava su e giù di 2463px. L'opacità torna a 1 perché l'ingresso
-        // spegne le card; il render loop le rimette a posto al frame dopo.
+        // saltava su e giù di 2463px.
+        //
+        // Le card NON vengono più rimesse a `opacity: 1` per la misura: si
+        // nascondono con `visibility: hidden`, che toglie la resa grafica ma
+        // MANTIENE il layout, così `getBoundingClientRect` continua a dare gli
+        // slot corretti. Così il browser non dipinge mai le card al posto
+        // naturale durante la finestra di misura. Lo stato esatto
+        // (transform/opacity/visibility) è salvato qui e ripristinato in fondo
+        // al blocco, sempre nello stesso task.
+        const savedCards = cardRefs.current.map((card) =>
+          card
+            ? {
+                transform: card.style.transform,
+                opacity: card.style.opacity,
+                visibility: card.style.visibility,
+              }
+            : null,
+        );
         cardRefs.current.forEach((card) => {
           if (!card) return;
           card.style.transform = '';
-          card.style.opacity = '1';
+          card.style.visibility = 'hidden';
         });
         const sceneRect = scene.getBoundingClientRect();
         const stripW = strip.scrollWidth;
@@ -408,7 +465,7 @@ export default function ProjectsScene({
         //
         // Il rect e' la larghezza VISIVA, cioe' quella dopo i transform: mentre la
         // Works e' in transizione il render loop tiene le card nel ventaglio, con
-        // `scale(CARD_FAN_START_SCALE)` = 0.25, e il rect vale 408 × 0.25 = 102
+        // `scale(ENTRANCE_START_SCALE)` = 0.25, e il rect vale 408 × 0.25 = 102
         // invece di 408. La misura alimentava quindi il proprio risultato: da 102
         // nasceva `cardHeight = min(safeHeight, 102 × 1.5) = 153`, la card si
         // accorciava, e la misura successiva la trovava piu' stretta ancora.
@@ -562,7 +619,7 @@ export default function ProjectsScene({
           ? (metrics.raceSpan / cardTotal) * BIRTH_SPAN_RATIO
           : metrics.raceSpan;
         metrics.sectionHeight = metrics.birthSpan + metrics.raceSpan +
-          metrics.riseSpan + window.innerHeight;
+          metrics.riseSpan + window.innerHeight * RISE_TAIL_RATIO;
         // L'altezza della sezione è SCRITTA in px, non lasciata a un multiplo di
         // viewport: i quattro tratti sono in px e solo in px possono stare
         // nello spazio giusto. Senza questo, o la corsa si accorcerebbe, o la
@@ -605,11 +662,27 @@ export default function ProjectsScene({
             y: rect.top - sceneRect.top + rect.height / 2,
           };
         });
+        // RIPRISTINO SINCRONO dello stato salvato: scena, strip e card tornano
+        // ESATTAMENTE com'erano prima della misura, tutto nello stesso task JS,
+        // quindi il browser non ha mai un frame intermedio con le card visibili
+        // al slot naturale. È questo che eliminava il flash nel passaggio
+        // Nebula → Works.
+        cardRefs.current.forEach((card, index) => {
+          if (!card || !savedCards[index]) return;
+          card.style.transform = savedCards[index].transform;
+          card.style.opacity = savedCards[index].opacity;
+          card.style.visibility = savedCards[index].visibility;
+        });
+        strip.style.willChange = savedStripWillChange;
+        if (scene) {
+          scene.style.transform = savedSceneTransform;
+          scene.style.willChange = savedSceneWillChange;
+        }
       }
-      // I transform delle card sono già stati azzerati PRIMA della misura (vedi
-      // il blocco dentro `if (scene && strip)`): qui non c'è più nulla da
-      // rimettere a posto. Il render loop li riscrive al frame successivo, quindi
-      // la Works torna nel ventaglio senza che la misura ne risenta.
+      // Lo stato visivo è già stato ripristinato in fondo al blocco precedente
+      // (ripristino sincrono): il render loop riscrive transform e opacità al
+      // frame successivo partendo dagli stessi valori salvati, quindi la Works
+      // resta nel ventaglio senza che la misura ne risenta.
       setLayoutVersion((version) => version + 1);
     };
 
@@ -905,27 +978,25 @@ export default function ProjectsScene({
         // L'ultima card chiude esattamente a fine finestra: il suo ritardo più la
         // sua finestra deve fare 1, ed è quello che dà `fanWindow`.
         const cardCount = Math.max(1, cardRefs.current.length);
-        const staggerStep = CARD_FAN_STAGGER_RATIO;
+        const staggerStep = ENTRANCE_STAGGER_RATIO;
         const staggerSpan = staggerStep * Math.max(0, cardCount - 1);
         const fanDelay = index * staggerStep;
         const fanWindow = Math.max(0.05, 1 - staggerSpan);
         const fanT = clamp01((birthProgress - fanDelay) / fanWindow);
-        const fanEased = cardFanEase(fanT);
+        const fanEased = ENTRANCE_EASE(fanT);
         // LA ROTAZIONE INIZIALE è fissa per card, non casuale a ogni frame: un
         // `Math.random` qui farebbe tremare la composizione e romperebbe il
-        // ritorno speculare. Il seed deriva dall'indice, quindi la stessa card ha
-        // sempre la stessa inclinazione e il segno è alternato: si legge come un
-        // mazzo di carte, non come un errore di arrotondamento.
-        const fanSeed = Math.sin(index * 12.9898) * 43758.5453;
-        const fanSeedUnit = fanSeed - Math.floor(fanSeed);
-        const fanStartRot = (index % 2 === 0 ? 1 : -1) * CARD_FAN_ROTATION * (0.55 + fanSeedUnit * 0.45);
+        // ritorno speculare. Il seed deriva dall'indice (ricetta condivisa), quindi
+        // la stessa card ha sempre la stessa inclinazione e il segno è alternato:
+        // si legge come un mazzo di carte, non come un errore di arrotondamento.
+        const fanStartRot = entranceRotation(index);
         // IL CENTRO DI PARTENZA è il centro della scena, cioè della viewport:
         // tutte le card partono impilate lì, e da lì ognuna raggiunge il proprio
         // slot. La traslazione è calcolata sullo slot corrente, così la mazzetta
         // resta al centro anche mentre lo strip è già in parte scorsso.
         const fanCenterX = stripMetrics.sceneWidth / 2;
         const fanDx = (1 - fanEased) * (fanCenterX - restCenterX);
-        const fanScale = CARD_FAN_START_SCALE + (1 - CARD_FAN_START_SCALE) * fanEased;
+        const fanScale = ENTRANCE_START_SCALE + (1 - ENTRANCE_START_SCALE) * fanEased;
         const fanRot = (1 - fanEased) * fanStartRot;
         // CON MOVIMENTO RIDOTTO: solo dissolvenza, niente ventaglio. Le card
         // appaiono già ai loro posti e si accendono: è la via che chiede la
@@ -934,6 +1005,11 @@ export default function ProjectsScene({
         const fanDxUsed = reducedMotion ? 0 : fanDx;
         const fanScaleUsed = reducedMotion ? 1 : fanScale;
         const fanRotUsed = reducedMotion ? 0 : fanRot;
+        // LA SFOCATURA: la card impilata al centro è sfocata, e si mette a fuoco
+        // mentre arriva al suo slot — lo stesso canale delle sezioni di testo
+        // (`entranceBlur`), stessa curva di scala e rotazione. A movimento
+        // ridotto resta spenta: là l'unico moto ammesso è l'opacità.
+        const fanBlurUsed = reducedMotion ? 0 : entranceBlur(fanEased);
         // La card è visibile solo mentre le tocca: lungo il track esce a
         // sinistra, e nella salita/sblocco la scena sale fuori campo.
         const slotOnScreen = restCenterX - stripOffset;
@@ -971,19 +1047,24 @@ export default function ProjectsScene({
         if (landedRef.current[index] !== complete) {
           landedRef.current[index] = complete;
           card.style.willChange = complete ? 'auto' : 'transform';
-          // LA CARD SI ACCENDE AL SUO ATTERRAGGIO, con lo stesso gesto delle
-          // stazioni del metodo: quando il razzo raggiunge una tappa quella si
-          // illumina di giallo, e qui lo fa la card che arriva al suo slot. Non
-          // è una decorazione: è lo stesso segno che in tutto il sito vuol dire
-          // «arrivata», e la card è arrivata esattamente adesso.
+          // LA CARD SI ACCENDE AL SUO ATTERRAGGIO. La classe resta la stessa
+          // del metodo, ma per le WORKS non accende piu' nessun bordo: in
+          // `index.css` `.works-card.is-lit` non ha regole e il giallo e' il
+          // solo `:hover`. Il motivo e' che li' l'episodio si ripete sei volte e
+          // si somma a uno stato permanente — a scena finita tutte e sei le card
+          // sarebbero gialle, e il giallo smetterebbe di distinguere l'una
+          // dall'altra per dire solo «e' qui». Sul metodo, che ha quattro
+          // stazioni, l'accensione d'arrivata resta ed e' quella che fa
+          // leggere il tracciato mentre il razzo lo percorre.
           //
-          // La classe sta sul bottone dentro il wrapper, non sul wrapper stesso
-          // (il wrapper non ha bordo: il bordo è della card, che ha il suo
-          // contenuto dentro). Per questo la si mette con un `querySelector` e
-          // non scrivendo `card.classList`.
+          // La classe si mette comunque, perche' e' il segnale di «atterrata»
+          // che il loop gia' scrive e che un regolo futuro puo' usare. Sta sul
+          // bottone dentro il wrapper, non sul wrapper stesso (il wrapper non
+          // ha bordo: il bordo e' della card), quindi si mette con
+          // `querySelector` e non scrivendo `card.classList`.
           //
-          // Dentro il `if`, quindi una volta per card e non a ogni frame: il
-          // ref fa da guardia esattamente come per `willChange` poco sopra.
+          // Dentro l'`if`, quindi una volta per card e non a ogni frame: il ref
+          // fa da guardia esattamente come per `willChange` poco sopra.
           card
             .querySelector('.works-card')
             ?.classList.toggle('is-lit', complete);
@@ -994,6 +1075,12 @@ export default function ProjectsScene({
         card.style.transform = complete
           ? ''
           : `translate3d(${fanDxUsed.toFixed(2)}px, 0, 0) rotate(${fanRotUsed.toFixed(3)}deg) scale(${fanScaleUsed.toFixed(4)})`;
+        // Come la trasformazione, la `filter` si azzera all'atterraggio: a
+        // `fanT = 1` la card è a fuoco nel suo slot e non resta nessun layer di
+        // rasterizzazione appeso. Sotto 0.05 px lo zero è già visivo, quindi la
+        // stringa si lascia vuota e il browser torna a non dipingere il filtro.
+        card.style.filter =
+          fanBlurUsed < 0.05 ? '' : `blur(${fanBlurUsed.toFixed(2)}px)`;
         // Telemetria in dev: lo stato di ventaglio di questa card in questo
         // frame, per le verifiche headless.
         trajTelemetry[index] = {
@@ -1086,7 +1173,8 @@ export default function ProjectsScene({
                 flex: '0 0 var(--works-card-w)',
                 // minWidth 0 disattiva la dimensione minima automatica del flex
                 // item (che vale min-content). Senza, un figlio più largo della
-                // card — il titolo, che KineticText tiene su una riga sola —
+                // card — la parola più lunga del titolo, che in modalità wrap
+                // di KineticText è comunque un blocco non interrompibile —
                 // farebbe CRESCERE la card oltre i 300px e romperebbe insieme
                 // l'aspect 3:4 e il passo di 360px fra gli slot, cioè tutta la
                 // geometria della corsa. Qui la larghezza è un contratto: il

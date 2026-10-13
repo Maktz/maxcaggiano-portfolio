@@ -32,6 +32,11 @@ import {
   loadPortraitImage,
 } from '@/lib/portraitAsset';
 import {
+  applyAvatarColors,
+  applyFaceGlowVars,
+  FLOW_GRADIENT_ID,
+} from '@/lib/faceColors';
+import {
   BROW_PATH_INDEXES,
   EYE_PARTS,
   EYE_WHITE_INDEXES,
@@ -221,10 +226,14 @@ const HEADLINE_ACCESSIBLE = HEADLINE_ROWS.join(' ');
 // sostituiscono invece di scomparire e ricomparire altrove. Nessun numero
 // magico: e' una quota della finestra, come gli altri confini di navigazione in
 // scrollMath.
-// Quota dell'altezza dell'header occupata dal marchio. 54% di 96px = 52px: resta
-// aria sopra e sotto, e il rapporto col nome della sezione resta quello di un
-// logo, non quello di un'icona.
-const PORTRAIT_LOGO_HEIGHT_RATIO = 0.54;
+// Quota dell'altezza dell'header occupata dal marchio. 59% di 96px ≈ 57px, con un
+// minimo garantito di PORTRAIT_LOGO_MIN_PX (56px): resta leggibile nelle sezioni
+// "Chi sono" e "Lavori", dove l'icona deve avere contorno e gradiente nitidi.
+const PORTRAIT_LOGO_HEIGHT_RATIO = 0.59;
+// Dimensione minima dell'icona nell'header: sotto questa soglia il gradiente
+// radiale e il contorno scuro perdono leggibilità. Il valore è usato come floor
+// in measureLogoSlot, quindi resta garantito anche se l'header cambiasse altezza.
+const PORTRAIT_LOGO_MIN_PX = 56;
 // Allineamento a sinistra: il marchio sta sul FILO della pagina, lo stesso
 // della telemetria in basso a sinistra e del blocco geografico in alto a
 // destra. Il valore NON e' scritto qui: viene MISURATO dalla telemetria, che il
@@ -324,8 +333,15 @@ const ensureLogoLayer = () => {
   // `fixed inset-0` con `pointer-events-none`: il marchio non deve intercettare
   // nessun click, e il layer non deve mai interferire con i selettori del resto
   // della pagina, che cercano i propri contenitori per sezione.
+  //
+  // z-index 80 e non 60: con un dialog z-[70] aperto (case study, form) il
+  // ritratto che e' diventato marchio deve restare visibile nella fascia
+  // dell'header, esattamente come la fascia stessa (che sale a 80 quando un
+  // dialog e' aperto, vedi `overlay` in Header). A 60 finiva dietro il modal.
+  // In homepage non cambia nulla: fra 60 e 80 non c'e' nessun altro elemento
+  // (il reticolo e' a 9999, il canvas a 25, l'SVG hero a 35).
   created.style.cssText =
-    'position:fixed;inset:0;z-index:60;pointer-events:none;';
+    'position:fixed;inset:0;z-index:80;pointer-events:none;';
   document.body.appendChild(created);
   return created;
 };
@@ -340,7 +356,10 @@ const measureLogoSlot = () => {
   const header = document.querySelector('header');
   const headerHeight = header?.offsetHeight ?? 0;
   if (!headerHeight) return null;
-  const logoHeight = headerHeight * PORTRAIT_LOGO_HEIGHT_RATIO;
+  const logoHeight = Math.max(
+    PORTRAIT_LOGO_MIN_PX,
+    headerHeight * PORTRAIT_LOGO_HEIGHT_RATIO,
+  );
   return {
     left: measurePageGutter(),
     // Centrato nella fascia: l'header e' h-24 con items-center, quindi il
@@ -966,18 +985,31 @@ export default function HeroScene({ scrollY }: { scrollY: MotionValue<number> })
   // primo file con proporzioni diverse la sagoma delle particelle (che usa lo
   // stesso rapporto) non avrebbe piu' coperto il ritratto.
   const [portraitAspect, setPortraitAspect] = useState(PORTRAIT_ASPECT_BOOTSTRAP);
+  // Contiene il markup GREZZO (senza colori): è il flag di "caricato" per il rig
+  // (guard e deps) e la sorgente da cui derivare le due copie colorate sotto.
   const [svgMarkup, setSvgMarkup] = useState('');
   useEffect(() => {
     let alive = true;
+    // Pubblica i parametri del glow (colore, raggio, periodo) come custom
+    // property: l'animazione CSS in index.css li legge da lì. Il volto resta
+    // colorato in ogni stato — riposo, ingresso, reazioni e volo nell'header —
+    // perché gradiente e glow viaggiano col nodo, non con la sezione.
+    applyFaceGlowVars();
     void loadPortraitImage(IMG_URL).then(() => {
       if (alive) setPortraitAspect(getPortraitAspect());
     });
     // Lo stesso file viene iniettato inline per poter animare i path. Il fetch
     // e' separato dal loader dell'immagine: i due usano lo stesso URL ma
-    // formati diversi.
+    // formati diversi. Il markup grezzo passa da applyAvatarColors, che inietta
+    // i gradienti dell'incarnato e del flusso nel defs e ritinte pelle (gradiente
+    // bloccato) e le superfici del flusso (cappello, capelli, bordo occhiali):
+    // il file su disco resta intatto, così la sagoma di particelle non cambia
+    // forma e il canvas la colora con lo stesso flusso.
     void fetch(IMG_URL)
       .then((res) => res.text())
       .then((text) => {
+        // Solo il testo grezzo: le copie colorate (con id gradiente unico per
+        // host) si derivano con useMemo qui sotto.
         if (alive && text.trim()) setSvgMarkup(text);
       })
       .catch(() => {
@@ -988,6 +1020,21 @@ export default function HeroScene({ scrollY }: { scrollY: MotionValue<number> })
       alive = false;
     };
   }, []);
+
+  // DUE copie colorate, ciascuna con un id gradiente UNICO per host. Il desktop e
+  // il mobile coesistono nel DOM (l'altro è display:none): condividendo l'id
+  // "faceFlow" entrambi gli SVG puntavano allo STESSO <radialGradient>, quello del
+  // primo nodo in ordine di documentazione — di fatto l'avatar nell'header (il nodo
+  // volato) e quello nell'hero risolvevano colori/animazione diversi. Ogni host ha
+  // ora il suo gradiente e resta identico a sé, in hero e nell'header.
+  const svgMarkupDesktop = useMemo(
+    () => applyAvatarColors(svgMarkup, `${FLOW_GRADIENT_ID}-desktop`),
+    [svgMarkup],
+  );
+  const svgMarkupMobile = useMemo(
+    () => applyAvatarColors(svgMarkup, `${FLOW_GRADIENT_ID}-mobile`),
+    [svgMarkup],
+  );
 
   // Geometria del ritratto, MISURATA e pubblicata per il canvas: e' l'unica
   // sorgente di verita' su posizione e dimensione, quindi il canvas non puo'
@@ -1790,7 +1837,7 @@ export default function HeroScene({ scrollY }: { scrollY: MotionValue<number> })
                 // non qui dentro: due etichette sovrapposte farebbero
                 // descrivere il ritratto due volte. Qui resta solo il volto.
                 className={SVG_FIT_CLASSES}
-                dangerouslySetInnerHTML={{ __html: svgMarkup }}
+                dangerouslySetInnerHTML={{ __html: svgMarkupDesktop }}
               />
             </motion.button>
           </motion.div>
@@ -1807,7 +1854,7 @@ export default function HeroScene({ scrollY }: { scrollY: MotionValue<number> })
               L'opacita' qui governa l'USCITA e non l'ingresso: l'ingresso non
               e' piu' una dissolvenza pilotata dallo scroll ma uno scramble che
               risolve i caratteri sul posto. Tenere l'opacita' animata in ingresso
-              significava che, a meta' ingresso, il giallo #FFD400 si mescolava al
+              significava che, a meta' ingresso, il giallo #FFE500 si mescolava al
               fondo magenta e virava all'arancio: era l'opacita' a produrre quel
               colore, non il testo. Quindi il testo parte a opacita' 1 e ci resta
               fino all'inizio della finestra di uscita, che e' quella del
@@ -1827,7 +1874,7 @@ export default function HeroScene({ scrollY }: { scrollY: MotionValue<number> })
                 accessibilita' contiene l'unica versione del titolo. */}
             <h2
               tabIndex={-1}
-              className="font-display font-medium leading-[1.016] tracking-tight text-accent [font-size:clamp(38px,5.47vw,82.67px)]"
+              className="font-display font-black leading-[1.0] tracking-tighter text-accent [font-size:clamp(36.48px,5.2512vw,79.3632px)]"
             >
               {/* Il testo per gli screen reader vive qui, intero e in chiaro
                   fin dal primo frame. I tre `<span>` sotto mostrano i simboli
@@ -1844,7 +1891,7 @@ export default function HeroScene({ scrollY }: { scrollY: MotionValue<number> })
                       partecipa al calcolo della larghezza.
 
                       Il gemello e' la garanzia che la larghezza non dipenda dai
-                      simboli: i simboli sono piu' larghi delle lettere in Clab
+                      simboli: i simboli sono piu' larghi delle lettere in Epilogue
                       (proporzionale), e senza il gemello la colonna si
                       allargava e si restringeva a ogni tick.
 
@@ -1885,22 +1932,23 @@ export default function HeroScene({ scrollY }: { scrollY: MotionValue<number> })
                 righe di testo sotto il titolo non erano una sub-headline e una
                 didascalia, erano due messaggi in concorrenza.
 
-                Space Mono e non Clab: e' il corpo con cui il sito scrive le sue
-                etichette (le quote geografiche, la telemetria, le label dei
-                form), e la riga fra parentesi quadre appartiene a quella
-                famiglia, non ai titoli gialli.
+                Lo stile e' quello delle etichette (`font-display`: piu' piccolo,
+                tracciato largo), non quello dei titoli gialli. Ora che in tutto
+                il sito c'e' una sola famiglia (Epilogue) la differenza la fa la
+                scala e il peso, non il typeface.
 
                 `data-scramble-row="subheadline"` e lo stesso attributo che il
                 blocco mobile dichiara: l'orchestratore li trova entrambi e li
                 anima insieme, quindi i due layout mostrano lo stesso testo
                 nello stesso momento. */}
-            <h3 className="mt-6 font-mono text-lg font-normal leading-[1.3] tracking-widest text-swiss-pink md:text-2xl">
+            <h3 className="mt-6 font-display font-normal text-[20.8px] leading-[1.6] tracking-tighter text-ink md:text-[23.4px]">
               <span className="sr-only">{SUBHEADLINE}</span>
               {/* Stessa costruzione delle righe del titolo: il gemello invisibile
                   fissa la larghezza al testo finale e il nodo scramble ci passa
-                  sopra in `absolute`. Qui la difesa serve meno, perche' Space Mono
-                  e' monospaziata e ogni carattere occupa lo stesso spazio, ma la
-                  riga deve essere larga uguale quando la sequenza non c'e'
+                  sopra in `absolute`. Qui la difesa serve come sopra, perche'
+                  Epilogue e' proporzionale e i simboli sono piu' larghi delle
+                  lettere, ma la riga deve essere larga uguale quando la
+                  sequenza non c'e'
                   (`?skip`, movimento ridotto) e larga uguale quando c'e'. */}
               <span className="relative inline-block whitespace-nowrap align-top">
                 <span className="invisible select-none" aria-hidden="true">
@@ -1988,7 +2036,7 @@ export default function HeroScene({ scrollY }: { scrollY: MotionValue<number> })
               // non qui dentro: due etichette sovrapposte farebbero descrivere
               // il marchio due volte. Qui resta solo il volto, che e il contenuto.
               className={SVG_FIT_CLASSES}
-              dangerouslySetInnerHTML={{ __html: svgMarkup }}
+              dangerouslySetInnerHTML={{ __html: svgMarkupMobile }}
             />
           </motion.button>
         </motion.div>

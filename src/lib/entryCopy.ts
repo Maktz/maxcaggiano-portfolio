@@ -21,7 +21,7 @@ export const HEADLINE_ROWS = ['Ogni brand', 'merita il', 'suo universo.'] as con
  * valore di sistema, e' la descrizione di quello che si fa. Con le parentesi
  * sembrava una quarta etichetta tecnica e non un sottotitolo.
  */
-export const SUBHEADLINE = 'Creative direction & Brand design';
+export const SUBHEADLINE = 'Creative direction e brand design';
 
 /** Nodo su cui il testo viene scritto durante lo scramble. */
 export const SCRAMBLE_ROW_SELECTORS = [

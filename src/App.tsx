@@ -20,11 +20,8 @@ import ContactScene from '@/components/ContactScene';
 import ProjectModal from '@/components/ProjectModal';
 import AddProjectModal from '@/components/AddProjectModal';
 import ReticleCursor from '@/components/ReticleCursor';
-import { useMagnetStages } from '@/hooks/useMagnetStages';
 import { useSmoothScroll } from '@/providers/smoothScrollContext';
 import {
-  clamp01,
-  phase,
   readSceneTop,
 } from '@/lib/scrollMath';
 import { isSkipEntry } from '@/lib/entryState';
@@ -34,21 +31,22 @@ import { registerAddProjectModal, clearAddProjectModal } from '@/lib/addProjectC
 import { lockScroll } from '@/lib/scrollLock';
 import { useProjects } from '@/hooks/useProjects';
 import { COORD_MILANO, COORD_POTENZA, COORD_VIA_LATTEA } from '@/lib/entryCopy';
-import { COORD_BASE_OPERATIVA } from '@/data/mission';
+import { OORT_RA, OORT_DEC } from '@/data/mission';
 import { COORD_ROTTA } from '@/data/method';
 
 // Telemetria, valori in gradi.
 // VIA LATTEA = Sagittarius A*, il nucleo galattico. Coordinate prese da
 // Wikipedia (epoch J2000, ICRS): RA 17h 45m 40.0409s e Dec -29 0' 28.118",
 // convertite in gradi decimali.
-// PIANETA TERRA = posizione eliocentrica della Terra all'equinozio J2000.0,
-// che e' l'origine del sistema equatoriale: da li' i numeri convergono a zero,
-// che e' esattamente la lettura dello zoom (dalla galassia al pianeta).
+// PIANETA TERRA = posizione eliocentrica della Terra all'equinozio J2000.0.
+// I vecchi 0,0 erano l'ORIGINE del sistema (equinozio vernale), non la
+// Terra: la conversione reale e' lambda = L + 180 = 100.4665 gradi con
+// eps = 23.4392911. Terra si dichiara sui LAVORI; nella nebulosa i numeri
+// scendono invece verso l'apice solare (OORT_*), soglia del Sistema Solare.
+const EARTH_RA = 101.3842;
+const EARTH_DEC = 23.0266;
 const GALAXY_RA = 266.4168;
 const GALAXY_DEC = -29.0078;
-const EARTH_RA = 0;
-const EARTH_DEC = 0;
-const GALAXY_LABEL = 'VIA LATTEA';
 const EARTH_LABEL = 'PIANETA TERRA';
 // L'etichetta di «Costruiamo». Mancava, e la sua assenza era un difetto visibile:
 // i confronti sotto vanno dal fondo alla testa e senza questo ramo la sezione
@@ -57,7 +55,6 @@ const EARTH_LABEL = 'PIANETA TERRA';
 // vocabolario e' quello del form, che chiama la sua azione una «TRASMISSIONE».
 const CONTACT_LABEL = 'TRASMISSIONE - APERTA';
 
-const lerp = (from: number, to: number, t: number) => from + (to - from) * t;
 
 // Scena attiva: l'ultima il cui bordo superiore e' gia' superato, quindi i
 // confronti vanno dal fondo alla testa. readSceneTop restituisce 0 per una
@@ -251,28 +248,10 @@ export default function App() {
   // (`heroReady`), non la quota di pagina.
   const geoOpacity = useTransform([scrollY, heroReady], ([, ready]) => ready);
 
-  // Telemetria: la posizione si scioglie dalla Via Lattea alla Terra mentre si
-  // attraversa la nebulosa. Finestra ancorata agli stop reali (fine dello SVG ->
-  // griglia completa): a nebulaTop l'SVG e' sparito e la sagoma e' centrata, a
-  // Telemetria: la posizione si scioglie dalla Via Lattea alla Terra mentre si
-  // attraversa la nebulosa, e poi ogni sezione dichiara la propria etichetta.
-  //
-  // La finestra di interpolazione termina ad `about` e non a `works`: «Chi
-  // Sono» è la prima sezione in cui la posizione non è più astronomica ma
-  // l'indirizzo di una persona, e farci finire lo zoom fa dire una cosa sola
-  // per volta. Works e Method hanno a loro volta etichette dedicate, quindi la
-  // Terra — il punto di arrivo dello zoom — resta alla Works, dove era già.
-  const telemetryMix = useTransform(scrollY, (value) => {
-    const nebula = document.querySelector<HTMLElement>('[data-scene="nebula"]');
-    const about = document.querySelector<HTMLElement>('[data-scene="about"]');
-    if (!nebula || !about) return 0;
-    return phase(value, nebula.offsetTop, about.offsetTop);
-  });
-  // Telemetria: un solo elemento, nessun fade. Le cifre scorrono in continuo
-  // lungo tutto il viaggio nella nebulosa e l'etichetta cambia una volta sola,
-  // a meta' percorso, dentro lo stesso testo. Prima le due etichette erano due
-  // span sovrapposti con opacita' complementari: a meta' scorrimento nessuna
-  // delle due era piena, e quel passaggio si leggeva come un fade.
+  // Telemetria: un solo elemento, nessun fade. Una sola etichetta accompagna
+  // tutta la discesa nella nebulosa — VIA LATTEA — mentre le cifre scorrono;
+  // i cambi di etichetta stanno agli spigoli di sezione e restano secchi: due
+  // span sovrapposti con opacita' complementari si leggevano come un fade.
   // Stessa sorgente del blocco geografico — lo stato dell'ingresso — per lo
   // stesso motivo e con le stesse conseguenze al ritorno dalla Works.
   const telemetryOpacity = useTransform([scrollY, heroReady], ([, ready]) => ready);
@@ -280,25 +259,17 @@ export default function App() {
   // frame farebbe un render di React a ogni frame dello scroll, e qui il valore
   // cambia a ogni pixel.
   const telemetryLineRef = useRef<HTMLSpanElement>(null);
-  // Si ascolta `scrollY` e non `telemetryMix`: quest'ultimo satura a 1 e non
-  // emette piu' nulla, quindi un change su di lui non arriverebbe nella Works,
-  // dove l'etichetta deve cambiare. Ascoltando la posizione, ogni sezione
-  // riceve la sua riga esattamente quando il suo bordo supera quello della
-  // precedente — la stessa condizione di `stageIndexAt`, e quindi le due non
-  // possono separarsi.
+  // Si ascolta `scrollY` per avere la posizione corrente in chiaro: la fase
+  // I numeri scorrono in continua progressione sulla pagina: i nodi numerici
+  // (galassia, terra, Oort) stanno alle loro soglie di sezione — nebula,
+  // works, metodo — e tra di essi i valori scendono a ogni pixel. Le etichette
+  // restano fisse per sezione: il percorso non cambia, i dati sì. Nessun lerp
+  // locale né valori ammortizzati: una funzione di `value` per tutto il tratto,
+  // con le soglie determinate dai bordi delle scene.
   useMotionValueEvent(scrollY, 'change', (value) => {
     const node = telemetryLineRef.current;
     if (!node) return;
-    const m = clamp01(telemetryMix.get());
-    // L'etichetta dipende dalla SEZIONE, non dal numero: sono due domande
-    // diverse. Coordinate scorrenti dentro la nebulosa, indirizzo quando la
-    // pagina parla di una persona, rotta quando parla del metodo, e la Terra —
-    // il punto di arrivo dello zoom — quando la pagina torna a mostrare i
-    // lavori. I confronti vanno dal fondo alla testa, come in `stageIndexAt`.
-    // I confronti vanno dal fondo alla testa, come in `stageIndexAt`. Ogni
-    // sezione deve comparire: una sezione senza ramo non mostrerebbe un'etichetta
-    // sua, ma l'ultima che l'ha preceduta — ed e' cosi' che «Costruiamo» mostrava
-    // la rotta del metodo per tutta la sua permanenza in schermo.
+
     const contact = document.querySelector<HTMLElement>('[data-scene="contact"]');
     if (contact && value >= contact.offsetTop) {
       node.textContent = `[${CONTACT_LABEL}]`;
@@ -309,33 +280,48 @@ export default function App() {
       node.textContent = COORD_ROTTA;
       return;
     }
-    const about = document.querySelector<HTMLElement>('[data-scene="about"]');
-    if (about && value >= about.offsetTop) {
-      const works = document.querySelector<HTMLElement>('[data-scene="works"]');
-      // Fra «Chi Sono» e «Il Mio Metodo» c'è la Works: lì la posizione torna a
-      // essere un punto sul pianeta, ed è la Terra — lo zero dello zoom, che è
-      // anche la coordinata da cui era partito. Senza questo ramo la Works
-      // mostrerebbe l'indirizzo di Potenza per tutta la sua corsa.
-      node.textContent = works && value >= works.offsetTop
-        ? `[${EARTH_LABEL} - ${EARTH_RA.toFixed(4)}, ${EARTH_DEC.toFixed(4)}]`
-        : COORD_BASE_OPERATIVA;
+    const works = document.querySelector<HTMLElement>('[data-scene="works"]');
+    if (works && value >= works.offsetTop) {
+      node.textContent = `[${EARTH_LABEL} - ${EARTH_RA.toFixed(4)}, ${EARTH_DEC.toFixed(4)}]`;
       return;
     }
-    const a = lerp(GALAXY_RA, EARTH_RA, m);
-    const b = lerp(GALAXY_DEC, EARTH_DEC, m);
-    const label = m < 0.5 ? GALAXY_LABEL : EARTH_LABEL;
-    node.textContent = `[${label} - ${a.toFixed(4)}, ${b.toFixed(4)}]`;
+    const about = document.querySelector<HTMLElement>('[data-scene="about"]');
+    if (about && value >= about.offsetTop) {
+      // Terra -> Oort in corso: il bordo superiore del metodo riprende
+      // esattamente dalle coordinate terrestri di works.
+      const t = (value - about!.offsetTop) / (works!.offsetTop - about!.offsetTop);
+      const ra = EARTH_RA + (OORT_RA - EARTH_RA) * t;
+      const dec = EARTH_DEC + (OORT_DEC - EARTH_DEC) * t;
+      node.textContent = `[IPERURANIO - ${ra.toFixed(4)}, ${dec.toFixed(4)}]`;
+      return;
+    }
+    const nebula = document.querySelector<HTMLElement>('[data-scene="nebula"]');
+    // Galassia -> terra in corso: alla soglia del metodo è già terra. `t` è
+    // l'unica variabile condivisa: i pixel scendono lungo lo stesso segmento,
+    // senza finestre, senza label-flip.
+    const t = (value - nebula!.offsetTop) / (about!.offsetTop - nebula!.offsetTop);
+    const ra = GALAXY_RA + (EARTH_RA - GALAXY_RA) * t;
+    const dec = GALAXY_DEC + (EARTH_DEC - GALAXY_DEC) * t;
+    node.textContent = `[VIA LATTEA - ${ra.toFixed(4)}, ${dec.toFixed(4)}]`;
   });
 
-  // Calamita: sotto l'esplosione delle particelle la transizione fra stop va
-  // guadagnata con un gesto deciso (un colpo debole rimbalza indietro); da lì in
-  // poi lo scroll è libero. Tutte le scene, canvas fisso incluso, leggono la
-  // stessa MotionValue e vengono aggiornate dall'unico RAF del provider.
-  useMagnetStages();
+  // Lo scroll è libero: la coda lunga è l'unica cosa che fa posare il foglio,
+  // come nel riferimento (planetono.space), dove `new Lenis({ lerp: .075 })`
+  // e basta, senza handler su virtual-scroll, senza rifiuto del delta, senza
+  // Snap. Tutte le scene, canvas fisso incluso, leggono la stessa MotionValue
+  // e vengono aggiornate dall'unico RAF del provider.
 
   return (
     <div className="w-full bg-canvas">
-      <Header activeSection={activeStage} />
+      {/* L'header della homepage. Con il modal dei progetti aperto (z-[70])
+          la fascia deve restare visibile SOPRA il case study, esattamente
+          come in homepage: per questo il suo z-index sale a z-[80]. Un
+          secondo Header dentro il modal era stato provato ed è stato
+          scartato — duplicava `data-logo-target` (la FLIP del marchio
+          volante punterebbe al target sbagliato) e metteva un `position:
+          fixed` dentro un container `overflow-y-auto`, dove non risponde
+          più al viewport. Un solo header, un solo contesto. */}
+      <Header activeSection={activeStage} overlay={activeProject !== null} />
 
       {/* Marchio volante e orchestratore, qui subito dopo l'header e prima di
           tutto il resto. Lo stesso posto che occupa #portrait-logo-layer: un
@@ -402,12 +388,32 @@ export default function App() {
             taglierebbe la scheda missione. La Works, che invece ha una timeline
             calcolata in px, continua a dichiarare la propria altezza.
 
-            Nessun marker `data-snap`: la sezione aggancia dal proprio bordo
-            superiore, che è il comportamento di default in SmoothScrollProvider
-            per le sezioni che non hanno un marker. */}
+            La sezione è l'UNICO stop magnetico attivo del sito: in
+            SmoothScrollProvider, Snap la registra con `align: 'start'`, cioè
+            scrollY = aboutTop — il bordo superiore della sezione sul bordo
+            della viewport. È l'istante in cui la card (sticky su
+            `--about-card-stick`, che è l'offset dell'h2 dentro la section) è
+            esattamente al filo della «P» di «Progetto» e la sua entrata è
+            appena finita: il magnete posa lì la lettura, e oltre i 240px lo
+            scroll torna libero. Il blocco resta appoggiato in alto
+            (`justify-start`) sotto l'header. Il py di AboutScene e' sceso a lg:
+            con py-28 il blocco serviva 838px e a 720-810px di altezza reale
+            sforava: sezione appoggiata in alto, ultima riga su IPERURANIO.
+
+            `overflow-x-clip` e NON `overflow-hidden`: la scheda missione è
+            `lg:sticky lg:top-24`, e un ancestor con `overflow: hidden` farebbe
+            della section lo scroll container del posizionamento. Poiché la
+            section stessa non scorre dentro i suoi bordi, lo sticky si
+            aggancerebbe a un contenitore che non si muove mai e la card non
+            resterebbe mai ferma sotto l'header. `overflow-x: clip` taglia lo
+            stesso asse X (nessuna comparsa di scrollbar orizzontale se un
+            paragrafo sfora) ma NON crea uno scroll container, quindi l'asse Y
+            resta `visible` e lo sticky dell'antenato più vicino è il viewport.
+            Il taglio di sicurezza è comunque anche su `body` in index.css.
+        */}
         <section
           data-scene="about"
-          className="relative z-10 min-h-screen w-full overflow-hidden bg-transparent pt-24"
+          className="relative z-10 flex min-h-screen w-full flex-col justify-start overflow-x-clip bg-transparent pt-24 pb-2"
         >
           <AboutScene scrollY={scrollY} />
         </section>
@@ -425,18 +431,17 @@ export default function App() {
             in px e solo in px possono stare nello spazio giusto. Qui h-[300vh]
             e' solo il fallback del primo paint, prima che la misura sia
             disponibile.
-            I marcatori data-snap sono lo stop magnetico: works-start e'
-            l'ingresso in Works, works-raced il punto in cui tutte e sei le card
-            sono a fuoco (a birthSpan + raceSpan, non a raceSpan: la corsa non
-            parte da worksTop). Entrambi sono posizionati in px da
-            ProjectsScene, che scrive l'altezza della sezione e i due confini
-            di fase: i due non possono divergere per costruzione.
+            I marcatori data-snap restano posizionati in px da ProjectsScene
+            (works-start è l'ingresso in Works, works-raced il punto in cui
+            tutte e sei le card sono a fuoco — a birthSpan + raceSpan, non a
+            raceSpan: la corsa non parte da worksTop). Entrambi leggono gli
+            stessi numeri della corsa, quindi non possono divergere per
+            costruzione. Oggi sono INERTI: l'unico stop registrato in
+            SmoothScrollProvider è la Chi sono, e da questa sezione in avanti
+            lo scroll è libero — riattivarli sarebbe un altro lavoro.
             Questa sezione non sa nulla di quella dopo: calcola solo il proprio
             offsetTop e la propria altezza, quindi aggiungere una sezione fra
-            Works e Let's Build non ne cambia il comportamento. L'unica cosa da
-            tenere d'occhio e' lo stop magnetico, gestito in
-            SmoothScrollProvider: le sezioni senza marker agganciano dal proprio
-            bordo superiore. */}
+            Works e Let's Build non ne cambia il comportamento. */}
         <section
           data-scene="works"
           className="relative z-10 h-[300vh] w-full overflow-hidden bg-transparent"
@@ -457,16 +462,16 @@ export default function App() {
             scroll, non da uno stop. */}
         <section
           data-scene="method"
-          className="relative z-10 min-h-screen w-full overflow-hidden bg-transparent pt-24"
+          className="relative z-10 min-h-screen w-full overflow-x-clip bg-transparent pt-24"
         >
           <MethodScene scrollY={scrollY} />
         </section>
 
         <section
           data-scene="contact"
-          className="relative z-10 h-screen w-full overflow-hidden bg-transparent pt-24"
+          className="relative z-10 min-h-screen w-full overflow-x-clip bg-transparent pt-24"
         >
-          <ContactScene />
+          <ContactScene scrollY={scrollY} />
         </section>
       </main>
 
@@ -475,7 +480,7 @@ export default function App() {
       <motion.div
         style={{ opacity: geoOpacity }}
         data-anchor="geo"
-        className="pointer-events-none fixed right-[var(--page-gutter)] top-[112px] z-50 hidden text-right font-mono text-xs font-normal leading-[1.35] tracking-widest text-swiss-pink md:block"
+        className="pointer-events-none fixed right-[var(--page-gutter)] top-[112px] z-50 hidden text-right font-display text-[11px] font-normal leading-[1.4] tracking-widest text-ink md:block"
         aria-hidden="true"
       >
         <div data-coord="milano">{COORD_MILANO}</div>
@@ -493,7 +498,7 @@ export default function App() {
       <motion.div
         style={{ opacity: telemetryOpacity }}
         data-anchor="telemetry"
-        className="pointer-events-none fixed bottom-10 left-[var(--page-gutter)] z-50 hidden whitespace-nowrap font-mono text-xs font-normal leading-[1.35] tracking-widest text-swiss-pink md:block"
+        className="pointer-events-none fixed bottom-10 left-[var(--page-gutter)] z-50 hidden whitespace-nowrap font-display text-[11px] font-normal leading-[1.4] tracking-widest text-ink md:block"
         aria-hidden="true"
       >
         <span ref={telemetryLineRef} data-coord="via-lattea">{COORD_VIA_LATTEA}</span>
@@ -515,11 +520,12 @@ export default function App() {
           apre l'altro. */}
       {/* Il modal «Aggiungi il tuo progetto». NON è dentro un
           `AnimatePresence`: la sua chiusura la guida il componente stesso, che
-          rientra nel rettangolo della card e solo alla fine avvisa il genitore
-          di potersi smontare. Se lo smontaggio fosse di AnimatePresence il
-          pannello verrebbe tolto dall'albero al primo frame e l'uscita non si
-          vedrebbe — ed è esattamente quello che è successo con `exit` più
-          `useAnimationControls` (misurato: né ESC né il bottone chiudevano). */}
+          si chiude con una contrazione uniforme dal centro e solo alla fine
+          avvisa il genitore di potersi smontare. Se lo smontaggio fosse di
+          AnimatePresence il pannello verrebbe tolto dall'albero al primo frame
+          e l'uscita non si vedrebbe — ed è esattamente quello che è successo
+          con `exit` più `useAnimationControls` (misurato: né ESC né il
+          bottone chiudevano). */}
       {isAddProjectOpen && (
         <AddProjectModal
           origin={addProjectOrigin}

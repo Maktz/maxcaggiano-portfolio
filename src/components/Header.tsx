@@ -10,6 +10,12 @@ import {
 
 interface HeaderProps {
   activeSection: number;
+  /**
+   * True quando un dialog z-[70] è aperto: la fascia deve restare visibile
+   * sopra di esso, quindi il suo z-index sale a 80. Un solo Header, un solo
+   * `data-logo-target` — il marchio volante fa FLIP verso un target solo.
+   */
+  overlay?: boolean;
 }
 
 // I titoli del banner, uno per sezione, nell'ordine in cui le sezioni si
@@ -26,13 +32,13 @@ const TITLES = [
   BRAND_TITLE_TEXT,
   BRAND_TITLE_TEXT,
   BRAND_TITLE_TEXT,
-  'CHI SONO',
-  'LAVORI SELEZIONATI',
-  'IL MIO METODO',
-  'COSTRUIAMO.',
+  'Chi sono',
+  'Lavori selezionati',
+  'Il mio metodo',
+  'Contatti',
 ];
 
-export default function Header({ activeSection }: HeaderProps) {
+export default function Header({ activeSection, overlay = false }: HeaderProps) {
   const title = TITLES[activeSection] ?? TITLES[0];
   // La fascia e' governata dallo stato d'ingresso e NON dallo scroll.
   //
@@ -92,7 +98,7 @@ export default function Header({ activeSection }: HeaderProps) {
       // e' border-box, quindi i due pixel si scambiano e il contenuto centrato
       // non si sposta nemmeno di mezzo pixel. L'elemento e' `absolute`, quindi
       // non aggiunge nulla al layout.
-      className="fixed left-0 top-0 z-50 flex h-24 w-full items-center justify-center pb-px bg-canvas px-4 text-center"
+      className={`fixed left-0 top-0 ${overlay ? 'z-[80]' : 'z-50'} flex h-24 w-full items-center justify-center pb-px bg-canvas px-4 text-center`}
     >
       {/* La linea dell'header: si disegna da sinistra a destra mentre il nome
           vola, e parte con un ritardo rispetto al viaggio perche' i due
@@ -128,7 +134,7 @@ export default function Header({ activeSection }: HeaderProps) {
               as="h1"
               idle
               intensity={0.28}
-              className={title === BRAND_TITLE_TEXT ? BRAND_TITLE_HEADER_CLASS : 'font-display text-2xl font-extrabold leading-none tracking-tight text-accent antialiased md:text-4xl'}
+              className={title === BRAND_TITLE_TEXT ? BRAND_TITLE_HEADER_CLASS : 'font-display text-2xl font-black leading-none tracking-tighter text-accent antialiased md:text-4xl'}
             >
               {title}
             </KineticText>

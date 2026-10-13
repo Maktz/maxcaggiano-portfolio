@@ -61,7 +61,7 @@ const VIEW_BOX = '0 0 258 332';
 // segnale, non come un accessorio attorno all'occhio.
 //
 // IL CONTORNO SCURO non e' decorazione, e senza di esso l'ingrandimento serve a
-// poco. Il giallo della stella (#FFD400 → #E18A0E) cade su una pelle #FCB2BC e
+// poco. Il giallo della stella (#FFE500 → #E18A0E) cade su una pelle #FCB2BC e
 // su un cappello crema #EDDEC1/#DAC9A6: senza bordo la forma si rende solo piu'
 // grande e non piu' leggibile. Il bordo scuro e' cio' che la stacca dal fondo.
 //

@@ -2,24 +2,37 @@ import type { MotionValue } from 'framer-motion';
 import { motion, useTransform } from 'framer-motion';
 import type { ReactNode } from 'react';
 import { useCallback, useLayoutEffect, useRef } from 'react';
-import { phase, smoothstep } from '@/lib/scrollMath';
+import { phase } from '@/lib/scrollMath';
 import { reducedMotion } from '@/lib/motionPreference';
+import { offsetLeftWithin, offsetTopWithin, revealStartSettled } from '@/lib/revealMath';
+import type { SceneBand } from '@/lib/revealMath';
+import {
+  ENTRANCE_EASE,
+  entranceBlur,
+  entranceReducedFade,
+  entranceRotation,
+  entranceScale,
+} from '@/lib/entranceMath';
 
-// L'INGRESSO DELLE SEZIONI DI TESTO.
+// L'INGRESSO DELLE SEZIONI DI TESTO — LA STESSA RICETTA DELLE CARD LAVORI.
 //
 // Non è un'animazione a orologio: è SCRUBBATA, come quella delle card lavori.
 // Il moto è una funzione diretta dei pixel di scroll, quindi è reversibile e non
 // ha stato accumulato — riscorrendo indietro la sezione si riapre esattamente al
 // contrario, e con `prefers-reduced-motion` non resta che spegnerla.
 //
-// I quattro canali sono quelli delle card: OPACITÀ (accende), Y (sale dal
-// basso), ROTAZIONE (si raddrizza) e SCALA (da leggermente più piccola a 1).
+// LA RICETTA È UNA SOLA, IN `@/lib/entranceMath`. Il blocco entra DAL CENTRO
+// della sezione — scala da un quarto, trasla dall'asse mediano, si raddrizza —
+// esattamente come le card della Works si aprono a ventaglio. I numeri (scala,
+// rotazione, curva) stanno là, non qui: cambiarli là li cambia in tutte le
+// sezioni insieme, che è il senso di «unica». Qui resta solo L'OROLOGIO — la
+// finestra di scroll in cui il moto avviene — che è legittimamente diverso da
+// quello della Works: le sezioni di testo sono agganciate allo stop magnetico,
+// la Works ha una fase di nascita in px.
+//
 // La rotazione è alternata secondo la posizione del blocco nella sezione, come
 // il ventaglio della Works: due blocchi consecutivi che si raddrizzano nella
 // stessa direzione sembrerebbero un treno, non una serie.
-//
-// L'easing è `smoothstep`, lo stesso degli altri movimenti scrubbati del sito:
-// posizione e velocità sono continue, quindi nessun gradino all'accodamento.
 //
 // LA PROMESSA DI FINE SCROLL: quando l'utente si ferma sullo stop magnetico
 // della sezione, ogni blocco INQUADRATO è al 100% — opacità piena, nessuna
@@ -32,79 +45,11 @@ import { reducedMotion } from '@/lib/motionPreference';
 // blocco e l'altro può stringere la corsia e ritardare l'inizio, ma non mai
 // spingere la FINE oltre lo stop.
 
-/**
- * Oltre questo indice il ritardo non cresce più.
- *
- * È il tetto della SEQUENZA, non un dettaglio: deve corrispondere all'indice
- * più alto che le sezioni passano davvero, altrimenti gli ultimi blocchi
- * collassano tutti sullo stesso ritardo e la sequenza si appiattisce. La Method
- * è quella più lunga — etichetta 0, titolo 1, quattro card da `index + 2` (2-5),
- * chiusura 6 e bottone 7 — quindi il tetto è 7. L'About si ferma a 4 (tre
- * paragrafi) e non lo raggiunge.
- *
- * Il tetto serve anche a dare un significato all'indice: se il ritardo
- * seguisse l'indice senza fine, aggiungere un blocco a una sezione cambierebbe
- * il ritmo di tutti quelli dopo. Così il ritardo è un effetto di sequenza entro
- * una finestra nota, e i blocchi oltre il tetto condividono l'ultimo gradino
- * invece di accendersi di scatto.
- */
-const MAX_STAGGERED_INDEX = 7;
-
-/**
- * Quanto in basso nel viewport il blocco deve essere salito perché il suo
- * ingresso sia considerato finito, in frazione di viewport.
- *
- * È il TRAGUARDO del blocco: non uno stop magnetico (quello è `band.to`), ma
- * la posizione a cui il blocco è comodamente inquadrato. Un blocco finisce
- * il suo ingresso quando è salito fin qui, e da lì in poi non gli resta niente
- * da fare.
- *
- * Il valore è volutamente generoso (oltre metà viewport): è il tetto che
- * rende vera la promessa di fine scroll. Con il vecchio `0.3` le card in fondo
- * alla sezione avevano il traguardo DOPO lo stop, e a scroll fermo erano
- * ancora ruotate e accese a metà.
- */
-const REVEAL_SETTLE_SHARE = 0.55;
-
-/**
- * Quanta parte della banda della sezione guadagna l'indice, come ritardo fra
- * due blocchi consecutivi (non in secondi).
- *
- * Serve a due cose insieme, ed è per questo che è qui e non è un `index *
- * costante` sparito dentro la formula: i quattro blocchi della griglia Method
- * stanno nella STESSA riga e hanno quindi lo stesso `top`, senza questo
- * ritardo finirebbero tutti nello stesso istante e la sequenza diventerebbe un
- * accendersi collettivo. Con il ritardo l'ultimo chiude la corsia.
- */
-const REVEAL_STAGGER_SHARE = 0.1;
-
-/**
- * Quanta parte della BANDA DELLA SEZIONE il blocco ci mette a entrare.
- *
- * È una frazione della banda, non una quota di viewport: la corsia si accorcia
- * da sola quando la sezione è bassa (poco scroll fra il suo arrivo e il suo
- * fermo) e si allunga quando è alta, quindi la velocità apparente dell'ingresso
- * è la stessa a 720px come a 1440px.
- */
-const REVEAL_SPAN_SHARE = 0.42;
-
-/**
- * Quanto la corsia si accorcia passando dal primo blocco all'ultimo.
- *
- * Gli ultimi blocchi hanno poco spazio davanti, quindi la corsia si stringe;
- * ma solo a metà, perché azzerarla li renderebbe un lampo. Un lampo non è un
- * ingresso.
- */
-const REVEAL_SPAN_TIGHTENING = 0.5;
-
-/** Y da cui il blocco arriva, in px. */
-const REVEAL_RISE_PX = 34;
-
-/** Rotazione da cui il blocco arriva, in gradi (il segno lo dà `index`). */
-const REVEAL_ROTATION_DEG = 5;
-
-/** Scala da cui il blocco arriva. */
-const REVEAL_START_SCALE = 0.97;
+// La larghezza della corsia di ingresso (`REVEAL_SPAN_SHARE`) e il suo
+// restringersi con l'indice (`REVEAL_SPAN_TIGHTENING`) non stanno più qui: sono
+// in `@/lib/revealMath`, dentro `revealStartSettled`, che è la finestra unica
+// condivisa col PIN verticale. Tenerle in due posti farebbe divergere apertura
+// e pin al primo ritocco.
 
 interface RevealProps {
   /** La sorgente unica di posizione: la MotionValue di Lenis. */
@@ -113,22 +58,17 @@ interface RevealProps {
   scene: string;
   /** Indice del blocco nella sezione: ritmo della sequenza e segno della rotazione. */
   index?: number;
+  /**
+   * Se il blocco resta FERMO al suo posto di stop durante l'ingresso (il PIN
+   * verticale che lo fa aprire a ventaglio DAL CENTRO come le card Works,
+   * invece di salire dal bordo). `true` per i blocchi normali. Va messo a
+   * `false` su un blocco `position: sticky` (la scheda missione di About): lì
+   * la posizione verticale la governa lo sticky, e sovrapporre il pin farebbe
+   * saltare il blocco nel momento in cui si aggancia.
+   */
+  pin?: boolean;
   className?: string;
   children: ReactNode;
-}
-
-/**
- * La banda di scorrimento che una sezione attraversa, in px di pagina.
- *
- * Sono i due estremi della finestra in cui la sezione è sullo schermo: entra
- * quando il suo bordo superiore è al livello del fondo della viewport (`from`)
- * e l'utente si ferma sul suo bordo superiore (`to`, lo stop magnetico).
- */
-interface SceneBand {
-  /** Scroll in cui la sezione comincia a entrare dal basso. */
-  from: number;
-  /** Lo STOP magnetico della sezione: il tetto di ogni blocco. */
-  to: number;
 }
 
 /** Dove si trova il blocco, in px di pagina, se la misura c'è già. */
@@ -137,12 +77,19 @@ interface BlockAnchor {
   top: number;
   /** La banda di scorrimento della sezione che lo contiene. */
   band: SceneBand;
+  /**
+   * Distanza orizzontale del centro del blocco dall'asse mediano della
+   * sezione, in px di layout: quanta strada il blocco fa DAL CENTRO per
+   * arrivare al suo posto (il gemello orizzontale del fan delle card).
+   */
+  dx: number;
 }
 
 export default function Reveal({
   scrollY,
   scene,
   index = 0,
+  pin = true,
   className = '',
   children,
 }: RevealProps) {
@@ -155,7 +102,7 @@ export default function Reveal({
   // un motivo qualunque, il blocco si mostra già al posto invece di restare
   // invisibile per tutta la visita. Un elemento che non si vede è un difetto;
   // uno che non si muove è solo un effetto che non parte.
-  const anchorRef = useRef<BlockAnchor>({ top: 0, band: { from: 0, to: 0 } });
+  const anchorRef = useRef<BlockAnchor>({ top: 0, band: { from: 0, to: 0 }, dx: 0 });
 
   const measure = useCallback(() => {
     const block = blockRef.current;
@@ -174,6 +121,16 @@ export default function Reveal({
       relative === null
         ? section.getBoundingClientRect().top + window.scrollY + block.offsetTop
         : section.offsetTop + relative;
+    // LA DISTANZA DAL CENTRO, misurata in layout: il centro del blocco rispetto
+    // all'asse mediano della sezione. `offsetLeft` ignora i transform, quindi è
+    // vera anche a ingresso a metà. Se la catena si spezza, `dx = 0`: il blocco
+    // entra sul posto (nessuna traslazione orizzontale) invece di inventare una
+    // distanza — una traslazione sbagliata è peggio di nessuna traslazione.
+    const relativeLeft = offsetLeftWithin(block, section);
+    const dx =
+      relativeLeft === null
+        ? 0
+        : section.offsetWidth / 2 - (relativeLeft + block.offsetWidth / 2);
     const sceneTop = section.offsetTop;
     // La banda è l'ultimo viewport di scroll PRIMA dello stop magnetico.
     //
@@ -191,6 +148,7 @@ export default function Reveal({
     // segnalato. Ancorando al fermo, l'ultimo blocco è a posto esattamente lì.
     anchorRef.current = {
       top,
+      dx,
       band: {
         from: sceneTop - viewport,
         to: sceneTop,
@@ -221,110 +179,111 @@ export default function Reveal({
     };
   }, [measure, scene]);
 
-  // I quattro canali derivano dallo STESSO progresso: quattro letture di layout
-  // e quattro trasformazioni potrebbero valutare posizioni diverse dentro lo
-  // stesso frame, e il blocco si staccherebbe da sé.
+  // I canali derivano dallo STESSO progresso: letture di layout e
+  // trasformazioni che valutano posizioni diverse dentro lo stesso frame
+  // staccherebbero il blocco da sé. Il progresso grezzo passa per la curva
+  // della ricetta (`ENTRANCE_EASE`), e da lì escono i quattro canali — la stessa
+  // firma del fan delle card, non una scaletta verticale.
   const opacity = useTransform(scrollY, (y) => {
-    if (reducedMotion) return 1;
+    if (reducedMotion) return entranceReducedFade(revealProgress(y, anchorRef.current, index));
     return revealProgress(y, anchorRef.current, index);
   });
-  const y = useTransform(opacity, (t) => (1 - t) * REVEAL_RISE_PX);
-  const rotate = useTransform(opacity, (t) =>
-    (1 - t) * REVEAL_ROTATION_DEG * (index % 2 === 0 ? -1 : 1),
-  );
-  const scale = useTransform(opacity, (t) => REVEAL_START_SCALE + (1 - REVEAL_START_SCALE) * t);
+  const x = useTransform(scrollY, (y) => {
+    if (reducedMotion) return 0;
+    const eased = ENTRANCE_EASE(revealProgress(y, anchorRef.current, index));
+    return (1 - eased) * anchorRef.current.dx;
+  });
+  const scale = useTransform(scrollY, (y) => {
+    if (reducedMotion) return 1;
+    return entranceScale(ENTRANCE_EASE(revealProgress(y, anchorRef.current, index)));
+  });
+  // IL CANALE DELLA SFOCATURA — la lente che si mette a fuoco mentre il blocco
+  // arriva. Legge lo STESSO progresso e la STESSA curva degli altri canali: al
+  // centro, lontano dal posto, è a `ENTRANCE_MAX_BLUR` px; al tocco dello stop
+  // è 0. Con `prefers-reduced-motion` resta spenta — là non c'è moto da
+  // raccontare, solo l'accensione dell'opacità.
+  //
+  // A riposo il canale restituisce la stringa VUOTA e non `blur(0px)`: una
+  // `filter` presente anche a zero costringerebbe il browser a tenere il blocco
+  // su un layer di rasterizzazione proprio per tutta la visita, per un effetto
+  // che non c'è più.
+  const filter = useTransform(scrollY, (y) => {
+    if (reducedMotion) return '';
+    const eased = ENTRANCE_EASE(revealProgress(y, anchorRef.current, index));
+    const blur = entranceBlur(eased);
+    return blur < 0.05 ? '' : `blur(${blur.toFixed(2)}px)`;
+  });
+  const rotate = useTransform(scrollY, (y) => {
+    if (reducedMotion) return 0;
+    const eased = ENTRANCE_EASE(revealProgress(y, anchorRef.current, index));
+    return (1 - eased) * entranceRotation(index);
+  });
+  // IL CANALE VERTICALE — SOLO il pin, nessun moto verticale proprio: il fan è
+  // ORIZZONTALE come le card Works (`translate3d(fanDx, 0, 0)`, Y sempre 0).
+  //
+  // IL PIN (`pinOffset`) annulla la risalita naturale della pagina lungo la
+  // corsia di ingresso, così il blocco resta FERMO alla propria altezza — non
+  // si muove in verticale di un pixel mentre si apre. È il principio di
+  // `sceneShift` della Works applicato al singolo blocco: la scena Works è
+  // pinnata e le card hanno Y=0 nella propria transform; qui il pin è sul
+  // blocco e la sua transform verticale è esattamente 0 (nessuna `dy`).
+  //
+  // Così i blocchi scivolano dal centro-X restando alla propria altezza e
+  // fanano in orizzontale — convergono su `centro-X` ma ognuno alla sua Y, che
+  // per del testo impilato forma una colonna al centro: è voluto, ed è ciò che
+  // le card Works fanno in una riga sola.
+  //
+  // Nessun antenato trasformato, quindi lo sticky della scheda missione non si
+  // rompe (e comunque quella ha `pin={false}`, e lì la Y resta 0 del tutto).
+  const blockY = useTransform(scrollY, (scroll) => {
+    if (reducedMotion || !pin) return 0;
+    return pinOffset(scroll, anchorRef.current, index);
+  });
 
   return (
-    <motion.div ref={blockRef} style={{ opacity, y, rotate, scale }} className={className}>
+    <motion.div ref={blockRef} style={{ opacity, x, y: blockY, scale, rotate, filter }} className={className}>
       {children}
     </motion.div>
   );
 }
 
 /**
- * Distanza del blocco dal bordo superiore della sezione, in px di layout.
+ * Progresso GREZZO di ingresso di un blocco, 0 → 1, in funzione dei pixel di
+ * scroll — la posizione nella finestra, prima di ogni curva.
  *
- * `offsetTop` è relativo all'`offsetParent`, quindi la somma sale di parent in
- * parent finché non incontra la sezione: `null` se la catena si spezza prima
- * (un `position: fixed`, o un futuro elemento fuori dal flusso della sezione) e
- * il chiamante deve allora prendere la via breve.
- */
-const offsetTopWithin = (element: HTMLElement, container: HTMLElement): number | null => {
-  let total = 0;
-  let node: HTMLElement | null = element;
-  while (node) {
-    if (node === container) return total;
-    total += node.offsetTop;
-    node = node.offsetParent as HTMLElement | null;
-  }
-  return null;
-};
-
-/**
- * Progresso di ingresso di un blocco, 0 → 1, in funzione dei pixel di scroll.
- *
- * LA FINESTRA È DELLA SEZIONE, NON DEL BLOCCO. È la correzione che mancava: la
- * fine era ancorata a `blockTop - 0.3 * viewportHeight`, cioè al momento in cui
- * il blocco sarebbe salito vicino al bordo superiore dello schermo. Ma le
- * sezioni hanno uno STOP magnetico al proprio bordo superiore
- * (`SmoothScrollProvider`, `align: 'start'`): l'utente non scorre mai tanto da
- * portare i blocchi bassi a `0.3` viewport dalla cima. Le quattro card della
- * Method stanno 400-800px dentro la sezione, quindi la loro fine cadeva
- * 100-500px DOPO lo stop, e a scroll fermo erano ancora ruotate e accese a
- * metà — l'ultima tappa e il bottone di chiusura spariti del tutto.
- *
- * Qui la finestra sta dentro `band`: `from` è l'arrivo della sezione dal basso e
- * `to` è lo stop magnetico. `settled` non può superarlo, e il tetto è la
- * promessa resa verificabile: allo stop ogni blocco inquadrato è a posto,
- * l'ultimo compreso, senza eccezioni.
- *
- * L'indice ritarda la fine e stringe la corsia, perché gli ultimi blocchi hanno
- * poco spazio davanti. Ma il ritardo non può MAI spingere la fine oltre il
- * tetto: è il ritmo che si cede, non la promessa.
+ * La curva (`ENTRANCE_EASE`) la applica il chiamante su questo valore: qui resta
+ * solo L'OROLOGIO, il quando. La FINE del blocco viene da `revealSettledScroll`
+ * (`@/lib/revealMath`) — stessa formula, un punto solo, perché anche il fronte
+ * di colore di `AboutScene` deve cominciare esattamente lì. Qui si aggiunge
+ * DOVE COMINCIA: la corsia, misurata dalla fine EFFETTIVA.
  */
 const revealProgress = (y: number, anchor: BlockAnchor, index: number): number => {
   const { top, band } = anchor;
-  const viewport = window.innerHeight;
-  const travel = Math.max(1, band.to - band.from);
-  const capped = Math.min(Math.max(0, index), MAX_STAGGERED_INDEX);
-  const ordered = capped / MAX_STAGGERED_INDEX;
-  // Il ritardo dell'indice spinge il traguardo in avanti di una fetta di banda.
-  // Serve ai quattro blocchi della griglia Method, che stanno nella STESSA riga
-  // e quindi hanno lo stesso `top`: senza ritardo finirebbero tutti nello stesso
-  // istante e la sequenza diventerebbe un accendersi collettivo.
-  const stagger = travel * REVEAL_STAGGER_SHARE * ordered;
-  // Il traguardo naturale: il blocco è a posto quando è salito fin qui.
-  const natural = top - viewport * REVEAL_SETTLE_SHARE + stagger;
-  // Il blocco entra nel viewport a questo scroll: sotto, è ancora dietro il
-  // bordo inferiore e l'utente non lo vede.
-  const seen = top - viewport;
-  // DOVE FINISCE.
-  //
-  // IL SOFFITTO è la correzione del difetto. Lo stop magnetico non è
-  // un'approssimazione: nessun blocco inquadrato può aspettare oltre
-  // `band.to`, altrimenti a scroll fermo sarebbe ancora ruotato e acceso a metà.
-  // Prima questo soffitto non esisteva e le card in fondo chiudevano il loro
-  // ingresso 100-500px DOPO il fermo, con la chiusura e il bottone che non
-  // arrivavano mai.
-  //
-  // Il soffitto vale solo per i blocchi INQUADRATI allo stop. Un blocco più in
-  // basso della viewport non si vede nemmeno lì: forzarlo avrebbe spento metà
-  // degli ingressi delle sezioni alte (About), che è un difetto peggiore di
-  // quello che si sta correggendo.
-  const framed = seen < band.to;
-  const settled = framed ? Math.min(natural, band.to) : natural;
-  // DOVE COMINCIA. Tre vincoli e vince il maggiore, e la corsia si misura da
-  // `settled` — cioè dalla fine EFFETTIVA, non da quella naturale: se la fine
-  // è stata abbassata dal soffitto, misurare la corsia dalla fine naturale
-  // la spingerebbe oltre `settled` e il blocco risulterebbe già pronto senza
-  // animazione. È il caso della chiusura e del bottone in viewport stretta.
-  //
-  // La corsia si accorcia con l'indice perché gli ultimi blocchi hanno poco
-  // spazio davanti, ma solo a metà (azzerarla li renderebbe un lampo).
-  const lane = travel * REVEAL_SPAN_SHARE * (1 - REVEAL_SPAN_TIGHTENING * ordered);
-  const start = Math.max(band.from, settled - lane, seen);
+  const { start, settled } = revealStartSettled(top, band, index);
   // Una corsia non positiva non è un ingresso: il blocco entra a schermo solo
   // quando ha già finito, e il giusto è mostrarlo subito al suo posto.
   if (settled <= start) return 1;
-  return smoothstep(phase(y, start, settled));
+  return phase(y, start, settled);
+};
+
+/**
+ * Lo scarto verticale del PIN durante l'ingresso, in px.
+ *
+ * È la traslazione che ANNULLA la risalita naturale della pagina lungo la
+ * corsia `[start, settled]`, così il blocco resta fermo al posto che avrà allo
+ * stop e si apre a ventaglio DAL CENTRO (la firma delle card Works) invece di
+ * salire dal bordo. Fuori dalla corsia è 0: prima il blocco è invisibile
+ * (opacità 0) e scorre naturale, dopo è già al suo posto. Ai due estremi il
+ * valore è continuo (0 → negativo → 0), e il salto all'inizio della corsia è
+ * coperto dall'opacità che è ancora 0 lì.
+ *
+ * La corsia è la STESSA di `revealProgress` (`revealStartSettled`): se i due
+ * moti usassero finestre diverse, il blocco si fermerebbe fuori posto.
+ */
+const pinOffset = (y: number, anchor: BlockAnchor, index: number): number => {
+  const { top, band } = anchor;
+  const { start, settled } = revealStartSettled(top, band, index);
+  if (settled <= start) return 0;
+  if (y <= start || y >= settled) return 0;
+  return y - settled;
 };

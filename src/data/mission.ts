@@ -15,7 +15,7 @@ export interface MissionRow {
 }
 
 export const MISSION_LABEL = '[IDENTIFICATIVO PILOTA]';
-export const MISSION_HEADLINE = 'Disegno universi. E li faccio suonare.';
+export const MISSION_HEADLINE = 'Progetto universi tra pixel e inchiostro';
 
 export const MISSION_PARAGRAPHS = [
   "Sono Max, creative director e brand designer. Prendo un marchio e gli costruisco attorno un mondo: identità, motion, suono. Tutto coerente, tutto riconoscibile.",
@@ -28,12 +28,20 @@ export const MISSION_CARD_LABEL = '[SCHEDA 01 / 01]';
 export const MISSION_ROWS: MissionRow[] = [
   { key: 'RUOLO', value: 'Creative direction & Brand design' },
   { key: 'BASE', value: 'Milano / Potenza' },
-  { key: 'STUDIO', value: 'ADA.lab' },
   {
     key: 'DISCIPLINE',
     value: 'Brand identity · Motion design · Audio production · Mix & mastering',
   },
 ];
 
+// LA NUBE DI OORT NON HA COORDINE PROPRI: e' uno sferoide attorno al Sole
+// (2.000-200.000 AU, Wikipedia). Il numero che la rappresenta e' l'apice
+// solare (RA 18h03m50.9s, Dec +30d39'36, Wikipedia Solar apex): la direzione
+// in cui il Sistema Solare vola verso Ercole, la prora della nube nel suo
+// viaggio galattico. E' la meta della discesa nella nebulosa e l'indirizzo
+// della base, che in pagina si chiama Iperuranio.
+export const OORT_RA = 270.9621;
+export const OORT_DEC = 30.66;
+
 /** L'etichetta HUD della sezione, in basso a sinistra. */
-export const COORD_BASE_OPERATIVA = '[BASE OPERATIVA - 40.6398, 15.8054]';
+export const COORD_IPERURANIO = `[IPERURANIO - ${OORT_RA.toFixed(4)}, ${OORT_DEC.toFixed(4)}]`;

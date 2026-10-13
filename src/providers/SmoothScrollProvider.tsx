@@ -3,76 +3,86 @@ import Lenis from 'lenis';
 import Snap from 'lenis/snap';
 import { motionValue } from 'framer-motion';
 import 'lenis/dist/lenis.css';
-import { ATTRITION_RADIUS_PX, SCROLL_GAIN } from '@/lib/scrollMath';
+import { SCROLL_GAIN } from '@/lib/scrollMath';
 import { registerLenis } from '@/lib/scrollLock';
 import { SmoothScrollContext, type SmoothScrollContextValue } from './smoothScrollContext';
 
-// Coda dello scroll, l'unico parametro che lo governa.
+// LA CURVA DELLO SCROLL. Modalità duration, come il riferimento
+// (michelearleo.fiii.co, Lenis 1.3.x): ogni gesto di rotellina anima verso il
+// proprio bersaglio in 1.05s con easeOutQuart.
 //
-// Nel motore di Lenis vale `if (duration && easing)` PRIMA del ramo lerp: passare
-// entrambi fa vincere `duration`, e lo scroll diventava un'eco TEMPORALE da 1.2s
-// riavviata a ogni evento di rotellina, con la pagina che rincorreva sempre il
-// dito. Il commento precedente dichiarava il contrario di cio' che il codice
-// faceva. Ora `duration` non viene passato: il moto e' la coda esponenziale.
+// Prima c'era la modalità lerp (coda esponenziale a lerp 0.035): partiva pigra
+// — il primo frame copriva il 3.5% della distanza — e la posa arrivava a ~3.8s.
+// Misurato, era la causa dello scroll percepito come "ritardato": non la
+// durata totale ma la FORMA della curva. easeOutQuart scatta subito (85% del
+// percorso a ~300ms) e poi si posa: risposta istantanea, arrivo morbido.
 //
-// 0.075 era il valore di planetono.space, verificato leggendo il suo bundle:
-// `new Lenis({ lerp: .075 })`, senza duration. Poi e' stato portato a 0.05, e
-// infine a 0.04.
+// `duration` + `easing` insieme fanno vincere il ramo temporale del motore
+// (prima del ramo lerp), ed è quello voluto. Il commento precedente
+// dichiarava il contrario — duration era stato provato e scartato come "eco
+// da 1.2s che rincorreva il dito" — ma era una prova con una curva diversa:
+// con easeOutQuart a 1.05s l'eco non c'è, e il riferimento fa esattamente
+// questo.
 //
-// I tempi sotto sono MISURATI, non calcolati. La tabella precedente dichiarava
-// 0.77s al 90% e 1.00s al 95%, ma la coda reale -- Chrome headless, 1440x813,
-// cinque colpi di rotellina da 120px, partendo a 1000px da uno stop cosi' che il
-// magnete restasse disarmato -- era 1.24s e 1.48s: la tabella sottostimava la
-// coda del 40%. I valori qui sotto vengono da quella misura e vanno rimisurati
-// ogni volta che LERP viene toccato.
+// La posa NON supera la destinazione: easeOutQuart è monotona e termina a 1,
+// quindi l'overshoot che produceva il "torna indietro come la molla" resta
+// escluso per costruzione.
 //
-//   90% del percorso     1.45s -> 1.57s
-//   95%                  1.74s -> 1.91s
-//   poso (0.05px/frame)  3.37s -> 3.77s
+// Tempi ANALITICI della curva (inversa di easeOutQuart × 1.05s, un gesto
+// singolo; con colpi multipli il bersaglio si accumula e l'arrivo reale è
+// ancora più rapido perché la curva riparte già avanti):
 //
-// Il "poso" e' il numero piu' grande di questa coda ed e' voluto: e' la
-// "carezza", cioe' il foglio che arriva e si posa invece di fermarsi di scatto.
-// Non puo' superare la destinazione, per costruzione dell'esponenziale:
-// l'overshoot che produceva il "torna indietro come la molla" resta escluso
-// per costruzione e non per taratura.
+//   50% del percorso     0.17s      (prima: ~0.35s)
+//   85%                  0.40s
+//   90%                  0.46s      (prima: ~1.1s analitico, 1.5s misurato)
+//   95%                  0.55s      (prima: ~1.4s analitico, 1.9s misurato)
+//   99%                  0.72s
+//   poso                 1.05s      (prima: ~3.8s misurato)
 //
-// Il rovescio della medaglia, detto per onesta': una coda piu' lunga tiene il
-// foglio in moto piu' a lungo, quindi ritarda anche l'arrivo degli stop di
-// preloader e hero, dove il ritratto e l'h2 devono poter essere letti. E
-// prolunga la corsa della Works in TEMPO, non in velocita' laterale: li' la
-// velocita' della striscia resta un rapporto costante fra scroll e spazio.
-const LERP = 0.035;
+// Se la modalità duration dovesse risultare troppo "eco" in provina, la
+// seconda opzione è tornare al lerp con un valore alto (0.1–0.12, posa ~0.5s):
+// un compromiso senza duration. I tempi delle due alternative vanno MISURATI
+// (Chrome headless, colpi di rotellina da 120px) prima di dichiararli.
+const SCROLL_DURATION_S = 1.05;
+const scrollEasing = (t: number) => 1 - Math.pow(1 - t, 4);
 
-// Effetto magnetico agli stop. 'proximity' (e non 'mandatory') è la differenza
-// chiave: il magnetismo agisce solo entro la soglia, mentre 'mandatory' è lo
-// snap rigido che prima spezzava l'inerzia.
+// EFFETTO MAGNETICO: UNO SOLTANTO, sulla sezione Chi sono (richiesta
+// esplicita: lo scroll deve posare dove la card si allinea alla «P» di
+// «Progetto», così si legge, e poi proseguire). 'proximity' (e non
+// 'mandatory') è la differenza chiave: il magnete agisce solo entro la soglia,
+// mentre 'mandatory' è lo snap rigido che spezza l'inerzia. Fuori dalla soglia
+// lo scroll resta libero — Works, Metodo e Contatti non hanno stop (i marker
+// data-snap della Works restano nel DOM, misurati da ProjectsScene, ma qui non
+// vengono registrati da nessuno).
 //
-// La soglia è quella della calamita (ATTRITION_RADIUS_PX), non un numero
-// dedicato: uno stop deve comportarsi allo stesso modo nella fascia calamitata e
-// in quella libera, altrimenti il passaggio si sente come un cambio di texture.
+// DOVE ATTERRA L'AGGANCIO: `align: 'start'` sul section, cioè scrollY =
+// aboutTop. In quel punto tre cose coincidono per costruzione:
+//   1. la card missione ha top naturale = offset dell'h2 «Progetto» dentro la
+//      sezione (--about-card-mt) e sticky top = lo stesso offset
+//      (--about-card-stick): a scrollY = aboutTop il bordo superiore della
+//      card cade ESATTAMENTE sul filo della «P» e lo sticky scatta, tenendola
+//      ferma lì mentre il resto della sezione sale;
+//   2. la banda di entrata Reveal della scena finisce su aboutTop, quindi lì
+//      la card ha appena finito di comparire;
+//   3. è il punto in cui il lettore incontra titolo e scheda.
+// Fermarsi entro la soglia da quell'istante richiama la pagina sul bersaglio:
+// è lo stop che fa posare la lettura prima di proseguire.
 //
-// La soglia è stata abbassata a 90px ipotizzando che nella Works il magnete
-// riportasse indietro chi si ferma durante la nascita, e poi RIPRISTINATA:
-// l'ipotesi si reggeva solo sulla geometria (la banda di 240px copriva metà
-// della nascita di 476px) e non si è mai riprodotta. Misurato con soglia 240
-// com'era prima, con rotellina vera: scorrere fino a fine corsa non dà alcun
-// salto indietro, e fermarsi al 10%, 30% e 60% della nascita non dà alcun
-// richiamo — la deriva in avanti che si misura è la coda di Lenis, cioè il
-// comportamento voluto. Restare a 240 evita di indebolire lo stop della Works
-// per un difetto che non esiste.
-const SNAP_DISTANCE_PX = ATTRITION_RADIUS_PX;
-// Il richiamo usa la coda esponenziale dell'istanza (lerp 0.04), non un moto
-// temporale: `duration` non viene passato, quindi nel motore vale il ramo
-// `damp`. Con `duration` + `easing` la precedenza sarebbe di `duration` (vedi
-// la nota su LERP) e il richiamo avrebbe un carattere diverso dallo scroll che
-// lo precede, che è esattamente il difetto segnalato.
-// Il debounce deve essere CORTO rispetto alla coda (~3.8s al poso): lo snap
-// valuta la distanza dal bersaglio sul valore corrente, e con un debounce lungo
-// la pagina è già uscita dalla banda magnetica quando la valutazione arriva.
-// Per questo è legato a LERP per RAPPORTO e non per un numero assoluto: la
-// coda si allunga a ogni abbassamento di lerp (posa misurata: 2.79s a 0.05,
-// 3.37s a 0.04, 3.77s a 0.035) e un debounce invariato indebolirebbe lo snap
-// della fascia libera. 225 × (0.04/0.035) = 257.
+// Il richiamo NON passa `duration`: Snap chiama `lenis.scrollTo` senza
+// duration, e il default è quella dell'istanza (1.05s easeOutQuart), quindi
+// la posa sul bersaglio ha lo stesso carattere dello scroll che la precede.
+const SNAP_DISTANCE_PX = 240;
+// Il debounce è il silenzio dopo l'ultimo colpo di rotellina prima che Snap
+// valuti: Snap proietta `lenis.scroll + ultimo delta` (delta già moltiplicato
+// per SCROLL_GAIN dal motore) e richiama solo se la proiezione cade entro
+// SNAP_DISTANCE_PX. La proiezione sbaglia di `progresso × delta` — quanto la
+// coda duration ha già percorso del colpo — e l'errore è ASIMMETRICO nel
+// senso giusto: chi si ferma CORTO viene proiettato più vicino al bersaglio
+// (il magnete prende), chi parte oltre viene proiettato più lontano (il
+// magnete non combatte). 257ms ≈ 25% della posa di 1.05s: abbastanza dopo da
+// distinguere un colpo da un burst (ogni colpo riarma il timer), abbastanza
+// prima che la valutazione cada dentro la banda mentre la coda è ancora in
+// corsa.
 const SNAP_DEBOUNCE_MS = 257;
 
 export default function SmoothScrollProvider({ children }: { children: ReactNode }) {
@@ -93,9 +103,11 @@ export default function SmoothScrollProvider({ children }: { children: ReactNode
     // autoRaf disattivato: il RAF è gestito qui, così canvas e Lenis condividono
     // lo stesso frame e la MotionValue è aggiornata prima del disegno.
     autoRaf: false,
-    // Solo `lerp`: vedi la nota su LERP. Passare anche `duration` farebbe
-    // vincere il ramo temporale del motore e la coda morbida andrebbe persa.
-    lerp: LERP,
+    // Modalità duration: vedi la nota su SCROLL_DURATION_S. Passare anche
+    // `lerp` sarebbe inerte — il ramo temporale vince — quindi non viene
+    // passato affinché la fonte resti una sola.
+    duration: SCROLL_DURATION_S,
+    easing: scrollEasing,
     // Guadagno sotto 1: ogni gesto vale 0.85 di quanto valeva. E' la leva del
     // "feedback", cioe' di quanti pixel di pagina si percorre per un colpo. Va
     // letto da scrollMath perche' il motore applica il moltiplicatore PRIMA di
@@ -133,9 +145,6 @@ export default function SmoothScrollProvider({ children }: { children: ReactNode
   // I callback del frame vivono in una ref: il provider non deve ricreare il
   // contesto a ogni render, altrimenti ogni consumer si risoscriverbe.
   const frameCallbacksRef = useRef(new Set<(time: number) => void>());
-  // Rifiuta allo stesso posto: il controller calamitato sospende lo Snap
-  // mentre la navigazione è "a fermo" e lo riattiva dopo l'esplosione.
-  const snapRef = useRef<Snap | null>(null);
   // Il reset iniziale dello scroll e' una volta sola per istanza Lenis: vedi
   // la nota nell'effetto qui sotto.
   const didResetScroll = useRef(false);
@@ -203,62 +212,32 @@ export default function SmoothScrollProvider({ children }: { children: ReactNode
     };
   }, [lenis, scrollY]);
 
-  // Effetto magnetico: uno stop per sezione, agganciato dalla cima dell'elemento.
-  // addElements misura i rect e li rivalida al resize, quindi le stop restano
-  // corrette anche cambiando viewport o contenuto.
+  // LO STOP DELLA CHI SONO, l'unico del sito (vedi SNAP_DISTANCE_PX).
+  // `align: 'start'` aggancia il bordo superiore del section: scrollY =
+  // aboutTop, l'istante in cui la card è al filo della «P» di «Progetto» e la
+  // sua entrata è appena finita.
+  //
+  // addElements misura il rect al mount e lo rivalida su ogni resize del body
+  // (ResizeObserver su document.body, debounced 500ms) e del section. La top
+  // della Chi sono dipende dalle tre sezioni che la precedono (tutte
+  // h-screen), quindi resta vera anche quando la Works dichiara la propria
+  // altezza in px a primo paint — e se una delle sezioni a monte cambiasse,
+  // il resize del body rileggerebbe il rect.
   useEffect(() => {
-    const sections = Array.from(
-      document.querySelectorAll<HTMLElement>('main > section[data-scene]'),
+    const about = document.querySelector<HTMLElement>(
+      'main > section[data-scene="about"]',
     );
-    // Solo le sezioni DOPO la nebulosa. La nebulosa è un percorso continuo e le
-    // sezioni a monte sono già governate dalla calamita: registrarle qui
-    // ricreerebbe proprio il richiamo a 1800 che è stato eliminato, e
-    // dipenderebbe solo dalla coincidenza che la sua banda di prossimità cade
-    // sotto il confine dell'esplosione.
-    const nebulaIndex = sections.findIndex(
-      (section) => section.dataset.scene === 'nebula',
-    );
-    const snapSections = nebulaIndex === -1
-      ? sections
-      : sections.slice(nebulaIndex + 1);
-    if (snapSections.length === 0) return;
-
-    // La Works porta dei marcatori data-snap: sono quelli i suoi veri punti di
-    // aggancio — agganciare il bordo della sezione darebbe un solo richiamo a
-    // inizio Works e nessuno a fine corsa, dove le card vanno lette. works-raced
-    // è posizionato in PX dalla ProjectsScene, che scrive l'altezza della
-    // sezione e i due confini di fase: leggendo gli stessi numeri della corsa i
-    // due non possono divergere per costruzione.
-    const anchors = Array.from(
-      document.querySelectorAll<HTMLElement>('[data-snap]'),
-    );
-    // Ogni sezione che NON ha un marker aggancia dal proprio bordo superiore,
-    // come prima. Serve a chi aggiunge una sezione fra Works e Let's Build: con
-    // il vecchio ternario (solo anchors se presenti) la nuova sezione non
-    // avrebbe nessuno stop magnetico, e il comportamento dipenderebbe dal
-    // fatto che la Works ne abbia. Le sezioni che hanno un marker restano
-    // agganciate ai marker: la Works non cambia nulla.
-    const anchoredSections = new Set(
-      anchors.map((anchor) => anchor.closest('[data-scene]')),
-    );
-    const snapTargets = [
-      ...anchors,
-      ...snapSections.filter((section) => !anchoredSections.has(section)),
-    ];
+    if (!about) return;
 
     const snap = new Snap(lenis, {
       type: 'proximity',
-      // Nessuna `duration`: vedi la nota su SNAP_DISTANCE_PX. Senza duration il
-      // richiamo eredita la coda dell'istanza e si posa come lo scroll.
       distanceThreshold: SNAP_DISTANCE_PX,
       debounce: SNAP_DEBOUNCE_MS,
     });
-    const removeElements = snap.addElements(snapTargets, { align: 'start' });
-    snapRef.current = snap;
+    const removeAbout = snap.addElements([about], { align: 'start' });
 
     return () => {
-      snapRef.current = null;
-      removeElements();
+      removeAbout();
       snap.destroy();
     };
   }, [lenis]);
@@ -266,7 +245,6 @@ export default function SmoothScrollProvider({ children }: { children: ReactNode
   const value = useMemo<SmoothScrollContextValue>(() => ({
     lenis,
     scrollY,
-    getSnap: () => snapRef.current,
     subscribeFrame: (callback) => {
       frameCallbacksRef.current.add(callback);
       return () => {

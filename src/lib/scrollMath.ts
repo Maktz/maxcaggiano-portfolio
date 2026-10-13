@@ -185,16 +185,17 @@ export const heroHandoffStarted = (
  * guadagno rende automaticamente piu' rigido il pavimento di gesto, perche'
  * la soglia resta ferma mentre l'input che deve superarla si e' accorciato.
  *
- * Con 0.85 un click da 100px porta ~85px di pagina: attraversare una viewport
- * libera costa ~9.5 click invece di ~8. Sugli stop calamitati non cambia nulla,
- * perche' li conta il magnete e non il guadagno.
+ * Con 0.9 (come il riferimento michelearleo.fiii.co) un click da 100px porta
+ * ~90px di pagina: attraversare una viewport libera costa ~8.9 click invece
+ * di ~8. Sugli stop calamitati non cambia nulla, perche' li conta il magnete
+ * e non il guadagno.
  *
  * Non esiste un equivalente per il touch: con `syncTouch: false` il ramo
  * nativo scatta prima che il delta venga applicato e il magnete ignora i
  * non-wheel, quindi `touchMultiplier` qui non governerebbe nulla. Per questo
  * esiste una leva sola invece di due.
  */
-export const SCROLL_GAIN = 0.85;
+export const SCROLL_GAIN = 0.9;
 
 /**
  * Raggio di attrito: distanza entro la quale ci si POSA su uno stop.
@@ -214,19 +215,11 @@ export const SCROLL_GAIN = 0.85;
  * libera, rendendola piu' appiccicosa. Il prezzo e' che uscire dalla calamita
  * costa ~282px di gesto reale invece di 240.
  */
-export const ATTRITION_RADIUS_PX = 240;
+// CALAMITA (ATTRITION_RADIUS_PX) e COMMIT_TRAVEL (COMMIT_TRAVEL_PX) sono stati
+// rimossi: il riferimento (planetono.space) ha scroll libero, `new Lenis({ lerp:
+// .075 })` e niente altro — nessun magnet, nessuna soglia di attrito, nessun
+// minimo gesto. La pagina si posa sola con la coda dell'istanza.
 
-/**
- * Viaggio minimo perché un gesto venga preso in considerazione.
- *
- * Sotto questa soglia non è un gesto ma il rumore delle dita sul trackpad, e la
- * decisione è semplicemente "non fare niente": nessuna animazione, nessun
- * rimbalzo. Sta sopra le micro-correzioni (≤15px) e sotto un click di rotellina
- * (~100px).
- */
-export const COMMIT_TRAVEL_PX = 40;
-
-/** Quota della navigazione Nebula → Works in cui il viaggio Z è completo. */
 export const CAMERA_SETTLED_RATIO = 0.52;
 
 /**
@@ -340,9 +333,26 @@ export const shapeRecenterPhase = (
  */
 export const HERO_COLUMN_GAP_PX = 96;
 
-/** Dimensione del ritratto: 41.33vh / 313px, aumentata di 1/4 due volte. */
-export const HERO_PORTRAIT_HEIGHT_VH = 41.33 * 1.25 * 1.25;
-export const HERO_PORTRAIT_HEIGHT_PX = 313 * 1.25 * 1.25;
+/**
+ * Dimensione del ritratto: 41.33vh / 313px, aumentata di 1/4 due volte e poi
+ * ancora di un 12%.
+ *
+ * L'ultimo fattore e' il puntino del 4 ottobre: il ritratto nell'hero era troppo
+ * piccolo, e con gli occhi grandi quanto sono adesso la reazione si leggeva a
+ * stento perche' il segnale era minuscolo. Il fattore e' 1.12 e non 1.18 perche'
+ * oltre quello il ritratto inizia a farsi spazio nel mezzo: la colonna del testo
+ * sta accanto e la larghezza utile si assottiglia.
+ *
+ * MISURATO, non stimato. La larghezza reale e' il minimo fra tre vincoli —
+ * altezza in viewport, altezza in px, e `PORTRAIT_MAX_VW` — e a 1440/1366/1280
+ * il vincolo ATTIVO e' il secondo, quello in px: per questo il +12% si ottiene
+ * senza toccare `PORTRAIT_MAX_VW`, che a 46vw vincolerebbe solo sopra i 1900px.
+ * Su mobile il vincolo attivo e' invece il terzo (`88vw`), quindi li' la
+ * dimensione NON cambia: per far crescere il ritratto anche su telefono serve
+ * alzare `PORTRAIT_MAX_VW_MOBILE`.
+ */
+export const HERO_PORTRAIT_HEIGHT_VH = 41.33 * 1.25 * 1.25 * 1.12;
+export const HERO_PORTRAIT_HEIGHT_PX = 313 * 1.25 * 1.25 * 1.12;
 
 /**
  * LE TRE COSTANTI DELLA SEQUENZA HERO → LAVORI.

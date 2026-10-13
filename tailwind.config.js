@@ -18,11 +18,13 @@ export default {
         // Fondale scuro delle card e dei pulsanti: magenta scurito, derivato
         // dal canvas per non far saltare il contrasto del testo.
         'dark-green': token('deep'),
-        // Rosa chiaro: testi mono piccoli, indicazioni, bordi, particelle.
+        // Rosa chiaro: testi piccoli, indicazioni, bordi, particelle.
         'swiss-pink': token('pink'),
         'light-green': token('pink'),
         // Giallo: riservato alla tipografia display (i testi grandi).
         accent: token('accent'),
+        // Inchiostro scuro: bodycopy (testi piccoli) e sub-headline.
+        ink: token('ink'),
         // Palette aggiuntiva, usata oggi dalle navicelle e disponibile per
         // qualunque altro elemento abbia bisogno di queste tinte.
         violet: token('violet'),
@@ -30,8 +32,7 @@ export default {
         amber: token('amber'),
       },
       fontFamily: {
-        display: ['Clab', 'sans-serif'],
-        mono: ['"Space Mono"', 'monospace'],
+        display: ['Epilogue', 'sans-serif'],
       },
     },
   },

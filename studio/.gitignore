@@ -1,0 +1,4 @@
+# Artefatti di build generati da sanity dev/build
+.sanity
+dist
+node_modules

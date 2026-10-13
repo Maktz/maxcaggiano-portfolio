@@ -1,0 +1,23 @@
+{
+  "name": "maxcaggiano-studio",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Sanity Studio per il portfolio Max Caggiano. Isolato dalla root per evitare conflitti di versione React.",
+  "scripts": {
+    "dev": "sanity dev",
+    "start": "sanity dev",
+    "build": "sanity build",
+    "deploy": "sanity deploy"
+  },
+  "dependencies": {
+    "@sanity/vision": "3.99.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "sanity": "3.99.0",
+    "styled-components": "6.1.15"
+  },
+  "devDependencies": {
+    "typescript": "5.5.3"
+  }
+}

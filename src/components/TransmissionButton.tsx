@@ -103,7 +103,7 @@ export default function TransmissionButton({
       tabIndex={tabIndex}
       whileHover={{ scale: 1.04 }}
       whileTap={{ scale: 0.96 }}
-      className={`transmission-button group flex items-center gap-3 bg-dark-green text-swiss-pink font-mono text-sm tracking-widest px-8 py-4 hover:bg-dark-green hover:text-swiss-pink border border-swiss-pink transition-colors ${className}`}
+      className={`transmission-button group flex items-center gap-3 bg-dark-green text-swiss-pink font-display text-sm tracking-widest px-8 py-4 hover:bg-swiss-pink hover:text-dark-green border border-swiss-pink transition-colors ${className}`}
     >
       [{label}
       <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />

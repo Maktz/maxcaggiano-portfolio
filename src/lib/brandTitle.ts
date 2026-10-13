@@ -1,33 +1,36 @@
-export const BRAND_TITLE_TEXT = 'MAX CAGGIANO';
+export const BRAND_TITLE_TEXT = 'Max Caggiano';
 
 export const BRAND_TITLE_COMMON_CLASS =
-  'font-display font-extrabold !leading-none tracking-tight text-accent antialiased';
+  'font-display font-black !leading-none tracking-tighter text-accent antialiased';
 
 /**
  * Classe del titolo nel preloader. Uguale a quella comune ma SENZA
- * `tracking-tight`: la spaziatura qui e' pilotata da una MotionValue (inline,
- * quindi priorita' assoluta) e la classe ne annullerebbe l'effetto. Il titolo
- * dell'header invece continua a usare il tracking statico.
+ * `tracking-tighter`: la spaziatura qui e pilotata da una MotionValue inline,
+ * quindi prioritaria, e la classe ne annullerebbe l effetto.
+ *
+ * Il preloader mostra "Max Caggiano" in title-case (iniziali maiuscole, resto
+ * minuscolo), esattamente come l header: nessuna resa uppercase, quindi
+ * markup e resa coincidono.
  */
 export const BRAND_TITLE_PRELOADER_CLASS =
-  'font-display font-extrabold !leading-none text-accent antialiased';
+  'font-display font-black !leading-none text-accent antialiased';
 
 export const BRAND_TITLE_HEADER_CLASS =
   `${BRAND_TITLE_COMMON_CLASS} text-2xl md:text-4xl`;
 
 /**
  * Spaziatura fra le lettere nel preloader, espressa in em come il tracking
- * dell'header. `tracking-tight` (Tailwind) vale -0.025em: partire da 0 rende il
- * titolo piu' aperto e disteso, coerente con la dimensione +1/4.
+ * dell'header. Vale -0.05em, lo stesso di `tracking-tighter`, quindi IDENTICO
+ * al valore dell'header: il titolo del preloader nasce già con la spaziatura
+ * finale e l'handoff FLIP non ha più uno scarto di tracking da annullare.
  *
- * Non puo' restare cosi' fino all'arrivo: l'handoff deve sovrapporre il titolo
- * del preloader a quello dell'header al pixel, quindi la spaziatura torna
- * linearmente al valore dell'header (BRAND_TITLE_HEADER_TRACKING_EM) prima che
- * i due titoli si sovrappongano.
+ * Resta una costante separata (e non il riferimento diretto alla costante
+ * dell'header) perché il preloader la applica inline via MotionValue: se un
+ * giorno le due volute divergono, questo è il punto in cui si staccano.
  */
-export const BRAND_TITLE_PRELOADER_TRACKING_EM = 0;
+export const BRAND_TITLE_PRELOADER_TRACKING_EM = -0.05;
 
-export const BRAND_TITLE_HEADER_TRACKING_EM = -0.025;
+export const BRAND_TITLE_HEADER_TRACKING_EM = -0.05;
 
 /**
  * Dimensione del titolo nel preloader a scroll 0.
@@ -35,8 +38,9 @@ export const BRAND_TITLE_HEADER_TRACKING_EM = -0.025;
  * +1/4 applicato due volte rispetto al valore di partenza: 96/72/48 -> 120/90/60 -> 150/90/60.
  *
  * I breakpoint NON sono piu' una semplice scalata dello stesso fattore: il
- * titolo e largo ~8.09px per ogni px di font-size (misurato a 120px: 970.41px
- * di larghezza), quindi la dimensione massima dipende dalla viewport disponibile.
+ * titolo (in title-case) e largo ~7.39px per ogni px di font-size
+ * (misurato a 120px: 887.16px di larghezza), quindi la dimensione massima
+ * dipende dalla viewport disponibile.
  * Con 150px servono >= 1319px: su viewport piu strette il titolo verrebbe
  * tagliato dal bordo. Le soglie sono quindi ricalcolate perch ogni fascia
  * tenga il titolo entro il ~92% della larghezza utile.

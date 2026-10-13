@@ -15,6 +15,8 @@ import {
 import { useSmoothScroll } from '@/providers/smoothScrollContext';
 import { getPortraitAspect, loadPortraitImage } from '@/lib/portraitAsset';
 import {
+  FOCAL_LENGTH,
+  FOCUS_TARGET_Z,
   ROCKET_ASPECT,
   ROCKET_COUNT,
   advanceRockets,
@@ -26,8 +28,40 @@ import {
   type StickerRocket,
   type StickerTint,
 } from '@/lib/stickerRockets';
-import { paletteRgb, paletteRgba } from '@/lib/palette';
+import { paletteRgb } from '@/lib/palette';
+import { flowRadiusAt, sampleFlowColor, sampleFlowRgb, FLOW_CENTER } from '@/lib/faceColors';
 import { reducedMotion } from '@/lib/motionPreference';
+
+// Colore del flusso, QUANTIZZATO. Il fillStyle del canvas non raggruppa fill di
+// colore diverso in un singolo path, quindi un colore unico per particella
+// spezzerebbe il batching. Il flusso ora è RADIALE (centro→esterno): il colore
+// dipende dalla DISTANZA della particella dal centro del volto, normalizzata
+// sul raggio animato (flowRadiusAt). Si campiona l'offset in un numero limitato
+// di bucket e si riusa la stessa stringa: la sagoma respira con la STESSA fase
+// dell'avatar, senza frammentare il disegno. Nessun colore nuovo: sono gli
+// stessi stop del radialGradient SVG.
+const FLOW_BUCKETS = 48;
+const flowColorCache: string[] = Array.from({ length: FLOW_BUCKETS }, (_, i) =>
+  sampleFlowColor(i / FLOW_BUCKETS),
+);
+const clampFlow = (t: number): number => (t < 0 ? 0 : t > 1 ? 1 : t);
+/** Indice del bucket (0..FLOW_BUCKETS-1) per l'OFFSET t (0..1, clampato). */
+const flowBucket = (t: number): number =>
+  Math.min(FLOW_BUCKETS - 1, Math.max(0, Math.floor(clampFlow(t) * FLOW_BUCKETS)));
+/**
+ * Bucket di flusso per una particella a `dist` px (viewBox) dal centro del
+ * volto, al tempo `elapsed`. Offset = dist / raggioCorrente, clampato a 1 come
+ * lo spreadMethod "pad" dell'SVG (oltre il raggio resta il blu di bordo).
+ */
+const flowBucketByDistance = (dist: number, elapsed: number): number =>
+  flowBucket(dist / flowRadiusAt(elapsed));
+/** Colore del flusso (stringa quantizzata) per distanza dal centro + tempo. */
+const flowColorByDistance = (dist: number, elapsed: number): string =>
+  flowColorCache[flowBucketByDistance(dist, elapsed)];
+
+// Larghezza del viewBox del volto (max.svg): 258. Il radialGradient del flusso
+// è definito in queste coordinate, quindi è l'unità di misura della distanza.
+const FLOW_VIEWBOX_W = 258;
 
 const IMG_URL = '/max.svg';
 // Lato lungo del raster di campionamento, in px. Costa una sola volta al
@@ -55,7 +89,6 @@ const FOREGROUND_PARTICLE_COUNT =
 const FOREGROUND_WORK_COLUMNS = 6;
 
 const DEEP_PARTICLE_RATIO = 0.62;
-const FOCAL_LENGTH = 900;
 const CAMERA_TRAVEL_Z = 4200;
 const MAX_CANVAS_DPR = 1.5;
 // 4/3 + 25% = 5/3: il nuovo ingrandimento è un quarto più ampio
@@ -83,7 +116,9 @@ const POINT_TRAIL_OPACITIES = [0.16, 0.1, 0.055];
 // DOF fotografico-inspired: il fuoco resta davanti alla camera mentre avanza
 // nello spazio. Il CoC cresce con la distanza dal piano focale, come in un
 // obiettivo con apertura ridotta.
-const FOCUS_TARGET_Z = 4800;
+// (FOCAL_LENGTH e FOCUS_TARGET_Z arrivano da stickerRockets: sono l'ottica che
+// il canvas e i razzi condividono, e averla in un posto solo e' l'unico modo
+// perche' il razzo coreografato dell'hero non diverga di taglia dagli altri.)
 const FOCUS_APERTURE_START = 30;
 // Il diaframma non si chiude più a metà viaggio: la rampa finisce con la
 // camera (0.82 = dallo 0.18 dello shape settle allo stop Works) e resta
@@ -150,6 +185,7 @@ interface Particle {
   layer: ParticleLayer;
   sizeScale: number;
   flowSeed: number;
+  flowDist: number;
   driftX: number;
   driftY: number;
   autonomousPhaseX: number;
@@ -193,12 +229,18 @@ const hash01 = (value: number) => {
   return hashed - Math.floor(hashed);
 };
 
-type BokehSprites = Record<BokehSpriteKind, HTMLCanvasElement>;
-
-// Le sprite sono costruite una sola volta. Non applichiamo un filtro Gaussian
+// Le sprite sono costruite una sola volta, in FLOW_BUCKETS varianti di colore
+// (una per bucket del flusso): così anche i dischi di bokeh — non solo i
+// puntini — prendono il colore del flusso con la STESSA fase dell'avatar,
+// invece del rosa/azzurro piatto di prima. Non applichiamo un filtro Gaussian
 // a ogni particella: il kernel ottico è pre-renderizzato e il Canvas sceglie
-// solo l'anello adatto alla profondità della particella.
-const createBokehSprite = (kind: BokehSpriteKind) => {
+// solo l'anello (kind) e il bucket adatti a profondità e fase della particella.
+type BokehSprites = HTMLCanvasElement[][]; // [bucket][kind]
+
+const BOKEH_KINDS: BokehSpriteKind[] = ['soft', 'far', 'near'];
+const bokehKindIndex = (kind: BokehSpriteKind): number => BOKEH_KINDS.indexOf(kind);
+
+const createBokehSprite = (kind: BokehSpriteKind, bucket: number) => {
   const sprite = document.createElement('canvas');
   sprite.width = BOKEH_SPRITE_SIZE;
   sprite.height = BOKEH_SPRITE_SIZE;
@@ -207,26 +249,27 @@ const createBokehSprite = (kind: BokehSpriteKind) => {
 
   const center = BOKEH_SPRITE_SIZE / 2;
   const radius = center * (kind === 'near' ? 0.92 : kind === 'far' ? 0.86 : 0.72);
-  const pink = (alpha: number) => paletteRgba('pink', alpha);
+  // Tinta del flusso per questo bucket, applicata a ogni stop con la sua alpha.
+  const [r, g, b] = sampleFlowRgb(bucket / FLOW_BUCKETS);
+  const tint = (alpha: number) => `rgba(${r}, ${g}, ${b}, ${alpha})`;
   const gradient = spriteCtx.createRadialGradient(center, center, 0, center, center, radius);
   // Il centro non è mai completamente pieno: conserva un piccolo highlight,
   // mentre il bordo resta morbido. Il near-field è più denso, come un
   // disco di confusione vicino all'obiettivo.
-  gradient.addColorStop(0, pink(0.58));
-  gradient.addColorStop(0.28, kind === 'near' ? pink(0.48) : pink(0.34));
-  gradient.addColorStop(0.58, kind === 'far' ? pink(0.32) : pink(0.22));
-  gradient.addColorStop(0.82, pink(0.11));
-  gradient.addColorStop(1, pink(0));
+  gradient.addColorStop(0, tint(0.58));
+  gradient.addColorStop(0.28, kind === 'near' ? tint(0.48) : tint(0.34));
+  gradient.addColorStop(0.58, kind === 'far' ? tint(0.32) : tint(0.22));
+  gradient.addColorStop(0.82, tint(0.11));
+  gradient.addColorStop(1, tint(0));
   spriteCtx.fillStyle = gradient;
   spriteCtx.fillRect(0, 0, BOKEH_SPRITE_SIZE, BOKEH_SPRITE_SIZE);
   return sprite;
 };
 
-const createBokehSprites = (): BokehSprites => ({
-  soft: createBokehSprite('soft'),
-  far: createBokehSprite('far'),
-  near: createBokehSprite('near'),
-});
+const createBokehSprites = (): BokehSprites =>
+  Array.from({ length: FLOW_BUCKETS }, (_, bucket) =>
+    BOKEH_KINDS.map((kind) => createBokehSprite(kind, bucket)),
+  );
 
 const createForegroundParticles = (): ForegroundParticle[] => {
   const sides: ForegroundSide[] = [0, 1, 2, 3, 4];
@@ -363,6 +406,11 @@ export default function ParticleNebulaCanvas() {
     // finirebbe fuori centro.
     let buildOriginX = 0;
     let buildOriginY = 0;
+    // Fattore di conversione px-schermo → px-viewBox (il viewBox del volto è
+    // largo 258). Serve a misurare la DISTANZA dal centro del flusso nelle
+    // stesse unità del radialGradient (viewBox), così volto e sagoma respirano
+    // all'unisono. Aggiornato a ogni build insieme all'origine.
+    let buildViewScale = 1;
     let frameId: number | null = null;
     let lastRenderedScrollY = Number.NaN;
     let disposed = false;
@@ -483,6 +531,17 @@ export default function ParticleNebulaCanvas() {
         ? 0.72 + hash01(index * 11.73 + 9.8) * 0.72
         : 0.55 + hash01(index * 11.73 + 9.8) * 1.12;
       const flowSeed = hash01(index * 2.17 + 5.4);
+      // Distanza (in px-viewBox) della particella dal CENTRO del flusso, misurata
+      // sulla posizione di casa. Il radialGradient dell'SVG è centrato sul volto
+      // (FLOW_CENTER, nel viewBox 258x332): qui il centro di casa è buildOrigin,
+      // e FLOW_CENTER è messo in scala su di esso. Convertendo in unità viewBox
+      // (buildViewScale) la distanza combacia con il raggio animato, così la
+      // sagoma respira con la STESSA fase dell'avatar, come pattern radiale
+      // stabile invece che una banda che scorre.
+      const centerX = buildOriginX + FLOW_CENTER.cx / buildViewScale;
+      const centerY = buildOriginY + FLOW_CENTER.cy / buildViewScale;
+      const flowDist =
+        Math.hypot(x - centerX, y - centerY) * buildViewScale;
       const pointLike = hash01(index * 14.31 + 5.7) < POINT_LIKE_RATIO;
       return {
         worldX: (x - buildOriginX) / startPerspective,
@@ -497,6 +556,7 @@ export default function ParticleNebulaCanvas() {
         layer: isDeep ? 'deep' : 'medium',
         sizeScale,
         flowSeed,
+        flowDist,
         driftX: (hash01(index * 4.33 + 1.1) - 0.5) * 2,
         driftY: (hash01(index * 6.19 + 3.6) - 0.5) * 2,
         autonomousPhaseX: hash01(index * 3.17 + 8.9) * Math.PI * 2,
@@ -520,6 +580,7 @@ export default function ParticleNebulaCanvas() {
       // con loro: niente meta' dimensione da sommare.
       buildOriginX = portrait.x;
       buildOriginY = portrait.y;
+      buildViewScale = portrait.width > 0 ? FLOW_VIEWBOX_W / portrait.width : 1;
       particles = Array.from({ length: PARTICLE_COUNT }, (_, index) => {
         const angle = (index / PARTICLE_COUNT) * Math.PI * 2;
         const ring = (index % 60) / 60;
@@ -539,6 +600,7 @@ export default function ParticleNebulaCanvas() {
       const portrait = getPortrait();
       buildOriginX = portrait.x;
       buildOriginY = portrait.y;
+      buildViewScale = portrait.width > 0 ? FLOW_VIEWBOX_W / portrait.width : 1;
       const sample = document.createElement('canvas');
       // Il raster conserva il rapporto d'aspetto REALE del file: disegnare
       // l'SVG in un raster di forma fissa lo stirerebbe, e la sagoma delle
@@ -714,8 +776,17 @@ export default function ParticleNebulaCanvas() {
           ? 'near'
           : blurWave > 0.66 ? 'soft' : 'near';
         foregroundCtx.globalAlpha = Math.min(0.96, alpha * BOKEH_ALPHA_BOOST);
+        // Anche i dischi in primo piano prendono il flusso: fase dalla posizione
+        // di "casa" workX (0..1) più il tempo, così scorrono con la stessa banda.
+        // Anche i dischi in primo piano prendono il flusso: distanza dal centro
+        // del volto (FLOW_CENTER, in unità viewBox) così respirano con la banda.
+        const fgCenterX = width * 0.5;
+        const fgCenterY = height * 0.5;
+        const fgDist =
+          Math.hypot(x - fgCenterX, y - fgCenterY) * (FLOW_VIEWBOX_W / Math.max(1, width));
+        const fgBucket = flowBucketByDistance(fgDist, elapsedSeconds);
         foregroundCtx.drawImage(
-          bokehSprites[bokehKind],
+          bokehSprites[fgBucket][bokehKindIndex(bokehKind)],
           x - bokehRadius,
           y - bokehRadius,
           bokehRadius * 2,
@@ -1130,8 +1201,12 @@ export default function ParticleNebulaCanvas() {
               if (sampleUseBokeh) {
                 const sampleKind: BokehSpriteKind = sampleSignedCoC < 0 ? 'near' : 'far';
                 ctx.globalAlpha = Math.min(0.96, sampleAlpha * BOKEH_ALPHA_BOOST);
+                const sampleBucket = flowBucketByDistance(
+                  particle.flowDist,
+                  elapsedSeconds,
+                );
                 ctx.drawImage(
-                  bokehSprites[sampleKind],
+                  bokehSprites[sampleBucket][bokehKindIndex(sampleKind)],
                   sampleX - sampleBokehRadius,
                   sampleY - sampleBokehRadius,
                   sampleBokehRadius * 2,
@@ -1140,7 +1215,10 @@ export default function ParticleNebulaCanvas() {
               } else {
                 const samplePointRadius = Math.max(0.45, Math.min(1.35, sampleRadius * 0.56));
                 ctx.globalAlpha = sampleAlpha;
-                ctx.fillStyle = paletteRgb('pink');
+                ctx.fillStyle = flowColorByDistance(
+                  particle.flowDist,
+                  elapsedSeconds,
+                );
                 ctx.fillRect(
                   sampleX - samplePointRadius / 2,
                   sampleY - samplePointRadius / 2,
@@ -1152,8 +1230,12 @@ export default function ParticleNebulaCanvas() {
             if (useBokeh) {
               const trailKind: BokehSpriteKind = signedCoC < 0 ? 'near' : 'far';
               ctx.globalAlpha = Math.min(0.96, alpha * BOKEH_ALPHA_BOOST);
+              const trailBucket = flowBucketByDistance(
+                particle.flowDist,
+                elapsedSeconds,
+              );
               ctx.drawImage(
-                bokehSprites[trailKind],
+                bokehSprites[trailBucket][bokehKindIndex(trailKind)],
                 x - bokehRadius,
                 y - bokehRadius,
                 bokehRadius * 2,
@@ -1161,7 +1243,10 @@ export default function ParticleNebulaCanvas() {
               );
             } else {
               ctx.globalAlpha = alpha;
-              ctx.fillStyle = paletteRgb('pink');
+              ctx.fillStyle = flowColorByDistance(
+                particle.flowDist,
+                elapsedSeconds,
+              );
               ctx.fillRect(
                 x - pointRadius / 2,
                 y - pointRadius / 2,
@@ -1171,8 +1256,12 @@ export default function ParticleNebulaCanvas() {
             }
           } else if (useBokeh) {
             const bokehKind: BokehSpriteKind = signedCoC < 0 ? 'near' : 'far';
+            const bokehBucket = flowBucketByDistance(
+              particle.flowDist,
+              elapsedSeconds,
+            );
             ctx.drawImage(
-              bokehSprites[bokehKind],
+              bokehSprites[bokehBucket][bokehKindIndex(bokehKind)],
               x - bokehRadius,
               y - bokehRadius,
               bokehRadius * 2,
