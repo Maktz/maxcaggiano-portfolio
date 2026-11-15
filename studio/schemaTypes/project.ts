@@ -77,6 +77,13 @@ export const project = defineType({
         'Se assente, il sito lo deriva dallo statement troncato. Compilalo per controllare l’anteprima in card.',
     }),
     defineField({
+      name: 'statementLabel',
+      title: 'Etichetta dichiarazione',
+      type: 'string',
+      description:
+        'Etichetta personalizzata per la dichiarazione di direzione artistica. Se vuota, nel modal compare "Dichiarazione di direzione artistica". Usato solo per progetti specifici.',
+    }),
+    defineField({
       name: 'tags',
       title: 'Tag',
       type: 'array',
@@ -117,7 +124,10 @@ export const project = defineType({
       name: 'gallery',
       title: 'Galleria',
       type: 'array',
-      of: [{ type: 'image', options: { hotspot: true } }],
+      of: [
+        { type: 'image', options: { hotspot: true } },
+        { type: 'file', options: { accept: 'video/*' } },
+      ],
     }),
     defineField({
       name: 'keyMetrics',

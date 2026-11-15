@@ -478,15 +478,19 @@ export default function MethodScene({ scrollY }: MethodSceneProps) {
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-[var(--page-gutter)] py-14 lg:max-w-[1560px]">
       <div className="flex flex-col gap-5">
         <Reveal scrollY={scrollY} scene="method" index={0}>
-          <span className="font-display text-[10px] tracking-widest text-swiss-pink/70">
+          <span className="text-label text-secondary">
             {METHOD_LABEL}
           </span>
         </Reveal>
         <Reveal scrollY={scrollY} scene="method" index={1}>
-          {/* `max-w-[26ch]`: a `16ch` e con un font da 70px il titolo andava su
-            cinque righe e da solo occupava 238px, un quarto della viewport.
-            Allargato sta su due righe (~130px) e la sezione rientra. */}
-          <h2 className="max-w-[26ch] font-display font-black leading-[0.9] tracking-tighter text-accent [font-size:clamp(1.824rem,5.376vw,3.648rem)]">
+          {/* UN SOLO VIEWPORT: a 1440x900 l'intera sezione (titolo, quattro
+            card, razzo, linea) deve stare senza scroll interno. I tre clamps
+            inline sono ridotti in proporzione (1 : 0.75 : 0.35 circa) e
+            scalano con la larghezza — verificati a 1280x800, 1440x900 e
+            1920x1080. Inline e non token: valori della sola sezione, la scala
+            globale delle altre sezioni non cambia. L'ordine resta
+            titolo > titolo card > corpo > etichette. */}
+          <h2 className="max-w-[26ch] font-display font-black leading-[0.9] tracking-tighter text-accent [font-size:clamp(36px,3.7vw,54px)]">
             {METHOD_HEADLINE}
           </h2>
         </Reveal>
@@ -576,22 +580,22 @@ export default function MethodScene({ scrollY }: MethodSceneProps) {
                   }}
                   className="method-card grid-wireframe flex h-full flex-col gap-3 bg-dark-green p-5"
                 >
-                  <span className="font-display text-[9px] tracking-widest text-swiss-pink/70">
+                  <span className="text-label text-secondary">
                     [FASE {step.code} / 04]
                   </span>
-                  <span className="font-display text-[9px] tracking-widest text-accent/80">
+                  <span className="text-label text-accent">
                     {step.name}
                   </span>
-                  {/* ×1.5 sul clamp precedente (1.3/2.5/1.85rem →
-                      1.95/3.75/2.775rem), richiesta del 10/2026. Il titolo
-                      può cadere su due righe ed è previsto; `break-words`
-                      copre il caso limite in cui una sola parola
-                      («aggiustiamo») a card stretta supererebbe la riga — la
-                      rottura avviene solo allora, mai su parole che stanno. */}
-                  <h3 className="font-display font-black leading-[0.95] tracking-tighter text-accent break-words [font-size:clamp(1.95rem,3.75vw,2.775rem)]">
+                  {/* Ridotto in proporzione al titolo di sezione (inline,
+                      clamp con la larghezza). `break-words` copre il caso
+                      limite in cui una sola parola («aggiustiamo») a card
+                      stretta supererebbe la riga — la rottura avviene solo
+                      allora, mai su parole che stanno. Il testo non esce
+                      né viene tagliato: la card cresce con il contenuto. */}
+                  <h3 className="font-display font-black leading-[0.95] tracking-tighter text-accent break-words [font-size:clamp(28px,2.8vw,42px)]">
                     {step.title}
                   </h3>
-                  <p className="font-display font-normal text-[18.2px] leading-[1.55] tracking-tighter text-swiss-pink md:text-[20.8px]">
+                  <p className="font-display font-normal leading-[1.55] tracking-tighter text-swiss-pink [font-size:clamp(15px,1.3vw,19px)]">
                     {step.body}
                   </p>
                 </div>

@@ -1,8 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, animate, motion, useMotionValue } from 'framer-motion';
 import KineticText from './KineticText';
 import { entryState, isSkipEntry } from '@/lib/entryState';
 import { ENTRY_CONFIG } from '@/lib/entryConfig';
+import { capTransition } from '@/lib/motionPreference';
+import { CALL_URL, CALL_READY } from '@/lib/contact';
+import { useSmoothScroll } from '@/providers/smoothScrollContext';
 import {
   BRAND_TITLE_HEADER_CLASS,
   BRAND_TITLE_TEXT,
@@ -27,7 +30,13 @@ interface HeaderProps {
 //
 // I primi tre sono il marchio: la fascia attraversa preloader, hero e nebulosa
 // prima che ci sia un nome di sezione da mostrare, e il titolo del brand è
-// l'unica cosa che ha senso in quelle tre.
+// l'unica cosa che ha senso in quelle tre. In QUELLO stato l'elemento centrale
+// resta il grande marchio giallo ed è il bersaglio della FLIP: dimensioni,
+// posizione e markup non cambiano.
+//
+// Gli ultimi quattro sono le sezioni di CONTENUTO, e lì l'etichetta centrale
+// è il TITOLO della sezione — grande e giallo (text-accent), allo stesso peso
+// del marchio, non un breadcrumb. Usa il token --text-header-title.
 const TITLES = [
   BRAND_TITLE_TEXT,
   BRAND_TITLE_TEXT,
@@ -40,6 +49,8 @@ const TITLES = [
 
 export default function Header({ activeSection, overlay = false }: HeaderProps) {
   const title = TITLES[activeSection] ?? TITLES[0];
+  const isBrand = title === BRAND_TITLE_TEXT;
+  const sectionTitle = isBrand ? undefined : title;
   // La fascia e' governata dallo stato d'ingresso e NON dallo scroll.
   //
   // Prima compariva con una finestra di scroll ancorata a heroTop, cioe'
@@ -55,6 +66,24 @@ export default function Header({ activeSection, overlay = false }: HeaderProps) 
   const [state, setState] = useState(() => entryState.get());
   useEffect(() => entryState.subscribe(setState), []);
   const visible = state !== 'preloader';
+
+  // Lenis è l'istanza condivisa del provider: lo scroll del sito passa sempre
+  // per qui e non tramite window, così resta aderente al smoothing/snap.
+  const { lenis } = useSmoothScroll();
+  const scrollToContact = useCallback(() => {
+    const el = document.querySelector<HTMLElement>('[data-scene="contact"]');
+    if (!el) {
+      console.warn('[Header] sezione contatti non trovata');
+      return;
+    }
+    if (lenis) {
+      console.info('[Header] scroll via Lenis');
+      lenis.scrollTo(el);
+    } else {
+      console.info('[Header] scroll via scrollIntoView (fallback)');
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, [lenis]);
 
   // La linea si disegna una volta sola, quando la sequenza parte: ripartire da
   // zero a ogni cambio di stato la farebbe lampeggiare. E' una MotionValue e
@@ -75,10 +104,12 @@ export default function Header({ activeSection, overlay = false }: HeaderProps) 
     linePlayedRef.current = true;
     // Il ritardo e' l'unico accordo fra i due movimenti: senza, la linea e il
     // nome partirebbero insieme e sembrerebbero un gesto solo invece di due.
+    // Con moto ridotto la linea non "si disegna": appare entro 120ms e senza
+    // ritardo — `capTransition` è la stessa regola usata dalle altre
+    // transizioni di componente, scritta una volta sola.
     const controls = animate(headerLine, 1, {
-      duration: ENTRY_CONFIG.headerLineDuration,
+      ...capTransition(ENTRY_CONFIG.headerLineDuration, ENTRY_CONFIG.headerLineDelay),
       ease: ENTRY_CONFIG.headerLineEasing,
-      delay: ENTRY_CONFIG.headerLineDelay,
     });
     return () => controls.stop();
   }, [state, headerLine]);
@@ -98,7 +129,7 @@ export default function Header({ activeSection, overlay = false }: HeaderProps) 
       // e' border-box, quindi i due pixel si scambiano e il contenuto centrato
       // non si sposta nemmeno di mezzo pixel. L'elemento e' `absolute`, quindi
       // non aggiunge nulla al layout.
-      className={`fixed left-0 top-0 ${overlay ? 'z-[80]' : 'z-50'} flex h-24 w-full items-center justify-center pb-px bg-canvas px-4 text-center`}
+      className={`fixed left-0 top-0 ${overlay ? 'z-[80]' : 'z-50'} grid h-24 w-full grid-cols-[1fr_auto_1fr] items-center pb-px bg-canvas px-4 text-center`}
     >
       {/* La linea dell'header: si disegna da sinistra a destra mentre il nome
           vola, e parte con un ritardo rispetto al viaggio perche' i due
@@ -113,7 +144,7 @@ export default function Header({ activeSection, overlay = false }: HeaderProps) 
         style={{ scaleX: headerLine, transformOrigin: 'left' }}
         className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-swiss-pink/20"
       />
-      <div className="w-full h-full flex items-center justify-center">
+      <div className="col-start-2 flex h-full items-center justify-center">
         <AnimatePresence mode="wait">
           {/* `data-logo-target` e' l'estremo di ARRIVO della FLIP del nome.
               Come per la sorgente, sta sull'involucro e non sull'h1: e' la sua
@@ -127,20 +158,50 @@ export default function Header({ activeSection, overlay = false }: HeaderProps) 
             initial={title === BRAND_TITLE_TEXT ? false : { opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -16 }}
-            transition={{ duration: 0.3, ease: 'easeOut' }}
+            transition={{ ...capTransition(0.24), ease: [0.16, 1, 0.3, 1] }}
             className="flex items-center justify-center"
           >
-            <KineticText
-              as="h1"
-              idle
-              intensity={0.28}
-              className={title === BRAND_TITLE_TEXT ? BRAND_TITLE_HEADER_CLASS : 'font-display text-2xl font-black leading-none tracking-tighter text-accent antialiased md:text-4xl'}
-            >
-              {title}
-            </KineticText>
+            {/* Due stati, UN solo contenitore: `data-logo-target` resta qui in
+                entrambi, così il bersaglio della FLIP del marchio non si sposta
+                mai. Nello stato sezione il contenitore mostra il titolo grande
+                (non il marchio) ma tiene la stessa altezza (h-24) e lo centra:
+                nessun layout shift nel passaggio. Il crossfade usa --dur-ui /
+                --ease-out. */}
+            {sectionTitle ? (
+              <KineticText
+                as="h1"
+                className="font-display font-black leading-none tracking-tighter text-accent antialiased text-header-title"
+              >
+                {sectionTitle}
+              </KineticText>
+            ) : (
+              <KineticText
+                as="h1"
+                className={BRAND_TITLE_HEADER_CLASS}
+              >
+                {BRAND_TITLE_TEXT}
+              </KineticText>
+            )}
           </motion.div>
         </AnimatePresence>
       </div>
+      {visible && (
+        <div className="col-start-3 flex items-center justify-end gap-2">
+          <button type="button" className="btn btn--secondary" onClick={scrollToContact}>
+            CONTATTAMI
+          </button>
+          {CALL_READY && (
+            <a
+              href={CALL_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn--secondary hidden md:inline-flex"
+            >
+              FISSA UNA CALL
+            </a>
+          )}
+        </div>
+      )}
     </motion.header>
   );
 }

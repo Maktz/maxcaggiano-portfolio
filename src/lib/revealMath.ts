@@ -1,3 +1,20 @@
+import {
+  REVEAL_SETTLE_SHARE,
+  REVEAL_UNFRAMED_SETTLE_SHARE,
+  REVEAL_SPAN_SHARE,
+  REVEAL_SPAN_TIGHTENING,
+} from './scrollBudget';
+
+// Le quote delle corsie di ingresso sono in ./scrollBudget (sorgente unica
+// dei tratti di scroll) e vengono solo riesportate: nessun consumatore è
+// cambiato.
+export {
+  REVEAL_SETTLE_SHARE,
+  REVEAL_UNFRAMED_SETTLE_SHARE,
+  REVEAL_SPAN_SHARE,
+  REVEAL_SPAN_TIGHTENING,
+};
+
 // MATEMATICA DI INGRESSO DEI BLOCCI.
 //
 // Sta in `lib` e non dentro `Reveal.tsx` perché è la fonte unica di due
@@ -48,7 +65,7 @@ export const MAX_STAGGERED_INDEX = 7;
  * `revealSettledScroll`): per quelli sotto il bordo inferiore della viewport
  * allo stop il traguardo è un altro, `REVEAL_UNFRAMED_SETTLE_SHARE`.
  */
-export const REVEAL_SETTLE_SHARE = 0.11;
+// (Valore in ./scrollBudget — motivazione qui sopra, numero invariato.)
 
 /**
  * Il traguardo degli blocchi che il fermo NON inquadra — quelli sotto il bordo
@@ -70,7 +87,7 @@ export const REVEAL_SETTLE_SHARE = 0.11;
  * per tutta la corsa. (Prima della scelta 0.11 per About questa era
  * semplicemente LA soglia.)
  */
-export const REVEAL_UNFRAMED_SETTLE_SHARE = 0.5;
+// (Valore in ./scrollBudget — motivazione qui sopra, numero invariato.)
 
 /**
  * Quanta parte della banda della sezione guadagna l'indice, come ritardo fra
@@ -215,7 +232,7 @@ export const revealSettledScroll = (top: number, band: SceneBand, index: number)
  * fermo) e si allunga quando è alta, quindi la velocità apparente dell'ingresso
  * è la stessa a 720px come a 1440px.
  */
-export const REVEAL_SPAN_SHARE = 0.24;
+// (Valore in ./scrollBudget — motivazione qui sopra, numero invariato.)
 
 /**
  * Quanto la corsia si accorcia passando dal primo blocco all'ultimo.
@@ -224,7 +241,7 @@ export const REVEAL_SPAN_SHARE = 0.24;
  * ma solo a metà, perché azzerarla li renderebbe un lampo. Un lampo non è un
  * ingresso.
  */
-export const REVEAL_SPAN_TIGHTENING = 0.3;
+// (Valore in ./scrollBudget — motivazione qui sopra, numero invariato.)
 
 /**
  * La finestra di ingresso di un blocco — DOVE COMINCIA (`start`) e DOVE FINISCE

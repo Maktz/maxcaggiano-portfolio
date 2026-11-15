@@ -376,7 +376,7 @@ export default function AboutScene({ scrollY }: { scrollY: MotionValue<number> }
             fronte di colore, che comincia dove finisce l'ingresso dell'ULTIMO
             paragrafo, parte davvero dopo che tutto è a posto. */}
         <Reveal scrollY={scrollY} scene="about" index={0}>
-          <span className="font-display text-[10px] tracking-widest text-swiss-pink/70">
+          <span className="text-label text-secondary">
             {MISSION_LABEL}
           </span>
         </Reveal>
@@ -392,7 +392,7 @@ export default function AboutScene({ scrollY }: { scrollY: MotionValue<number> }
               dello sticky della card (le due vars in `measure`): `aria-hidden`
               perché è ornamento di misura, il titolo dichiarato resta intatto
               e la zero-larghezza non tocca né shaping né wrapping. */}
-          <h2 ref={h2Ref} className="text-left font-display font-black leading-none tracking-tighter text-accent antialiased [font-size:clamp(1.92rem,6.912vw,4.224rem)]">
+          <h2 ref={h2Ref} className="text-section text-left font-display font-black leading-none tracking-tighter text-accent antialiased">
             <span ref={pMarkerRef} aria-hidden="true" className="inline-block w-0" />
             {MISSION_HEADLINE}
           </h2>
@@ -425,7 +425,7 @@ export default function AboutScene({ scrollY }: { scrollY: MotionValue<number> }
                 text={paragraph}
                 offset={INK_PARAGRAPH_OFFSETS[index]}
                 progress={inkProgress}
-                className="max-w-[54ch] font-display font-normal text-[28px] leading-[1.6] tracking-tighter md:text-[31.5px]"
+                className="max-w-[54ch] font-display font-normal text-body-lg leading-[1.6] tracking-tighter"
               />
             </Reveal>
           ))}
@@ -458,7 +458,7 @@ export default function AboutScene({ scrollY }: { scrollY: MotionValue<number> }
         className="w-full lg:sticky lg:top-[var(--about-card-stick,6rem)] lg:mt-[var(--about-card-mt,0px)] lg:w-[22rem] lg:shrink-0"
       >
         <div className="grid-wireframe flex flex-col bg-dark-green">
-          <span className="shrink-0 border-b border-swiss-pink/20 px-5 py-3 font-display text-[9px] tracking-widest text-swiss-pink/70 md:px-6">
+          <span className="shrink-0 border-b border-swiss-pink/20 px-5 py-3 text-label text-secondary md:px-6">
             {MISSION_CARD_LABEL}
           </span>
 
@@ -475,10 +475,10 @@ export default function AboutScene({ scrollY }: { scrollY: MotionValue<number> }
                   index === MISSION_ROWS.length - 1 ? '' : 'border-b border-swiss-pink/15'
                 }`}
               >
-                <dt className="font-display text-[9px] tracking-widest text-swiss-pink/60">
+                <dt className="text-label text-secondary">
                   {row.key}
                 </dt>
-                <dd className="font-display font-normal text-xs leading-[1.5] tracking-tighter text-swiss-pink md:text-sm">
+                <dd className="font-display font-normal text-body leading-[1.5] tracking-tighter text-swiss-pink">
                   {row.value}
                 </dd>
               </div>
@@ -494,7 +494,7 @@ export default function AboutScene({ scrollY }: { scrollY: MotionValue<number> }
             <TransmissionButton
               label="PARLIAMONE"
               onClick={scrollToContact}
-              className="max-sm:gap-2 max-sm:px-5 max-sm:py-3 max-sm:text-[11px]"
+              className="max-sm:gap-2 max-sm:px-5 max-sm:py-3"
             />
           </div>
         </div>

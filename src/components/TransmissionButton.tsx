@@ -55,6 +55,14 @@ interface TransmissionButtonProps {
    * campi sono ancora vuoti.
    */
   reaction?: 'stars' | 'hearts' | null;
+  /**
+   * Stato di caricamento del submit. Quando è true il pulsante entra nello
+   * stato `.is-loading` del sistema `.btn`: opacità ridotta, `pointer-events:
+   * none` (quindi il doppio invio è bloccato per costruzione) e il testo
+   * resta quello passato in `label` — il chiamante passa la stringa di
+   * loading (es. `[TRASMISSIONE IN CORSO…]`).
+   */
+  loading?: boolean;
 }
 
 // IL PULSANTE DI TRASMISSIONE.
@@ -83,6 +91,7 @@ export default function TransmissionButton({
   // ogni uso evita che il prossimo bottone di questo tipo nasca senza
   // reazione — che e' il difetto che un default previene.
   reaction = 'stars',
+  loading = false,
 }: TransmissionButtonProps) {
   return (
     <motion.button
@@ -99,11 +108,16 @@ export default function TransmissionButton({
         onClick?.(event);
       }}
       aria-label={ariaLabel}
-      disabled={disabled}
+      disabled={disabled || loading}
       tabIndex={tabIndex}
-      whileHover={{ scale: 1.04 }}
-      whileTap={{ scale: 0.96 }}
-      className={`transmission-button group flex items-center gap-3 bg-dark-green text-swiss-pink font-display text-sm tracking-widest px-8 py-4 hover:bg-swiss-pink hover:text-dark-green border border-swiss-pink transition-colors ${className}`}
+      whileHover={disabled || loading ? undefined : { scale: 1.04 }}
+      whileTap={disabled || loading ? undefined : { scale: 0.96 }}
+      // Sistema pulsanti unico: `.btn .btn--primary`. Le parentesi e la freccia
+      // restano nel markup (sono la firma visiva), ma colori, stati, focus,
+      // area 44px e transizioni arrivano tutti dal token in tokens.css. Il
+      // verde non è più il riempimento: il primario è giallo (accent-identity),
+      // e il verde compare solo come feedback (box-shadow in hover).
+      className={`btn btn--primary transmission-button group gap-3 ${loading ? 'is-loading' : ''} ${className}`}
     >
       [{label}
       <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />

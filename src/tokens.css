@@ -1,0 +1,347 @@
+/* =====================================================================
+   TOKENS — il design system, in un unico file, importato PER PRIMO.
+   ---------------------------------------------------------------------
+   Qui vivono TUTTE le fondamenta: la palette (per ruolo), la scala
+   tipografica, le spaziature, le durate/easing, i layer di z-index, il
+   sistema dei pulsanti, il focus, l'autofill e il breadcrumb dell'header.
+
+   Regola: nessun colore, font-size, durata o z-index "fisso" deve
+   comparire nei componenti — si riferisce a un token definito qui.
+   Le uniche eccezioni sono dichiarate e motivate (il look del cursore
+   `[VAI]`, che resta identico per scelta).
+
+   La palette grezza (canvas/deep/pink/accent/ink/mint/violet/orchid/amber)
+   resta con i NOMI ATTUALI perché la leggono il Canvas (palette.ts), la
+   config di Tailwind e le classi esistenti. I token "per ruolo" sono
+   alias che puntano agli stessi valori: cambiare un esadecimale qui
+   aggiorna tutto, componente e canvas insieme.
+   ===================================================================== */
+
+:root {
+  /* ── PALETTE GREZZA (sorgente unica, letta anche dal Canvas) ───────────
+     Tripletti RGB spazio-separati: Tailwind li usa come
+     `rgb(var(--x) / <alpha-value>)` e il Canvas ricostruisce `rgb()`. */
+  --color-canvas: 27 69 220;    /* #1B45DC sfondo pagina, blu            → bg             */
+  --color-deep: 16 42 130;     /* #102A82 fondale card/pulsanti         → surface        */
+  --color-pink: 223 246 178;   /* #DFF6B2 testo, hint, feedback         → accent-action  */
+  --color-accent: 255 229 0;    /* #FFE500 titoli display               → accent-identity */
+  --color-ink: 223 246 178;    /* #DFF6B2 bodycopy e sub-headline       → text-primary   */
+  --color-mint: 217 247 170;   /* #D9F7AA hover card "aggiungi"                          */
+  --color-violet: 112 59 217;  /* #703BD9 (particelle di scena)                           */
+  --color-orchid: 178 59 202;  /* #B23BCA (particelle di scena)                           */
+  --color-amber: 225 138 14;   /* #E18A0E (particelle di scena)                           */
+  --color-error: 255 202 211;  /* #FFCAD3 messaggi di errore del form            → error  */
+
+  /* ── TOKEN PER RUOLO (alias della palette, usati nel markup) ─────────
+     Il ruolo, non il componente, decide il colore. */
+  --color-bg: var(--color-canvas);
+  --color-surface: var(--color-deep);
+  --color-accent-identity: var(--color-accent);  /* giallo: titoli e valori metrica */
+  --color-accent-action: var(--color-pink);      /* verde chiaro: hover/focus/feedback */
+  --color-text-primary: var(--color-ink);
+  --color-text-secondary: var(--color-ink);      /* reso con --alpha-secondary */
+  --color-border-subtle: var(--color-pink);      /* reso con --alpha-border-subtle */
+  --color-border-strong: var(--color-pink);
+  --color-focus-ring: var(--color-accent);       /* giallo pieno: anello focus-visible */
+
+  /* Opacità che GARANTISCONO il contrasto minimo.
+     --alpha-secondary a 0.85 tiene text-secondary ≥ 4.5:1 sia su bg
+     (#1B45DC) sia su surface (#102A82). */
+  --alpha-secondary: 0.85;
+  --alpha-border-subtle: 0.2;
+  --alpha-border-strong: 1;
+
+  /* ── SCALA SPAZIATURE (base 4px) ─────────────────────────────────────── */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-12: 48px;
+  --sp-24: 96px;              /* multiplo della scala, oltre il passo d'uso corrente */
+
+  /* ── DIMENSIONI ICONE (derivate dalla scala spaziature) ──────────────────
+     Nessuna dimensione di glifo "a mano": nasce da un passo della scala. */
+  --size-icon-plus: var(--sp-24);  /* glifo "+" della card «Aggiungi»      */
+
+  /* ── DURATE ED EASING ────────────────────────────────────────────────── */
+  --dur-micro: 120ms;  /* hover, micro-feedback                              */
+  --dur-ui: 240ms;     /* transizioni di interfaccia (card, bordo, crossfade) */
+  --dur-scene: 800ms;  /* riferimento per le transizioni di scena            */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);       /* uscite e hover       */
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);   /* transizioni di scena  */
+
+  /* ── LAYER Z-INDEX (nominati) ────────────────────────────────────────── */
+  --z-decor: 25;          /* decorazioni sopra il contenuto (nebulosa, punti) */
+  --z-content: 10;        /* contenuto delle sezioni                          */
+  --z-header: 50;         /* header fisso                                      */
+  --z-header-overlay: 80; /* header sopra un dialog aperto                     */
+  --z-modal: 70;          /* dialog (case study, form)                         */
+  --z-cursor: 9999;       /* cursore custom, sopra tutto                       */
+
+  /* ── SCALA TIPOGRAFICA ───────────────────────────────────────────────────
+     Il clamp è ammesso SOLO qui, nella definizione del token, e vale
+     ovunque quel ruolo compare. Nessun font-size sotto 12px (salvo il
+     look del cursore `[VAI]`, fuori scopo). */
+  --text-hero: clamp(36.48px, 5.2512vw, 79.36px);   /* nome hero             lh 1.05 */
+  --text-section: clamp(32px, 6.6vw, 68px);         /* titolo di sezione     lh ~1.0 */
+  --text-card: clamp(28px, 3.9vw, 46px);            /* titolo card           lh ~0.95*/
+  --text-modal-title: clamp(32px, 6vw, 72px);       /* titolo del modal      lh ~0.9 */
+  --text-metric: clamp(28px, 3.1vw, 44px);       /* valore di metrica     lh 1.1  */
+  --text-header-title: clamp(24px, 5vw, 36px);   /* titolo sezione header   lh 1.0  */
+  --text-body-lg: clamp(22px, 2.2vw, 28px);         /* Chi sono, dichiarazione lh 1.5 */
+  --text-body: 16px;                                /* descrizioni, tabella  lh 1.5  */
+  --text-label: 12px;                               /* etichette, bottoni    lh 1.4  */
+  --text-micro: 12px;                               /* tag, coordinate, hint lh 1.4  */
+}
+
+
+/* =====================================================================
+   CLASSI DI RUOLO TIPOGRAFICO — le classi condivise che i componenti
+   usano al posto di un font-size ad hoc. Il peso e il tracking sono nel
+   ruolo: "label" e "micro" sono Epilogue maiuscolo, 500-600, con
+   letter-spacing ~0.1em.
+   ===================================================================== */
+.text-hero { font-size: var(--text-hero); }
+.text-section { font-size: var(--text-section); }
+.text-card { font-size: var(--text-card); }
+.text-modal-title { font-size: var(--text-modal-title); }
+.text-metric { font-size: var(--text-metric); }
+.text-header-title { font-size: var(--text-header-title); }
+.hyphenate-it {
+  overflow-wrap: break-word;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+  hyphenate-limit-chars: 7 3 3;
+}
+.text-body-lg { font-size: var(--text-body-lg); line-height: 1.5; }
+.text-body { font-size: var(--text-body); line-height: 1.5; }
+
+.text-label,
+.text-micro {
+  font-size: var(--text-label);
+  line-height: 1.4;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.text-label { font-weight: 600; }
+.text-micro { font-weight: 500; }
+
+/* Colore secondario coerente (>= 4.5:1 su bg e surface). */
+.text-secondary { color: rgb(var(--color-text-secondary) / var(--alpha-secondary)); }
+
+/* Colore di ERRORE del form: #FFCAD3, 4.99:1 su bg (#1B45DC) e 8.74:1 su
+   surface (#102A82) — passa AA in entrambi i punti in cui il form è montato
+   (sezione e modal). Un solo ruolo, non una tinta "del form". */
+.text-error { color: rgb(var(--color-error)); }
+
+/* =====================================================================
+   SISTEMA PULSANTI — un solo sistema, `.btn` + modificatore di livello.
+   Stati per ogni livello: default, :hover, :focus-visible, :active,
+   :disabled, .is-loading. Area cliccabile minima 44px di altezza.
+   Il verde (accent-action) compare SOLO come feedback (hover), mai come
+   riempimento decorativo: il primario è giallo (accent-identity).
+   ===================================================================== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  min-height: 44px;                 /* area cliccabile minima */
+  padding: var(--sp-3) var(--sp-6);
+  font-family: 'Epilogue', sans-serif;
+  font-size: var(--text-label);
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  border: 1px solid transparent;
+  border-radius: 0;
+  cursor: pointer;
+  background: transparent;
+  transition:
+    background-color var(--dur-micro) var(--ease-out),
+    color var(--dur-micro) var(--ease-out),
+    border-color var(--dur-micro) var(--ease-out),
+    box-shadow var(--dur-micro) var(--ease-out),
+    transform var(--dur-micro) var(--ease-out);
+}
+
+.btn:focus-visible {
+  outline: 2px solid rgb(var(--color-focus-ring));
+  outline-offset: 2px;
+}
+
+/* ── PRIMARIO: fill giallo, testo surface scuro. Uno solo per schermata. ─ */
+.btn--primary {
+  background-color: rgb(var(--color-accent-identity));
+  color: rgb(var(--color-surface));
+  border-color: rgb(var(--color-accent-identity));
+}
+.btn--primary:hover:not(:disabled):not(.is-loading) {
+  box-shadow: 0 0 26px -6px rgb(var(--color-accent-identity) / 0.6);
+}
+.btn--primary:active:not(:disabled):not(.is-loading) {
+  transform: scale(0.98);
+}
+
+/* ── SECONDARIO: ghost con parentesi quadre. Hover → feedback verde. ───── */
+.btn--secondary {
+  background-color: transparent;
+  color: rgb(var(--color-text-primary));
+  border-color: rgb(var(--color-border-strong));
+}
+.btn--secondary:hover:not(:disabled):not(.is-loading) {
+  background-color: rgb(var(--color-accent-action));
+  color: rgb(var(--color-surface));
+  border-color: rgb(var(--color-accent-action));
+}
+.btn--secondary:active:not(:disabled):not(.is-loading) {
+  transform: scale(0.98);
+}
+
+/* ── TERZIARIO: testo + freccia, senza bordo. ──────────────────────────── */
+.btn--tertiary {
+  padding-inline: 0;
+  border-color: transparent;
+  color: rgb(var(--color-text-primary));
+}
+.btn--tertiary:hover:not(:disabled):not(.is-loading) {
+  color: rgb(var(--color-accent-action));
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.btn--tertiary:active:not(:disabled):not(.is-loading) {
+  transform: scale(0.98);
+}
+
+/* ── STATO DISABILITATO / LOADING (comune a tutti i livelli) ───────────── */
+.btn:disabled,
+.btn.is-loading {
+  cursor: not-allowed;
+  opacity: 0.55;
+  pointer-events: none;   /* il loading blocca anche il doppio invio */
+}
+
+/* =====================================================================
+   SISTEMA CAMPI — underline unificato per input e textarea del form di
+   contatto (sezione "Let's build" e modal "Aggiungi il tuo progetto":
+   stesso form, stesso aspetto, in due punti della pagina).
+   ---------------------------------------------------------------------
+   Sottofondo trasparente (il campo sta sulla superficie che lo ospita),
+   un solo filo sotto il testo, e la transizione del bordo sui token di
+   durata — niente `transition-colors` utility, che legherebbe il tempo
+   al tema Tailwind invece che al design system.
+   Il focus NON si legge dal colore (focus e testo condividono la stessa
+   tinta): l'anello giallo del sistema + il bordo pieno lo dicono.
+   ===================================================================== */
+.field {
+  display: block;
+  width: 100%;
+  font-family: 'Epilogue', sans-serif;
+  font-size: var(--text-body);
+  line-height: 1.5;
+  color: rgb(var(--color-text-primary));
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid rgb(var(--color-border-strong) / var(--alpha-border-subtle));
+  border-radius: 0;
+  padding: 0 0 var(--sp-2);
+  transition: border-color var(--dur-ui) var(--ease-out);
+}
+.field:focus-visible {
+  border-bottom-color: rgb(var(--color-border-strong));
+}
+/* Campo invalido: cambia il FILO (rosso rosa), e basta — l'anello di focus
+   resta il segnale di dove si è. Lo stato non è mai solo "è diventato verde". */
+.field[aria-invalid='true'] {
+  border-bottom-color: rgb(var(--color-error));
+}
+textarea.field {
+  padding-top: var(--sp-1);
+}
+
+/* =====================================================================
+   FOCUS — anello coerente su ogni elemento interattivo. Nessun
+   `outline: none` senza sostituto (l'unica eccezione è l'headline non
+   interattiva dell'hero, motivata in index.css).
+   ===================================================================== */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+summary:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid rgb(var(--color-focus-ring));
+  outline-offset: 2px;
+}
+
+/* Eccezione motivata: l'headline dell'hero è non interattiva (`tabIndex=-1`
+   è solo un punto di arrivo per la tastiera). Questo file non è in un
+   `@layer`, quindi batte le utility di Tailwind: senza QUESTA regola, che
+   ha specificità uguale o maggiore e sta allo stesso livello, il selettore
+   `[tabindex]:focus-visible` qui sopra le darebbe un anello permanente —
+   lo stesso difetto che index.css aveva già escluso. */
+[data-scene='hero'] h2:focus,
+[data-scene='hero'] h2:focus-visible {
+  outline: none;
+}
+
+
+
+/* =====================================================================
+   AUTOFILL — i campi restano sul tema scuro (niente celeste/bianco
+   nativo). Vale per `:-webkit-autofill` e per `:autofill`.
+   ===================================================================== */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+textarea:-webkit-autofill,
+input:autofill,
+textarea:autofill {
+  -webkit-text-fill-color: rgb(var(--color-text-primary));
+  caret-color: rgb(var(--color-text-primary));
+  /* L'ombra inset dipinge il fondo del campo con il colore del tema e
+     copre quello nativo; la transizione lunghissima evita il flash. */
+  -webkit-box-shadow: 0 0 0 1000px rgb(var(--color-bg)) inset;
+  box-shadow: 0 0 0 1000px rgb(var(--color-bg)) inset;
+  transition: background-color 9999s ease-in-out 0s;
+}
+
+/* =====================================================================
+   BREADCRUMB DELL'HEADER — label maiuscola, piccola, text-secondary,
+   mai giallo bold. Formato `NN / TT · Nome sezione`.
+   ===================================================================== */
+.header-breadcrumb {
+  font-family: 'Epilogue', sans-serif;
+  font-size: var(--text-label);
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgb(var(--color-text-secondary) / var(--alpha-secondary));
+  white-space: nowrap;
+}
+
+
+
+/* =====================================================================
+   BOTTONI SU MEDIA: variante di .btn--secondary per i pulsanti sopra una
+   foto o un video (controlli del player). Fondo navy pieno, così il testo
+   resta leggibile su qualunque fotogramma, anche chiaro.
+   Va in fondo a tokens.css, dopo .btn--secondary: stessa specificità, vince.
+   ===================================================================== */
+.btn--media {
+  background-color: rgb(var(--color-surface));
+  border-color: rgb(var(--color-text-primary));
+}
+.btn--media:hover:not(:disabled):not(.is-loading) {
+  background-color: rgb(var(--color-accent-action));
+  color: rgb(var(--color-surface));
+  border-color: rgb(var(--color-accent-action));
+}

@@ -17,6 +17,18 @@ export interface SanityKeyMetric {
   label?: string | null;
 }
 
+/** Elemento della galleria come viene proiettato da GROQ (immagine o file/video). */
+export interface SanityGalleryItem {
+  _type?: string | null;
+  asset?: { _ref?: string } | null;
+  hotspot?: unknown;
+  crop?: unknown;
+  url?: string | null;
+  mimeType?: string | null;
+  width?: number | null;
+  height?: number | null;
+}
+
 export interface SanityProject {
   _id: string;
   _type?: string;
@@ -37,10 +49,12 @@ export interface SanityProject {
   liveUrl?: string | null;
   /** Opzionale: se assente, derivato dal primo keyMetric. */
   kpi?: string | null;
+  /** Etichetta personalizzata della dichiarazione (solo progetti specifici). */
+  statementLabel?: string | null;
   /** Opzionale: se assente, derivato da `statement` troncato. */
   brief?: string | null;
   mainImage?: SanityImageSource | null;
-  gallery?: SanityImageSource[] | null;
+  gallery?: SanityGalleryItem[] | null;
   keyMetrics?: SanityKeyMetric[] | null;
 }
 
@@ -56,9 +70,10 @@ export interface SanityProject {
  * Gli alias (`"statement": coalesce(statement, rationale)`) tengono qui la
  * sola logica di campo, e sono una tantum: a valle il codice ne vede uno solo.
  *
- * `gallery` NON è dereferenziato (`asset->`): ogni dereferenziazione è una
- * richiesta API per documento, mentre l'URL si può costruire dal solo `_ref`
- * dell'asset con @sanity/image-url, che è il modo economico di ottenerlo.
+ * `gallery` è dereferenziato (`asset->`) per ogni elemento: serve sia per le
+ * immagini sia per i video, perché il video non ha un URL costruibile dal solo
+ * `_ref` come le immagini. Il costo è una dereferenziazione in più per elemento
+ * della galleria, dentro la stessa query (nessuna richiesta aggiuntiva).
  */
 export const PROJECTS_QUERY = /* groq */ `
   *[_type == "project" && !(_id in path("drafts.**"))] | order(coalesce(order, 999999) asc, year desc, projectCode asc) {
@@ -72,12 +87,13 @@ export const PROJECTS_QUERY = /* groq */ `
     timeline,
     deliverables,
     "statement": coalesce(statement, rationale),
+    statementLabel,
     tags,
     liveUrl,
     kpi,
     brief,
     mainImage,
-    gallery,
+    "gallery": gallery[]{ ..., "url": asset->url, "mimeType": asset->mimeType, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height },
     keyMetrics[] { value, label }
   }
 `;
@@ -100,12 +116,13 @@ export const PROJECT_BY_ID_QUERY = /* groq */ `
     timeline,
     deliverables,
     "statement": coalesce(statement, rationale),
+    statementLabel,
     tags,
     liveUrl,
     kpi,
     brief,
     mainImage,
-    gallery,
+    "gallery": gallery[]{ ..., "url": asset->url, "mimeType": asset->mimeType, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height },
     keyMetrics[] { value, label }
   }
 `;

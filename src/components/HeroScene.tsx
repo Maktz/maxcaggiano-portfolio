@@ -1874,7 +1874,7 @@ export default function HeroScene({ scrollY }: { scrollY: MotionValue<number> })
                 accessibilita' contiene l'unica versione del titolo. */}
             <h2
               tabIndex={-1}
-              className="font-display font-black leading-[1.0] tracking-tighter text-accent [font-size:clamp(36.48px,5.2512vw,79.3632px)]"
+              className="text-hero font-display font-black leading-[1.0] tracking-tighter text-accent"
             >
               {/* Il testo per gli screen reader vive qui, intero e in chiaro
                   fin dal primo frame. I tre `<span>` sotto mostrano i simboli
@@ -1941,7 +1941,7 @@ export default function HeroScene({ scrollY }: { scrollY: MotionValue<number> })
                 blocco mobile dichiara: l'orchestratore li trova entrambi e li
                 anima insieme, quindi i due layout mostrano lo stesso testo
                 nello stesso momento. */}
-            <h3 className="mt-6 font-display font-normal text-[20.8px] leading-[1.6] tracking-tighter text-ink md:text-[23.4px]">
+            <h3 className="mt-6 font-display font-normal text-body-lg leading-[1.6] tracking-tighter text-ink">
               <span className="sr-only">{SUBHEADLINE}</span>
               {/* Stessa costruzione delle righe del titolo: il gemello invisibile
                   fissa la larghezza al testo finale e il nodo scramble ci passa

@@ -39,3 +39,38 @@ export const clearAddProjectModal = (): void => {
 export const openAddProjectModal = (origin: DOMRect | null = null): void => {
   opener?.(origin);
 };
+
+// ── LA CHIUSURA ESTERNA ─────────────────────────────────────────────────────
+//
+// Finché a chiudere era solo l'utente (backdrop o X) bastava l'`onClose` del
+// dialog. Ma il click sul marchio dell'header, con il dialog aperto, deve
+// richiamare la chiusura dall'esterno — e deve farlo con l'ANIMAZIONE di
+// uscita del dialog, non smontandolo di netto: il pannello ha una
+// contrazione FLIP che chiude il cerchio con l'apertura, e un taglio
+// all'improvviso la farebbe sparire a metà. Il ponte è lo stesso della
+// chiusura a schermo: il modal pubblica la propria `requestClose`, chi la
+// richiama non sa nulla di come è fatto.
+type AddProjectModalCloser = () => void;
+
+let closer: AddProjectModalCloser | null = null;
+
+/** Chiamato dal modal al montaggio per pubblicare la propria chiusura animata. */
+export const registerAddProjectModalClose = (fn: AddProjectModalCloser): void => {
+  closer = fn;
+};
+
+/** Chiamato allo smontaggio del modal, per lo stesso motivo dell'opener. */
+export const clearAddProjectModalClose = (): void => {
+  closer = null;
+};
+
+/**
+ * Chiude il modal «Aggiungi il tuo progetto» con la SUA animazione di uscita.
+ *
+ * Controparte esterna di `openAddProjectModal`: nessuno deve sapere come il
+ * dialog si chiude, solo che può essere richiamato. Se il dialog non è montato
+ * (o non ha ancora pubblicato) è un no-op, come per l'apertura.
+ */
+export const closeAddProjectModal = (): void => {
+  closer?.();
+};

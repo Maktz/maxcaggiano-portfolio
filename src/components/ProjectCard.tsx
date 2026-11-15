@@ -46,7 +46,7 @@ export default function ProjectCard({ project, onOpen }: ProjectCardProps) {
       // giallo smetterebbe di dire «questa e' interattiva».
       className="works-card grid-wireframe bg-dark-green p-4 md:p-5 flex flex-col gap-2.5 cursor-pointer hover:bg-dark-green transition-colors h-full overflow-hidden"
     >
-      <div className="flex items-center justify-between gap-2 font-display text-[9px] tracking-widest text-swiss-pink shrink-0">
+      <div className="flex items-center justify-between gap-2 text-micro text-swiss-pink shrink-0">
         <span>[{project.code}]</span>
         <span className="truncate">[{project.year}]</span>
       </div>
@@ -67,7 +67,7 @@ export default function ProjectCard({ project, onOpen }: ProjectCardProps) {
       <KineticText
         as="h3"
         wrap
-        className="works-card-title font-display font-black leading-[0.9] tracking-tighter text-accent cursor-pointer"
+        className="works-card-title text-card font-display font-black leading-[0.9] tracking-tighter text-accent cursor-pointer"
       >
         {project.title}
       </KineticText>
@@ -77,19 +77,19 @@ export default function ProjectCard({ project, onOpen }: ProjectCardProps) {
           leggibile senza far crescere la card oltre il suo aspect. */}
       <div className="flex flex-wrap gap-1 shrink-0">
         {project.tags.map((tag) => (
-          <span key={tag} className="font-display text-[9px] border border-swiss-pink/40 px-1.5 py-0.5 text-swiss-pink">
+          <span key={tag} className="text-micro border border-swiss-pink/40 px-1.5 py-0.5 text-swiss-pink">
             [{tag}]
           </span>
         ))}
       </div>
 
       <div className="bg-dark-green px-3 py-2 inline-block self-start shrink-0">
-        <span className="font-display text-sm font-bold tracking-wider text-swiss-pink">
+        <span className="font-display text-body font-bold tracking-wider text-swiss-pink">
           {project.kpi}
         </span>
       </div>
 
-      <p className="font-display font-normal text-[15.6px] leading-[1.5] tracking-tighter text-swiss-pink md:text-[18.2px] flex-1 min-h-0 overflow-hidden">
+      <p className="font-display font-normal text-body leading-[1.5] tracking-tighter text-swiss-pink flex-1 min-h-0 overflow-hidden">
         {project.brief}
       </p>
 
@@ -103,7 +103,7 @@ export default function ProjectCard({ project, onOpen }: ProjectCardProps) {
           reactAvatar('stars');
           onOpen();
         }}
-        className="group/btn flex items-center gap-1 font-display text-[10px] tracking-widest text-swiss-pink hover:bg-swiss-pink hover:text-dark-green transition-colors self-start shrink-0"
+        className="btn btn--tertiary group/btn gap-1 self-start shrink-0"
       >
         [ESPLORA IL CASO
         <ArrowUpRight className="w-3 h-3 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5 transition-transform" />

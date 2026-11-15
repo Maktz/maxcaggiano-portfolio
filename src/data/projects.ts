@@ -1,3 +1,10 @@
+export interface GalleryItem {
+  tipo: 'immagine' | 'video';
+  url: string;
+  /** Rapporto larghezza/altezza, se noto dal CMS. Altrimenti si misura al caricamento. */
+  ratio?: number;
+}
+
 export interface Project {
   code: string;
   year: string;
@@ -10,7 +17,8 @@ export interface Project {
   timeline: string;
   deliverables: string[];
   strategy: string;
-  galleryImages: string[];
+  statementLabel?: string;
+  galleryImages: GalleryItem[];
   liveUrl: string;
   metrics: { label: string; value: string }[];
 }
@@ -30,9 +38,9 @@ export const projects: Project[] = [
     strategy:
       'The chromatic protocol was born from a simple tension: how do you visualize a machine that thinks in color? we built a generative grid system where every brand touchpoint is a live computation — logos that breathe, layouts that shift based on viewer dwell time, and a motion language derived from the golden ratio. the result is an identity that is never the same twice, yet always unmistakably neonlabs.',
     galleryImages: [
-      'https://images.pexels.com/photos/28494632/pexels-photo-28494632.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-      'https://images.pexels.com/photos/30066060/pexels-photo-30066060.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-      'https://images.pexels.com/photos/28398621/pexels-photo-28398621.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+      { tipo: 'immagine', url: 'https://images.pexels.com/photos/28494632/pexels-photo-28494632.jpeg?auto=compress&cs=tinysrgb&h=650&w=940' },
+      { tipo: 'immagine', url: 'https://images.pexels.com/photos/30066060/pexels-photo-30066060.jpeg?auto=compress&cs=tinysrgb&h=650&w=940' },
+      { tipo: 'immagine', url: 'https://images.pexels.com/photos/28398621/pexels-photo-28398621.jpeg?auto=compress&cs=tinysrgb&h=650&w=940' },
     ],
     liveUrl: 'https://example.com/chromatic-protocol',
     metrics: [
@@ -55,9 +63,9 @@ export const projects: Project[] = [
     strategy:
       'Pigment rebellion rejected the sterile studio. we took the collection to the streets of three cities, shooting against raw urban backdrops with a single rule: every frame must contain a clash of at least three saturated pigments. the campaign film was edited to the rhythm of a heartbeat, not a beat drop — making the viewer feel the clothes as a physical experience.',
     galleryImages: [
-      'https://images.pexels.com/photos/9953932/pexels-photo-9953932.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-      'https://images.pexels.com/photos/9953928/pexels-photo-9953928.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-      'https://images.pexels.com/photos/11493117/pexels-photo-11493117.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+      { tipo: 'immagine', url: 'https://images.pexels.com/photos/9953932/pexels-photo-9953932.jpeg?auto=compress&cs=tinysrgb&h=650&w=940' },
+      { tipo: 'immagine', url: 'https://images.pexels.com/photos/9953928/pexels-photo-9953928.jpeg?auto=compress&cs=tinysrgb&h=650&w=940' },
+      { tipo: 'immagine', url: 'https://images.pexels.com/photos/11493117/pexels-photo-11493117.jpeg?auto=compress&cs=tinysrgb&h=650&w=940' },
     ],
     liveUrl: 'https://example.com/pigment-rebellion',
     metrics: [
@@ -80,9 +88,9 @@ export const projects: Project[] = [
     strategy:
       'The motion grimoire treats every typeface as a living specimen. we built a webgl playground where users can stretch, skew, and breathe life into letterforms in real time. each font ships with its own motion dna — spring constants, easing curves, and deformation limits — so the animation is an extension of the typography itself, not a layer on top.',
     galleryImages: [
-      'https://images.pexels.com/photos/30066061/pexels-photo-30066061.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-      'https://images.pexels.com/photos/18337610/pexels-photo-18337610.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-      'https://images.pexels.com/photos/36008924/pexels-photo-36008924.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+      { tipo: 'immagine', url: 'https://images.pexels.com/photos/30066061/pexels-photo-30066061.jpeg?auto=compress&cs=tinysrgb&h=650&w=940' },
+      { tipo: 'immagine', url: 'https://images.pexels.com/photos/18337610/pexels-photo-18337610.jpeg?auto=compress&cs=tinysrgb&h=650&w=940' },
+      { tipo: 'immagine', url: 'https://images.pexels.com/photos/36008924/pexels-photo-36008924.jpeg?auto=compress&cs=tinysrgb&h=650&w=940' },
     ],
     liveUrl: 'https://example.com/motion-grimoire',
     metrics: [
@@ -105,9 +113,9 @@ export const projects: Project[] = [
     strategy:
       'Soft machine makes packaging feel like opening a gift. we used a single die-cut window that reveals a different botanical illustration depending on the product, creating a collectible system. the unboxing film became the brand\'s most shared asset — proof that restraint, executed with obsessive detail, outperforms noise.',
     galleryImages: [
-      'https://images.pexels.com/photos/4841519/pexels-photo-4841519.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-      'https://images.pexels.com/photos/9594416/pexels-photo-9594416.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-      'https://images.pexels.com/photos/16605642/pexels-photo-16605642.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+      { tipo: 'immagine', url: 'https://images.pexels.com/photos/4841519/pexels-photo-4841519.jpeg?auto=compress&cs=tinysrgb&h=650&w=940' },
+      { tipo: 'immagine', url: 'https://images.pexels.com/photos/9594416/pexels-photo-9594416.jpeg?auto=compress&cs=tinysrgb&h=650&w=940' },
+      { tipo: 'immagine', url: 'https://images.pexels.com/photos/16605642/pexels-photo-16605642.jpeg?auto=compress&cs=tinysrgb&h=650&w=940' },
     ],
     liveUrl: 'https://example.com/soft-machine',
     metrics: [
@@ -130,9 +138,9 @@ export const projects: Project[] = [
     strategy:
       'Infinite room used projection mapping and spatial audio to create a gallery that responds to footfall. as visitors move through the space, the walls shift — artworks grow, contract, and migrate between rooms. the web companion lets remote visitors influence the physical space in real time, collapsing the distance between the gallery and the world.',
     galleryImages: [
-      'https://images.pexels.com/photos/29608796/pexels-photo-29608796.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-      'https://images.pexels.com/photos/39648244/pexels-photo-39648244.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-      'https://images.pexels.com/photos/34909191/pexels-photo-34909191.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+      { tipo: 'immagine', url: 'https://images.pexels.com/photos/29608796/pexels-photo-29608796.jpeg?auto=compress&cs=tinysrgb&h=650&w=940' },
+      { tipo: 'immagine', url: 'https://images.pexels.com/photos/39648244/pexels-photo-39648244.jpeg?auto=compress&cs=tinysrgb&h=650&w=940' },
+      { tipo: 'immagine', url: 'https://images.pexels.com/photos/34909191/pexels-photo-34909191.jpeg?auto=compress&cs=tinysrgb&h=650&w=940' },
     ],
     liveUrl: 'https://example.com/infinite-room',
     metrics: [
@@ -155,9 +163,9 @@ export const projects: Project[] = [
     strategy:
       'Static carnival embraced the glitch. where telecom brands hide signal noise, we made it the hero. every ad break started with a burst of static that resolved into a carnival of color. the visual system was built from real signal data — interference patterns from cell towers became the brand\'s texture library.',
     galleryImages: [
-      'https://images.pexels.com/photos/7661590/pexels-photo-7661590.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-      'https://images.pexels.com/photos/7661184/pexels-photo-7661184.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-      'https://images.pexels.com/photos/15635403/pexels-photo-15635403.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+      { tipo: 'immagine', url: 'https://images.pexels.com/photos/7661590/pexels-photo-7661590.jpeg?auto=compress&cs=tinysrgb&h=650&w=940' },
+      { tipo: 'immagine', url: 'https://images.pexels.com/photos/7661184/pexels-photo-7661184.jpeg?auto=compress&cs=tinysrgb&h=650&w=940' },
+      { tipo: 'immagine', url: 'https://images.pexels.com/photos/15635403/pexels-photo-15635403.jpeg?auto=compress&cs=tinysrgb&h=650&w=940' },
     ],
     liveUrl: 'https://example.com/static-carnival',
     metrics: [

@@ -55,7 +55,7 @@ interface RevealProps {
   /** La sorgente unica di posizione: la MotionValue di Lenis. */
   scrollY: MotionValue<number>;
   /** Nome della sezione che contiene il blocco: `data-scene`. */
-  scene: string;
+  scene?: string;
   /** Indice del blocco nella sezione: ritmo della sequenza e segno della rotazione. */
   index?: number;
   /**
@@ -106,7 +106,14 @@ export default function Reveal({
 
   const measure = useCallback(() => {
     const block = blockRef.current;
-    const section = document.querySelector<HTMLElement>(`section[data-scene="${scene}"]`);
+    // Quando scene non è passato, cerchiamo la sezione genitore tramite il ref
+    let section: HTMLElement | null;
+    if (scene) {
+      section = document.querySelector<HTMLElement>(`section[data-scene="${scene}"]`);
+    } else {
+      const result = block?.closest('section');
+      section = result instanceof HTMLElement ? result : null;
+    }
     if (!block || !section) return;
     const viewport = window.innerHeight;
     // `getBoundingClientRect` segue i TRASFORMA: un blocco già entrato a metà
@@ -160,7 +167,14 @@ export default function Reveal({
     measure();
     const observer = new ResizeObserver(measure);
     if (blockRef.current) observer.observe(blockRef.current);
-    const section = document.querySelector<HTMLElement>(`section[data-scene="${scene}"]`);
+    // Quando scene non è passato, cerchiamo la sezione genitore tramite il ref
+    let section: HTMLElement | null;
+    if (scene) {
+      section = document.querySelector<HTMLElement>(`section[data-scene="${scene}"]`);
+    } else {
+      const result = blockRef.current?.closest('section');
+      section = result instanceof HTMLElement ? result : null;
+    }
     if (section) observer.observe(section);
     // Anche il BODY, e non solo la sezione: la Works dichiara la propria
     // altezza in px DOPO il primo paint, e con quella sposta il bordo superiore

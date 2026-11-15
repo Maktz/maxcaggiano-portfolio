@@ -17,6 +17,7 @@ import ProjectsScene from '@/components/ProjectsScene';
 import AboutScene from '@/components/AboutScene';
 import MethodScene from '@/components/MethodScene';
 import ContactScene from '@/components/ContactScene';
+import TrustStrip from '@/components/TrustStrip';
 import ProjectModal from '@/components/ProjectModal';
 import AddProjectModal from '@/components/AddProjectModal';
 import ReticleCursor from '@/components/ReticleCursor';
@@ -27,12 +28,18 @@ import {
 import { isSkipEntry } from '@/lib/entryState';
 import { reducedMotion } from '@/lib/motionPreference';
 import { onHeroReady, registerHeroNavigation, clearHeroNavigation } from '@/lib/heroEntryControl';
-import { registerAddProjectModal, clearAddProjectModal } from '@/lib/addProjectControl';
-import { lockScroll } from '@/lib/scrollLock';
+import { registerAddProjectModal, clearAddProjectModal, closeAddProjectModal } from '@/lib/addProjectControl';
+import { lockScroll, unlockScroll } from '@/lib/scrollLock';
 import { useProjects } from '@/hooks/useProjects';
 import { COORD_MILANO, COORD_POTENZA, COORD_VIA_LATTEA } from '@/lib/entryCopy';
 import { OORT_RA, OORT_DEC } from '@/data/mission';
-import { COORD_ROTTA } from '@/data/method';
+import { telemetryFor } from '@/lib/telemetry';
+import {
+  measureTelemetryBounds,
+  checkBoundsConsistency,
+  telemetryDebug,
+  TelemetryBounds,
+} from '@/lib/telemetryBounds';
 
 // Telemetria, valori in gradi.
 // VIA LATTEA = Sagittarius A*, il nucleo galattico. Coordinate prese da
@@ -54,6 +61,12 @@ const EARTH_LABEL = 'PIANETA TERRA';
 // dicendo «ROTTA - 4 TAPPE» mentre la pagina chiedeva gia' un progetto. Il
 // vocabolario e' quello del form, che chiama la sua azione una «TRASMISSIONE».
 const CONTACT_LABEL = 'TRASMISSIONE - APERTA';
+
+declare global {
+  interface Window {
+    __telemetryDebug?: (scrollYs: number[]) => Array<{ scrollY: number; label: string; ra: number; dec: number }> | null;
+  }
+}
 
 
 // Scena attiva: l'ultima il cui bordo superiore e' gia' superato, quindi i
@@ -104,15 +117,6 @@ export default function App() {
   // e avatar che non coincidono.
   const heroReady = useMotionValue(0);
   useEffect(() => onHeroReady(() => heroReady.set(1)), [heroReady]);
-  // Il marchio dell'header, che quando e' a posto e' lo stesso ritratto dell'hero,
-  // torna alla prima pagina. Lo scroll lo sa fare solo chi possiede Lenis, quindi
-  // e' la pagina a pubblicarlo e l'header a chiamarlo.
-  useEffect(() => {
-    registerHeroNavigation(() => {
-      lenis.scrollTo(readSceneTop('hero'), { immediate: reducedMotion });
-    });
-    return clearHeroNavigation;
-  }, [lenis]);
   // Segnale di 'posizionamento gia' fatto' per l'ingresso diretto (?skip).
   // Vive in una ref perche' deve sopravvivere al doppio montaggio di
   // StrictMode: con uno useState, il cleanup del primo effetto azzererebbe il
@@ -234,6 +238,39 @@ export default function App() {
     return () => clearAddProjectModal();
   }, [handleOpenAddProject]);
 
+  // Il marchio dell'header, che quando e' a posto e' lo stesso ritratto dell'hero,
+  // torna alla prima pagina. Lo scroll lo sa fare solo chi possiede Lenis, quindi
+  // e' la pagina a pubblicarlo e l'header a chiamarlo.
+  //
+  // Con un DIALOG APERTO il click sul marchio deve prima richiuderlo, altrimenti
+  // non torna da nessuna parte: `lockScroll('modal')` tiene Lenis fermo e
+  // `lenis.scrollTo` è un no-op finché è stopped (Lenis: `isStopped → return`).
+  // L'unico posto che sa dei dialog è qui (dopo che entrambi gli stati esistono),
+  // quindi è qui che si chiudono — senza duplicare la logica di navigazione, che
+  // resta `lenis.scrollTo` sotto.
+  //
+  // `unlockScroll('modal')` va chiamato in modo SINCRONO prima dello scrollTo:
+  // lo smontaggio del dialog (e il suo `unlockScroll`) arriva solo a fine
+  // animazione di uscita, e nel frattempo lo scroll resterebbe bloccato. È
+  // idempotente, quindi il richiamo successivo del dialog è innocuo.
+  useEffect(() => {
+    registerHeroNavigation(() => {
+      if (activeProject !== null) {
+        unlockScroll('modal');
+        setActiveProject(null);
+      }
+      if (isAddProjectOpen) {
+        // Stessa logica, ma il dialog di aggiunta ha una sua animazione di
+        // uscita (requestClose): qui si sblocca subito e lo scroll alla hero
+        // parte mentre il pannello rientra, come nel caso ProjectModal.
+        unlockScroll('modal');
+        closeAddProjectModal();
+      }
+      lenis.scrollTo(readSceneTop('hero'), { immediate: reducedMotion });
+    });
+    return clearHeroNavigation;
+  }, [lenis, activeProject, isAddProjectOpen, setActiveProject]);
+
   // Coppia geografica: entra sull'ingresso dell'Hero e resta per tutta la pagina,
   // Works e Transmission incluse: e' l'unico riferimento geografico del sito,
   // quindi non ha senso farla sparire.
@@ -259,6 +296,31 @@ export default function App() {
   // frame farebbe un render di React a ogni frame dello scroll, e qui il valore
   // cambia a ogni pixel.
   const telemetryLineRef = useRef<HTMLSpanElement>(null);
+  const telemetryBoundsRef = useRef<TelemetryBounds | null>(null);
+
+  // Misura i confini delle sezioni con getBoundingClientRect, nello stesso
+  // sistema di coordinate dello scroll della pagina. Ricalcola a ogni resize
+  // e all'avvio, dopo che il DOM è stato committato.
+  useEffect(() => {
+    const measure = () => {
+      const bounds = measureTelemetryBounds();
+      telemetryBoundsRef.current = bounds;
+      checkBoundsConsistency(bounds);
+    };
+    measure();
+    window.addEventListener('resize', measure);
+    void document.fonts?.ready.then(measure);
+    return () => window.removeEventListener('resize', measure);
+  }, []);
+
+  // Espone una funzione di debug in sviluppo: tabella confini + telemetria
+  // per un elenco di scrollY, senza eseguire il browser.
+  if (import.meta.env.DEV) {
+    window.__telemetryDebug = (scrollYs: number[]) => {
+      if (!telemetryBoundsRef.current) return null;
+      return telemetryDebug(scrollYs, telemetryBoundsRef.current);
+    };
+  }
   // Si ascolta `scrollY` per avere la posizione corrente in chiaro: la fase
   // I numeri scorrono in continua progressione sulla pagina: i nodi numerici
   // (galassia, terra, Oort) stanno alle loro soglie di sezione — nebula,
@@ -270,39 +332,20 @@ export default function App() {
     const node = telemetryLineRef.current;
     if (!node) return;
 
-    const contact = document.querySelector<HTMLElement>('[data-scene="contact"]');
-    if (contact && value >= contact.offsetTop) {
+    const bounds = telemetryBoundsRef.current;
+    if (!bounds) return;
+
+    if (bounds.contactTop > 0 && value >= bounds.contactTop) {
       node.textContent = `[${CONTACT_LABEL}]`;
       return;
     }
-    const method = document.querySelector<HTMLElement>('[data-scene="method"]');
-    if (method && value >= method.offsetTop) {
-      node.textContent = COORD_ROTTA;
+
+    const result = telemetryFor(value, bounds);
+    if (result.label === 'CONTACT') {
+      node.textContent = `[${CONTACT_LABEL}]`;
       return;
     }
-    const works = document.querySelector<HTMLElement>('[data-scene="works"]');
-    if (works && value >= works.offsetTop) {
-      node.textContent = `[${EARTH_LABEL} - ${EARTH_RA.toFixed(4)}, ${EARTH_DEC.toFixed(4)}]`;
-      return;
-    }
-    const about = document.querySelector<HTMLElement>('[data-scene="about"]');
-    if (about && value >= about.offsetTop) {
-      // Terra -> Oort in corso: il bordo superiore del metodo riprende
-      // esattamente dalle coordinate terrestri di works.
-      const t = (value - about!.offsetTop) / (works!.offsetTop - about!.offsetTop);
-      const ra = EARTH_RA + (OORT_RA - EARTH_RA) * t;
-      const dec = EARTH_DEC + (OORT_DEC - EARTH_DEC) * t;
-      node.textContent = `[IPERURANIO - ${ra.toFixed(4)}, ${dec.toFixed(4)}]`;
-      return;
-    }
-    const nebula = document.querySelector<HTMLElement>('[data-scene="nebula"]');
-    // Galassia -> terra in corso: alla soglia del metodo è già terra. `t` è
-    // l'unica variabile condivisa: i pixel scendono lungo lo stesso segmento,
-    // senza finestre, senza label-flip.
-    const t = (value - nebula!.offsetTop) / (about!.offsetTop - nebula!.offsetTop);
-    const ra = GALAXY_RA + (EARTH_RA - GALAXY_RA) * t;
-    const dec = GALAXY_DEC + (EARTH_DEC - GALAXY_DEC) * t;
-    node.textContent = `[VIA LATTEA - ${ra.toFixed(4)}, ${dec.toFixed(4)}]`;
+    node.textContent = `[${result.label} - ${result.ra.toFixed(4)}, ${result.dec.toFixed(4)}]`;
   });
 
   // Lo scroll è libero: la coda lunga è l'unica cosa che fa posare il foglio,
@@ -378,6 +421,8 @@ export default function App() {
         >
           <NebulaScene scrollY={scrollY} />
         </section>
+
+        <TrustStrip />
 
         {/* CHI SONO: la sezione che spiega chi c'è prima di mostrare i lavori.
             Vive fra la dissolvenza e la Works perche' e' l'ordine in cui si
@@ -480,7 +525,7 @@ export default function App() {
       <motion.div
         style={{ opacity: geoOpacity }}
         data-anchor="geo"
-        className="pointer-events-none fixed right-[var(--page-gutter)] top-[112px] z-50 hidden text-right font-display text-[11px] font-normal leading-[1.4] tracking-widest text-ink md:block"
+        className="pointer-events-none fixed right-[var(--page-gutter)] top-[112px] z-50 hidden text-right font-display text-micro font-normal leading-[1.4] tracking-widest text-ink md:block"
         aria-hidden="true"
       >
         <div data-coord="milano">{COORD_MILANO}</div>
@@ -498,7 +543,7 @@ export default function App() {
       <motion.div
         style={{ opacity: telemetryOpacity }}
         data-anchor="telemetry"
-        className="pointer-events-none fixed bottom-10 left-[var(--page-gutter)] z-50 hidden whitespace-nowrap font-display text-[11px] font-normal leading-[1.4] tracking-widest text-ink md:block"
+        className="pointer-events-none fixed bottom-10 left-[var(--page-gutter)] z-50 hidden whitespace-nowrap font-display text-micro font-normal leading-[1.4] tracking-widest text-ink md:block"
         aria-hidden="true"
       >
         <span ref={telemetryLineRef} data-coord="via-lattea">{COORD_VIA_LATTEA}</span>

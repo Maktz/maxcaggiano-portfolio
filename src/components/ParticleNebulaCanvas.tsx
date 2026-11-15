@@ -425,6 +425,11 @@ export default function ParticleNebulaCanvas() {
     // finestra e' corta e non si ripete: il risparmio di frame che il
     // movimento ridotto porta non viene perso, solo spostato di qualche secondo.
     let ambientOpenedAt = ambientRocketsAllowed() ? performance.now() : null;
+    // IL CLOCK CONGELATO DEI RAZZI, da reduced motion: durante la finestra di
+    // risveglio segue l'orologio reale, dall'ultimo istante di quel risveglio
+    // resta fermo. Serve a render() come `time` quando il moto e' ridotto —
+    // vedi renderOnFrame, dove nasce la regola.
+    let frozenRocketTime: number | null = null;
     const foregroundParticles = createForegroundParticles();
     const bokehSprites = createBokehSprites();
 
@@ -1307,15 +1312,30 @@ export default function ParticleNebulaCanvas() {
 
     // Con reduced-motion non c'è moto autonomo, quindi ridisegniamo solo quando la
     // posizione cambia davvero invece di consumare un frame su 60.
+    //
+    // IL CLOCK DEI RAZZI SI CONGELA. Il renderer campiona i razzi sul TEMPO:
+    // se ogni ridisegno passasse l'orologio corrente, con il clock che scorre
+    // fra uno scroll e l'altro i razzi avanzerebbero a salti di parecchi
+    // secondi a ogni pixel — peggio che fermi, si vedrebbero teleportare. Qui
+    // il clock corre SOLO durante la finestra di risveglio (i razzi entrano
+    // davvero, come la regola vuole) e poi resta sull'ultimo istante di quel
+    // risveglio: ogni ridisegno successivo rilegge lo stesso istante, il
+    // frame è identico — quello statico che la preferenza chiede. Lo scroll
+    // continua invece a ridisegnare (camera, reveal): cambia la posizione, non
+    // il tempo.
     const renderOnFrame = (time: number) => {
       if (reducedMotion) {
         const open = ambientRocketsAllowed();
         if (open && ambientOpenedAt === null) ambientOpenedAt = time;
         // La finestra di risveglio: finche' e' aperta si ridipinge comunque.
         const waking = ambientOpenedAt !== null && time - ambientOpenedAt < AMBIENT_WAKE_MS;
+        // Il clock avanza col tempo reale SOLO finché il risveglio dura; il
+        // primo valore tiene il posto prima (razzi ancora vuoti: il gate e'
+        // chiuso e disegnare non costa niente di mosso).
+        if (waking || frozenRocketTime === null) frozenRocketTime = time;
         if (!waking && lastRenderedScrollY === scrollYMotion.get()) return;
         lastRenderedScrollY = scrollYMotion.get();
-        render(time);
+        render(frozenRocketTime);
         return;
       }
       render(time);

@@ -35,8 +35,6 @@ export default function LogoLayer() {
     >
       <KineticText
         as="h1"
-        idle
-        intensity={0.28}
         className={BRAND_TITLE_HEADER_CLASS}
       >
         {BRAND_TITLE_TEXT}

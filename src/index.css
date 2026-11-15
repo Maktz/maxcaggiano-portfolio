@@ -56,16 +56,13 @@
        questo valore dalla telemetria invece di ricalcolarlo. */
     --page-gutter: clamp(24px, 4.9vw, 88px);
 
-    --color-canvas: 27 69 220;    /* #1B45DC sfondo pagina, blu */
-    --color-deep: 16 42 130;     /* #102A82 fondale blu scuro card/pulsanti */
-    --color-pink: 223 246 178;  /* #DFF6B2 testo mono, hint, particelle */
-    --color-accent: 255 229 0;   /* #FFE500 tipografia display */
-  --color-ink: 223 246 178;   /* #DFF6B2 bodycopy e sub-headline */
-  --color-mint: 217 247 170;  /* #D9F7AA hover card "aggiungi progetto" */
-    --color-violet: 112 59 217;  /* #703BD9 */
-    --color-orchid: 178 59 202;  /* #B23BCA */
-    --color-amber: 225 138 14;   /* #E18A0E */
+    /* I COLORI non sono più qui: vivono in src/tokens.css (importato per primo
+       in main.tsx), unica sorgente di verità del design system. Restano
+       leggibili da qui con gli stessi nomi (--color-canvas, --color-deep,
+       --color-pink, --color-accent, --color-ink, --color-mint e le tre tinte di
+       scena), quindi palette.ts, il Canvas e le classi Tailwind non cambiano. */
   }
+
 
   body {
     background-color: rgb(var(--color-canvas));
@@ -118,12 +115,11 @@
      preloader e quello del form avrebbero potuto divergere.
 
      `:focus-visible` e non `:focus`: l'anello compare per la tastiera e resta
-     per il clic solo quando il browser lo ritiene utile. Il colore è il rosa
-     dei testi perché è l'unico che si stacca dal fondo magenta senza
-     introdurre un colore nuovo, e `outline-offset` stacca l'anello dal bordo
-     del pulsante senza spostare il layout. */
+     per il clic solo quando il browser lo ritiene utile. Il colore è il token
+     `--color-focus-ring` (giallo pieno, ≥3:1 su ogni sfondo adiacente) e
+     `outline-offset` stacca l'anello dal bordo senza spostare il layout. */
   .transmission-button:focus-visible {
-    outline: 2px solid rgb(var(--color-pink));
+    outline: 2px solid rgb(var(--color-focus-ring));
     outline-offset: 2px;
   }
 
@@ -138,7 +134,7 @@
      dovrebbe accendersi e spegnersi con lui; il ruolo no, e il fuoco si
      interesserebbe al ruolo. */
   [data-header-mark]:focus-visible {
-    outline: 2px solid rgb(var(--color-pink));
+    outline: 2px solid rgb(var(--color-focus-ring));
     outline-offset: 2px;
   }
 
@@ -250,7 +246,10 @@
      utili, senza ritagli. La riga in più la assorbe il brief, che è flex-1 con
      min-h-0. */
   .works-card-title {
-    font-size: calc(var(--works-card-w) * 0.1296);
+    /* Il titolo di card è un RUOLO (`--text-card`), non una misura legata
+       alla larghezza della card: la coerenza vuole che lo stesso ruolo abbia
+       la stessa dimensione ovunque. Il clamp vive nel token (tokens.css). */
+    font-size: var(--text-card);
   }
 
   .grid-master {
@@ -340,8 +339,8 @@
 
   .works-card {
     transition:
-      border-color 0.4s ease,
-      box-shadow 0.4s ease;
+      border-color var(--dur-ui) var(--ease-out),
+      box-shadow var(--dur-ui) var(--ease-out);
   }
 
   .works-card:hover {
@@ -400,8 +399,8 @@
     border: 1.5px solid transparent;
     cursor: pointer;
     transition:
-      background-color 0.35s ease,
-      box-shadow 0.35s ease;
+      background-color var(--dur-ui) var(--ease-out),
+      box-shadow var(--dur-ui) var(--ease-out);
   }
 
   /* Il bordo tratteggiato: uno strato che copre tutta la card con un gradiente
@@ -510,18 +509,22 @@
   }
 
   /* Il '+' grande: sottile e largo, quanto basta per essere l'elemento
-     dominante senza diventare un blocco pieno. 32% della larghezza della card
-     letta dalla stessa variabile che governa la card stessa: il segno cresce e
-     si stringe con lei, e non c'è un numero da ritoccare a ogni breakpoint. */
+     dominante senza diventare un blocco pieno. La misura viene dal TOKEN
+     `--size-icon-plus` (nato dalla scala spaziature), non da un rapporto con
+     la larghezza della card: è un GLIFO, e un glifo si sceglie nella scala
+     dei segni — nessun font-size a mano in questo file. */
   .add-project-card__plus {
-    font-size: calc(var(--works-card-w) * 0.32);
+    font-size: var(--size-icon-plus);
     line-height: 0.8;
   }
 
-  /* Il titolo sotto il '+' è slab come i titoli di sezione, ma più piccolo:
-     sta nello stesso registro senza contendere il segno. */
+  /* Il titolo sotto il '+' è lo STESSO ruolo tipografico del titolo di
+     qualsiasi altra card: `--text-card`, token della scala. Prima era un
+     rapporto con la larghezza della card (0.062 × cardW, ~19-25px), cioè un
+     font-size a mano fuori scala: a parità di token le card parlano con la
+     stessa voce. */
   .add-project-card__lead {
-    font-size: calc(var(--works-card-w) * 0.062);
+    font-size: var(--text-card);
   }
 
   /* Tre gesti sul '+', e i tre hanno tempi diversi per una ragione precisa:
@@ -570,7 +573,7 @@
      usano `outline` anche sull'headline, e due sistemi diversi per lo stesso
      concetto si vedono. */
   .add-project-card:focus-visible {
-    outline: 2px solid rgb(var(--color-accent) / 0.9);
+    outline: 2px solid rgb(var(--color-focus-ring));
     outline-offset: 3px;
     box-shadow: 0 0 34px -6px rgb(var(--color-accent) / 0.5);
   }
@@ -635,8 +638,20 @@
      che un cursore custom possa avere.
      --------------------------------------------------------------------- */
   html[data-reticle='on'],
-  html[data-reticle='on'] * {
+  html[data-reticle='on'] *:not(input, textarea, [contenteditable='true'], select) {
     cursor: none !important;
+  }
+
+  /* Eccezione voluta (stato "campo di testo" del cursore): sopra un input,
+     un textarea o un select il cursore NATIVO non deve sparire. Il reticolo
+     custom resta un puntatore con parentesi per link e pulsanti, ma in un
+     campo di testo la linea sottile verticale è il cursore del sistema, e
+     nasconderlo toglierebbe l'unico segnale di dove si sta per scrivere. */
+  html[data-reticle='on'] input,
+  html[data-reticle='on'] textarea,
+  html[data-reticle='on'] select,
+  html[data-reticle='on'] [contenteditable='true'] {
+    cursor: text !important;
   }
 
   /* ---------------------------------------------------------------------

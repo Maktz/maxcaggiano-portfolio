@@ -28,3 +28,21 @@
 export const reducedMotion: boolean =
   typeof window !== 'undefined' &&
   window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/**
+ * Transizione di COMPONENTE con il tetto da reduced motion.
+ *
+ * Con moto ridotto la durata si cola a 120ms (mai più del richiesto) e il
+ * ritardo sparisce: un fade lungo con ritardo è comunque ATTESA, e chi ha
+ * chiesto meno movimento vuole il contenuto in schermo, non la coreografia.
+ * Senza reduced motion restituisce i numeri passati, invariati.
+ *
+ * Si chiama `capTransition(0.6, 0.3)` e si usa nei `transition` di framer:
+ * un solo punto in cui la regola è scritta invece di un min() per ogni
+ * animazione.
+ */
+export const capTransition = (duration: number, delay = 0) =>
+  reducedMotion
+    ? { duration: Math.min(duration, 0.12), delay: 0 }
+    : { duration, delay };
+

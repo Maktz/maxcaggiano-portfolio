@@ -3,6 +3,10 @@ import { X } from 'lucide-react';
 import ContactForm from './ContactForm';
 import { reducedMotion } from '@/lib/motionPreference';
 import { lockScroll, unlockScroll } from '@/lib/scrollLock';
+import {
+  registerAddProjectModalClose,
+  clearAddProjectModalClose,
+} from '@/lib/addProjectControl';
 
 interface AddProjectModalProps {
   onClose: () => void;
@@ -185,8 +189,18 @@ export default function AddProjectModal({ onClose, origin }: AddProjectModalProp
       panel.style.opacity = '0';
     }
     setClosing(true);
-    window.setTimeout(onClose, (reducedMotion ? 0.15 : FLIP_DURATION) * 1000 + 40);
+    window.setTimeout(onClose, (reducedMotion ? 0.12 : FLIP_DURATION) * 1000 + 40);
   }, [onClose]);
+
+  // PUBBLICO LA CHIUSURA ESTERNA. Il click sul marchio dell'header, col dialog
+  // aperto, deve richiamare questa stessa `requestClose` — con l'animazione di
+  // uscita, non uno smontaggio istantaneo — senza che la pagina conosca il
+  // dialogo. Stesso ponte dell'apertura (`registerAddProjectModal`), solo
+  // nell'altro verso.
+  useEffect(() => {
+    registerAddProjectModalClose(requestClose);
+    return () => clearAddProjectModalClose();
+  }, [requestClose]);
 
   // ESC si ascolta a livello di FINESTRA, non con una prop React sul pannello:
   // durante l'uscita il focus può tornare al documento, e l'ascolto su `window`
@@ -296,7 +310,9 @@ export default function AddProjectModal({ onClose, origin }: AddProjectModalProp
           // in cui il dialog venga chiuso senza FLIP (nessuna origine): lì lo
           // stadio resta 0 e senza questa clausola l'uscita sarebbe un
           // lampo di un frame.
-          transitionDuration: closing || flipStage >= 2 ? (reducedMotion ? '0.15s' : `${FLIP_DURATION}s`) : '0s',
+          // 120ms con moto ridotto: il tetto delle sostituzioni (niente FLIP,
+          // solo dissolvenza breve — stessa regola del crossfade dell'ingresso).
+          transitionDuration: closing || flipStage >= 2 ? (reducedMotion ? '0.12s' : `${FLIP_DURATION}s`) : '0s',
           // In apertura la curva è ease-out (parte veloce, atterra piano).
           // In chiusura è il contrario — ease-in — perché un'uscita che inizia
           // di scatto sembra un divieto, non una transizione.
@@ -306,26 +322,25 @@ export default function AddProjectModal({ onClose, origin }: AddProjectModalProp
         <div ref={dialogRef}>
           <div className="sticky top-0 z-10 flex items-start justify-between gap-4 bg-dark-green px-5 md:px-8 pt-5 md:pt-7 pb-4">
             <div className="min-w-0">
-              <div className="font-display text-[10px] tracking-widest text-swiss-pink mb-2">
+              <div className="text-label text-swiss-pink mb-2">
                 [NUOVA MISSIONE]
               </div>
               <h2
                 id="add-project-title"
-                className="font-display font-black text-2xl md:text-4xl leading-[0.9] tracking-tighter text-accent"
+                className="text-modal-title font-display font-black leading-[0.9] tracking-tighter text-accent"
               >
                 Aggiungi il tuo progetto
               </h2>
-              <p className="font-display font-normal text-[15.6px] leading-[1.5] md:text-[18.2px] tracking-tighter text-swiss-pink/70 mt-2">
+              <p className="font-display font-normal text-body leading-[1.5] tracking-tighter text-secondary mt-2">
                 Raccontami di cosa ha bisogno il tuo brand.
               </p>
             </div>
-            {/* Pulsante SECONDARIO (esci): resta scuro all'hover, come tutti
-                i pulsanti di uscita — a illuminarsi sono i primari
-                (avvia/invia/apri/esplora). Stile invariato: mono, tracking
-                largo, bordo e colore delle etichette come gli altri. */}
+            {/* Pulsante SECONDARIO del sistema `.btn`: ghost con parentesi,
+                testo text-primary, bordo strong, hover a feedback verde.
+                Resta un'uscita, come "Torna ai progetti" e "Chiudi". */}
             <button
               onClick={requestClose}
-              className="group shrink-0 flex items-center gap-1 font-display text-[10px] md:text-[11px] tracking-widest text-swiss-pink border border-swiss-pink px-3 py-2 transition-colors"
+              className="btn btn--secondary group shrink-0 gap-1 px-3 py-2"
             >
               [CHIUDI
               <X className="w-3 h-3" />
@@ -335,9 +350,13 @@ export default function AddProjectModal({ onClose, origin }: AddProjectModalProp
 
           {/* Lo stesso form della sezione "Let's build", con `source` diverso:
               qui la richiesta arriva dalla card, e il backend potrà distinguerla
-              da un contatto normale senza dover indovinare dalla pagina. */}
+              da un contatto normale senza dover indovinare dalla pagina.
+              `panel={false}`: qui il form NON disegna il proprio pannello blu —
+              il dialog è già una superficie (bg-dark-green) e un pannello dentro
+              un altro sarebbe due pannelli per una sola cosa. Il padding resta,
+              così i campi non toccano il filo del dialog. */}
           <div className="px-5 md:px-8 pb-5 md:pb-7">
-            <ContactForm source="add-project-card" />
+            <ContactForm source="add-project-card" panel={false} />
           </div>
         </div>
       </div>

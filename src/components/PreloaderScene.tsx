@@ -24,8 +24,11 @@ import { reducedMotion } from '@/lib/motionPreference';
 // larghezza della finestra, e va riletta al resize. Un listener e' il costo
 // minimo, e vale una volta sola per un elemento che vive pochi secondi.
 
-/** Come `CROSSFADE_MS` in EntrySequence: due moduli, uno stesso numero. */
-const CROSSFADE_MS = 200;
+/**
+ * Come `CROSSFADE_MS` in EntrySequence: due moduli, stesso numero — 200ms nella
+ * visita normale, 120ms solo sotto `prefers-reduced-motion` (vedi la nota lì).
+ */
+const CROSSFADE_MS = reducedMotion ? 120 : 200;
 
 export default function PreloaderScene({ onHero }: { onHero?: () => void }) {
   const [fontSize, setFontSize] = useState(() => getBrandTitleStartSize(window.innerWidth));
@@ -51,10 +54,11 @@ export default function PreloaderScene({ onHero }: { onHero?: () => void }) {
   // Lo spegnimento del contenuto, con la sua temporizzazione.
   //
   // In movimento normale non si aspetta: il titolo deve restare in scena fino
-  // all'istante in cui la FLIP lo solleva, e un ritardo di 200ms significherebbe
-  // un titolo che scompare e ricompare. Con movimento ridotto la FLIP non c'e',
-  // quindi l'attesa serve a qualcos'altro: a dare al dissolvimento dell'hero il
-  // tempo di esistere. E' l'unico ramo in cui il ritardo e' un guadagno.
+  // all'istante in cui la FLIP lo solleva, e un ritardo (sia esso 120ms)
+  // significherebbe un titolo che scompare e ricompare. Con movimento ridotto
+  // la FLIP non c'e', quindi l'attesa serve a qualcos'altro: a dare al
+  // dissolvimento dell'hero il tempo di esistere. E' l'unico ramo in cui il
+  // ritardo e' un guadagno.
   useEffect(() => {
     if (state === 'preloader') {
       setContentOff(false);
@@ -110,8 +114,9 @@ export default function PreloaderScene({ onHero }: { onHero?: () => void }) {
 
   // Il preloader e' "di scena" finche' il suo contenuto non si e' spento. Sono
   // due domande diverse: sotto `?skip` lo stato e' gia' `hero` al mount ma il
-  // titolo non c'e' mai stato, e con movimento ridotto il titolo se ne va 200ms
-  // DOPO lo stato. Misurare la scena sullo stato sbaglierebbe i due casi.
+  // titolo non c'e' mai stato, e con movimento ridotto il titolo se ne va
+  // CROSSFADE_MS (120ms) DOPO lo stato. Misurare la scena sullo stato
+  // sbaglierebbe i due casi.
   const shown = !contentOff;
 
   // Con movimento ridotto il preloader dissolve invece di spegnersi. Il
@@ -119,7 +124,7 @@ export default function PreloaderScene({ onHero }: { onHero?: () => void }) {
   // dell'headline: spegnere il titolo significherebbe togliere all'utente la
   // prima riga che sta per leggere, e un titolo che scompare non e' un
   // dissolvimento, e' un errore di caricamento.
-  const crossfade = reducedMotion ? 'opacity 200ms linear' : 'none';
+  const crossfade = reducedMotion ? 'opacity 120ms linear' : 'none';
 
   return (
     <motion.div
@@ -142,17 +147,15 @@ export default function PreloaderScene({ onHero }: { onHero?: () => void }) {
           resta cosi' identico a quello che occupa il marchio volante. */}
       <motion.div
         data-logo-source=""
+        className="pointer-events-auto origin-center will-change-transform"
         style={{
           fontSize,
           letterSpacing: `${BRAND_TITLE_PRELOADER_TRACKING_EM}em`,
           visibility: shown ? 'visible' : 'hidden',
         }}
-        className="origin-center will-change-transform"
       >
         <KineticText
           as="h1"
-          idle
-          intensity={0.28}
           className={BRAND_TITLE_PRELOADER_CLASS}
         >
           {BRAND_TITLE_TEXT}

@@ -19,6 +19,7 @@
 import { paletteRgb, type PaletteToken } from './palette';
 import { entryState } from './entryState';
 import { ENTRY_CONFIG } from './entryConfig';
+import { reducedMotion } from './motionPreference';
 
 const PORTHOLE_GLASS = '#2B1030';
 
@@ -379,7 +380,7 @@ const createRocket = (
 // Il gate sta qui, in advanceRockets, e non nel renderer perche' qui e' l'unico
 // posto in cui una rotta viene rilasciata: il renderer riceve gia' l'elenco dei
 // razzi e lo disegna, e filtrarlo li' lascerebbe libero di riciclare il primo
-// che capita.
+// razzo finito creando un buco nell'elenco.
 
 let heroEnteredAt = 0;
 
@@ -450,6 +451,10 @@ export const advanceRockets = (
   rockets: StickerRocket[],
   now: number,
 ): StickerRocket[] => {
+  // Con movimento ridotto i razzi decorativi non avanzano: il renderer congela
+  // gia' il clock, e questo evita che una rotta finita si rigeneri all'istante
+  // fermo quando lo scroll riprende.
+  if (reducedMotion) return EMPTY;
   // Gate chiuso: l'elenco si svuota, e con esso il renderer non ha piu' niente da
   // disegnare. Non e' "fermare i razzi dove sono": un razzo fermo a meta' schermo
   // e' un razzo che l'utente vede, e la richiesta e' che durante il preloader e

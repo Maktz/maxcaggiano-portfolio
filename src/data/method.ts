@@ -38,7 +38,7 @@ export const METHOD_PHASES: MethodPhase[] = [
   {
     code: '03',
     name: 'Progettazione e revisioni',
-    title: 'Costruisco. poi aggiustiamo insieme.',
+    title: 'Costruisco. Poi aggiustiamo insieme.',
     body: 'Disegno, animo, scrivo. Presento, ascolto, rifinisco. Le revisioni fanno parte del viaggio, non sono un imprevisto.',
   },
   {

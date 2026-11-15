@@ -1,3 +1,10 @@
+import { HERO_SCROLL_LENGTH, DISSOLVE_START, DISSOLVE_END } from './scrollBudget';
+
+// I tre valori della sequenza hero non vivono più qui: sono in
+// ./scrollBudget (sorgente unica dei tratti di scroll) e vengono solo
+// riesportati, così nessun consumatore è cambiato.
+export { HERO_SCROLL_LENGTH, DISSOLVE_START, DISSOLVE_END };
+
 export interface PortraitGeometry {
   /** Centro orizzontale del ritratto a RIPOSO, in px di viewport. */
   x: number;
@@ -379,9 +386,7 @@ export const HERO_PORTRAIT_HEIGHT_PX = 313 * 1.25 * 1.25 * 1.12;
  * reintroduce l'attesa; abbassare DISSOLVE_END finisce la dissoluzione prima,
  * lasciando un tratto finale in cui la pagina è già vuota.
  */
-export const HERO_SCROLL_LENGTH = 0.27;
-export const DISSOLVE_START = 0;
-export const DISSOLVE_END = 1;
+// (I tre valori sono in ./scrollBudget — motivazione qui sopra, numeri invariati.)
 
 /**
  * La lunghezza della sequenza in px, cioè il tratto di scroll che la copre.

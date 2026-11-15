@@ -127,7 +127,7 @@ export default function ScrollHint({
       // quindi leggere i simboli dello scramble, che e' il motivo per cui la
       // regione si dichiara qui e non sul nodo interno.
       aria-live="polite"
-      className="pointer-events-none fixed bottom-10 left-1/2 z-50 whitespace-nowrap font-display text-[11px] font-bold tracking-widest text-ink"
+      className="pointer-events-none fixed bottom-10 left-1/2 z-50 whitespace-nowrap font-display text-micro font-bold tracking-widest text-ink"
     >
       <span ref={textRef} className="scroll-hint-pulse inline-block">{children}</span>
     </motion.span>

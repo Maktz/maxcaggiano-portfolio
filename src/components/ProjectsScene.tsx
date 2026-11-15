@@ -14,6 +14,12 @@ import {
 } from '@/lib/entranceMath';
 import { useSmoothScroll } from '@/providers/smoothScrollContext';
 import { reducedMotion } from '@/lib/motionPreference';
+import {
+  RACE_SPAN_RATIO,
+  BIRTH_SPAN_RATIO,
+  RISE_SPAN_RATIO,
+  RISE_TAIL_RATIO,
+} from '@/lib/scrollBudget';
 import type { Project } from '@/data/projects';
 import ProjectCard from './ProjectCard';
 import AddProjectCard from './AddProjectCard';
@@ -153,12 +159,12 @@ const CARD_EXIT_FADE_MIN = 0.12;
 // 1.0854·1800 = 1954px. Sul rapporto la velocità laterale resta la stessa a
 // qualunque viewport (0.921 px di strip per px di scroll), che è l'unica cosa
 // che l'occhio registra come "velocità".
-const RACE_SPAN_RATIO = 1.0854;
+
 // Durata della nascita come QUOTA di un volo di corsa. Ogni volo di corsa copre
 // uno step, e la card 1 deve durare esattamente come gli altri: è la stessa
 // planata, con lo strip fermo al posto che in corsa avanza. 1 ⇒ birthSpan =
 // raceSpan/(card−1) = 391px.
-const BIRTH_SPAN_RATIO = 1;
+
 // Span della salita = 1.5·vh. La scena sale di UN viewport PARTENDO DA FERMA
 // (in nascita e corsa è ferma a schermo: v = 0) e deve arrivare a velocità
 // piena (1:1, come nello sblocco) senza strappare al confine, quindi la finestra
@@ -171,7 +177,7 @@ const BIRTH_SPAN_RATIO = 1;
 // K = 0.5 mette metà velocità a ~270px e il 90% a ~780: si sente che la Works
 // si mette in moto, che è quello che deve succedere dopo che le card si sono
 // ferme. Costa 0.4 viewport in più di sezione.
-const RISE_SPAN_RATIO = 1.5;
+
 // Tetto inferiore dell'esponente, solo per il caso degenere riseSpan ≤ vh dove
 // K → 0 e la salita diventerebbe lineare. Con 1.5 non scatta mai.
 const RISE_EXPONENT_FLOOR = 0.05;
@@ -194,7 +200,7 @@ const RISE_EXPONENT_FLOOR = 0.05;
  * Prima: 1.5 + 1 = 2.5 viewport di scroll fra fine corsa e Method.
  * Ora:   1.5 + 0.35 = 1.85, e il tratto tolto era quello senza contenuto.
  */
-const RISE_TAIL_RATIO = 0.35;
+
 
 // RAMP-E DI ACCELERAZIONE E DECELERAZIONE DELLA CORSA, in frazione di corsa.
 // La corsa era lineare nello scroll, e la sua velocita' laterale partiva da 0

@@ -51,7 +51,7 @@ const TERMINAL_BAR_HEIGHT = 22;
 /** Quanto la label sta staccata dal bordo destro della cornice, in px. */
 const LABEL_GAP = 12;
 
-type HitKind = 'frame' | 'terminal';
+type HitKind = 'frame' | 'terminal' | 'disabled';
 
 interface Hit {
   kind: HitKind;
@@ -115,7 +115,7 @@ const readHit = (target: EventTarget | null): Hit => {
   // non riceve il click, e dirgli `[VAI]` sarebbe una promessa che il click non
   // mantiene.
   if (found instanceof HTMLButtonElement && found.disabled) {
-    return { kind: 'frame', label: '', el: null };
+    return { kind: 'disabled', label: '', el: null };
   }
   const explicit = found.dataset.reticleLabel;
   return {
@@ -170,6 +170,11 @@ export default function ReticleCursor() {
   const frameRef = useRef<HTMLDivElement>(null);
   const labelRef = useRef<HTMLSpanElement>(null);
   const barRef = useRef<HTMLSpanElement>(null);
+  // Il contenitore radice del reticolo. Porta `data-reticle-state`, l'attributo
+  // CENTRALE che dichiara lo stato corrente (default | link | text | disabled):
+  // è l'unico posto da cui CSS e logica leggono "in che stato è il cursore",
+  // invece di ripetere la regola su più nodi.
+  const rootRef = useRef<HTMLDivElement>(null);
 
   // Le molle stanno in un ref e non in uno stato: cambiano a ogni frame e uno
   // stato farebbe un render di React per frame, che e' esattamente il costo che
@@ -305,6 +310,13 @@ export default function ReticleCursor() {
       if (dot) {
         dot.style.transform =
           `translate3d(${mouse.current.x}px, ${mouse.current.y}px, 0) translate(-50%, -50%)`;
+        // Stato "campo di testo": il punto centrale si SPEGNE. A riposo il
+        // quadratino + la barra verticale disegnano una croce; su un campo di
+        // testo il reticolo deve essere una sola linea verticale sottile, e la
+        // croce sparisce via con il punto. La barra resta, il native cursor
+        // `text` (vedi index.css) resta visibile sull'input: i due coincidono
+        // sullo stesso punto e si leggono come un solo caret.
+        dot.style.opacity = hit.current.kind === 'terminal' ? '0' : '1';
       }
 
       // Il bersaglio delle parentesi: a riposo e' il mouse, su un elemento e' il
@@ -317,6 +329,16 @@ export default function ReticleCursor() {
       // farlo e' la molla che riceve gia' il bersaglio giusto, senza che il loop
       // debba conoscere la regola del terminale.
       const terminal = kind === 'terminal';
+      // Lo STATO CENTRALE, scritto una sola volta per cambio (non per frame):
+      // `default` a riposo, `link` sopra un link/pulsante (cornice + label),
+      // `text` sopra un campo (barra verticale, punto spento, cursore nativo
+      // visibile), `disabled` sopra un comando spento (nessuna cornice).
+      const root = rootRef.current;
+      if (root) {
+        const nextState =
+          kind === 'terminal' ? 'text' : kind === 'disabled' ? 'disabled' : rect ? 'link' : 'default';
+        if (root.dataset.reticleState !== nextState) root.dataset.reticleState = nextState;
+      }
       const inset = FRAME_INSET - (pressing.current ? PRESS_INSET : 0);
       const tw = rect ? Math.max(IDLE_SIZE, rect.width + inset * 2) : IDLE_SIZE;
       const th = rect ? Math.max(IDLE_SIZE, rect.height + inset * 2) : IDLE_SIZE;
@@ -377,14 +399,16 @@ export default function ReticleCursor() {
     // i modal e sopra il marchio volante, altrimenti sparirebbe esattamente dove
     // l'utente lo sta usando.
     <div
+      ref={rootRef}
       aria-hidden="true"
       data-reticle=""
+      data-reticle-state="default"
       className="pointer-events-none fixed inset-0 z-[9999]"
       style={{ opacity: live ? 1 : 0 }}
     >
-      {/* IL PUNTO. Sempre presente, anche quando la cornice sparisce sul
-          terminale: e' la posizione esatta, e senza di lei il mouse non ha un
-          riferimento visivo. */}
+      {/* IL PUNTO. Presente a riposo e sopra link/pulsanti; si SPEGNE nello
+          stato `text` (sopra un campo), dove la linea verticale sottile prende
+          il suo posto. Vedi il tick: `dot.style.opacity`. */}
       <div
         ref={dotRef}
         data-reticle-dot=""

@@ -1,4 +1,4 @@
-import type { Project } from '@/data/projects';
+import type { GalleryItem, Project } from '@/data/projects';
 import { imageUrlBuilder } from './client';
 import type { SanityKeyMetric, SanityProject } from './queries';
 
@@ -165,12 +165,31 @@ const imageUrl = (source: unknown): string => {
  * e aggiungerne una cambierebbe l'aspetto della griglia, che è la UI da non
  * toccare.
  */
-const toGallery = (project: SanityProject): string[] => {
+const toGallery = (project: SanityProject): GalleryItem[] => {
   const gallery = Array.isArray(project.gallery) ? project.gallery : [];
-  const urls = gallery.map(imageUrl).filter(Boolean);
+  const items: GalleryItem[] = [];
+
+  for (const item of gallery) {
+    if (!item) continue;
+    // Immagine: URL costruito da asset con la stessa trasformazione di sempre.
+    if (item._type === 'image') {
+      const url = imageUrl(item);
+      const ratio = item.width && item.height ? item.width / item.height : undefined;
+      if (url) items.push({ tipo: 'immagine', url, ratio });
+      continue;
+    }
+    // File caricato dallo Studio: viene riconosciuto come video solo dal MIME,
+    // mai da un default. Qualunque altro file viene scartato.
+    if (item._type === 'file' && item.mimeType?.startsWith('video/') && item.url) {
+      items.push({ tipo: 'video', url: item.url });
+    }
+  }
+
   const main = imageUrl(project.mainImage);
-  if (main && !urls.includes(main)) urls.unshift(main);
-  return urls;
+  if (main && !items.some((i) => i.tipo === 'immagine' && i.url === main)) {
+    items.unshift({ tipo: 'immagine', url: main });
+  }
+  return items;
 };
 
 // ---------------------------------------------------------------------------
@@ -206,6 +225,7 @@ export const toProject = (source: SanityProject, fallbackCode: string): Project 
     // `statement` e `rationale` sono lo stesso campo con due nomi: la query
     // GROQ li ha già uniti in `statement`.
     strategy: squish(source.statement ?? ''),
+    statementLabel: text(source.statementLabel, ''),
     galleryImages: toGallery(source),
     liveUrl: text(source.liveUrl),
     metrics: toMetrics(rawMetrics),

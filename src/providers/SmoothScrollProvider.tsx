@@ -4,6 +4,8 @@ import Snap from 'lenis/snap';
 import { motionValue } from 'framer-motion';
 import 'lenis/dist/lenis.css';
 import { SCROLL_GAIN } from '@/lib/scrollMath';
+import { SCROLL_DURATION_S, SNAP_DISTANCE_PX, SNAP_DEBOUNCE_MS } from '@/lib/scrollBudget';
+import { reducedMotion } from '@/lib/motionPreference';
 import { registerLenis } from '@/lib/scrollLock';
 import { SmoothScrollContext, type SmoothScrollContextValue } from './smoothScrollContext';
 
@@ -43,7 +45,7 @@ import { SmoothScrollContext, type SmoothScrollContextValue } from './smoothScro
 // seconda opzione è tornare al lerp con un valore alto (0.1–0.12, posa ~0.5s):
 // un compromiso senza duration. I tempi delle due alternative vanno MISURATI
 // (Chrome headless, colpi di rotellina da 120px) prima di dichiararli.
-const SCROLL_DURATION_S = 1.05;
+// (Il valore è in @/lib/scrollBudget — motivazione qui sopra, numero invariato.)
 const scrollEasing = (t: number) => 1 - Math.pow(1 - t, 4);
 
 // EFFETTO MAGNETICO: UNO SOLTANTO, sulla sezione Chi sono (richiesta
@@ -71,7 +73,7 @@ const scrollEasing = (t: number) => 1 - Math.pow(1 - t, 4);
 // Il richiamo NON passa `duration`: Snap chiama `lenis.scrollTo` senza
 // duration, e il default è quella dell'istanza (1.05s easeOutQuart), quindi
 // la posa sul bersaglio ha lo stesso carattere dello scroll che la precede.
-const SNAP_DISTANCE_PX = 240;
+// (Il valore è in @/lib/scrollBudget — motivazione qui sopra, numero invariato.)
 // Il debounce è il silenzio dopo l'ultimo colpo di rotellina prima che Snap
 // valuti: Snap proietta `lenis.scroll + ultimo delta` (delta già moltiplicato
 // per SCROLL_GAIN dal motore) e richiama solo se la proiezione cade entro
@@ -83,7 +85,7 @@ const SNAP_DISTANCE_PX = 240;
 // distinguere un colpo da un burst (ogni colpo riarma il timer), abbastanza
 // prima che la valutazione cada dentro la banda mentre la coda è ancora in
 // corsa.
-const SNAP_DEBOUNCE_MS = 257;
+// (Il valore è in @/lib/scrollBudget — motivazione qui sopra, numero invariato.)
 
 export default function SmoothScrollProvider({ children }: { children: ReactNode }) {
   // L'istanza nasce durante il render (useState initializer) e non dentro un
@@ -106,7 +108,12 @@ export default function SmoothScrollProvider({ children }: { children: ReactNode
     // Modalità duration: vedi la nota su SCROLL_DURATION_S. Passare anche
     // `lerp` sarebbe inerte — il ramo temporale vince — quindi non viene
     // passato affinché la fonte resti una sola.
-    duration: SCROLL_DURATION_S,
+    //
+    // Con `prefers-reduced-motion` la posa scende a 0.15s: la curva resta
+    // IDENTICA (la stessa easeOutQuart, la stessa forma), cambia solo la sua
+    // lunghezza. Una posa di oltre un decimo di secondo è moto, e il moto che
+    // si chiede ridotto è soprattutto quello che aspetta.
+    duration: reducedMotion ? 0.15 : SCROLL_DURATION_S,
     easing: scrollEasing,
     // Guadagno sotto 1: ogni gesto vale 0.85 di quanto valeva. E' la leva del
     // "feedback", cioe' di quanti pixel di pagina si percorre per un colpo. Va

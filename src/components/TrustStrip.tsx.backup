@@ -1,0 +1,50 @@
+import { TRUST_CONTENT } from '@/lib/trust'
+
+export default function TrustStrip() {
+  const { label, clients, quote, folio } = TRUST_CONTENT
+
+  return (
+    <section
+      aria-label="Testimonianze"
+      className="bg-canvas border-t border-swiss-pink/20 border-b border-swiss-pink/20 relative z-10 px-4 py-6 sm:px-6 md:px-8 md:py-8 lg:px-10"
+    >
+      <div className="w-full">
+        <div className="flex flex-col md:flex-row items-start gap-3 md:gap-4">
+          {/* Etichetta sinistra */}
+          <span className="text-label text-secondary w-full md:w-auto">{label}</span>
+
+          {/* Folio a destra dell'etichetta */}
+          <span className="text-label text-secondary ml-auto md:ml-4">{folio}</span>
+        </div>
+
+        {/* Griglia di quadrati clienti */}
+        <div className="grid grid-cols-1 md:grid-cols-6 gap-2 md:gap-6">
+          {clients.map((c, i) => {
+            const rowClass = i % 2 === 1 ? 'translate-x-1/2' : ''
+
+            return (
+              <div key={i} className={`relative aspect-square border border-swiss-pink/20 bg-canvas ${rowClass}`}>
+                {/* Logo: se presente, mostra l'immagine; altrimenti nulla */}
+                {c.logo ? (
+                  <img
+                    src={c.logo}
+                    alt={c.name}
+                    className="w-full h-full object-contain"
+                  />
+                ) : null}
+
+                {/* Nome della realtà: fuori dal quadrato, sotto, in text-micro text-secondary */}
+                <p className="text-micro text-secondary p-2 text-center">
+                  {c.name}
+                </p>
+              </div>
+            )
+          })}
+        </div>
+
+        {/* Citazione in fondo */}
+        <p className="mt-1 text-body-lg text-secondary">{quote}</p>
+      </div>
+    </section>
+  )
+}

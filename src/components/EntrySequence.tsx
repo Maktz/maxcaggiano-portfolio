@@ -123,11 +123,14 @@ const focusHeadline = (onlyIfIdle = false): void => {
 /**
  * Durata del crossfade con movimento ridotto, in millisecondi.
  *
- * Piu' che sufficiente a non far sembrare il taglio un errore, meno di quanto
- * servirebbe per farlo notare come animazione. Sopra i ~300ms un utente che ha
- * chiesto meno moto inizia a chiedersi perche' la pagina sta aspettando.
+ * 120 e' il TETTO delle sostituzioni da reduced motion: il dissolve che qui
+ * al posto del volo del marchio, e quello del preloader (PreloaderScene,
+ * stesso numero) sono abbastanza lunghi da non sembrare un errore di
+ * caricamento e abbastanza brevi da non sembrare un'animazione. Sopra i
+ * ~120ms un utente che ha chiesto meno moto inizia a chiedersi perche' la
+ * pagina sta aspettando — e infatti con i precedenti 200ms lo faceva.
  */
-const CROSSFADE_MS = 200;
+const CROSSFADE_MS = reducedMotion ? 120 : 200;
 
 export default function EntrySequence() {
   // L'animazione in corso, per poterla fermare se il componente smonta o se la
@@ -250,9 +253,11 @@ export default function EntrySequence() {
             target.style.visibility = '';
             flightRef.current = null;
 
-            // TODO (Passo 7): con prefers-reduced-motion non si vola, si fa
-            // un crossfade breve fra preloader e prima pagina. Qui la fase
-            // andrebbe saltata e sostituita, non solo accorciata.
+            // Con prefers-reduced-motion QUI non si arriva mai: il ramo
+            // ridotto in fondo a questa effect esce PRIMA di schedulare la
+            // partitura (e quindi il volo), e la sostituzione del volo è il
+            // crossfade di CROSSFADE_MS. Questa fase è un fatto del solo moto
+            // normale: non ha bisogno di un ramo dedicato, solo di saperlo.
 
             console.log('[ENTRY] name-travel completo');
 
@@ -706,7 +711,7 @@ export default function EntrySequence() {
       // path restano quelli del ciclo autonomo. Come sopra, lo sblocco e'
       // qui perche' l'hint non parte e nessun altro lo farebbe.
       //
-      // Il crossfade e' l'unico moto che resta: 200ms in cui il preloader
+      // Il crossfade e' l'unico moto che resta: 120ms in cui il preloader
       // dissolve sull'hero gia' pronto. Non e' un ornamento, e' la differenza
       // fra "meno animazione" e "nessuna animazione": a quest'ultima si arriva
       // togliendo tutto, e l'utente si troverebbe davanti a un cambio di scena
