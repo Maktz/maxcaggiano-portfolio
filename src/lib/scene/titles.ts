@@ -35,9 +35,6 @@ export const readInk = (): [number, number, number] => {
 export const FPX = 300;
 /** Margine attorno al testo: la sfocatura della profondità di campo non deve tagliarsi sul bordo. */
 export const PAD = 112;
-/** Solo glifi che il font possiede: un carattere mancante cadrebbe su un altro font. */
-const GLYPHS = 'AKMRSXZakmrsxz0123456789/#+*';
-
 export interface Title {
   id: string;
   wide: string[];
@@ -66,11 +63,8 @@ const setDisplay = (g: CanvasRenderingContext2D, tok: DisplayTokens) => {
   if ('letterSpacing' in g) (g as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = `${tok.tracking * FPX}px`;
 };
 
-/**
- * Disegna il titolo. `k` è l'avanzamento della decodifica: sotto 1 una parte dei caratteri
- * è sostituita da glifi casuali, che restano larghi quanto la riga finale.
- */
-export const drawTitle = (t: Title, tok: DisplayTokens, k: number): HTMLCanvasElement => {
+/** Disegna il titolo sul suo canvas, in bianco: il colore lo dà lo shader, dal token --ink. */
+export const drawTitle = (t: Title, tok: DisplayTokens): HTMLCanvasElement => {
   const c = t.canvas;
   const g = c.getContext('2d', { willReadFrequently: true });
   if (!g) return c;
@@ -86,21 +80,9 @@ export const drawTitle = (t: Title, tok: DisplayTokens, k: number): HTMLCanvasEl
   g.fillStyle = '#fff';
   g.textBaseline = 'alphabetic';
   g.textAlign = 'left';
-  const total = t.lines.join('').length;
-  let ci = 0;
   t.lines.forEach((line, i) => {
-    const clean = g.measureText(line).width;
-    const x = t.align === 'left' ? PAD : (c.width - clean) / 2;
-    const y = PAD + FPX * 0.8 + i * FPX * tok.leading;
-    let s = line;
-    if (k < 1) {
-      let o = '';
-      for (let j = 0; j < line.length; j++, ci++) {
-        o += line[j] === ' ' || ci / total < k * 1.2 - 0.2 ? line[j] : GLYPHS[(Math.random() * GLYPHS.length) | 0];
-      }
-      s = o;
-    }
-    g.fillText(s, x, y, k < 1 ? clean : undefined);
+    const x = t.align === 'left' ? PAD : (c.width - g.measureText(line).width) / 2;
+    g.fillText(line, x, PAD + FPX * 0.8 + i * FPX * tok.leading);
   });
   return c;
 };

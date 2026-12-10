@@ -1,19 +1,17 @@
 // Il viaggio della camera attorno a una sfera di polvere. Il racconto è uno solo:
 // la sfera è l'universo di un brand, la polvere sono le idee, i lavori sono polvere che ha preso forma,
 // la rotta è un'orbita che la camera traccia attorno alla sfera passando da un punto all'altro.
-// Ogni sezione è un punto della sfera. Il ritmo è sempre lo stesso: a ogni cambio di sezione
-// la camera si stacca, mostra la sfera intera mentre la rotta allunga di un tratto, poi torna giù.
-// Dentro il metodo invece scivola vicina da una fase all'altra. In tutto quasi un giro completo.
+// La sfera si vede sempre intera: la camera le gira attorno e ogni sezione è una composizione diversa
+// della stessa inquadratura, con la sfera da una parte e il titolo dall'altra. A ogni cambio di sezione
+// la camera si allontana appena, ruota sulla sfera mentre la rotta allunga di un tratto, poi si ferma.
 // T si misura in schermate di scroll; tutti i tempi dopo i lavori slittano con il numero di progetti.
 
-import { clamp, cross3, lerp, madd, norm3, scale3, ss, type Vec3 } from './math';
+import { clamp, cross3, lerp, norm3, scale3, ss, madd, type Vec3 } from './math';
 
 /** Mezzo angolo verticale del campo visivo a riposo (34°). */
 export const TAN = Math.tan((17 * Math.PI) / 180);
 /** Raggio della sfera. */
 export const RS = 7;
-/** Quanto galleggiano i contenuti sopra la superficie: abbastanza perché la polvere dietro sia già sfocata. */
-const LIFT = 1.1;
 /**
  * Le stazioni con testo da leggere: qui si apre la colonna laterale. Dopo l'apertura e la polvere
  * il testo sta sempre lì, metodo compreso; prima c'è solo una frase sotto il titolo.
@@ -26,57 +24,41 @@ export const ROUTE = ['hero', 'man', 'work', 's0', 'about', 'contact'];
 /** Tutte le stazioni in ordine di viaggio, fasi del metodo comprese. */
 export const STATION_IDS = ['hero', 'man', 'work', 's0', 's1', 's2', 's3', 'about', 'contact'];
 
-/** Un cambio di sezione, in schermate: la camera sale, resta lontana mentre la rotta si allunga, torna giù. */
+/** Un cambio di sezione, in schermate: la camera si allontana, ruota mentre la rotta si allunga, si ferma. */
 const TRANSFER = 0.6;
-/** Dentro il trasferimento: quando la camera è lontana e la rotta si disegna. */
+/** Dentro il trasferimento: quando la camera è più lontana e la rotta si disegna. */
 const FAR_IN = 0.15;
 const FAR_OUT = 0.45;
-/** Una fase del metodo e lo scivolamento fino alla successiva. */
+/** Una fase del metodo, e il tratto fino alla successiva: la camera ruota di poco, senza allontanarsi. */
 const STEP = 0.45;
 const GLIDE = 0.3;
 /**
  * La rotta è un'orbita: un cerchio massimo inclinato che gira attorno a tutta la sfera, appena fuori
- * dalla polvere, come la traccia di un satellite. Si vede quando la camera si allontana fra una
- * stazione e l'altra; alle stazioni resta sotto l'inquadratura e lascia il titolo da solo.
+ * dalla polvere, come la traccia di un satellite. Si vede sempre, e a ogni cambio di sezione si allunga.
  */
 const ORBIT_TILT = 24;
-/** La longitudine verso cui l'orbita pende: dai trasferimenti principali si vede aperta, mai di taglio. */
+/** La longitudine verso cui l'orbita pende: dalle stazioni si vede aperta, mai di taglio. */
 const ORBIT_NODE = 100;
 export const ROUTE_R = RS * 1.08;
 /** La latitudine dell'orbita a una longitudine, in gradi. */
 export const orbitLat = (lon: number): number =>
   (Math.atan(-Math.tan((ORBIT_TILT * Math.PI) / 180) * Math.cos(((lon - ORBIT_NODE) * Math.PI) / 180)) * 180) / Math.PI;
-/**
- * Alle stazioni la camera sta alta e vede la calotta della sfera: la superficie sotto il titolo
- * è a questa latitudine. Da lì parte l'onda di luce all'arrivo.
- */
-const SURFACE_LAT = 63;
-
-/** Distanza della camera dal centro a metà di un trasferimento: da lì la sfera si vede tutta. */
-const ORBIT = 26;
-/**
- * Alle stazioni il contenuto e la camera stanno più in alto della sfera, lungo il suo "alto" locale:
- * la sfera entra dal basso e il suo orizzonte curvo attraversa il terzo inferiore dell'inquadratura.
- * Il titolo sta sopra, su fondo scuro, e si capisce sempre di essere in orbita.
- */
-const RISE = 8;
 
 /**
- * Dove sta ogni sezione sulla sfera: longitudine e latitudine in gradi.
- * Tutte sull'equatore: la camera gira attorno alla sfera su un solo piano, e a ogni stazione
- * l'orizzonte cade nello stesso punto. Le quattro fasi del metodo sono vicine: la camera ci scivola sopra.
+ * Da dove la camera guarda la sfera a ogni sezione: longitudine e latitudine in gradi.
+ * Le latitudini cambiano di poco, quanto basta perché ogni sezione abbia la sua vista dell'orbita.
+ * Le quattro fasi del metodo sono vicine: fra l'una e l'altra la sfera ruota appena.
  */
 export const STOPS: Record<string, [number, number]> = {
-  hero: [0, 0],
-  // la polvere e i lavori sono vicini: la polvere vista qui è la stessa che poi sale a formare le copertine
-  man: [62, 0],
-  work: [86, 0],
-  s0: [132, 0],
-  s1: [150, 0],
-  s2: [168, 0],
-  s3: [186, 0],
-  about: [236, 0],
-  contact: [292, 0],
+  hero: [0, 10],
+  man: [42, -4],
+  work: [86, 8],
+  s0: [134, 14],
+  s1: [148, 14],
+  s2: [162, 14],
+  s3: [176, 14],
+  about: [230, -6],
+  contact: [292, 6],
 };
 
 export interface Timeline {
@@ -193,22 +175,12 @@ const axesAt = (n: Vec3) => {
   return { r, u: cross3(n, r) };
 };
 
-const frameAt = ([lon, lat]: [number, number], radius: number, rise = 0): Frame => {
-  const n = dirAt(lon, lat);
-  const { r, u } = axesAt(n);
-  return { o: madd(scale3(n, radius), u, rise), r, u, n };
-};
-
-/**
- * Il punto della sfera da cui parte l'onda di una stazione, come direzione dal centro.
- * All'apertura e alla polvere la camera guarda la superficie di fronte, quindi è il centro
- * dell'inquadratura; altrove è la superficie sotto il titolo.
- */
-export const nodeOf = (id: string): Vec3 => (id === 'hero' || id === 'man' ? dirAt(...STOPS[id]) : dirAt(STOPS[id][0], SURFACE_LAT));
+/** Il punto della sfera da cui parte l'onda di una stazione: quello davanti alla camera, al centro della sfera vista. */
+export const nodeOf = (id: string): Vec3 => dirAt(...STOPS[id]);
 
 /**
  * Fin dove è disegnata la rotta, in tappe: 0 sulla prima, 1 sulla seconda, e così via.
- * Avanza solo nei cambi di sezione, mentre la camera è lontana e la sfera si vede intera:
+ * Avanza solo nei cambi di sezione, mentre la camera si allontana e ruota:
  * ogni volta un tratto, sempre nello stesso modo. Sotto zero non è ancora partita.
  */
 export const routeAt = (T: number, tl: Timeline): number =>
@@ -229,16 +201,15 @@ export interface Station {
 
 interface Key {
   T: number;
-  /** dove guarda la camera, in gradi, e quanto è lontano dal centro il punto guardato */
+  /** da dove guarda la camera, in gradi */
   lon: number;
   lat: number;
-  lr: number;
-  /** distanza della camera dal centro, e piccolo scarto dell'occhio rispetto al punto guardato */
-  r: number;
-  dl: number;
-  /** quanto camera e punto guardato stanno sopra la sfera, lungo il suo alto locale */
-  up: number;
-  f: number;
+  /** distanza dal centro della sfera e distanza del piano a fuoco */
+  R: number;
+  F: number;
+  /** dove sta il centro della sfera sullo schermo, in coordinate normalizzate: è uno spostamento ottico */
+  sx: number;
+  sy: number;
   ap: number;
 }
 
@@ -255,109 +226,152 @@ export interface Layout {
   st: Record<string, Station>;
   /** copertina dei lavori, in coordinate locali della stazione dei lavori */
   img: CoverBox;
+  /** raggio del tamburo dei titoli dei lavori, in unità della scena */
+  drumR: number;
   keys: Key[];
 }
 
 /**
- * Tutto si misura sul campo visivo: le stazioni hanno la stessa resa su ogni schermo.
- * `asp` è il rapporto dello schermo; `aspSide` quello dello spazio che resta accanto alla colonna,
- * e vale per le stazioni che la aprono.
+ * La composizione di una sezione, in coordinate normalizzate dello schermo (−1…1, y verso l'alto).
+ * Le x si misurano nello spazio che resta accanto alla colonna, quando la sezione la apre.
  */
-export const makeLayout = (asp: number, aspSide: number, tl: Timeline, displaySize: number, displaySizeNarrow: number): Layout => {
+interface Comp {
+  /** centro della sfera e suo raggio apparente, in frazioni di mezza altezza */
+  cx: number;
+  cy: number;
+  rho: number;
+  /** il titolo: x del suo bordo (a sinistra) o del suo centro, y del suo centro, larghezza massima in frazione dello spazio */
+  tx: number;
+  ty: number;
+  tw: number;
+  align: 'left' | 'center';
+}
+
+/** A che distanza deve stare la camera perché la sfera abbia raggio apparente `rho`. */
+const distFor = (rho: number) => RS / Math.sin(Math.atan(rho * TAN));
+
+/**
+ * Tutto si misura sullo schermo: le sezioni hanno la stessa composizione su ogni monitor.
+ * `asp` è il rapporto dello schermo; `aspSide` quello dello spazio che resta accanto alla colonna.
+ * La sfera resta sempre intera nello spazio che ha: se non entra, si rimpicciolisce.
+ */
+export const makeLayout = (asp: number, aspSide: number, W: number, tl: Timeline, displaySize: number, displaySizeNarrow: number): Layout => {
   const wide = asp > 1;
   const workWide = aspSide > 1;
-  const halfAt = (dist: number, a = asp) => ({ h: dist * TAN, w: dist * TAN * a });
-  const D = wide ? 4.6 : 7.6;
-  // display: stessa misura sullo schermo in ogni stazione, qualunque sia la distanza della camera
+  const sideK = clamp(aspSide / asp, 0.4, 1);
   const DS = wide ? displaySize : displaySizeNarrow;
-  const dsz = (dist: number) => DS * 2 * dist * TAN;
-  const surf = RS + LIFT;
+  // margine del titolo dal bordo, in coordinate normalizzate
+  const margin = (2 * (wide ? 56 : 24)) / W;
 
-  // apertura: la camera lontana vede la sfera intera, il titolo galleggia davanti
-  const heroLift = RS + 3;
-  const heroR = wide ? 30 : 36;
-  const heroDist = heroR - heroLift;
-  const hh = halfAt(heroDist);
-  const dh = halfAt(D);
-  const sh = halfAt(D, aspSide);
-  const ce = wide ? D + 0.8 : D + 1.4;
-  const ch = halfAt(ce, aspSide);
+  const C = (c: Comp): Comp => c;
+  const comps: Record<string, Comp> = wide
+    ? {
+        hero: C({ cx: 0, cy: 0, rho: 0.78, tx: 0, ty: 0.03, tw: 0.78, align: 'center' }),
+        man: C({ cx: 0, cy: 0, rho: 0.9, tx: 0, ty: 0.05, tw: 0.72, align: 'center' }),
+        work: C({ cx: 0.4, cy: -0.02, rho: 0.66, tx: -1, ty: 0, tw: 0.4, align: 'left' }),
+        method: C({ cx: 0.38, cy: -0.04, rho: 0.7, tx: -1, ty: 0.14, tw: 0.8, align: 'left' }),
+        about: C({ cx: 0.38, cy: -0.04, rho: 0.66, tx: -1, ty: 0.14, tw: 0.8, align: 'left' }),
+        contact: C({ cx: 0.42, cy: 0.04, rho: 0.5, tx: -1, ty: 0.16, tw: 0.8, align: 'left' }),
+      }
+    : {
+        hero: C({ cx: 0, cy: 0.06, rho: 0.44, tx: 0, ty: 0.02, tw: 0.92, align: 'center' }),
+        man: C({ cx: 0, cy: 0.06, rho: 0.44, tx: 0, ty: 0.06, tw: 0.92, align: 'center' }),
+        work: C({ cx: 0, cy: 0.38, rho: 0.42, tx: 0, ty: -0.3, tw: 0.92, align: 'center' }),
+        method: C({ cx: 0, cy: 0.42, rho: 0.38, tx: -1, ty: -0.08, tw: 0.92, align: 'left' }),
+        about: C({ cx: 0, cy: 0.42, rho: 0.38, tx: -1, ty: -0.08, tw: 0.92, align: 'left' }),
+        contact: C({ cx: 0, cy: 0.58, rho: 0.26, tx: -1, ty: 0.2, tw: 0.92, align: 'left' }),
+      };
+  const sided = (id: string) => SIDE_STATIONS.includes(id);
+  const compOf = (id: string) => comps[id.startsWith('s') && id.length === 2 ? 'method' : id];
 
   const st: Record<string, Station> = {};
-  st.hero = { frame: frameAt(STOPS.hero, heroLift), cx: 0, y: 0, maxW: hh.w * (wide ? 1.5 : 1.76), lineH: dsz(heroDist) };
-  // la polvere: la camera è bassa, il titolo galleggia sopra un campo di punti fuori fuoco
-  st.man = { frame: frameAt(STOPS.man, surf, 0), cx: 0, y: 0.12, maxW: dh.w * 1.6, lineH: dsz(D) };
-  st.work = { frame: frameAt(STOPS.work, surf, RISE), cx: workWide ? -sh.w * 0.3 : 0, y: workWide ? 0 : -sh.h * 0.12, maxW: workWide ? sh.w : sh.w * 1.8, lineH: dsz(D) };
-  // le fasi del metodo si dispongono come chi sono: il testo sta nella colonna accanto
-  for (let j = 0; j < 4; j++) {
-    st[`s${j}`] = { frame: frameAt(STOPS[`s${j}`], surf, RISE), left: -sh.w * 0.86, y: wide ? sh.h * 0.1 : sh.h * 0.45, maxW: sh.w * (wide ? 1.3 : 1.72), lineH: dsz(D) };
+  const view: Record<string, { R: number; F: number; sx: number; sy: number }> = {};
+  for (const id of STATION_IDS) {
+    const c = compOf(id);
+    // le x della composizione vivono nello spazio accanto alla colonna: lo si stringe attorno al centro,
+    // poi lo spostamento ottico della colonna lo porta a sinistra
+    const k = sided(id) && wide ? sideK : 1;
+    const sx = c.cx * k;
+    // la sfera intera: dentro lo spazio in larghezza e sotto il menu in altezza
+    const rho = Math.min(c.rho, asp * (k * 0.97 - Math.abs(sx)), 0.94 - Math.abs(c.cy));
+    const R = distFor(rho);
+    // il piano dei titoli sta davanti alla sfera: a fuoco il testo, la sfera appena morbida dietro
+    const F = R - RS - 1.6;
+    view[id] = { R, F, sx, sy: c.cy };
+    const n = dirAt(...STOPS[id]);
+    const { r, u } = axesAt(n);
+    const frame: Frame = { o: scale3(n, R - F), r, u, n };
+    // da coordinate dello schermo a unità della scena sul piano dei titoli
+    const wx = (v: number) => v * F * TAN * asp;
+    const wy = (v: number) => v * F * TAN;
+    const left = c.tx * k + margin;
+    const tx = c.align === 'left' ? left : c.tx * k;
+    st[id] = {
+      frame,
+      ...(c.align === 'left' ? { left: wx(tx - sx) } : { cx: wx(tx - sx) }),
+      y: wy(c.ty - c.cy),
+      maxW: wx(c.tw * 2 * k),
+      lineH: DS * 2 * F * TAN,
+    };
   }
-  st.about = { frame: frameAt(STOPS.about, surf, RISE), left: -sh.w * 0.86, y: wide ? sh.h * 0.1 : sh.h * 0.45, maxW: sh.w * (wide ? 1.3 : 1.72), lineH: dsz(D) };
-  st.contact = { frame: frameAt(STOPS.contact, surf, RISE), left: -ch.w * 0.86, y: wide ? ch.h * 0.1 : ch.h * 0.55, maxW: ch.w * (wide ? 1.3 : 1.72), lineH: dsz(ce) };
 
-  // chiavi della camera. Alla stazione: vicina alla superficie, a fuoco sul contenuto.
-  // A metà del trasferimento: lontana, guarda il centro, a fuoco sulla sfera, che si vede intera
+  // la copertina sta al centro della sfera, davanti: la polvere che la forma viene da lì intorno
+  const wv = view.work;
+  const kW = wide ? sideK : 1;
+  const img: CoverBox = workWide
+    ? { x: 0, y: 0, z: -0.2, h: 0.56 * 2 * wv.F * TAN, w: 0.42 * 2 * kW * wv.F * TAN * asp }
+    : { x: 0, y: 0, z: -0.2, h: 0.34 * 2 * wv.F * TAN, w: 0.86 * 2 * wv.F * TAN * asp };
+
+  // chiavi della camera. Alla stazione: ferma sulla sua composizione.
+  // Nel trasferimento: un po' più lontana, ruota verso la stazione successiva e mette a fuoco la sfera
   const keys: Key[] = [];
-  const at = (T: number, id: string, dist: number, dl = 0) => {
-    const [lon, lat] = STOPS[id];
-    const hero = id === 'hero';
-    const low = hero || id === 'man';
-    const lr = hero ? heroLift : surf;
-    // il diaframma resta quasi chiuso: la sfera si legge come punti netti, mai come una nebbia luminosa.
-    // Alla polvere si apre appena, quanto basta a staccare il titolo dalla superficie
-    keys.push({ T, lon, lat, lr, r: lr + dist, dl, up: low ? 0 : RISE, f: dist, ap: id === 'man' ? 0.005 : hero ? 0.003 : 0.0035 });
+  const at = (T: number, id: string, pull = 1) => {
+    const v = view[id];
+    keys.push({ T, lon: STOPS[id][0], lat: STOPS[id][1], R: v.R * pull, F: v.F * pull, sx: v.sx, sy: v.sy, ap: 0.0032 });
   };
-  const away = (T: number, a: string, b: string, frac: number, r = ORBIT) => {
-    const lon = lerp(STOPS[a][0], STOPS[b][0], frac);
-    const lat = lerp(STOPS[a][1], STOPS[b][1], frac);
-    keys.push({ T, lon, lat, lr: 0, r, dl: 0, up: 0, f: r - RS + 0.6, ap: 0.004 });
+  const away = (T: number, a: string, b: string, frac: number) => {
+    const va = view[a];
+    const vb = view[b];
+    const R = Math.max(va.R, vb.R) * 1.14;
+    keys.push({
+      T,
+      lon: lerp(STOPS[a][0], STOPS[b][0], frac),
+      lat: lerp(STOPS[a][1], STOPS[b][1], frac),
+      R,
+      F: R - RS * 0.6,
+      sx: lerp(va.sx, vb.sx, frac),
+      sy: lerp(va.sy, vb.sy, frac),
+      ap: 0.0036,
+    });
   };
-  // un cambio di sezione: la camera sale, resta lontana girando piano attorno alla sfera
-  // mentre la rotta si allunga, poi scende sulla stazione successiva
   const transfer = (T0: number, a: string, b: string) => {
     away(T0 + FAR_IN, a, b, 0.3);
     away(T0 + FAR_OUT, a, b, 0.7);
   };
-  // due punti vicini: la camera scivola sulla superficie senza allontanarsi
-  const glide = (T: number, a: string, b: string, up = RISE) => {
-    const lon = (STOPS[a][0] + STOPS[b][0]) / 2;
-    const lat = (STOPS[a][1] + STOPS[b][1]) / 2;
-    keys.push({ T, lon, lat, lr: surf, r: surf + D + 2.4, dl: 0, up, f: D + 1.4, ap: 0.004 });
-  };
 
   const [heroEnd, manEnd, workEnd, methodEnd, aboutEnd] = tl.transfers;
-  at(0, 'hero', heroDist);
-  at(heroEnd, 'hero', heroDist - 1.5);
+  at(0, 'hero');
+  at(heroEnd, 'hero', 0.97);
   transfer(heroEnd, 'hero', 'man');
-  at(heroEnd + TRANSFER, 'man', D);
-  at(manEnd, 'man', D - 0.25);
+  at(heroEnd + TRANSFER, 'man');
+  at(manEnd, 'man', 0.97);
   transfer(manEnd, 'man', 'work');
-  at(tl.workStart, 'work', D);
-  at(workEnd, 'work', D - 0.2);
+  at(tl.workStart, 'work');
+  at(workEnd, 'work', 0.985);
   transfer(workEnd, 'work', 's0');
   for (let j = 0; j < 4; j++) {
     const Tj = tl.method(j);
-    const id = `s${j}`;
-    const side = j % 2 ? -2.5 : 2.5;
-    at(Tj, id, D, side);
-    at(Tj + STEP, id, D - 0.25, side * 0.7);
-    if (j < 3) glide(Tj + STEP + GLIDE / 2, id, `s${j + 1}`);
+    at(Tj, `s${j}`);
+    at(Tj + STEP, `s${j}`, 0.985);
   }
   transfer(methodEnd, 's3', 'about');
-  at(tl.aboutStart, 'about', D);
-  at(aboutEnd, 'about', D - 0.25);
+  at(tl.aboutStart, 'about');
+  at(aboutEnd, 'about', 0.98);
   transfer(aboutEnd, 'about', 'contact');
-  at(tl.contactStart, 'contact', ce);
-  at(tl.total + 1, 'contact', ce - 0.2);
+  at(tl.contactStart, 'contact');
+  at(tl.total + 1, 'contact', 0.97);
 
-  return {
-    wide,
-    workWide,
-    st,
-    // w è la larghezza massima: una copertina orizzontale si ferma prima della colonna laterale
-    img: workWide ? { x: sh.w * 0.62, y: sh.h * 0.05, z: -0.2, h: sh.h * 0.78, w: sh.w * 0.64 } : { x: 0, y: sh.h * 0.56, z: -0.2, h: sh.h * 0.55, w: sh.w * 1.7 },
-    keys,
-  };
+  return { wide, workWide, st, img, drumR: 2.6 * (wv.F / 4.6), keys };
 };
 
 export interface CameraState {
@@ -365,6 +379,9 @@ export interface CameraState {
   l: Vec3;
   f: number;
   ap: number;
+  /** spostamento ottico: dove cade il centro della sfera sullo schermo */
+  sx: number;
+  sy: number;
 }
 
 export const cameraAt = (lay: Layout, T: number): CameraState => {
@@ -376,14 +393,12 @@ export const cameraAt = (lay: Layout, T: number): CameraState => {
   const u = ss(a.T, b.T, T);
   const m = (p: number, q: number) => lerp(p, q, u);
   // si interpolano gli angoli, non le posizioni: la camera gira attorno alla sfera, non la attraversa
-  const lon = m(a.lon, b.lon);
-  const lat = m(a.lat, b.lat);
-  const n = dirAt(lon, lat);
-  const rise = scale3(axesAt(n).u, m(a.up, b.up));
   return {
-    e: madd(scale3(dirAt(lon + m(a.dl, b.dl), lat), m(a.r, b.r)), rise, 1),
-    l: madd(scale3(n, m(a.lr, b.lr)), rise, 1),
-    f: m(a.f, b.f),
+    e: scale3(dirAt(m(a.lon, b.lon), m(a.lat, b.lat)), m(a.R, b.R)),
+    l: [0, 0, 0],
+    f: m(a.F, b.F),
     ap: m(a.ap, b.ap),
+    sx: m(a.sx, b.sx),
+    sy: m(a.sy, b.sy),
   };
 };

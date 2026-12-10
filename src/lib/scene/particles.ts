@@ -1,6 +1,7 @@
 // Le particelle sono una sola materia: lo stesso tipo di punto forma la sfera, i titoli
-// che si sciolgono e le copertine. Ogni punto ha due posizioni, A (dove si raduna) e B
-// (dove vive sulla sfera), e la scena decide quanto stare fra le due.
+// che si sciolgono e le copertine. Ogni punto ha due posizioni, A (dove vive) e B (dove si raduna),
+// e la scena decide quanto stare fra le due. Le copertine non hanno punti propri: li prendono
+// in prestito dalla sfera, che si dirada mentre l'immagine prende forma.
 //
 // Formato di un punto, 13 float: A(3) B(3) colore(3) misura gruppo casuale titolo
 
@@ -12,9 +13,6 @@ export const ATTRIBUTES: [string, number][] = [
 ];
 export const STRIDE = ATTRIBUTES.reduce((s, a) => s + a[1], 0);
 
-/** gruppo 2: punti di una copertina, che prendono il colore dell'immagine */
-const COVER_GROUP = 2;
-
 type Rand = ReturnType<typeof makeRandom>;
 
 /** Un punto sulla superficie della sfera, vicino alla normale `n`: lì la polvere aspetta di prendere forma. */
@@ -23,14 +21,24 @@ const surfacePoint = (r: Rand, f: Frame, spread: number): Vec3 => {
   return scale3(d, RS * (0.96 + r.rnd() * 0.08));
 };
 
+/** I punti che formano le copertine: dove vanno, di che colore, a quale peso rispondono. */
+export interface CoverTargets {
+  pos: number[];
+  col: number[];
+  tid: number[];
+}
+
 /**
  * La sfera: un guscio sottile con zone più fitte e più rade, come filamenti, e poca nebbia dentro.
  * Le posizioni sono sulla sfera di raggio 1: la scala la dà lo shader, che la fa respirare.
+ * Una parte dei punti del guscio forma anche le copertine: in B c'è il punto dell'immagine,
+ * nel colore il suo pixel, nel titolo il peso della copertina. A riposo sono polvere come le altre.
  */
-export const buildSphere = (small: boolean): Float32Array => {
+export const buildSphere = (small: boolean, targets: CoverTargets): Float32Array => {
   const r = makeRandom(21);
-  const n = small ? 6500 : 12000;
+  const n = small ? 8000 : 14000;
   const out = new Float32Array(n * STRIDE);
+  const shell: number[] = [];
   let got = 0;
   while (got < n) {
     const u = r.rnd() * 2 - 1;
@@ -43,6 +51,7 @@ export const buildSphere = (small: boolean): Float32Array => {
     const inner = r.rnd() < 0.12;
     const rad = inner ? Math.pow(r.rnd(), 0.6) * 0.9 : 1 + r.gauss() * 0.03;
     const tone = 0.78 + r.rnd() * 0.22;
+    if (!inner) shell.push(got);
     out.set([
       x * rad, y * rad, z * rad,
       0, 0, 0,
@@ -51,8 +60,23 @@ export const buildSphere = (small: boolean): Float32Array => {
     ], got * STRIDE);
     got++;
   }
+  // i punti delle copertine si prendono a caso dal guscio: ogni immagine dirada la sfera in modo uniforme
+  for (let i = shell.length - 1; i > 0; i--) {
+    const j = (r.rnd() * (i + 1)) | 0;
+    [shell[i], shell[j]] = [shell[j], shell[i]];
+  }
+  const m = Math.min(shell.length, targets.tid.length);
+  for (let k = 0; k < m; k++) {
+    const o = shell[k] * STRIDE;
+    out.set(targets.pos.slice(k * 3, k * 3 + 3), o + 3);
+    out.set(targets.col.slice(k * 3, k * 3 + 3), o + 6);
+    out[o + 12] = targets.tid[k];
+  }
   return out;
 };
+
+/** Quanti punti del guscio possono prestarsi alle copertine, al massimo. */
+export const coverBudget = (small: boolean): number => (small ? 4600 : 8000);
 
 export interface PlacedTitle {
   canvas: HTMLCanvasElement;
@@ -98,25 +122,20 @@ export interface CoverSource {
 }
 
 /**
- * Copertine: ogni lavoro ha i suoi punti. A riposo sono polvere invisibile sulla sfera,
- * all'arrivo sul progetto si sollevano, si condensano nell'immagine e ne prendono i colori.
+ * Copertine: dove devono andare i punti presi in prestito dalla sfera. All'arrivo su un progetto
+ * si sollevano, si condensano nell'immagine e ne prendono i colori; poi tornano polvere.
  * Un lavoro senza immagine diventa una cornice vuota con un segno + al centro.
+ * Una copertina sola usa al massimo metà dei punti disponibili: la sfera non si svuota mai.
  */
-export const buildCovers = (
-  covers: CoverSource[],
-  frame: Frame,
-  img: CoverBox,
-  firstWeight: number,
-  small: boolean,
-): Float32Array => {
+export const buildCovers = (covers: CoverSource[], frame: Frame, img: CoverBox, firstWeight: number, small: boolean): CoverTargets => {
   const r = makeRandom(77);
-  const out: number[] = [];
-  const H0 = img.h;
+  const out: CoverTargets = { pos: [], col: [], tid: [] };
   // un punto della copertina, in coordinate locali della stazione dei lavori
   const at = (x: number, y: number, dz = 0): Vec3 => local(frame, img.x + x, img.y + y, img.z + 0.05 + dz);
+  const push = (p: Vec3, c: Vec3, tid: number) => { out.pos.push(...p); out.col.push(...c); out.tid.push(tid); };
   const withImage = covers.filter((c) => c.image).length || 1;
-  // il totale dei punti resta costante: più progetti, meno punti per copertina
-  const perCover = Math.round(Math.min(small ? 5000 : 10000, (small ? 16000 : 30000) / withImage));
+  const frameN = small ? 700 : 1200;
+  const perCover = Math.round(Math.min(coverBudget(small) / 2, (coverBudget(small) - frameN) / withImage));
   const sampler = document.createElement('canvas');
   const sg = sampler.getContext('2d', { willReadFrequently: true });
 
@@ -143,19 +162,14 @@ export const buildCovers = (
         const px = Math.min(cw - 1, (u * cw) | 0);
         const py = Math.min(ch - 1, (v * ch) | 0);
         const o = (py * cw + px) * 4;
-        out.push(
-          ...at((u - 0.5) * Wd, -(v - 0.5) * Hc, (r.rnd() - 0.5) * 0.03),
-          ...surfacePoint(r, frame, 0.3),
-          d[o] / 255, d[o + 1] / 255, d[o + 2] / 255,
-          0.8 + r.rnd() * 0.5, COVER_GROUP, r.rnd(), tid,
-        );
+        push(at((u - 0.5) * Wd, -(v - 0.5) * Hc, (r.rnd() - 0.5) * 0.03), [d[o] / 255, d[o + 1] / 255, d[o + 2] / 255], tid);
       }
       return;
     }
     // il tuo progetto: una cornice che aspetta
+    const H0 = coverH(img, 0.8);
     const Wd = H0 * 0.8;
-    const n = small ? 1200 : 2200;
-    for (let k = 0; k < n; k++) {
+    for (let k = 0; k < frameN; k++) {
       let x: number;
       let y: number;
       if (r.rnd() < 0.82) {
@@ -169,20 +183,19 @@ export const buildCovers = (
         if (r.rnd() < 0.5) { x = a; y = 0; } else { x = 0; y = a; }
       }
       const tone = 0.86 + r.rnd() * 0.1;
-      out.push(...at(x, y), ...surfacePoint(r, frame, 0.3), tone, tone, tone, 0.8 + r.rnd() * 0.4, COVER_GROUP, r.rnd(), tid);
+      push(at(x, y), [tone, tone, tone], tid);
     }
   });
-  return new Float32Array(out);
+  return out;
 };
 
 /**
  * La rotta: un tratto dell'orbita inclinata attorno alla sfera, che unisce le tappe del viaggio
  * in ordine di longitudine. Ogni punto sa a che punto della rotta sta, in tappe: lo shader la disegna
- * fin dove è arrivata la camera. Ogni tappa è un punto pieno che si accende all'arrivo e porta,
- * in aB.x, l'indice della tinta del suo capitolo.
+ * fin dove è arrivata la camera. Ogni tappa è un punto pieno che si accende all'arrivo.
  * Non gira con la sfera: è la traccia del viaggio, non un disegno sulla polvere.
  */
-export const buildRoute = (lons: number[], accents: number[], small: boolean): Float32Array => {
+export const buildRoute = (lons: number[], small: boolean): Float32Array => {
   const r = makeRandom(91);
   const out: number[] = [];
   const perDeg = small ? 6 : 11;
@@ -200,7 +213,7 @@ export const buildRoute = (lons: number[], accents: number[], small: boolean): F
     const m = small ? 8 : 12;
     for (let i = 0; i < m; i++) {
       const d = norm3(madd(dirAt(lon, orbitLat(lon)), [r.gauss(), r.gauss(), r.gauss()], 0.004));
-      out.push(...scale3(d, ROUTE_R), accents[k] ?? 0, 0, 0, 1, 1, 1, 1, 1, r.rnd(), k);
+      out.push(...scale3(d, ROUTE_R), 0, 0, 0, 1, 1, 1, 1, 1, r.rnd(), k);
     }
   });
   return new Float32Array(out);

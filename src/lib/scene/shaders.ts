@@ -1,6 +1,7 @@
 // Shader della scena. Tutto è luce calda su fondo grafite: la polvere e i titoli si sommano,
 // solo le foto dei lavori coprono ciò che hanno dietro. Niente scie e niente bagliori a schermo intero:
-// la luce sta nei punti, e la sfocatura resta grana.
+// la luce sta nei punti, e la sfocatura resta grana. Il colore non è mai un dettaglio appoggiato:
+// sono onde che attraversano la sfera e impulsi che rispondono alle azioni.
 
 /** Massimo di pesi per titoli e copertine: 8 stazioni + 13 lavori + 13 copertine, con margine. */
 export const MAX_WEIGHTS = 48;
@@ -19,8 +20,12 @@ in vec3 aA; in vec3 aB; in vec3 aCol; in float aSize; in float aGroup; in float 
 uniform mat4 uView, uProj;
 uniform float uRead, uTime, uFocus, uAperture, uPx, uSurprise, uHold, uSet, uAspect, uMouseOn, uMaxPt, uRs, uRoute;
 uniform vec2 uMouse; uniform vec3 uInk;
-// le due tinte delle scintille (del sito, o del progetto davanti), le due del sito e quella del momento
-uniform vec3 uPal[2]; uniform vec3 uSite[2]; uniform vec3 uAcc;
+// il colore: le due tinte delle onde (del sito, o del progetto davanti) e quella del momento
+uniform vec3 uWaveC[2]; uniform vec3 uAcc;
+// la fase delle onde, che scorre col tempo e accelera con lo scroll, e quanto colorano
+uniform float uWave, uWaveK;
+// misura dei punti quando formano una copertina: resta la stessa a ogni distanza della camera
+uniform float uCoverW;
 uniform float uTW[${MAX_WEIGHTS}];
 uniform float uTL[${MAX_STATIONS}];
 // impulsi: xyz è il punto di partenza sulla sfera, w l'età in secondi (negativa: posto vuoto)
@@ -44,10 +49,12 @@ float pulse(vec3 d, out vec3 pc){
   pc /= max(s, 1e-4);
   return s;
 }
-// una scintilla ogni quaranta punti circa: prende una delle due tinte e pulsa piano, come una stella lontana
-float spark(float r, out vec3 c){
-  c = uPal[int(fract(r * 13.7) * 1.999)];
-  return fract(r * 97.13) < .025 ? .55 + .45 * sin(uTime * (.6 + r * 1.4) + r * 40.) : 0.;
+// onde di colore: bande larghe e morbide che attraversano la sfera, piegate da una seconda onda,
+// come correnti in un fluido. Il colore scorre fra le due tinte del momento lungo la banda
+float wave(vec3 d, out vec3 c){
+  float a = dot(d, vec3(.64, .38, .67)) * 4.2 + sin(dot(d, vec3(-.47, .81, .35)) * 3.3 + uWave * .6) * 1.1 - uWave;
+  c = mix(uWaveC[0], uWaveC[1], .5 + .5 * sin(a * .5 + dot(d, vec3(.2, -.5, .8)) * 2.4));
+  return smoothstep(.3, .95, .5 + .5 * sin(a)) * uWaveK;
 }
 vec3 drift(float r, float a){ return vec3(sin(uTime*.31 + r*61.), cos(uTime*.27 + r*47.), sin(uTime*.23 + r*73.)) * a; }
 // campo di flusso: somma di onde sfasate, la polvere scivola in correnti invece di tremare
@@ -56,59 +63,57 @@ vec3 flow(vec3 p){ float t = uTime;
               sin(p.z * .8 + t * .29) + sin(p.x * .51 + t * .17),
               sin(p.x * .7 - t * .33) + sin(p.y * .37 + t * .23)); }
 void main(){
-  vec3 p; vec3 col = aCol; float alpha = 1.; float wsize = .0085; float keep = 0.;
-  // tint e tk: la tinta che il punto prende e quanto. Zero quasi ovunque: il colore è l'eccezione
+  vec3 p; vec3 col = aCol; float alpha = 1.; float wsize = .0085; float keep = 0.; float cover = 0.;
+  // tint e tk: la tinta che il punto prende e quanto. Il colore arriva solo dalle onde e dalle azioni
   vec3 tint = uAcc; float tk = 0.; vec3 pc;
-  if (uSet > 1.5 && uSet < 2.5) {                    // polvere di fondo, rada
+  if (uSet > 1.5 && uSet < 2.5) {                    // polvere di fondo, rada e neutra
     p = aA + flow(aA * .4) * .35 + drift(aRand, .05);
     alpha = .2 * aSize; wsize = .011;
-    float sp = spark(aRand, tint);
-    // le scintille sono un po' più grandi: un punto colorato da un pixel si perde nel grigio
-    tk = sp > 0. ? .9 : 0.; alpha *= 1. + 2.5 * sp; wsize *= 1. + .7 * step(.001, sp);
   } else if (uSet > 2.5) {                            // la rotta: disegnata fin dove è arrivata la camera
     p = aA + drift(aRand, .003);
     float ahead = uRoute - aTid;
     float pl = pulse(normalize(aA), pc);
-    if (aGroup > .5) {                                 // la tappa: si accende all'arrivo e tiene la tinta del suo capitolo
+    if (aGroup > .5) {                                 // la tappa: si accende all'arrivo
       alpha = smoothstep(-.12, 0., ahead) * (1.4 + 1.6 * exp(-ahead * ahead * 30.)) * (1. + 1.5 * pl);
       wsize = .008 * aSize;
-      tint = uSite[int(aB.x + .5)]; tk = .9;
-    } else {                                           // la linea, con la testa più luminosa e colorata
+    } else {                                           // la linea, con la testa più luminosa che prende la tinta del momento
       float head = exp(-ahead * ahead * 260.);
       alpha = smoothstep(-.012, 0., ahead) * (1.2 + 3. * head) * (1. + pl);
       wsize = .0075 * aSize;
-      tk = .9 * head;
+      tk = .8 * head;
     }
-  } else if (uSet > .5) {
+  } else if (uSet > .5) {                             // titolo che se ne va: parte dalle lettere e ricade sulla sfera
     vec3 s = aB + flow(aB) * .12 + drift(aRand, .03);
-    if (aGroup > 1.5) {                                // copertina: la polvere sale dalla sfera, si condensa nell'immagine e ne prende i colori
-      float w = uTW[int(aTid + .5)];
-      float e = ease(w * 1.45 - aRand * .45);
-      p = mix(s, aA + drift(aRand, .006), e);
-      keep = e;
-      alpha = .95 * smoothstep(0., .35, e) * (1. - .92 * smoothstep(.86, 1., w));
-      wsize = mix(.009, .0052, e) * aSize;
-    } else {                                           // titolo che se ne va: parte dalle lettere e ricade sulla sfera
-      float L = uTL[int(aTid + .5)];
-      float e = 1. - ease(L * 1.4 - aRand * .4);
-      p = mix(s, aA + drift(aRand, .006), e);
-      alpha = .8 * smoothstep(0., .06, L) * (1. - smoothstep(.45, 1., L));
-      wsize = mix(.008, .006, e) * aSize;
-    }
+    float L = uTL[int(aTid + .5)];
+    float e = 1. - ease(L * 1.4 - aRand * .4);
+    p = mix(s, aA + drift(aRand, .006), e);
+    alpha = .8 * smoothstep(0., .06, L) * (1. - smoothstep(.45, 1., L));
+    wsize = mix(.008, .006, e) * aSize;
   } else {                                            // la sfera: un guscio di polvere che respira e gira piano
     float tt = uTime * .22;
     vec3 q = aA * (1. - .18 * uHold) * (1. + .1 * uSurprise);
     q += vec3(sin(q.y * 3.1 + tt), sin(q.z * 2.7 + tt * 1.2), sin(q.x * 2.9 + tt * .8)) * .022;
     float ay = uTime * .035, cy = cos(ay), sy = sin(ay);
     q = vec3(q.x * cy + q.z * sy, q.y, -q.x * sy + q.z * cy);
-    // dove passa un impulso la polvere si solleva appena, si accende e prende la tinta dell'onda
-    float pl = aGroup > .5 ? 0. : pulse(normalize(q), pc);
-    float sp = aGroup > .5 ? 0. : spark(aRand, tint);
-    tk = sp > 0. ? .9 : 0.;
+    vec3 dn = normalize(q);
+    // le onde di colore passano sul guscio; dove passa un impulso la polvere si solleva, si accende e ne prende la tinta
+    float pl = aGroup > .5 ? 0. : pulse(dn, pc);
+    float wv = aGroup > .5 ? 0. : wave(dn, tint);
+    tk = wv;
     tint = mix(tint, pc, clamp(pl * 1.5, 0., 1.)); tk = max(tk, clamp(pl * 1.1, 0., .85));
-    p = q * uRs * (1. + .02 * pl) + drift(aRand, .02);
-    alpha = (aGroup > .5 ? .2 : .9) * (1. + 2.6 * pl) * (1. + 2. * sp);
-    wsize = .011 * aSize * (1. + .45 * min(pl, 1.)) * (1. + .7 * step(.001, sp));
+    vec3 sp = q * uRs * (1. + .02 * pl) + drift(aRand, .02);
+    // nella banda la polvere si fa più densa di luce: i punti sono minuscoli, senza questo il colore non si legge
+    float sa = (aGroup > .5 ? .2 : .9) * (1. + 2.6 * pl) * (1. + 1.8 * wv);
+    float sw = .011 * aSize * (1. + .45 * min(pl, 1.));
+    if (aTid > -.5) {                                 // un punto prestato a una copertina: sale, prende forma e colore, poi torna
+      float w = uTW[int(aTid + .5)];
+      cover = ease(w * 1.45 - aRand * .45);
+      p = mix(sp, aB + drift(aRand, .006), cover);
+      keep = cover; tk *= 1. - cover;
+      // quando arriva la foto la polvere si ritira: resta solo l'immagine
+      alpha = mix(sa, .95 * (1. - .92 * smoothstep(.86, 1., w)), cover);
+      wsize = mix(sw, uCoverW * aSize, cover);
+    } else { p = sp; alpha = sa; wsize = sw; }
   }
   vec4 mv = uView * vec4(p, 1.);
   float z = -mv.z;
@@ -119,9 +124,8 @@ void main(){
     float nm = smoothstep(.22, 0., L);
     ndc += (d / max(L, 1e-4)) * nm * .05 / vec2(uAspect, 1.);
     clip.xy = ndc * clip.w;
-    lit = uSet > .5 && uSet < 1.5 ? 0. : nm;
-    // la polvere sfiorata prende la tinta del capitolo
-    tint = mix(tint, uAcc, lit); tk = max(tk, lit * .8);
+    lit = uSet > .5 && uSet < 1.5 ? 0. : nm * (1. - cover);
+    tint = mix(tint, uAcc, lit); tk = max(tk, lit * .7);
   }
   gl_Position = clip;
   float zz = max(z, .06);
@@ -132,16 +136,15 @@ void main(){
   vSoft = clamp(coc / s2, 0., 1.);
   float energy = clamp((base * base) / (s2 * s2) * 1.2, .0025, 1.);
   float near = smoothstep(.3, 1.3, z);
-  // la nebbia parte da dove guarda la camera: la sfera intera resta leggibile anche da lontano
+  // la nebbia parte da dove guarda la camera: l'emisfero lontano della sfera è più scuro, si legge la profondità
   float fog = exp(-max(z - uFocus - 3., 0.) * .05);
-  // la polvere prende il bianco caldo del testo, un gradino sotto; quando c'è da leggere si abbassa ancora
-  float lum = dot(col, vec3(.333));
+  // la polvere prende il bianco caldo del testo, un gradino sotto; i punti prestati alle copertine
+  // a riposo hanno il tono della sfera, non quello del loro pixel
+  float lum = uSet < .5 && aTid > -.5 ? .9 : dot(col, vec3(.333));
   vec3 dust = uInk * .84 * lum;
-  // la sfera si abbassa poco: il suo orizzonte sta sotto i titoli, non dietro
-  float dim = (uSet > .5 && uSet < 1.5) || uSet > 2.5 ? 1. : 1. - (uSet < .5 ? .25 : .45) * uRead;
-  // la polvere accompagna, non deve mai essere la prima cosa che si nota: resta sotto i testi e le copertine
-  // un punto colorato ha meno luce di uno bianco: lo si compensa appena, perché si veda senza gridare
-  vCol = vec4(mix(mix(dust, col, keep), tint, tk), alpha * energy * fog * near * .5 * dim * (1. + 1.2 * lit) * (1. + .5 * tk));
+  // quando c'è da leggere la sfera si abbassa; la copertina che prende forma no
+  float dim = (uSet > .5 && uSet < 1.5) || uSet > 2.5 ? 1. : mix(1. - (uSet < .5 ? .25 : .45) * uRead, 1., cover);
+  vCol = vec4(mix(mix(dust, col, keep), tint, tk), alpha * energy * fog * near * .5 * dim * (1. + 1.2 * lit) * (1. + .4 * tk));
   gl_PointSize = s2;
 }`;
 

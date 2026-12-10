@@ -67,15 +67,15 @@ const NAV_STATION: Record<NavTarget, string> = { works: 'work', method: 's0', ab
 const DRUM_SCALE = 0.74;
 
 /** La vista della camera nell'ultimo fotogramma: serve a trovare il punto della sfera sotto un clic. */
-interface CameraView { eye: Vec3; x: Vec3; y: Vec3; z: Vec3; tanH: number; shift: number }
+interface CameraView { eye: Vec3; x: Vec3; y: Vec3; z: Vec3; tanH: number; shift: number; shiftY: number }
 
 interface GPUSet { vao: WebGLVertexArrayObject; buf: WebGLBuffer; n: number }
 interface LoadedImage { el: HTMLImageElement; tex: WebGLTexture; aspect: number; width: number }
-interface TitleState { tex: WebGLTexture | null; pos: Vec3; size: [number, number]; frame: Frame; upp: number; dec: number; shown: boolean }
+interface TitleState { tex: WebGLTexture | null; pos: Vec3; size: [number, number]; frame: Frame; upp: number; focus: number; shown: boolean }
 
 const MAX_WORKS = 13;
 
-const POINT_UNIFORMS = ['uView', 'uProj', 'uRead', 'uTime', 'uFocus', 'uAperture', 'uPx', 'uSurprise', 'uHold', 'uSet', 'uAspect', 'uMouseOn', 'uMaxPt', 'uRs', 'uMouse', 'uInk', 'uTW', 'uTL', 'uRoute', 'uPulse', 'uPulseK', 'uPulseC', 'uPal', 'uSite', 'uAcc'];
+const POINT_UNIFORMS = ['uView', 'uProj', 'uRead', 'uTime', 'uFocus', 'uAperture', 'uPx', 'uSurprise', 'uHold', 'uSet', 'uAspect', 'uMouseOn', 'uMaxPt', 'uRs', 'uMouse', 'uInk', 'uTW', 'uTL', 'uRoute', 'uPulse', 'uPulseK', 'uPulseC', 'uWaveC', 'uWave', 'uWaveK', 'uCoverW', 'uAcc'];
 const PLANE_UNIFORMS = ['uView', 'uProj', 'uPos', 'uSize', 'uRight', 'uUp', 'uTex', 'uOp', 'uFocus', 'uAperture', 'uPx', 'uTexPerUnit', 'uBias', 'uImg', 'uInk'];
 const UP: Vec3 = [0, 1, 0];
 
@@ -96,9 +96,13 @@ export class Scene {
   /** le due tinte di ogni lavoro, prese dalla copertina */
   private workPal: ([Vec3, Vec3] | null)[] = [];
   private workHex: ([string, string] | null)[] = [];
-  /** la tinta del momento e le due delle scintille: sfumano verso le prossime mentre la camera vola */
+  /** la tinta del momento e le due delle onde: sfumano verso le prossime mentre la camera vola */
   private acc: Vec3 = [...this.pal[CHAPTER_ACCENT[0]]] as Vec3;
-  private spark: [Vec3, Vec3] = [[...this.pal[0]] as Vec3, [...this.pal[1]] as Vec3];
+  private waveC: [Vec3, Vec3] = [[...this.pal[0]] as Vec3, [...this.pal[1]] as Vec3];
+  /** fase e forza delle onde di colore: scorrono sempre, e più in fretta mentre si scorre la pagina */
+  private wave = 0;
+  private waveK = 0.5;
+  private lastT = 0;
   private curWork = 0;
   private stations: StationTitle[];
   private works: SceneWork[] = [];
@@ -118,7 +122,7 @@ export class Scene {
   private PU: Uniforms = {};
   private QU: Uniforms = {};
   private quadVAO: WebGLVertexArrayObject | null = null;
-  private sets: Partial<Record<'sphere' | 'scribe' | 'cover' | 'dust' | 'route', GPUSet>> = {};
+  private sets: Partial<Record<'sphere' | 'scribe' | 'dust' | 'route', GPUSet>> = {};
   private garbage: { buffers: WebGLBuffer[]; textures: WebGLTexture[]; vaos: WebGLVertexArrayObject[] } = { buffers: [], textures: [], vaos: [] };
 
   private W = 1;
@@ -345,7 +349,7 @@ export class Scene {
     this.workHex = this.workPal.map((p) => (p ? [toHex(p[0]), toHex(p[1])] : null));
 
     // le stazioni con la colonna laterale si dispongono nello spazio che resta accanto
-    const lay = makeLayout(this.W / this.H, (this.W - this.side) / this.H, this.tl, this.tok.size, this.tok.sizeNarrow);
+    const lay = makeLayout(this.W / this.H, (this.W - this.side) / this.H, this.W, this.tl, this.tok.size, this.tok.sizeNarrow);
     this.lay = lay;
     const small = this.W < 700;
 
@@ -354,11 +358,13 @@ export class Scene {
     for (const t of this.tstate) if (t.tex) gl.deleteTexture(t.tex);
     const drumH = lay.st.work.lineH * DRUM_SCALE;
     const wmax = (lay.st.work.maxW / drumH) * FPX * this.tok.leading;
+    // il tamburo segue la composizione dei lavori: allineato a sinistra accanto alla sfera, al centro sotto
+    const drumAlign = lay.st.work.left !== undefined ? 'left' : 'center';
     this.titles = [
-      ...this.stations.map((s) => makeTitle(s.id, s.wide, s.narrow, s.align)),
+      ...this.stations.map((s) => makeTitle(s.id, s.wide, s.narrow, lay.st[s.id].left !== undefined ? 'left' : 'center')),
       ...this.works.map((w, i) => {
         const lines = fitLines(w.title, wmax, this.tok);
-        return makeTitle(`w${i}`, lines, lines, 'center');
+        return makeTitle(`w${i}`, lines, lines, drumAlign);
       }),
     ];
     this.drumLines = Math.max(1, ...this.titles.slice(this.stations.length).map((t) => (lay.wide ? t.wide : t.narrow).length));
@@ -366,7 +372,7 @@ export class Scene {
     this.tstate = this.titles.map((t) => {
       t.lines = lay.wide ? t.wide : t.narrow;
       t.measured = false;
-      const c = drawTitle(t, this.tok, 1);
+      const c = drawTitle(t, this.tok);
       const st = t.id.startsWith('w') ? lay.st.work : lay.st[t.id];
       // i lavori hanno tutti la misura del tamburo; il minimo resta solo per una parola più larga della colonna
       const lineH = Math.min(t.id.startsWith('w') ? drumH : st.lineH, st.maxW / ((c.width - PAD * 2) / (FPX * this.tok.leading)));
@@ -376,15 +382,15 @@ export class Scene {
       const pos = local(st.frame, cx, st.y);
       // solo i titoli delle stazioni si sciolgono in polvere: quelli dei lavori stanno sul tamburo
       if (!t.id.startsWith('w')) placed.push({ canvas: c, pos, size, frame: st.frame, chars: t.lines.join('').length });
-      return { tex: this.texture(c), pos, size, frame: st.frame, upp, dec: 1, shown: false };
+      return { tex: this.texture(c), pos, size, frame: st.frame, upp, focus: 1, shown: false };
     });
 
+    // le copertine prendono i loro punti dalla sfera: a ogni composizione nuova la sfera si ricostruisce
     const covers: CoverSource[] = this.images.map((im) => ({ image: im?.el ?? null, aspect: im?.aspect ?? 0.8 }));
-    this.sets.sphere = this.sets.sphere ?? this.upload(buildSphere(small));
+    this.sets.sphere = this.upload(buildSphere(small, buildCovers(covers, lay.st.work.frame, lay.img, this.titles.length, small)), this.sets.sphere);
     this.sets.scribe = this.upload(buildScribes(placed, small), this.sets.scribe);
-    this.sets.cover = this.upload(buildCovers(covers, lay.st.work.frame, lay.img, this.titles.length, small), this.sets.cover);
     this.sets.dust = this.sets.dust ?? this.upload(buildDust(small));
-    this.sets.route = this.sets.route ?? this.upload(buildRoute(ROUTE.map((id) => STOPS[id][0]), ROUTE.map((id) => STATION_ACCENT[id]), small));
+    this.sets.route = this.sets.route ?? this.upload(buildRoute(ROUTE.map((id) => STOPS[id][0]), small));
     this.ready = true;
   }
 
@@ -450,7 +456,7 @@ export class Scene {
     const c = this.cam;
     if (!c) return null;
     const X = ((x / this.W) * 2 - 1 + c.shift) * (this.W / this.H) * c.tanH;
-    const Y = -((y / this.H) * 2 - 1) * c.tanH;
+    const Y = (-((y / this.H) * 2 - 1) + c.shiftY) * c.tanH;
     const d = norm3(madd(madd(scale3(c.z, -1), c.x, X), c.y, Y));
     const b = dot3(c.eye, d);
     const disc = b * b - (dot3(c.eye, c.eye) - RS * RS);
@@ -486,13 +492,20 @@ export class Scene {
     // ai lavori comandano i colori del progetto davanti, altrove le due tinte del sito
     const own = chapter === 2 ? this.workPal[work] : null;
     const target = own ? own[0] : this.pal[CHAPTER_ACCENT[chapter]];
-    const sparks = own ?? this.pal;
+    const waves = own ?? this.pal;
     const ka = RM ? 1 : 1 - Math.exp(-dt * 2.5);
     for (let i = 0; i < 3; i++) {
       this.acc[i] += (target[i] - this.acc[i]) * ka;
-      this.spark[0][i] += (sparks[0][i] - this.spark[0][i]) * ka;
-      this.spark[1][i] += (sparks[1][i] - this.spark[1][i]) * ka;
+      this.waveC[0][i] += (waves[0][i] - this.waveC[0][i]) * ka;
+      this.waveC[1][i] += (waves[1][i] - this.waveC[1][i]) * ka;
     }
+    // le onde scorrono piano da sole e accelerano con lo scroll: il colore segue il movimento di chi legge.
+    // Ai lavori sono più presenti, perché portano i colori del progetto
+    const speed = Math.min(3, Math.abs(T - this.lastT) / Math.max(dt, 1e-3));
+    this.lastT = T;
+    if (!RM) this.wave += dt * (0.16 + speed * 0.9);
+    const wk = (own ? 0.95 : 0.8) + Math.min(0.15, speed * 0.15);
+    this.waveK += (wk - this.waveK) * (1 - Math.exp(-dt * 3));
     this.signals(w, work, t);
     this.onFrame({
       T,
@@ -548,7 +561,8 @@ export class Scene {
     const fwd = norm3(madd(c.l, c.e, -1));
     const right = norm3(cross3(fwd, UP));
     const up = cross3(right, fwd);
-    const par = RM ? 0 : c.f / 4.6;
+    // la camera è lontana: basta poco spostamento perché titoli e sfera si separino in profondità
+    const par = RM ? 0 : 1;
     s.cx += (s.mx * 0.5 * par - s.cx) * (1 - Math.exp(-dt * 2.2));
     s.cy += (s.my * 0.28 * par - s.cy) * (1 - Math.exp(-dt * 2.2));
     const drift = RM ? 0 : Math.sin(t * 0.13) * 0.07;
@@ -556,10 +570,11 @@ export class Scene {
     s.fov += (34 - s.hold * 9 - s.fov) * (1 - Math.exp(-dt * 3));
     const view: Mat4 = lookAt(eye, c.l, madd(scale3(UP, Math.cos(s.roll)), right, Math.sin(s.roll)));
     const proj: Mat4 = perspective((s.fov * Math.PI) / 180, asp, 0.05, 120);
-    // spostamento ottico: quando la colonna è aperta il centro dell'immagine va nello spazio che resta.
-    // Segue l'apertura della colonna, così la scena scivola di lato insieme a lei
-    const shift = (this.side / this.W) * (w.side ?? 0);
+    // spostamento ottico: la composizione della sezione mette la sfera dove deve stare sullo schermo,
+    // e quando la colonna è aperta tutto scivola nello spazio che resta, insieme a lei
+    const shift = (this.side / this.W) * (w.side ?? 0) - c.sx;
     proj[8] = shift;
+    proj[9] = -c.sy;
     this.cam = {
       eye,
       x: [view[0], view[4], view[8]],
@@ -567,6 +582,7 @@ export class Scene {
       z: [view[2], view[6], view[10]],
       tanH: Math.tan((s.fov * Math.PI) / 360),
       shift,
+      shiftY: -c.sy,
     };
     const vp = multiply(proj, view);
     const px = cv.height / (2 * Math.tan((s.fov * Math.PI) / 360));
@@ -651,9 +667,13 @@ export class Scene {
     gl.uniform4fv(PU.uPulse, pl.origin);
     gl.uniform1fv(PU.uPulseK, pl.k);
     gl.uniform3fv(PU.uPulseC, pl.color);
-    gl.uniform3fv(PU.uPal, this.spark.flat());
-    gl.uniform3fv(PU.uSite, this.pal.flat());
+    gl.uniform3fv(PU.uWaveC, this.waveC.flat());
+    gl.uniform1f(PU.uWave, this.wave);
+    gl.uniform1f(PU.uWaveK, RM ? 0.7 : Math.min(1, this.waveK));
     gl.uniform3f(PU.uAcc, ...this.acc);
+    // i punti di una copertina hanno sempre la stessa misura a schermo, qualunque sia la distanza
+    const zc = Math.max(0.5, Math.hypot(imgPos[0] - eye[0], imgPos[1] - eye[1], imgPos[2] - eye[2]));
+    gl.uniform1f(PU.uCoverW, (1.6 * this.DPR * zc) / (px * clamp(zc / 8, 1, 3)));
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
     const draw = (set: GPUSet | undefined, kind: number) => {
       if (!set || !set.n) return;
@@ -663,7 +683,6 @@ export class Scene {
     };
     draw(this.sets.dust, 2);
     draw(this.sets.scribe, 1);
-    draw(this.sets.cover, 1);
     draw(this.sets.sphere, 0);
     draw(this.sets.route, 3);
 
@@ -706,18 +725,16 @@ export class Scene {
       const st = this.tstate[i];
       const v = tw[i];
       const op = ss(0.5, 0.95, v);
-      // il titolo si decodifica ogni volta che la camera ci arriva
-      if (op > 0.02 && !st.shown) { st.shown = true; st.dec = RM ? 1 : 0; }
+      // a ogni arrivo il titolo entra fuori fuoco e si mette a fuoco, come un obiettivo che lo trova
+      if (op > 0.02 && !st.shown) { st.shown = true; st.focus = RM ? 1 : 0; }
       if (v < 0.1) st.shown = false;
-      if (st.dec < 1) {
-        st.dec = Math.min(1, st.dec + dt);
-        st.tex = this.texture(drawTitle(this.titles[i], this.tok, st.dec), st.tex);
-      }
-      plane(st.tex, st.pos, st.size, st.frame.r, st.frame.u, op, 1 / st.upp, 0, false);
+      if (st.focus < 1) st.focus = Math.min(1, st.focus + dt * 1.3);
+      const blur = 3.4 * (1 - ss(0, 1, st.focus));
+      plane(st.tex, st.pos, st.size, st.frame.r, st.frame.u, op * (0.35 + 0.65 * ss(0, 0.6, st.focus)), 1 / st.upp, blur, false);
     }
     // il tamburo dei lavori: titoli su un cilindro, la messa a fuoco sceglie quello davanti
     if (w.work > 0.01) {
-      const R = 2.6;
+      const R = lay.drumR;
       const base = Math.floor(w.cur);
       const gap = (lay.st.work.lineH * DRUM_SCALE * (this.drumLines + 0.5)) / R;
       for (let j = -3; j <= 3; j++) {
@@ -728,8 +745,10 @@ export class Scene {
         const st = this.tstate[idx];
         if (!st) continue;
         const th = d * gap;
+        // i titoli corrono sull'arco del tamburo ma restano paralleli allo schermo: inclinati e visti
+        // di lato, come accade con la sfera spostata a destra, le lettere si piegherebbero come un corsivo
         const pos = madd(madd(st.pos, wf.u, -Math.sin(th) * R), wf.n, -R + Math.cos(th) * R);
-        const tilt = madd(scale3(wf.u, Math.cos(th)), wf.n, Math.sin(th));
+        const tilt = wf.u;
         const focusOp = ad < 0.5 ? ss(0.15, 0.7, tw[idx] / Math.max(w.work, 0.001)) * 0.85 + 0.15 : 0.55;
         // ogni lavoro compare una volta sola: con pochi progetti il tamburo non ripete i titoli
         let op = w.work * Math.max(0, 1 - ad * 0.24) * (1 - ss(2.4, 3.2, ad)) * (1 - ss(M / 2 - 0.5, M / 2, ad)) * focusOp;

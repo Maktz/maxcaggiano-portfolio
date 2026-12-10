@@ -45,47 +45,37 @@ export const METHOD_COPY: string[] = [
   'Il progetto esce. Qualche settimana dopo guardiamo i numeri e scegliamo cosa tenere e cosa cambiare.',
 ];
 
-export const ABOUT_FACTS: [string, string][] = [
-  ['Ruolo', 'Creative director, art director'],
-  ['ADCI', 'Delegato per la Basilicata'],
-  ['Stampa', 'Per Grafica Magazine LIFE è tra i 10 festival di design più influenti in Italia'],
-  ['Formazione', 'Accademia di Belle Arti di Napoli'],
-  ['Base', 'Milano / Potenza'],
+/** Righe che si leggono da sole, senza etichetta davanti. Ruolo e città sono già nell'apertura. */
+export const ABOUT_FACTS: string[] = [
+  'Delegato ADCI per la Basilicata',
+  'Per Grafica Magazine LIFE è tra i 10 festival di design più influenti in Italia',
+  'Accademia di Belle Arti di Napoli',
 ];
 
 /** Un elemento del tamburo dei lavori: titolo, copertina e il testo della colonna laterale. */
 export interface WorkEntry {
   title: string;
-  /** disciplina principale, in testa alla colonna */
-  kind: string;
   brief: string;
-  facts: [string, string][];
+  /** cliente e anno, poi il ruolo: righe senza etichetta */
+  facts: string[];
   image: string | null;
 }
 
 /** "Il tuo progetto qui" chiude sempre il tamburo: è un posto libero fra i lavori, e l'invito a prenderlo. */
 export const YOUR_PROJECT: WorkEntry = {
   title: 'Il tuo progetto qui',
-  kind: 'Posto libero',
   brief: 'Vuoi che anche il tuo progetto finisca tra questi lavori? Scrivimi e ne parliamo.',
   facts: [],
   image: null,
 };
 
-const firstUpper = (s: string) => (s ? s[0].toUpperCase() + s.slice(1) : s);
+const clean = (s?: string) => (s ?? '').trim();
 
 export const toWorkEntries = (projects: Project[]): WorkEntry[] => [
   ...projects.map((p) => ({
     title: p.title,
-    kind: firstUpper(p.deliverables[0] ?? p.role ?? ''),
     brief: p.brief,
-    facts: (
-      [
-        ['Cliente', p.client],
-        ['Anno', p.year],
-        ['Ruolo', p.role],
-      ] as [string, string][]
-    ).filter(([, v]) => v?.trim()),
+    facts: [[clean(p.client), clean(p.year)].filter(Boolean).join(', '), clean(p.role)].filter(Boolean),
     image: p.galleryImages.find((g) => g.tipo === 'immagine')?.url ?? null,
   })),
   YOUR_PROJECT,

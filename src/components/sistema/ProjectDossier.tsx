@@ -1,11 +1,9 @@
-import { useEffect, useRef, type CSSProperties } from 'react';
+import { useEffect, useRef } from 'react';
 import type { Project } from '@/data/projects';
 
 interface Props {
   projects: Project[];
   index: number;
-  /** le due tinte prese dalla copertina: colorano i dettagli della scheda */
-  palette: [string, string] | null;
   onClose: () => void;
   onStep: (delta: number) => void;
 }
@@ -26,7 +24,7 @@ const facts = (p: Project): [string, string][] =>
  * il visitatore non lascia lo spazio, lo guarda attraverso.
  * A sinistra i dati, fermi; a destra la galleria, che scorre.
  */
-export default function ProjectDossier({ projects, index, palette, onClose, onStep }: Props) {
+export default function ProjectDossier({ projects, index, onClose, onStep }: Props) {
   const p = projects[index];
   const closeRef = useRef<HTMLButtonElement>(null);
   const sheetRef = useRef<HTMLDivElement>(null);
@@ -73,12 +71,12 @@ export default function ProjectDossier({ projects, index, palette, onClose, onSt
   const gallery = p.galleryImages;
 
   return (
-    <div className="dossier" role="dialog" aria-modal="true" aria-labelledby="dossier-title" data-nohold style={palette ? ({ '--acc': palette[0] } as CSSProperties) : undefined}>
+    <div className="dossier" role="dialog" aria-modal="true" aria-labelledby="dossier-title" data-nohold>
       <div className="d-back" onClick={onClose} aria-hidden="true" />
       <div className="d-sheet" ref={sheetRef}>
         <header className="d-bar t-ui">
-          <span className="dim">
-            Lavoro {index + 1} di {projects.length}
+          <span>
+            {index + 1}/{projects.length}
           </span>
           <div className="d-actions">
             {many && (
@@ -95,34 +93,26 @@ export default function ProjectDossier({ projects, index, palette, onClose, onSt
           <aside className="d-info">
             <h2 id="dossier-title" className="t-display d-title">{p.title}</h2>
             {p.brief && <p className="t-lead">{p.brief}</p>}
-            <dl className="facts t-ui">
+            <dl className="facts t-body">
               {facts(p).map(([k, v]) => (
                 <div key={k}>
                   <dt>{k}</dt>
                   <dd>{v}</dd>
                 </div>
               ))}
-              {palette && (
-                <div>
-                  <dt>Colori</dt>
-                  <dd className="sw" aria-label="I due colori principali della copertina">
-                    {palette.map((c) => <i key={c} style={{ background: c }} />)}
-                  </dd>
-                </div>
-              )}
             </dl>
             {p.metrics.length > 0 && (
               <ul className="d-metrics t-lead">
                 {p.metrics.map((m, i) => (
                   <li key={i}>
-                    {m.label && <span className="t-ui dim">{m.label}</span>}
+                    {m.label && <span className="t-body">{m.label}</span>}
                     {m.value}
                   </li>
                 ))}
               </ul>
             )}
             {p.liveUrl && (
-              <a className="d-link t-ui" href={p.liveUrl} target="_blank" rel="noreferrer">
+              <a className="d-link t-action" href={p.liveUrl} target="_blank" rel="noreferrer">
                 Visita il sito ↗
               </a>
             )}
@@ -132,7 +122,7 @@ export default function ProjectDossier({ projects, index, palette, onClose, onSt
             {/* il racconto lungo apre la colonna delle immagini: la colonna dei dati resta corta e può stare ferma */}
             {p.strategy && p.strategy !== p.brief && (
               <div className="d-story">
-                {p.statementLabel && <p className="t-ui dim">{p.statementLabel}</p>}
+                {p.statementLabel && <p className="t-lead">{p.statementLabel}</p>}
                 <p className="t-body">{p.strategy}</p>
               </div>
             )}
@@ -150,7 +140,7 @@ export default function ProjectDossier({ projects, index, palette, onClose, onSt
                 />
               ),
             )}
-            {!gallery.length && <p className="t-body dim">Le immagini di questo progetto arrivano presto.</p>}
+            {!gallery.length && <p className="t-body">Le immagini di questo progetto arrivano presto.</p>}
           </div>
         </div>
       </div>

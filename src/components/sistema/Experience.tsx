@@ -12,7 +12,7 @@ const NAV: { label: string; target: NavTarget; chapter: number }[] = [
   { label: 'Contatti', target: 'contact', chapter: 5 },
 ];
 
-const romeTime = () => new Date().toLocaleTimeString('it-IT', { timeZone: 'Europe/Rome' });
+const romeTime = () => new Date().toLocaleTimeString('it-IT', { timeZone: 'Europe/Rome', hour: '2-digit', minute: '2-digit' });
 
 /** Da questa larghezza il testo sta in una colonna a destra; sotto scende in basso. Stesso valore in sistema.css */
 const SIDE_MQ = '(min-width: 1024px)';
@@ -40,16 +40,14 @@ function Words({ text, className }: { text: string; className: string }) {
   );
 }
 
-function Facts({ rows }: { rows: [string, string][] }) {
+/** Poche righe di fatti, senza etichette: un anno si legge da solo come anno, un nome come nome. */
+function Lines({ rows }: { rows: string[] }) {
   return (
-    <dl className="facts t-ui">
-      {rows.map(([k, v]) => (
-        <div key={k}>
-          <dt>{k}</dt>
-          <dd>{v}</dd>
-        </div>
+    <ul className="lines t-body">
+      {rows.map((r) => (
+        <li key={r}>{r}</li>
       ))}
-    </dl>
+    </ul>
   );
 }
 
@@ -80,7 +78,6 @@ export default function Experience() {
   const [noGL, setNoGL] = useState(false);
   const [open, setOpen] = useState<number | null>(null);
   const [note, setNote] = useState('Il modulo non è ancora attivo.');
-  const [palettes, setPalettes] = useState<FrameInfo['palettes']>([]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -112,7 +109,6 @@ export default function Experience() {
     let lastChapter = -1;
     let lastWork = -1;
     let lastAccent = '';
-    let lastPal: FrameInfo['palettes'] | null = null;
     const onFrame = (f: FrameInfo) => {
       // la colonna esce solo dove c'è da leggere, e scivola dentro insieme alla scena
       const side = sideRef.current;
@@ -143,9 +139,8 @@ export default function Experience() {
       place(titleHitRef.current, f.hit.title);
       if (f.chapter !== lastChapter) setChapter((lastChapter = f.chapter));
       if (f.work !== lastWork) setWork((lastWork = f.work));
-      // la tinta del momento sale sulla radice: il CSS la sfuma e la passa ai pochi dettagli colorati
+      // la tinta del momento sale sulla radice: serve al bordo del fuoco e alla selezione del testo
       if (f.accent !== lastAccent) document.documentElement.style.setProperty('--acc', (lastAccent = f.accent));
-      if (f.palettes !== lastPal) setPalettes((lastPal = f.palettes));
     };
     const inset = () => (matchMedia(SIDE_MQ).matches ? sideRef.current?.offsetWidth ?? 0 : 0);
     const scene = new Scene({ canvas, track, cursor: curRef.current, ring: ringRef.current, inset }, STATIONS, onFrame);
@@ -216,8 +211,6 @@ export default function Experience() {
 
       <div className="hud hud-tl t-ui">
         <a href="#" onClick={go('top')}>Max Caggiano</a>
-        <br />
-        <span className="dim">Creative direction e brand design</span>
       </div>
       <nav className="hud hud-nav t-ui" aria-label="Sezioni">
         {NAV.map((n) => (
@@ -227,9 +220,7 @@ export default function Experience() {
         ))}
       </nav>
       <div className="hud hud-tr t-ui">
-        <span className="live">Potenza</span> <span>{clock}</span>
-        <br />
-        <span className="dim">40.64°N 15.80°E</span>
+        Potenza <time>{clock}</time>
       </div>
       <div className="bar" aria-hidden="true">
         <i ref={barRef} />
@@ -249,50 +240,41 @@ export default function Experience() {
       <aside ref={sideRef} className="side" aria-label="Testo della sezione">
         <div className="sb sb-work" data-w="work">
           <div key={work} className="sb-in">
-            <p className="t-ui dim">
-              {palettes[work] && (
-                <span className="sw" aria-hidden="true">
-                  {palettes[work]!.map((c) => <i key={c} style={{ background: c }} />)}
-                </span>
-              )}
-              {current.kind}
-            </p>
-            {current.brief && <Words className={isProject ? 't-body' : 't-body invite'} text={current.brief} />}
-            {current.facts.length > 0 && <Facts rows={current.facts} />}
-            <a href="#" className="o-open t-ui" onClick={activate}>
-              {isProject ? 'Apri il progetto →' : 'Scrivimi →'}
+            {current.brief && <Words className={isProject ? 't-body' : 't-lead invite'} text={current.brief} />}
+            {current.facts.length > 0 && <Lines rows={current.facts} />}
+            <a href="#" className="o-open t-action" onClick={activate}>
+              {isProject ? 'Apri il progetto' : 'Scrivimi'}
             </a>
           </div>
         </div>
         {METHOD_COPY.map((text, j) => (
           <div key={j} className="sb" data-w={`s${j}`}>
-            <p className="t-ui dim">Fase {j + 1} di 4</p>
-            <Words className="t-body" text={text} />
+            <Words className="t-lead" text={text} />
           </div>
         ))}
         <div className="sb" data-w="about">
           <Words className="t-body" text={SIDE.about.body} />
-          <Facts rows={ABOUT_FACTS} />
+          <Lines rows={ABOUT_FACTS} />
         </div>
         <div className="sb sb-contact" data-w="contact">
           <Words className="t-lead cl" text={SIDE.contact.lead} />
           <form onSubmit={submit} onInput={typed}>
-            <label className="t-ui" htmlFor="f-n">
+            <label className="t-body" htmlFor="f-n">
               Nome
               <input id="f-n" autoComplete="name" />
             </label>
-            <label className="t-ui" htmlFor="f-e">
+            <label className="t-body" htmlFor="f-e">
               Email
               <input id="f-e" type="email" autoComplete="email" />
             </label>
-            <label className="t-ui" htmlFor="f-p">
+            <label className="t-body" htmlFor="f-p">
               Il progetto
               <textarea id="f-p" rows={2} />
             </label>
-            <button className="send" type="submit">
-              Invia →
+            <button className="send t-action" type="submit">
+              Invia
             </button>
-            <p className="t-ui dim" role="status">
+            <p className="t-body note" role="status">
               {note}
             </p>
           </form>
@@ -307,7 +289,7 @@ export default function Experience() {
         <h2 className="sr">Chi sono: disegno identità dal 2017</h2>
         <h2 className="sr">Avvia un progetto</h2>
       </main>
-      {open !== null && <ProjectDossier projects={projects} index={open} palette={palettes[open] ?? null} onClose={close} onStep={step} />}
+      {open !== null && <ProjectDossier projects={projects} index={open} onClose={close} onStep={step} />}
       <div ref={curRef} className="cur" aria-hidden="true" />
       <div ref={ringRef} className="ring" data-label={isProject ? 'Apri' : 'Scrivimi'} aria-hidden="true" />
     </div>
