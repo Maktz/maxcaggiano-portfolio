@@ -5,7 +5,7 @@
 // Formato di un punto, 13 float: A(3) B(3) colore(3) misura gruppo casuale titolo
 
 import { RS, local, type Frame } from './journey';
-import { madd, makeRandom, norm3, scale3, type Vec3 } from './math';
+import { clamp, cross3, dot3, madd, makeRandom, norm3, scale3, type Vec3 } from './math';
 
 export const ATTRIBUTES: [string, number][] = [
   ['aA', 3], ['aB', 3], ['aCol', 3], ['aSize', 1], ['aGroup', 1], ['aRand', 1], ['aTid', 1],
@@ -169,6 +169,45 @@ export const buildCovers = (
       }
       const tone = 0.86 + r.rnd() * 0.1;
       out.push(...at(x, y), ...surfacePoint(r, frame, 0.3), tone, tone, tone, 0.8 + r.rnd() * 0.4, COVER_GROUP, r.rnd(), tid);
+    }
+  });
+  return new Float32Array(out);
+};
+
+/**
+ * La rotta: una linea di polvere sulla superficie che unisce le tappe del viaggio.
+ * Ogni punto sa a che punto della rotta sta, in tappe: lo shader la disegna fin dove
+ * è arrivata la camera. Ogni tappa ha un piccolo anello che si accende all'arrivo.
+ * Non gira con la sfera: è la traccia del viaggio, non un disegno sulla polvere.
+ */
+export const buildRoute = (nodes: Vec3[], small: boolean): Float32Array => {
+  const r = makeRandom(91);
+  const out: number[] = [];
+  const R = RS * 1.012;
+  const perRad = small ? 380 : 700;
+  for (let k = 0; k < nodes.length - 1; k++) {
+    const a = nodes[k];
+    const b = nodes[k + 1];
+    const th = Math.acos(clamp(dot3(a, b), -1, 1));
+    const n = Math.max(8, Math.round(th * perRad));
+    for (let i = 0; i < n; i++) {
+      const f = (i + r.rnd()) / n;
+      // arco di cerchio massimo fra le due tappe, con un filo di dispersione: una scia, non una riga
+      const s = Math.sin(th) || 1;
+      const d = madd(scale3(a, Math.sin((1 - f) * th) / s), b, Math.sin(f * th) / s);
+      const j = norm3([d[0] + r.gauss() * 0.008, d[1] + r.gauss() * 0.008, d[2] + r.gauss() * 0.008]);
+      out.push(...scale3(j, R * (1 + r.gauss() * 0.003)), 0, 0, 0, 1, 1, 1, 0.7 + r.rnd() * 0.5, 0, r.rnd(), k + f);
+    }
+  }
+  nodes.forEach((c, k) => {
+    const t1 = norm3(cross3(c, Math.abs(c[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0]));
+    const t2 = cross3(c, t1);
+    const m = small ? 30 : 48;
+    for (let i = 0; i < m; i++) {
+      const a = (i / m) * Math.PI * 2;
+      const rho = 0.02 * (1 + r.gauss() * 0.05);
+      const d = norm3(madd(madd(c, t1, Math.cos(a) * rho), t2, Math.sin(a) * rho));
+      out.push(...scale3(d, R), 0, 0, 0, 1, 1, 1, 0.8 + r.rnd() * 0.4, 1, r.rnd(), k);
     }
   });
   return new Float32Array(out);

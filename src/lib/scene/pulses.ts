@@ -1,0 +1,35 @@
+// Gli impulsi: onde di luce che corrono sulla superficie della sfera partendo da un punto,
+// come un suono che si propaga. Le accendono le azioni: l'arrivo su una stazione, un clic,
+// un progetto aperto, un tasto nel modulo. Non c'è luce che non risponda a qualcosa.
+
+import type { Vec3 } from './math';
+
+/** Quanti impulsi possono correre insieme: il più vecchio lascia il posto al nuovo. */
+export const MAX_PULSES = 6;
+/** Oltre quest'età, in secondi, l'onda ha fatto il giro della sfera e si è spenta. */
+const LIFE = 3.2;
+
+export class Pulses {
+  private origin = new Float32Array(MAX_PULSES * 4);
+  private k = new Float32Array(MAX_PULSES);
+  private born = new Float64Array(MAX_PULSES).fill(-1e9);
+  private next = 0;
+
+  /** `now` in secondi; `k` è l'intensità, 1 per un arrivo. */
+  add(o: Vec3, k: number, now: number): void {
+    const i = this.next;
+    this.next = (i + 1) % MAX_PULSES;
+    this.origin.set(o, i * 4);
+    this.k[i] = k;
+    this.born[i] = now;
+  }
+
+  /** Origine ed età di ogni impulso, nel formato degli uniform: un'età negativa è un posto vuoto. */
+  at(now: number): { origin: Float32Array; k: Float32Array } {
+    for (let i = 0; i < MAX_PULSES; i++) {
+      const age = now - this.born[i];
+      this.origin[i * 4 + 3] = age > LIFE ? -1 : age;
+    }
+    return { origin: this.origin, k: this.k };
+  }
+}

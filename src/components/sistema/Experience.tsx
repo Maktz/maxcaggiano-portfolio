@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type MouseEvent } from 'react';
 import { Scene, type FrameInfo, type NavTarget } from '@/lib/scene/engine';
-import { STOPS } from '@/lib/scene/journey';
-import { ABOUT_FACTS, HERO_FACTS, METHOD_COPY, SIDE, STATIONS, toWorkEntries } from '@/data/sistema';
+import { ABOUT_FACTS, CAPTIONS, METHOD_COPY, SIDE, STATIONS, toWorkEntries } from '@/data/sistema';
 import { useProjects } from '@/hooks/useProjects';
 import type { ScreenRect } from '@/lib/scene/math';
 import ProjectDossier from './ProjectDossier';
@@ -17,6 +16,14 @@ const romeTime = () => new Date().toLocaleTimeString('it-IT', { timeZone: 'Europ
 
 /** Da questa larghezza il testo sta in una colonna a destra; sotto scende in basso. Stesso valore in sistema.css */
 const SIDE_MQ = '(min-width: 1024px)';
+
+/** Le didascalie sotto i titoli: apertura e polvere al centro, le fasi del metodo allineate a sinistra. */
+const CAPS: { id: string; text: string; lead: boolean }[] = [
+  { id: 'hero', text: CAPTIONS.hero, lead: true },
+  { id: 'man', text: CAPTIONS.man, lead: true },
+  ...METHOD_COPY.map((text, j) => ({ id: `s${j}`, text, lead: false })),
+];
+const CENTERED = new Set(STATIONS.filter((s) => s.align === 'center').map((s) => s.id));
 
 /** Un testo che si accende parola per parola quando la sua stazione arriva a fuoco. */
 function Words({ text, className }: { text: string; className: string }) {
@@ -44,9 +51,6 @@ function Facts({ rows }: { rows: [string, string][] }) {
   );
 }
 
-/** I punti della sfera, uno per stazione, sulla mappa dell'orbita in cima alla colonna. */
-const ORBIT_STOPS = Object.entries(STOPS).map(([id, [lon]]) => ({ id, lon }));
-
 /**
  * Il sito come un unico spazio: la scena WebGL disegna polvere, titoli e copertine,
  * questo componente tiene l'interfaccia HTML ai bordi e i testi brevi di ogni stazione.
@@ -65,7 +69,7 @@ export default function Experience() {
   const sceneRef = useRef<Scene | null>(null);
   const coverHitRef = useRef<HTMLButtonElement>(null);
   const sideRef = useRef<HTMLElement>(null);
-  const orbitRef = useRef<SVGGElement>(null);
+  const typedRef = useRef(0);
   const titleHitRef = useRef<HTMLButtonElement>(null);
 
   const [chapter, setChapter] = useState(0);
@@ -80,7 +84,15 @@ export default function Experience() {
     const track = trackRef.current;
     const root = rootRef.current;
     if (!canvas || !track || !root) return undefined;
-    const overlays = Array.from(root.querySelectorAll<HTMLElement>('[data-w]'));
+    const overlays = Array.from(root.querySelectorAll<HTMLElement>('.sb[data-w]'));
+    const caps = Array.from(root.querySelectorAll<HTMLElement>('.cap[data-w]'));
+    const show = (el: HTMLElement, v: number) => {
+      el.style.opacity = v.toFixed(3);
+      el.style.visibility = v > 0.01 ? 'visible' : 'hidden';
+      // le parole si accendono quando la stazione è a fuoco, una volta per arrivo
+      const on = v > 0.5;
+      if (on !== el.classList.contains('on')) el.classList.toggle('on', on);
+    };
     // un pulsante HTML vero sopra la copertina e il titolo disegnati nella scena
     const place = (el: HTMLElement | null, r: ScreenRect | null) => {
       if (!el) return;
@@ -94,24 +106,32 @@ export default function Experience() {
       el.style.width = `${r.w}px`;
       el.style.height = `${r.h}px`;
     };
-    const dots = Array.from(root.querySelectorAll<SVGCircleElement>('[data-lon]'));
     let lastChapter = -1;
     let lastWork = -1;
     const onFrame = (f: FrameInfo) => {
+      // la colonna esce solo dove c'è da leggere, e scivola dentro insieme alla scena
+      const side = sideRef.current;
+      if (side) {
+        const v = f.weights.side ?? 0;
+        side.style.opacity = v.toFixed(3);
+        side.style.visibility = v > 0.01 ? 'visible' : 'hidden';
+        side.style.setProperty('--slide', `${((1 - v) * 28).toFixed(1)}px`);
+      }
       for (const el of overlays) {
         const v = f.weights[el.dataset.w ?? ''] ?? 0;
-        el.style.opacity = v.toFixed(3);
-        el.style.visibility = v > 0.01 ? 'visible' : 'hidden';
+        show(el, v);
         el.inert = v < 0.5;
         el.style.transform = `translateY(${(1 - v) * 14}px)`;
-        // le parole si accendono quando la stazione è a fuoco, una volta per arrivo
-        const on = v > 0.5;
-        if (on !== el.classList.contains('on')) el.classList.toggle('on', on);
       }
-      orbitRef.current?.setAttribute('transform', `rotate(${f.lon.toFixed(2)} 40 40)`);
-      for (const d of dots) {
-        const near = Math.abs(Number(d.dataset.lon) - f.lon) < 7;
-        if (near !== d.classList.contains('on')) d.classList.toggle('on', near);
+      // le didascalie stanno sotto il loro titolo, ovunque la scena lo porti
+      for (const el of caps) {
+        const id = el.dataset.w ?? '';
+        const r = f.anchors[id];
+        const v = r ? f.weights[id] ?? 0 : 0;
+        show(el, v);
+        if (!r) continue;
+        const x = CENTERED.has(id) ? r.x + r.w / 2 : r.x;
+        el.style.transform = `translate(${x.toFixed(1)}px,${(r.y + r.h + 22 + (1 - v) * 10).toFixed(1)}px)${CENTERED.has(id) ? ' translateX(-50%)' : ''}`;
       }
       if (barRef.current) barRef.current.style.width = `${f.progress * 100}%`;
       place(coverHitRef.current, f.hit.cover);
@@ -147,6 +167,7 @@ export default function Experience() {
 
   const go = (target: NavTarget | 'top') => (e: MouseEvent) => {
     e.preventDefault();
+    if (target !== 'top') sceneRef.current?.pulseTo(target);
     const top = target === 'top' ? 0 : sceneRef.current?.scrollTop(target) ?? 0;
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     window.scrollTo({ top, behavior: reduced ? 'auto' : 'smooth' });
@@ -155,14 +176,22 @@ export default function Experience() {
   const submit = (e: FormEvent) => {
     e.preventDefault();
     sceneRef.current?.surprise(500);
+    sceneRef.current?.pulseFrom('contact', 1.4);
     setNote('Il modulo non è ancora collegato: il messaggio non è partito.');
+  };
+  // ogni tasto nel modulo è un piccolo segnale che parte dal punto dei contatti
+  const typed = () => {
+    const now = performance.now();
+    if (now - typedRef.current < 110) return;
+    typedRef.current = now;
+    sceneRef.current?.pulseFrom('contact', 0.28);
   };
 
   const current = works[work] ?? works[0];
   const isProject = work < projects.length;
   // il lavoro davanti: un progetto apre la sua scheda, "Il tuo progetto" porta ai contatti
   const activate = (e: MouseEvent) => {
-    if (isProject) { e.preventDefault(); setOpen(work); return; }
+    if (isProject) { e.preventDefault(); sceneRef.current?.pulseFrom('work', 0.9); setOpen(work); return; }
     go('contact')(e);
   };
   const step = useCallback((d: number) => setOpen((i) => (i === null ? i : (i + d + projects.length) % projects.length)), [projects.length]);
@@ -192,7 +221,6 @@ export default function Experience() {
         <br />
         <span className="dim">40.64°N 15.80°E</span>
       </div>
-      <div className="hud hud-side t-ui dim">© {new Date().getFullYear()} Max Caggiano, Milano / Potenza</div>
       <div className="bar" aria-hidden="true">
         <i ref={barRef} />
       </div>
@@ -200,26 +228,15 @@ export default function Experience() {
       <button ref={coverHitRef} type="button" className="hit" aria-label={isProject ? `Apri ${current.title}` : 'Vai ai contatti'} onClick={activate} onMouseEnter={hover(true)} onMouseLeave={hover(false)} />
       <button ref={titleHitRef} type="button" className="hit" tabIndex={-1} aria-hidden="true" onClick={activate} onMouseEnter={hover(true)} onMouseLeave={hover(false)} />
 
-      {/* La colonna laterale: il testo da leggere della stazione davanti, accanto alla scena */}
-      <aside ref={sideRef} className="side" aria-label="Testo della sezione">
-        <svg className="orbit" viewBox="0 0 80 80" aria-hidden="true">
-          <circle cx="40" cy="40" r="30" />
-          {ORBIT_STOPS.map((s) => (
-            <circle key={s.id} className="stop" data-lon={s.lon} r="2" cx={40 + 30 * Math.sin((s.lon * Math.PI) / 180)} cy={40 - 30 * Math.cos((s.lon * Math.PI) / 180)} />
-          ))}
-          <g ref={orbitRef}>
-            <line x1="40" y1="40" x2="40" y2="6" />
-          </g>
-        </svg>
+      {/* Didascalie: una frase sotto il titolo, dove la colonna resta chiusa */}
+      {CAPS.map((c) => (
+        <div key={c.id} className={`cap${CENTERED.has(c.id) ? ' cap-c' : ''}`} data-w={c.id}>
+          <Words className={c.lead ? 't-lead' : 't-body'} text={c.text} />
+        </div>
+      ))}
 
-        <div className="sb" data-w="hero">
-          <Words className="t-lead" text={SIDE.hero.lead} />
-          <Words className="t-body dim" text={SIDE.hero.body} />
-          <Facts rows={HERO_FACTS} />
-        </div>
-        <div className="sb" data-w="man">
-          <Words className="t-lead" text={SIDE.man.lead} />
-        </div>
+      {/* La colonna laterale: si apre solo su lavori, chi sono e contatti */}
+      <aside ref={sideRef} className="side" aria-label="Testo della sezione">
         <div className="sb sb-work" data-w="work">
           <div key={work} className="sb-in">
             <p className="t-ui dim">{current.kind}</p>
@@ -230,18 +247,13 @@ export default function Experience() {
             </a>
           </div>
         </div>
-        {METHOD_COPY.map((text, j) => (
-          <div key={j} className="sb" data-w={`s${j}`}>
-            <Words className="t-body" text={text} />
-          </div>
-        ))}
         <div className="sb" data-w="about">
           <Words className="t-body" text={SIDE.about.body} />
           <Facts rows={ABOUT_FACTS} />
         </div>
         <div className="sb sb-contact" data-w="contact">
           <Words className="t-lead cl" text={SIDE.contact.lead} />
-          <form onSubmit={submit}>
+          <form onSubmit={submit} onInput={typed}>
             <label className="t-ui" htmlFor="f-n">
               Nome
               <input id="f-n" autoComplete="name" />

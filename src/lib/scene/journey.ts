@@ -1,6 +1,8 @@
-// Il viaggio della camera attorno a una sfera di polvere. Ogni sezione è un punto della sfera:
-// la camera ci gira attorno, fra una stazione e l'altra si allontana per mostrarla intera,
-// poi scende verso la superficie dove galleggia il contenuto. In tutto quasi un giro completo.
+// Il viaggio della camera attorno a una sfera di polvere. Il racconto è uno solo:
+// la sfera è l'universo di un brand, la polvere sono le idee, i lavori sono polvere che ha preso forma,
+// il metodo è la rotta che la camera disegna sulla superficie passando da un punto all'altro.
+// Ogni sezione è un punto della sfera: fra una stazione e l'altra la camera si allontana
+// per mostrarla intera, poi torna giù. In tutto quasi un giro completo.
 // T si misura in schermate di scroll; tutti i tempi dopo i lavori slittano con il numero di progetti.
 
 import { clamp, cross3, lerp, madd, norm3, scale3, ss, type Vec3 } from './math';
@@ -11,6 +13,17 @@ export const TAN = Math.tan((17 * Math.PI) / 180);
 export const RS = 7;
 /** Quanto galleggiano i contenuti sopra la superficie: abbastanza perché la polvere dietro sia già sfocata. */
 const LIFT = 1.1;
+/** Le stazioni con testo da leggere: solo qui si apre la colonna laterale. */
+export const SIDE_STATIONS = ['work', 'about', 'contact'];
+
+/** Le tappe della rotta, nell'ordine del viaggio: parte dalla polvere e arriva ai contatti. */
+export const ROUTE = ['man', 'work', 's0', 's1', 's2', 's3', 'about', 'contact'];
+/**
+ * Alle stazioni alte la superficie che si vede sotto il titolo sta a circa 63° dalla normale,
+ * verso l'alto locale: lì passa la rotta, nel quinto basso dell'inquadratura.
+ */
+const GROUND = 63;
+
 /** Distanza della camera dal centro a metà di un trasferimento: da lì la sfera si vede tutta. */
 const ORBIT = 26;
 /**
@@ -26,7 +39,8 @@ const RISE = 8;
  */
 export const STOPS: Record<string, [number, number]> = {
   hero: [0, 0],
-  man: [38, 12],
+  // la polvere e i lavori sono vicini: la polvere vista qui è la stessa che poi sale a formare le copertine
+  man: [62, 4],
   work: [86, -4],
   s0: [132, 10],
   s1: [150, 4],
@@ -49,7 +63,8 @@ export interface Timeline {
 
 export const makeTimeline = (works: number): Timeline => {
   const steps = Math.max(1, works - 1);
-  const workStart = 3.55;
+  // l'apertura dura poco: in due schermate si passa dall'universo alla polvere ai lavori
+  const workStart = 1.95;
   // ogni progetto ha tre quarti di schermata: abbastanza per vedere la polvere che prende forma
   const workEnd = workStart + Math.max(1.4, steps * 0.75);
   const shift = workEnd - 5.75;
@@ -67,8 +82,8 @@ export const navTargets = (tl: Timeline) => ({
 /** Capitolo attivo, per accendere la voce del menu. 0 apertura, 1 polvere, 2 lavori, 3 metodo, 4 chi sono, 5 contatti. */
 export const chapterAt = (T: number, tl: Timeline): number => {
   const d = tl.shift;
-  if (T < 1.6) return 0;
-  if (T < 3.2) return 1;
+  if (T < 0.7) return 0;
+  if (T < 1.7) return 1;
   if (T < tl.workEnd + 0.25) return 2;
   if (T < 9.1 + d) return 3;
   if (T < 10.6 + d) return 4;
@@ -83,9 +98,9 @@ interface Win { a0: number; a1: number; b0: number; b1: number }
 const windows = (tl: Timeline): Record<string, Win> => {
   const d = tl.shift;
   const W: Record<string, Win> = {
-    hero: { a0: -2, a1: -1, b0: 0.3, b1: 0.85 },
-    man: { a0: 1.95, a1: 2.3, b0: 2.95, b1: 3.2 },
-    work: { a0: 3.3, a1: tl.workStart, b0: tl.workEnd, b1: tl.workEnd + 0.25 },
+    hero: { a0: -2, a1: -1, b0: 0.2, b1: 0.5 },
+    man: { a0: 0.8, a1: 1.05, b0: 1.45, b1: 1.65 },
+    work: { a0: 1.75, a1: tl.workStart, b0: tl.workEnd, b1: tl.workEnd + 0.25 },
     about: { a0: 9.15 + d, a1: 9.4 + d, b0: 10.25 + d, b1: 10.5 + d },
     contact: { a0: 10.75 + d, a1: 11.05 + d, b0: 1e6, b1: 1e6 + 1 },
   };
@@ -107,6 +122,8 @@ export const weightsAt = (T: number, tl: Timeline, intro: number): Weights => {
     w[`out_${id}`] = ss(x.b0, x.b1, T);
   }
   w.hero *= intro;
+  // la colonna laterale: aperta quando una stazione con testo da leggere è davanti
+  w.side = Math.max(...SIDE_STATIONS.map((id) => w[id]));
   const steps = Math.max(1, tl.works - 1);
   const c = clamp((T - tl.workStart) / (tl.workEnd - tl.workStart)) * steps;
   const f = Math.floor(c);
@@ -134,6 +151,32 @@ const frameAt = ([lon, lat]: [number, number], radius: number, rise = 0): Frame 
   const { r, u } = axesAt(n);
   return { o: madd(scale3(n, radius), u, rise), r, u, n };
 };
+
+/**
+ * Il punto della sfera che rappresenta una stazione, come direzione dal centro: da lì partono
+ * gli impulsi e lì passa la rotta. All'apertura e alla polvere la camera guarda la superficie
+ * di fronte, quindi è il centro dell'inquadratura; altrove è la superficie sotto il titolo.
+ */
+export const nodeOf = (id: string): Vec3 => {
+  const n = dirAt(...STOPS[id]);
+  if (id === 'hero' || id === 'man') return n;
+  const a = (GROUND * Math.PI) / 180;
+  return norm3(madd(scale3(n, Math.cos(a)), axesAt(n).u, Math.sin(a)));
+};
+
+/**
+ * Fin dove è disegnata la rotta, in tappe: 0 sulla prima, 1 sulla seconda, e così via.
+ * Avanza solo mentre la camera vola da una stazione all'altra; sotto zero non è ancora partita.
+ */
+export const routeAt = (T: number, tl: Timeline): number => {
+  const W = windows(tl);
+  let p = -1 + ss(W.man.a0, W.man.a1, T);
+  for (let k = 0; k < ROUTE.length - 1; k++) p += ss(W[ROUTE[k]].b0, W[ROUTE[k + 1]].a1, T);
+  return p;
+};
+
+/** Le stazioni in ordine di viaggio, per riconoscere l'arrivo su una nuova. */
+export const STATION_IDS = ['hero', ...ROUTE];
 
 /** Un punto in coordinate locali di una stazione: x verso destra, y verso l'alto, z verso l'esterno. */
 export const local = (f: Frame, x: number, y: number, z = 0): Vec3 => madd(madd(madd(f.o, f.r, x), f.u, y), f.n, z);
@@ -164,6 +207,8 @@ interface Key {
 
 export interface Layout {
   wide: boolean;
+  /** i lavori stanno accanto alla colonna: se lo spazio che resta è verticale, la copertina va sopra il tamburo */
+  workWide: boolean;
   st: Record<string, Station>;
   /** copertina dei lavori, in coordinate locali della stazione dei lavori */
   img: { x: number; y: number; z: number; h: number };
@@ -172,11 +217,13 @@ export interface Layout {
 
 /**
  * Tutto si misura sul campo visivo: le stazioni hanno la stessa resa su ogni schermo.
- * `asp` è il rapporto dell'area libera, cioè lo schermo meno la colonna laterale.
+ * `asp` è il rapporto dello schermo; `aspSide` quello dello spazio che resta accanto alla colonna,
+ * e vale per le stazioni che la aprono.
  */
-export const makeLayout = (asp: number, tl: Timeline, displaySize: number, displaySizeNarrow: number): Layout => {
+export const makeLayout = (asp: number, aspSide: number, tl: Timeline, displaySize: number, displaySizeNarrow: number): Layout => {
   const wide = asp > 1;
-  const halfAt = (dist: number) => ({ h: dist * TAN, w: dist * TAN * asp });
+  const workWide = aspSide > 1;
+  const halfAt = (dist: number, a = asp) => ({ h: dist * TAN, w: dist * TAN * a });
   const D = wide ? 4.6 : 7.6;
   // display: stessa misura sullo schermo in ogni stazione, qualunque sia la distanza della camera
   const DS = wide ? displaySize : displaySizeNarrow;
@@ -190,17 +237,19 @@ export const makeLayout = (asp: number, tl: Timeline, displaySize: number, displ
   const heroDist = heroR - heroLift;
   const hh = halfAt(heroDist);
   const dh = halfAt(D);
+  const sh = halfAt(D, aspSide);
   const ce = wide ? D + 0.8 : D + 1.4;
-  const ch = halfAt(ce);
+  const ch = halfAt(ce, aspSide);
 
   const st: Record<string, Station> = {};
   st.hero = { frame: frameAt(STOPS.hero, heroLift), cx: 0, y: 0, maxW: hh.w * (wide ? 1.5 : 1.76), lineH: dsz(heroDist) };
-  st.man = { frame: frameAt(STOPS.man, surf, RISE), cx: 0, y: 0.12, maxW: dh.w * 1.6, lineH: dsz(D) };
-  st.work = { frame: frameAt(STOPS.work, surf, RISE), cx: wide ? -dh.w * 0.3 : 0, y: wide ? 0 : -dh.h * 0.12, maxW: wide ? dh.w : dh.w * 1.8, lineH: dsz(D) };
+  // la polvere: la camera è bassa, il titolo galleggia sopra un campo di punti fuori fuoco
+  st.man = { frame: frameAt(STOPS.man, surf, 0), cx: 0, y: 0.12, maxW: dh.w * 1.6, lineH: dsz(D) };
+  st.work = { frame: frameAt(STOPS.work, surf, RISE), cx: workWide ? -sh.w * 0.3 : 0, y: workWide ? 0 : -sh.h * 0.12, maxW: workWide ? sh.w : sh.w * 1.8, lineH: dsz(D) };
   for (let j = 0; j < 4; j++) {
     st[`s${j}`] = { frame: frameAt(STOPS[`s${j}`], surf, RISE), left: -dh.w * 0.86, y: wide ? dh.h * 0.1 : dh.h * 0.25, maxW: dh.w * (wide ? 1.3 : 1.72), lineH: dsz(D) };
   }
-  st.about = { frame: frameAt(STOPS.about, surf, RISE), left: -dh.w * 0.86, y: wide ? dh.h * 0.1 : dh.h * 0.45, maxW: dh.w * (wide ? 1.3 : 1.72), lineH: dsz(D) };
+  st.about = { frame: frameAt(STOPS.about, surf, RISE), left: -sh.w * 0.86, y: wide ? sh.h * 0.1 : sh.h * 0.45, maxW: sh.w * (wide ? 1.3 : 1.72), lineH: dsz(D) };
   st.contact = { frame: frameAt(STOPS.contact, surf, RISE), left: -ch.w * 0.86, y: wide ? ch.h * 0.1 : ch.h * 0.55, maxW: ch.w * (wide ? 1.3 : 1.72), lineH: dsz(ce) };
 
   // chiavi della camera. Alla stazione: vicina alla superficie, a fuoco sul contenuto.
@@ -209,28 +258,31 @@ export const makeLayout = (asp: number, tl: Timeline, displaySize: number, displ
   const at = (T: number, id: string, dist: number, dl = 0) => {
     const [lon, lat] = STOPS[id];
     const hero = id === 'hero';
+    const low = hero || id === 'man';
     const lr = hero ? heroLift : surf;
-    // fuori dall'apertura il diaframma resta chiuso: l'orizzonte della sfera deve leggersi come una linea
-    keys.push({ T, lon, lat, lr, r: lr + dist, dl, up: hero ? 0 : RISE, f: dist, ap: hero ? 0.012 : 0.0035 });
+    // in alto il diaframma resta chiuso: l'orizzonte della sfera deve leggersi come una linea.
+    // Alla polvere si apre: la superficie dietro il titolo diventa un campo di punti morbidi
+    keys.push({ T, lon, lat, lr, r: lr + dist, dl, up: low ? 0 : RISE, f: dist, ap: low ? 0.012 : 0.0035 });
   };
   const away = (T: number, a: string, b: string, r = ORBIT) => {
     const lon = (STOPS[a][0] + STOPS[b][0]) / 2;
     const lat = (STOPS[a][1] + STOPS[b][1]) / 2;
     keys.push({ T, lon, lat, lr: 0, r, dl: 0, up: 0, f: r - RS + 0.6, ap: 0.016 });
   };
-  // una fase del metodo vicina alla precedente: la camera scivola sulla superficie
-  const glide = (T: number, a: string, b: string) => {
+  // due punti vicini: la camera scivola sulla superficie senza allontanarsi
+  const glide = (T: number, a: string, b: string, up = RISE) => {
     const lon = (STOPS[a][0] + STOPS[b][0]) / 2;
     const lat = (STOPS[a][1] + STOPS[b][1]) / 2;
-    keys.push({ T, lon, lat, lr: surf, r: surf + D + 2.4, dl: 0, up: RISE, f: D + 1.4, ap: 0.014 });
+    keys.push({ T, lon, lat, lr: surf, r: surf + D + 2.4, dl: 0, up, f: D + 1.4, ap: 0.014 });
   };
 
   at(0, 'hero', heroDist);
-  at(0.6, 'hero', heroDist - 1.5);
-  away(1.5, 'hero', 'man');
-  at(2.25, 'man', D);
-  at(2.95, 'man', D - 0.25);
-  away(3.25, 'man', 'work');
+  at(0.35, 'hero', heroDist - 1.5);
+  away(0.62, 'hero', 'man');
+  at(1.0, 'man', D);
+  at(1.45, 'man', D - 0.25);
+  // dalla polvere ai lavori la camera sale piano: la polvere che lascia è quella che diventa copertina
+  glide(1.72, 'man', 'work', RISE * 0.5);
   at(tl.workStart, 'work', D);
   at(tl.workEnd, 'work', D - 0.2);
   for (let j = 0; j < 4; j++) {
@@ -251,8 +303,9 @@ export const makeLayout = (asp: number, tl: Timeline, displaySize: number, displ
 
   return {
     wide,
+    workWide,
     st,
-    img: wide ? { x: dh.w * 0.62, y: dh.h * 0.05, z: -0.2, h: dh.h * 0.78 } : { x: 0, y: dh.h * 0.56, z: -0.2, h: dh.h * 0.55 },
+    img: workWide ? { x: sh.w * 0.62, y: sh.h * 0.05, z: -0.2, h: sh.h * 0.78 } : { x: 0, y: sh.h * 0.56, z: -0.2, h: sh.h * 0.55 },
     keys,
   };
 };
@@ -262,8 +315,6 @@ export interface CameraState {
   l: Vec3;
   f: number;
   ap: number;
-  /** longitudine del punto guardato, in gradi: la mappa dell'orbita la segue */
-  lon: number;
 }
 
 export const cameraAt = (lay: Layout, T: number): CameraState => {
@@ -284,6 +335,5 @@ export const cameraAt = (lay: Layout, T: number): CameraState => {
     l: madd(scale3(n, m(a.lr, b.lr)), rise, 1),
     f: m(a.f, b.f),
     ap: m(a.ap, b.ap),
-    lon,
   };
 };

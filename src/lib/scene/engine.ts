@@ -1,13 +1,16 @@
 // Il motore della scena: un unico spazio WebGL2 in cui la sfera di polvere, i titoli e le copertine
 // dei lavori condividono la stessa camera e la stessa profondità di campo. Lo scroll fa girare
 // la camera attorno alla sfera; il cursore la sposta di poco, scosta la polvere e accende un flare.
+// Ogni azione ha una risposta di luce: arrivare su una stazione, cliccare, aprire un progetto,
+// scrivere nel modulo mandano un impulso che corre sulla sfera; la rotta si disegna con il viaggio.
 //
 // L'interfaccia HTML (menu, testi brevi, modulo) resta a React: il motore la informa
 // a ogni fotogramma tramite `onFrame`, senza passare per lo stato di React.
 
-import { clamp, cross3, lookAt, madd, mod, multiply, norm3, perspective, scale3, screenRect, ss, type Mat4, type ScreenRect, type Vec3 } from './math';
-import { RS, cameraAt, chapterAt, local, makeLayout, makeTimeline, navTargets, weightsAt, type Frame, type Layout, type Timeline, type Weights } from './journey';
-import { ATTRIBUTES, STRIDE, buildCovers, buildDust, buildScribes, buildSphere, type CoverSource, type PlacedTitle } from './particles';
+import { clamp, cross3, dot3, lookAt, madd, mod, multiply, norm3, perspective, scale3, screenRect, ss, type Mat4, type ScreenRect, type Vec3 } from './math';
+import { ROUTE, RS, STATION_IDS, cameraAt, chapterAt, local, makeLayout, makeTimeline, navTargets, nodeOf, routeAt, weightsAt, type Frame, type Layout, type Timeline, type Weights } from './journey';
+import { ATTRIBUTES, STRIDE, buildCovers, buildDust, buildRoute, buildScribes, buildSphere, type CoverSource, type PlacedTitle } from './particles';
+import { Pulses } from './pulses';
 import { BG, COPY_FS, FEEDBACK_FS, FLARE_FS, FULL_VS, MAX_STATIONS, MAX_WEIGHTS, PLANE_FS, PLANE_VS, POINT_FS, POINT_VS } from './shaders';
 import { FPX, PAD, breakLines, drawTitle, makeTitle, readDisplayTokens, readInk, type DisplayTokens, type Title } from './titles';
 
@@ -40,13 +43,19 @@ export interface FrameInfo {
   /** indice del lavoro davanti alla camera */
   work: number;
   progress: number;
-  /** longitudine del punto della sfera che la camera guarda, in gradi */
-  lon: number;
   /** dove sono sullo schermo la copertina e il titolo del lavoro davanti: lì l'interfaccia mette i pulsanti */
   hit: { cover: ScreenRect | null; title: ScreenRect | null };
+  /** dove sta sullo schermo il testo di ogni titolo visibile: le didascalie si appoggiano sotto */
+  anchors: Record<string, ScreenRect>;
 }
 
 export type NavTarget = keyof ReturnType<typeof navTargets>;
+
+/** La stazione a cui porta ogni voce del menu: l'impulso parte da lì appena si clicca. */
+const NAV_STATION: Record<NavTarget, string> = { works: 'work', method: 's0', about: 'about', contact: 'contact' };
+
+/** La vista della camera nell'ultimo fotogramma: serve a trovare il punto della sfera sotto un clic. */
+interface CameraView { eye: Vec3; x: Vec3; y: Vec3; z: Vec3; tanH: number; shift: number }
 
 interface GPUSet { vao: WebGLVertexArrayObject; buf: WebGLBuffer; n: number }
 interface Target { tex: WebGLTexture; fb: WebGLFramebuffer }
@@ -55,7 +64,7 @@ interface TitleState { tex: WebGLTexture | null; pos: Vec3; size: [number, numbe
 
 const MAX_WORKS = 13;
 
-const POINT_UNIFORMS = ['uView', 'uProj', 'uRead', 'uTime', 'uFocus', 'uAperture', 'uPx', 'uSurprise', 'uHold', 'uSet', 'uAspect', 'uMouseOn', 'uMaxPt', 'uRs', 'uMouse', 'uInk', 'uTW', 'uTL'];
+const POINT_UNIFORMS = ['uView', 'uProj', 'uRead', 'uTime', 'uFocus', 'uAperture', 'uPx', 'uSurprise', 'uHold', 'uSet', 'uAspect', 'uMouseOn', 'uMaxPt', 'uRs', 'uMouse', 'uInk', 'uTW', 'uTL', 'uRoute', 'uPulse', 'uPulseK'];
 const PLANE_UNIFORMS = ['uView', 'uProj', 'uPos', 'uSize', 'uRight', 'uUp', 'uTex', 'uOp', 'uFocus', 'uAperture', 'uPx', 'uTexPerUnit', 'uBias', 'uImg', 'uInk'];
 const UP: Vec3 = [0, 1, 0];
 const FULL_UNIFORMS = ['uCur', 'uHist', 'uDecay', 'uTex', 'uM', 'uAsp', 'uOn'];
@@ -93,7 +102,7 @@ export class Scene {
   private FU: Record<string, Uniforms> = {};
   private fsVAO: WebGLVertexArrayObject | null = null;
   private quadVAO: WebGLVertexArrayObject | null = null;
-  private sets: Partial<Record<'sphere' | 'scribe' | 'cover' | 'dust', GPUSet>> = {};
+  private sets: Partial<Record<'sphere' | 'scribe' | 'cover' | 'dust' | 'route', GPUSet>> = {};
   private fb: { cur: Target; hist: [Target, Target]; i: number } | null = null;
   private garbage: { buffers: WebGLBuffer[]; textures: WebGLTexture[]; vaos: WebGLVertexArrayObject[] } = { buffers: [], textures: [], vaos: [] };
 
@@ -101,11 +110,18 @@ export class Scene {
   private H = 1;
   /** colonna laterale, in pixel */
   private side = 0;
-  private lon = 0;
+  private pulses = new Pulses();
+  /** l'ultima stazione su cui la camera è arrivata, e il lavoro davanti: un impulso a ogni cambio */
+  private arrived = '';
+  private lastWork = -1;
+  private beat = 0;
+  private cam: CameraView | null = null;
+  private anchors: Record<string, ScreenRect> = {};
   private DPR = 1;
   private raf = 0;
   private resizeTimer = 0;
   private hit: FrameInfo['hit'] = { cover: null, title: null };
+  private nodes: Record<string, Vec3> = Object.fromEntries(STATION_IDS.map((id) => [id, nodeOf(id)]));
   private s = {
     mx: 0, my: 0, tmx: 0, tmy: 0, on: false, px: 0, py: 0, rx: 0, ry: 0, cx: 0, cy: 0,
     roll: 0, sur: 0, surUntil: 0, hold: 0, holdT: 0, fov: 34, fl: 0, last: performance.now(),
@@ -150,6 +166,17 @@ export class Scene {
 
   surprise(ms = 500): void {
     this.s.surUntil = performance.now() + ms;
+  }
+
+  /** Un impulso dal punto della sfera di una stazione. `k` è l'intensità: 1 per un arrivo. */
+  pulseFrom(id: string, k = 1): void {
+    if (this.reduced || !(id in this.nodes)) return;
+    this.pulses.add(this.nodes[id], k, performance.now() / 1000);
+  }
+
+  /** Clic su una voce del menu: l'onda parte dalla destinazione mentre la camera ci vola. */
+  pulseTo(target: NavTarget): void {
+    this.pulseFrom(NAV_STATION[target], 0.9);
   }
 
   dispose(): void {
@@ -316,9 +343,8 @@ export class Scene {
     for (const im of this.images) if (im) gl.deleteTexture(im.tex);
     this.images = els.map((el) => (el ? { el, tex: this.texture(el), aspect: el.naturalWidth / el.naturalHeight, width: el.naturalWidth } : null));
 
-    // la scena si dispone nello spazio libero accanto alla colonna laterale
-    const asp = (this.W - this.side) / this.H;
-    const lay = makeLayout(asp, this.tl, this.tok.size, this.tok.sizeNarrow);
+    // le stazioni con la colonna laterale si dispongono nello spazio che resta accanto
+    const lay = makeLayout(this.W / this.H, (this.W - this.side) / this.H, this.tl, this.tok.size, this.tok.sizeNarrow);
     this.lay = lay;
     const small = this.W < 700;
 
@@ -353,6 +379,7 @@ export class Scene {
     this.sets.scribe = this.upload(buildScribes(placed, small), this.sets.scribe);
     this.sets.cover = this.upload(buildCovers(covers, lay.st.work.frame, lay.img, this.titles.length, small), this.sets.cover);
     this.sets.dust = this.sets.dust ?? this.upload(buildDust(small));
+    this.sets.route = this.sets.route ?? this.upload(buildRoute(ROUTE.map((id) => this.nodes[id]), small));
     this.ready = true;
   }
 
@@ -402,15 +429,30 @@ export class Scene {
     this.els.ring?.classList.add('hold');
   };
 
-  private onUp = (): void => {
+  private onUp = (e: PointerEvent): void => {
     if (!this.s.holding) return;
     this.s.holding = false;
     this.s.holdT = 0;
     document.body.classList.remove('holding');
     this.els.ring?.classList.remove('hold');
-    // lasciando la presa il nucleo si espande, come una sorpresa
+    // lasciando la presa la sfera si espande e dal punto sotto il cursore parte un'onda:
+    // più a lungo si è tenuto, più è forte
     this.surprise(380);
+    const o = this.pointOnSphere(e.clientX, e.clientY);
+    if (o && !this.reduced) this.pulses.add(o, 0.5 + this.s.hold * 0.9, performance.now() / 1000);
   };
+
+  /** Il punto della sfera sotto un punto dello schermo, o il più vicino se il raggio la manca. */
+  private pointOnSphere(x: number, y: number): Vec3 | null {
+    const c = this.cam;
+    if (!c) return null;
+    const X = ((x / this.W) * 2 - 1 + c.shift) * (this.W / this.H) * c.tanH;
+    const Y = -((y / this.H) * 2 - 1) * c.tanH;
+    const d = norm3(madd(madd(scale3(c.z, -1), c.x, X), c.y, Y));
+    const b = dot3(c.eye, d);
+    const disc = b * b - (dot3(c.eye, c.eye) - RS * RS);
+    return norm3(madd(c.eye, d, disc > 0 ? -b - Math.sqrt(disc) : -b));
+  }
 
   /* ---------------------------------------------------------------- fotogramma */
 
@@ -435,19 +477,45 @@ export class Scene {
     s.hold += (s.holdT - s.hold) * (1 - Math.exp(-dt * (s.holdT ? 1.4 : 6)));
 
     const M = Math.max(1, this.works.length);
+    const work = mod(Math.round(w.cur), M);
+    this.signals(w, work, t);
     this.onFrame({
       T,
       weights: w,
       chapter: chapterAt(T, this.tl),
-      work: mod(Math.round(w.cur), M),
+      work,
       progress: clamp(scrollY / (this.tl.total * this.H)),
-      lon: this.lon,
       hit: this.hit,
+      anchors: this.anchors,
     });
 
     if (this.ready && this.lay && this.fb) this.render(T, t, dt, w, M);
     this.cursorFrame();
   };
+
+  /**
+   * Gli impulsi che nascono dal viaggio: uno all'arrivo su ogni stazione, uno a ogni progetto
+   * che prende forma, e ai contatti un battito lento, il segnale che aspetta una risposta.
+   */
+  private signals(w: Weights, work: number, now: number): void {
+    let best = '';
+    let bw = 0;
+    for (const id of STATION_IDS) if ((w[id] ?? 0) > bw) { bw = w[id]; best = id; }
+    if (bw < 0.3) this.arrived = '';
+    else if (bw > 0.9 && best !== this.arrived) {
+      this.arrived = best;
+      this.pulseFrom(best, best === 'hero' ? 1.1 : 0.8);
+      this.beat = now;
+    }
+    if (w.work > 0.6) {
+      if (this.lastWork >= 0 && work !== this.lastWork) this.pulseFrom('work', 0.5);
+      this.lastWork = work;
+    } else this.lastWork = -1;
+    if (w.contact > 0.6 && now - this.beat > 3.2) {
+      this.pulseFrom('contact', 0.35);
+      this.beat = now;
+    }
+  }
 
   private render(T: number, t: number, dt: number, w: Weights, M: number): void {
     const gl = this.gl!;
@@ -461,7 +529,6 @@ export class Scene {
     // camera: l'orbita dello scroll, più il cursore con inerzia e un'inclinazione leggera.
     // Lo spostamento del cursore si misura nel piano della camera e cresce con la distanza
     const c = cameraAt(lay, T);
-    this.lon = c.lon;
     const fwd = norm3(madd(c.l, c.e, -1));
     const right = norm3(cross3(fwd, UP));
     const up = cross3(right, fwd);
@@ -473,8 +540,19 @@ export class Scene {
     s.fov += (34 - s.hold * 9 - s.fov) * (1 - Math.exp(-dt * 3));
     const view: Mat4 = lookAt(eye, c.l, madd(scale3(UP, Math.cos(s.roll)), right, Math.sin(s.roll)));
     const proj: Mat4 = perspective((s.fov * Math.PI) / 180, asp, 0.05, 120);
-    // spostamento ottico: il centro dell'immagine va nel mezzo dello spazio libero, non sotto la colonna
-    proj[8] = this.side / this.W;
+    // spostamento ottico: quando la colonna è aperta il centro dell'immagine va nello spazio che resta.
+    // Segue l'apertura della colonna, così la scena scivola di lato insieme a lei
+    const shift = (this.side / this.W) * (w.side ?? 0);
+    proj[8] = shift;
+    this.cam = {
+      eye,
+      x: [view[0], view[4], view[8]],
+      y: [view[1], view[5], view[9]],
+      z: [view[2], view[6], view[10]],
+      tanH: Math.tan((s.fov * Math.PI) / 360),
+      shift,
+    };
+    const vp = multiply(proj, view);
     const px = cv.height / (2 * Math.tan((s.fov * Math.PI) / 360));
     const focus = c.f - s.hold * 0.4;
 
@@ -506,7 +584,6 @@ export class Scene {
     // zone cliccabili del lavoro davanti alla camera, solo quando la stazione dei lavori è a fuoco
     this.hit = { cover: null, title: null };
     if (w.work > 0.6) {
-      const vp = multiply(proj, view);
       const fi = mod(Math.round(w.cur), M);
       const im = this.images[fi];
       const h = lay.img.h;
@@ -514,6 +591,19 @@ export class Scene {
       const ts = this.tstate[firstWork + fi];
       if (ts) this.hit.title = screenRect(vp, ts.pos, [ts.size[0], ts.size[1] * 0.6], this.W, this.H, wf.r, wf.u);
     }
+
+    // dove sta il testo di ogni titolo visibile: le didascalie HTML si appoggiano sotto
+    const anchors: Record<string, ScreenRect> = {};
+    for (let i = 0; i < firstWork; i++) {
+      if (tw[i] < 0.01) continue;
+      const st = this.tstate[i];
+      const tt = this.titles[i];
+      // il testo occupa il piano meno il margine; il canvas ha un filo di spazio in più sotto, per le discendenti
+      const size: [number, number] = [st.size[0] - 2 * PAD * st.upp, tt.lines.length * FPX * this.tok.leading * st.upp];
+      const r = screenRect(vp, madd(st.pos, st.frame.u, 0.06 * FPX * st.upp), size, this.W, this.H, st.frame.r, st.frame.u);
+      if (r) anchors[tt.id] = r;
+    }
+    this.anchors = anchors;
 
     // 1. particelle, in un fotogramma a parte
     gl.bindFramebuffer(gl.FRAMEBUFFER, fb.cur.fb);
@@ -539,6 +629,10 @@ export class Scene {
     gl.uniform1fv(PU.uTW, tw);
     gl.uniform1fv(PU.uTL, out);
     gl.uniform1f(PU.uRead, read);
+    gl.uniform1f(PU.uRoute, routeAt(T, this.tl));
+    const pl = this.pulses.at(t);
+    gl.uniform4fv(PU.uPulse, pl.origin);
+    gl.uniform1fv(PU.uPulseK, pl.k);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
     const draw = (set: GPUSet | undefined, kind: number) => {
       if (!set || !set.n) return;
@@ -550,6 +644,7 @@ export class Scene {
     draw(this.sets.scribe, 1);
     draw(this.sets.cover, 1);
     draw(this.sets.sphere, 0);
+    draw(this.sets.route, 3);
 
     // 2. feedback: solo la polvere lascia la scia; titoli e foto si disegnano dopo, sempre nitidi
     gl.disable(gl.BLEND);
@@ -640,7 +735,8 @@ export class Scene {
         const pos = madd(madd(st.pos, wf.u, -Math.sin(th) * R), wf.n, -R + Math.cos(th) * R);
         const tilt = madd(scale3(wf.u, Math.cos(th)), wf.n, Math.sin(th));
         const focusOp = ad < 0.5 ? ss(0.15, 0.7, tw[idx] / Math.max(w.work, 0.001)) * 0.85 + 0.15 : 0.55;
-        let op = w.work * Math.max(0, 1 - ad * 0.24) * (1 - ss(2.4, 3.2, ad)) * focusOp;
+        // ogni lavoro compare una volta sola: con pochi progetti il tamburo non ripete i titoli
+        let op = w.work * Math.max(0, 1 - ad * 0.24) * (1 - ss(2.4, 3.2, ad)) * (1 - ss(M / 2 - 0.5, M / 2, ad)) * focusOp;
         // su schermi stretti la copertina sta sopra il cilindro: i titoli che salgono le lasciano spazio
         if (!lay.wide) op *= 1 - 0.92 * ss(0.2, 0.75, -d);
         plane(st.tex, pos, st.size, wf.r, tilt, op, 1 / st.upp, ad * 1.7, false);

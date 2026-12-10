@@ -16,13 +16,17 @@ export const STATIONS: StationTitle[] = [
   { id: 'contact', wide: ['Avvia un', 'progetto'], narrow: ['Avvia un', 'progetto'], align: 'left' },
 ];
 
-/** Colonna laterale: il testo da leggere di ogni stazione. I titoli restano nella scena. */
+/**
+ * Didascalie: una frase sotto il titolo, dove la stazione non apre la colonna laterale.
+ * Seguono il titolo sullo schermo, come una nota a margine.
+ */
+export const CAPTIONS: Record<string, string> = {
+  hero: 'Sono Max Caggiano, creative director e brand designer.',
+  man: 'Il mio lavoro è darle una forma.',
+};
+
+/** Colonna laterale: si apre solo dove c'è da leggere, cioè lavori, chi sono e contatti. */
 export const SIDE = {
-  hero: {
-    lead: 'Sono Max Caggiano, creative director e brand designer.',
-    body: 'Prendo un marchio e gli costruisco attorno un mondo: identità, motion, suono.',
-  },
-  man: { lead: 'Il mio lavoro è darle una forma.' },
   about: {
     body: "Vengo dall'audio. A Potenza faccio parte di ADA.lab: sala di registrazione, sala prove, studio di mix e mastering. Lì ho imparato che un'identità si sente prima ancora di vedersi.",
   },
@@ -34,11 +38,6 @@ export const METHOD_COPY: string[] = [
   'Definiamo cosa deve ottenere il progetto e in quali punti il brand incontra le persone: sito, social, packaging, suono.',
   'Disegno, animo, scrivo. Presento, ascolto, rifinisco. Le revisioni fanno parte del viaggio, non sono un imprevisto.',
   'Il progetto va online, poi leggiamo i numeri insieme: cosa funziona, cosa migliorare, dove andare dopo.',
-];
-
-export const HERO_FACTS: [string, string][] = [
-  ['Ruolo', 'Creative direction, brand design'],
-  ['Base', 'Milano / Potenza'],
 ];
 
 export const ABOUT_FACTS: [string, string][] = [

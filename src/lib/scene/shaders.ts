@@ -9,16 +9,34 @@ export const BG: [number, number, number] = [0.059, 0.059, 0.067];
 /** Quante stazioni hanno un titolo che si scioglie in polvere. */
 export const MAX_STATIONS = 16;
 
+/** Stesso valore di MAX_PULSES in pulses.ts. */
+const PULSES = 6;
+
 export const POINT_VS = `#version 300 es
 precision highp float;
 in vec3 aA; in vec3 aB; in vec3 aCol; in float aSize; in float aGroup; in float aRand; in float aTid;
 uniform mat4 uView, uProj;
-uniform float uRead, uTime, uFocus, uAperture, uPx, uSurprise, uHold, uSet, uAspect, uMouseOn, uMaxPt, uRs;
+uniform float uRead, uTime, uFocus, uAperture, uPx, uSurprise, uHold, uSet, uAspect, uMouseOn, uMaxPt, uRs, uRoute;
 uniform vec2 uMouse; uniform vec3 uInk;
 uniform float uTW[${MAX_WEIGHTS}];
 uniform float uTL[${MAX_STATIONS}];
+// impulsi: xyz è il punto di partenza sulla sfera, w l'età in secondi (negativa: posto vuoto)
+uniform vec4 uPulse[${PULSES}];
+uniform float uPulseK[${PULSES}];
 out vec4 vCol; out float vSoft;
 float ease(float t){ t = clamp(t, 0., 1.); return t*t*(3.-2.*t); }
+// un'onda che corre sulla superficie: un anello che si allarga e si spegne, più un lampo dove nasce
+float pulse(vec3 d){
+  float s = 0.;
+  for (int i = 0; i < ${PULSES}; i++) {
+    float age = uPulse[i].w;
+    if (age < 0.) continue;
+    float ang = acos(clamp(dot(d, uPulse[i].xyz), -1., 1.));
+    float ring = (ang - age * 1.35) / .16;
+    s += uPulseK[i] * (exp(-ring * ring) * exp(-age * .9) + exp(-ang * ang * 50.) * exp(-age * 3.5));
+  }
+  return s;
+}
 vec3 drift(float r, float a){ return vec3(sin(uTime*.31 + r*61.), cos(uTime*.27 + r*47.), sin(uTime*.23 + r*73.)) * a; }
 // campo di flusso: somma di onde sfasate, la polvere scivola in correnti invece di tremare
 vec3 flow(vec3 p){ float t = uTime;
@@ -27,9 +45,20 @@ vec3 flow(vec3 p){ float t = uTime;
               sin(p.x * .7 - t * .33) + sin(p.y * .37 + t * .23)); }
 void main(){
   vec3 p; vec3 col = aCol; float alpha = 1.; float wsize = .0085; float keep = 0.;
-  if (uSet > 1.5) {                                   // polvere di fondo, rada
+  if (uSet > 1.5 && uSet < 2.5) {                    // polvere di fondo, rada
     p = aA + flow(aA * .4) * .35 + drift(aRand, .05);
     alpha = .2 * aSize; wsize = .011;
+  } else if (uSet > 2.5) {                            // la rotta: disegnata fin dove è arrivata la camera
+    p = aA + drift(aRand, .003);
+    float ahead = uRoute - aTid;
+    float pl = pulse(normalize(aA));
+    if (aGroup > .5) {                                 // la tappa: un anello che si accende all'arrivo
+      alpha = smoothstep(-.12, 0., ahead) * (1.4 + 1.6 * exp(-ahead * ahead * 30.)) * (1. + 1.5 * pl);
+      wsize = .008 * aSize;
+    } else {                                           // la linea, con la testa più luminosa
+      alpha = smoothstep(-.012, 0., ahead) * (1.2 + 3. * exp(-ahead * ahead * 260.)) * (1. + pl);
+      wsize = .0075 * aSize;
+    }
   } else if (uSet > .5) {
     vec3 s = aB + flow(aB) * .12 + drift(aRand, .03);
     if (aGroup > 1.5) {                                // copertina: la polvere sale dalla sfera, si condensa nell'immagine e ne prende i colori
@@ -52,17 +81,22 @@ void main(){
     q += vec3(sin(q.y * 3.1 + tt), sin(q.z * 2.7 + tt * 1.2), sin(q.x * 2.9 + tt * .8)) * .022;
     float ay = uTime * .035, cy = cos(ay), sy = sin(ay);
     q = vec3(q.x * cy + q.z * sy, q.y, -q.x * sy + q.z * cy);
-    p = q * uRs + drift(aRand, .02);
-    alpha = aGroup > .5 ? .2 : .9;
-    wsize = .011 * aSize;
+    // dove passa un impulso la polvere si solleva appena e si accende
+    float pl = aGroup > .5 ? 0. : pulse(normalize(q));
+    p = q * uRs * (1. + .02 * pl) + drift(aRand, .02);
+    alpha = (aGroup > .5 ? .2 : .9) * (1. + 2.6 * pl);
+    wsize = .011 * aSize * (1. + .45 * min(pl, 1.));
   }
   vec4 mv = uView * vec4(p, 1.);
   float z = -mv.z;
   vec4 clip = uProj * mv;
-  if (uMouseOn > .5 && clip.w > 0.) {                 // il cursore scosta i punti
+  float lit = 0.;
+  if (uMouseOn > .5 && clip.w > 0.) {                 // il cursore scosta i punti e accende quelli che sfiora
     vec2 ndc = clip.xy / clip.w; vec2 d = (ndc - uMouse) * vec2(uAspect, 1.); float L = length(d);
-    ndc += (d / max(L, 1e-4)) * smoothstep(.22, 0., L) * .05 / vec2(uAspect, 1.);
+    float nm = smoothstep(.22, 0., L);
+    ndc += (d / max(L, 1e-4)) * nm * .05 / vec2(uAspect, 1.);
     clip.xy = ndc * clip.w;
+    lit = uSet > .5 && uSet < 1.5 ? 0. : nm;
   }
   gl_Position = clip;
   float zz = max(z, .06);
@@ -79,9 +113,9 @@ void main(){
   float lum = dot(col, vec3(.333));
   vec3 dust = uInk * .84 * lum;
   // la sfera si abbassa poco: il suo orizzonte sta sotto i titoli, non dietro
-  float dim = (uSet > .5 && uSet < 1.5) ? 1. : 1. - (uSet < .5 ? .25 : .45) * uRead;
+  float dim = (uSet > .5 && uSet < 1.5) || uSet > 2.5 ? 1. : 1. - (uSet < .5 ? .25 : .45) * uRead;
   // la polvere accompagna, non deve mai essere la prima cosa che si nota: resta sotto i testi e le copertine
-  vCol = vec4(mix(dust, col, keep), alpha * energy * fog * near * .5 * dim);
+  vCol = vec4(mix(dust, col, keep), alpha * energy * fog * near * .5 * dim * (1. + 1.2 * lit));
   gl_PointSize = s2;
 }`;
 
