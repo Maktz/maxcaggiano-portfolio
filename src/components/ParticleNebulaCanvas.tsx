@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { PARTICLES_MONOCHROME, PORTRAIT_MODE } from '@/lib/portraitMode';
 import {
   CAMERA_SETTLED_RATIO,
   CARD_REVEAL_RATIO,
@@ -28,7 +29,7 @@ import {
   type StickerRocket,
   type StickerTint,
 } from '@/lib/stickerRockets';
-import { paletteRgb } from '@/lib/palette';
+import { paletteRgb, paletteRgba } from '@/lib/palette';
 import { flowRadiusAt, sampleFlowColor, sampleFlowRgb, FLOW_CENTER } from '@/lib/faceColors';
 import { reducedMotion } from '@/lib/motionPreference';
 
@@ -91,6 +92,62 @@ const FOREGROUND_WORK_COLUMNS = 6;
 const DEEP_PARTICLE_RATIO = 0.62;
 const CAMERA_TRAVEL_Z = 4200;
 const MAX_CANVAS_DPR = 1.5;
+// LA GRANA DELLA NEBULOSA. Le particelle medie erano dischi da 3-5px che da
+// vicino si leggevano come coriandoli: una nebulosa vera e' polvere, con pochi
+// punti brillanti e moltissima grana fine. 0.6 le porta a 2-3px, e i tetti del
+// bokeh qui sotto (8, 6, 24) fanno lo stesso con i dischi sfocati.
+const MEDIUM_RADIUS_SCALE = 0.6;
+// LA DISPERSIONE. Prima le particelle restavano nella sagoma della testa per
+// tutto il viaggio: la nebulosa era un viso ingrandito, e su un telefono (alto
+// e stretto) una colonna. Rilasciate, ora si allontanano dal centro in una
+// direzione propria (`driftX/Y`), cosi' la sagoma si sfalda in un campo che
+// riempie lo schermo. Valori in unita' world, che la prospettiva riduce.
+const SCATTER_WORLD_X = 760;
+const SCATTER_WORLD_Y = 520;
+// Su schermi verticali la spinta laterale cresce: senza, il campo restava
+// largo quanto il viso e alto quanto lo schermo.
+const SCATTER_PORTRAIT_BOOST = 0.9;
+// IL COLORE D'ORIGINE. Le particelle nascono con il colore del pixel del
+// ritratto da cui vengono e lo perdono mentre partono: il viso si sgrana in
+// polvere invece di dissolversi sotto una nuvola verde che compare sopra.
+// Il colore sparisce entro questa quota del viaggio della camera.
+const TONE_FADE_END = 0.28;
+// IL RETINO. Passo della griglia in pixel del campione (160px sul lato lungo):
+// 2 da' ~3.500 punti su un viso, abbastanza fitti da leggere i lineamenti e
+// abbastanza radi da restare punti e non una macchia.
+const HALFTONE_CELL = 2;
+// Il punto piu' grande occupa questa quota del passo: sotto 0.5 i punti non si
+// toccano mai, ed e' la distanza fra loro che fa leggere il retino.
+const HALFTONE_MAX_FILL = 0.46;
+// IL CURSORE. Le particelle si scostano dal puntatore e tornano al loro posto,
+// come una superficie che si sfiora. La forza si misura su una SCIA di punti
+// recenti (non solo sull'ultimo): passando veloce resta un solco che si
+// richiude, invece di un buco che segue il mouse.
+const POINTER_RADIUS = 80;
+const POINTER_FORCE = 26;
+const POINTER_TRAIL_MS = 520;
+const POINTER_TRAIL_MAX = 10;
+// Quanto in fretta lo scostamento insegue il bersaglio a ogni frame: basso =
+// le particelle hanno peso, rientrano con una coda morbida.
+const POINTER_EASE = 0.14;
+// LA FOSCHIA. Dove la polvere e' fitta la luce si somma in un velo, come
+// fotografata attraverso un obiettivo aperto (il riferimento e'
+// niceunderground). Un aloni per particella a piena risoluzione costerebbe
+// milioni di pixel a frame; invece si disegna un punto per particella su un
+// canvas a 1/8 della risoluzione, e lo si ingrandisce: l'interpolazione
+// dell'ingrandimento E' la sfocatura, gratis.
+const HAZE_SCALE = 1 / 8;
+// Una particella su tre basta: la foschia legge la densita', non i punti.
+const HAZE_EVERY = 3;
+// Diametro del punto di foschia nel canvas ridotto (x8 a schermo ≈ 88px).
+const HAZE_DOT = 9;
+// Opacita' di ogni punto nella mappa ridotta. NON si sommano in 'lighter':
+// nelle zone fitte centinaia di aloni si sovrappongono e qualunque valore
+// satura al bianco. In 'source-over' la mappa diventa una COPERTURA (quanto
+// e' fitta la polvere li'), che arriva al massimo a 1.
+const HAZE_DOT_ALPHA = 0.3;
+// Intensita' con cui la mappa si posa sulla scena: e' il vero dosatore.
+const HAZE_ALPHA = 0.2;
 // 4/3 + 25% = 5/3: il nuovo ingrandimento è un quarto più ampio
 // rispetto alla scala precedente.
 const SHAPE_SCALE = 25 / 12;
@@ -128,15 +185,15 @@ const FOCUS_APERTURE_START = 30;
 const FOCUS_APERTURE_END = 30;
 const FOCUS_APERTURE_END_PROGRESS = 0.82;
 const FOCUS_THRESHOLD = 0.8;
-const BOKEH_MAX_RADIUS = 18;
-const BOKEH_ALPHA_BOOST = 1.25;
+const BOKEH_MAX_RADIUS = 8;
+const BOKEH_ALPHA_BOOST = 0.95;
 const BOKEH_SPRITE_SIZE = 96;
 // Il cloud Nebula usa un tetto più stretto del foreground: durante il viaggio
 // Z i dischi vicini si ingrandiscono e si sovrappongono, quindi un raggio
 // minore evita che l'inchiostro si accumuli fino a saturare il rosa. Il tetto
 // viene però restituito al valore pieno mentre la camera si ferma, così la
 // griglia Works ritrova il bokeh della nube alle sue spalle.
-const NEBULA_BOKEH_MAX_RADIUS = 14;
+const NEBULA_BOKEH_MAX_RADIUS = 6;
 // L'ottica conserva il flusso: un disco che si gonfia è anche più tenue. I
 // dischi fino a questo raggio (il fondale Works, i puntini della sagoma)
 // restano intatti; quelli che si dilatano durante la traversata perdono
@@ -146,7 +203,7 @@ const BOKEH_FLUX_REFERENCE_RADIUS = 7.5;
 const BOKEH_FLUX_FALLOFF = 1.6;
 // Il foreground Works non condivide il tetto del cloud: sono dischi vicini
 // all'obiettivo e devono restare grandi e morbidi davanti alle card.
-const FOREGROUND_BOKEH_MAX_RADIUS = 46;
+const FOREGROUND_BOKEH_MAX_RADIUS = 24;
 
 // Navicelle 3D. Vivono sul piano focale (FOCUS_TARGET_Z) durante le soste e si
 // staccano in profondita' solo durante la planata: e' la stessa ottica delle
@@ -198,6 +255,11 @@ interface Particle {
   autonomousAmplitudeZ: number;
   releaseSeed: number;
   pointLike: boolean;
+  /** Colore del pixel del ritratto da cui nasce, `rgb(...)`; null nel ripiego. */
+  tone: string | null;
+  /** Scostamento corrente dal cursore, in px di schermo. */
+  offX: number;
+  offY: number;
 }
 
 type ForegroundSize = 'large' | 'point' | 'medium';
@@ -437,6 +499,45 @@ export default function ParticleNebulaCanvas() {
     const nebulaSection = document.querySelector<HTMLElement>('[data-scene="nebula"]');
     const worksSection = document.querySelector<HTMLElement>('[data-scene="works"]');
     const contactSection = document.querySelector<HTMLElement>('[data-scene="contact"]');
+    // LA SCIA DEL CURSORE, in coordinate di viewport (i canvas sono fixed).
+    // Solo puntatori fini: col dito non c'e' un «sfiorare», e lo scroll touch
+    // spingerebbe le particelle a ogni gesto.
+    const pointerTrail: Array<{ x: number; y: number; t: number }> = [];
+    const finePointer = window.matchMedia('(pointer: fine)').matches;
+    const onPointerMove = (event: PointerEvent) => {
+      if (event.pointerType !== 'mouse') return;
+      const now = performance.now();
+      const last = pointerTrail[pointerTrail.length - 1];
+      // Un campione ogni ~16ms basta: piu' fitto costa senza cambiare il solco.
+      if (last && now - last.t < 16) {
+        last.x = event.clientX;
+        last.y = event.clientY;
+        return;
+      }
+      pointerTrail.push({ x: event.clientX, y: event.clientY, t: now });
+      if (pointerTrail.length > POINTER_TRAIL_MAX) pointerTrail.shift();
+    };
+    if (finePointer && !reducedMotion) {
+      window.addEventListener('pointermove', onPointerMove, { passive: true });
+    }
+    const hazeCanvas = document.createElement('canvas');
+    const hazeCtx = hazeCanvas.getContext('2d');
+    const hazeSprite = document.createElement('canvas');
+    hazeSprite.width = 32;
+    hazeSprite.height = 32;
+    const hazeSpriteCtx = hazeSprite.getContext('2d');
+    if (hazeSpriteCtx) {
+      // Nucleo del colore delle particelle che sfuma nel blu del vecchio
+      // fondo: la foschia ha la stessa luce dei punti, ma piu' fredda ai bordi.
+      const g = hazeSpriteCtx.createRadialGradient(16, 16, 0, 16, 16, 16);
+      g.addColorStop(0, paletteRgba('pink', 0.9));
+      g.addColorStop(0.4, paletteRgba('signal', 0.3));
+      g.addColorStop(1, paletteRgba('signal', 0));
+      hazeSpriteCtx.fillStyle = g;
+      hazeSpriteCtx.fillRect(0, 0, 32, 32);
+    }
+    // Riutilizzata a ogni frame (length = 0): niente allocazioni nel ciclo.
+    const toneQueue: Array<{ x: number; y: number; size: number; alpha: number; tone: string }> = [];
     const particleSprite = document.createElement('canvas');
     const particleSpriteSize = 48;
     particleSprite.width = particleSpriteSize;
@@ -520,8 +621,12 @@ export default function ParticleNebulaCanvas() {
       x: number,
       y: number,
       brightness: number,
+      tone: string | null = null,
+      halftoneRadius: number | null = null,
     ): Particle => {
-      const isDeep = hash01(index * 4.91 + 1.7) < DEEP_PARTICLE_RATIO;
+      // Un punto del retino non e' mai polvere profonda: deve stare a fuoco e
+      // pieno a riposo, con il raggio che gli ha dato la luminosita'.
+      const isDeep = halftoneRadius === null && hash01(index * 4.91 + 1.7) < DEEP_PARTICLE_RATIO;
       const depthNoise = hash01(index * 7.13 + 6.2);
       const z = isDeep
         ? 3600 + depthNoise * 4000
@@ -529,7 +634,7 @@ export default function ParticleNebulaCanvas() {
       const startPerspective = FOCAL_LENGTH / (FOCAL_LENGTH + z);
       const baseRadius = isDeep
         ? 0.3 + hash01(index * 3.71 + 2.4) * 0.38
-        : 0.58 + brightness / 510 + hash01(index * 5.17 + 8.1) * 0.7;
+        : (0.58 + brightness / 510 + hash01(index * 5.17 + 8.1) * 0.7) * MEDIUM_RADIUS_SCALE;
       // La dimensione è personale: durante il viaggio Z ogni particella
       // ingrandisce diversamente, evitando l'effetto "stampo" di una griglia.
       const sizeScale = isDeep
@@ -552,8 +657,12 @@ export default function ParticleNebulaCanvas() {
         worldX: (x - buildOriginX) / startPerspective,
         worldY: (y - buildOriginY) / startPerspective,
         z,
-        radius: (baseRadius * sizeScale) / startPerspective,
-        alpha: pointLike
+        radius: halftoneRadius !== null
+          ? halftoneRadius / startPerspective
+          : (baseRadius * sizeScale) / startPerspective,
+        alpha: halftoneRadius !== null
+          ? 0.95
+          : pointLike
           ? 0.94 + hash01(index * 15.91 + 2.1) * 0.06
           : isDeep
             ? 0.2 + hash01(index * 8.37 + 4.8) * 0.18
@@ -575,7 +684,10 @@ export default function ParticleNebulaCanvas() {
         autonomousAmplitudeZ: (3.2 + hash01(index * 10.83 + 2.6) * 5.8) *
           AUTONOMOUS_Z_AMPLITUDE_MULTIPLIER,
         releaseSeed: hash01(index * 12.19 + 9.4),
-        pointLike,
+        pointLike: halftoneRadius === null && pointLike,
+        tone,
+        offX: 0,
+        offY: 0,
       };
     };
 
@@ -637,7 +749,7 @@ export default function ParticleNebulaCanvas() {
         return;
       }
 
-      const opaquePixels: Array<{ x: number; y: number; brightness: number }> = [];
+      const opaquePixels: Array<{ x: number; y: number; brightness: number; tone: string }> = [];
       for (let sy = 0; sy < sample.height; sy += 1) {
         for (let sx = 0; sx < sample.width; sx += 1) {
           const pixelIndex = (sy * sample.width + sx) * 4;
@@ -647,6 +759,7 @@ export default function ParticleNebulaCanvas() {
             y: sy,
             brightness:
               (pixels[pixelIndex] + pixels[pixelIndex + 1] + pixels[pixelIndex + 2]) / 3,
+            tone: `rgb(${pixels[pixelIndex]}, ${pixels[pixelIndex + 1]}, ${pixels[pixelIndex + 2]})`,
           });
         }
       }
@@ -655,7 +768,63 @@ export default function ParticleNebulaCanvas() {
         return;
       }
 
+      // IL RETINO: una griglia sfalsata sul campione. Ogni cella opaca diventa
+      // un punto, col raggio dato dalla luminosita' (come una stampa: la luce
+      // e' inchiostro). I neri (occhiali, sopracciglia) restano quasi vuoti,
+      // ed e' quel vuoto a disegnare i lineamenti. Le particelle che avanzano
+      // dopo la griglia restano polvere fine, profonda, dentro la sagoma.
+      const halftoneDots: Array<{ x: number; y: number; lum: number }> = [];
+      if (PORTRAIT_MODE === 'retino') {
+        for (let gy = 0, row = 0; gy < sample.height; gy += HALFTONE_CELL, row += 1) {
+          const shift = row % 2 ? HALFTONE_CELL / 2 : 0;
+          for (let gx = shift; gx < sample.width; gx += HALFTONE_CELL) {
+            const sx = Math.min(sample.width - 1, Math.floor(gx));
+            const pixelIndex = (gy * sample.width + sx) * 4;
+            if (pixels[pixelIndex + 3] <= 120) continue;
+            const lum = (
+              0.299 * pixels[pixelIndex] +
+              0.587 * pixels[pixelIndex + 1] +
+              0.114 * pixels[pixelIndex + 2]
+            ) / 255;
+            halftoneDots.push({ x: gx + 0.5, y: gy + 0.5, lum });
+          }
+        }
+      }
+      // UNA sola scala per i due assi. Il riquadro pubblicato puo' avere un
+      // rapporto diverso dall'immagine (su mobile la larghezza e' limitata
+      // allo schermo): mappare x e y ciascuno sul proprio lato stirava il
+      // viso in un ovale. Si prende il lato che sta stretto e si centra.
+      const halftoneScale = Math.min(
+        portrait.width / sample.width,
+        portrait.height / sample.height,
+      );
+      const cellScreen = HALFTONE_CELL * halftoneScale;
+      const dotCount = Math.min(halftoneDots.length, PARTICLE_COUNT);
+
       particles = Array.from({ length: PARTICLE_COUNT }, (_, index) => {
+        if (index < dotCount) {
+          const dot = halftoneDots[index];
+          // Un filo di disordine (±18% del passo): una griglia perfetta si
+          // legge come uno schermo a LED, la stampa vera non e' mai esatta.
+          const jx = (hash01(index * 3.31 + 1.9) - 0.5) * HALFTONE_CELL * 0.36;
+          const jy = (hash01(index * 5.77 + 4.1) - 0.5) * HALFTONE_CELL * 0.36;
+          const nx = (dot.x + jx) / sample.width - 0.5;
+          const ny = (dot.y + jy) / sample.height - 0.5;
+          const x = portrait.x + nx * sample.width * halftoneScale;
+          const y = portrait.y + ny * sample.height * halftoneScale;
+          // LA LUCE. Il ritratto e' a campiture piatte, quindi la sola
+          // luminosita' dava punti tutti uguali. Una luce da in alto a sinistra
+          // modella il volume: pieni verso la luce, minuscoli verso il bordo
+          // in ombra. Il punto di luce e' spostato dal centro perche' una luce
+          // frontale appiattirebbe di nuovo il viso.
+          const lightDist = Math.hypot(nx + 0.14, ny + 0.18);
+          const shade = Math.min(1, Math.max(0.12, 1.08 - lightDist * 1.25));
+          // Esponente > 1: separa le campiture chiare dai mezzitoni, cosi'
+          // cappello, pelle e lenti diventano tre grane diverse.
+          const tone = Math.pow(dot.lum, 1.5) * shade;
+          const r = Math.max(0.3, Math.sqrt(tone) * cellScreen * HALFTONE_MAX_FILL);
+          return makeParticle(index, x, y, dot.lum * 255, null, r);
+        }
         // Distribuzione pseudo-casuale ma riproducibile: con 4750 particelle
         // non si ripete sempre lo stesso passo sul catalogo dei pixel SVG.
         const source = opaquePixels[
@@ -668,7 +837,15 @@ export default function ParticleNebulaCanvas() {
         // invece che ancorato al bordo sinistro.
         const x = portrait.x + ((source.x + jitterX) / sample.width - 0.5) * portrait.width;
         const y = portrait.y + ((source.y + jitterY) / sample.height - 0.5) * portrait.height;
-        return makeParticle(index, x, y, source.brightness);
+        return makeParticle(
+          index,
+          x,
+          y,
+          source.brightness,
+          // Col retino il ritratto e' monocromo: il colore d'origine servirebbe
+          // solo a sporcare la griglia.
+          PORTRAIT_MODE === 'retino' || PARTICLES_MONOCHROME ? null : source.tone,
+        );
       });
     };
 
@@ -919,13 +1096,25 @@ export default function ParticleNebulaCanvas() {
       // particelle e la dissoluzione dell'SVG usassero due finestre diverse, il
       // ritratto svanirebbe mentre i puntini non ci sono ancora.
       const { start: revealStart, end: revealEnd } = portraitRevealWindow(heroTop, nebulaTop);
-      const genesis = smoothstep(phase(scrollY, revealStart, revealEnd));
       // La curva mantiene lo STEMPO della dissoluzione, ma evita che i punti piu
       // profondi spariiscano troppo tardi rispetto ai punti in primo piano.
       // Resta rigorosamente annullata prima di revealStart e vale 1 al
       // completo stop NEBULA: e il crossfade fra il ritratto che svanisce e la
       // sagoma di particelle che affiora sotto.
-      const revealStrength = Math.pow(genesis, 0.62);
+      //
+      // LE PARTICELLE ARRIVANO PRIMA che il ritratto se ne vada. Con la stessa
+      // curva del fade dell'SVG, a meta' dissoluzione c'erano un viso al 50% e
+      // una polvere al 50%: due immagini mezze, e il passaggio si leggeva come
+      // una dissolvenza fra due cose diverse. Ora la polvere e' piena gia' al
+      // 40% della finestra, cioe' sta SOPRA il viso ancora intero, e quando
+      // l'SVG svanisce resta lei: il viso si sgrana invece di essere sostituito.
+      const revealStrength = PORTRAIT_MODE === 'retino'
+        // Col retino le particelle SONO il ritratto: piene gia' a riposo
+        // nella hero, e si accendono mentre la hero entra in scena.
+        ? smoothstep(phase(scrollY, heroTop - height * 0.6, heroTop))
+        : smoothstep(
+          phase(scrollY, revealStart, revealStart + (revealEnd - revealStart) * 0.4),
+        );
       const journeyLength = Math.max(1, worksTop - nebulaTop);
       const shapeScaleStart = revealEnd;
       const shapeScaleEnd = nebulaTop + journeyLength * SHAPE_SETTLED_RATIO;
@@ -1002,7 +1191,16 @@ export default function ParticleNebulaCanvas() {
       // La scala: parte a 1 (la scala REALE dell'avatar, perche' le particelle
       // nascono sul suo disegno alla sua dimensione) e cresce fino a riempire il
       // viewport. `SHAPE_SCALE` e' il fattore finale, invariato.
-      const shapeScale = 1 + (SHAPE_SCALE - 1) * shapeScaleProgress;
+      // L'ingrandimento della sagoma ha un TETTO: la testa ingrandita non puo'
+      // superare l'82% dell'altezza dello schermo. Su desktop il tetto non
+      // scatta (la testa e' ~330px, x2.08 sta comodamente in 900), su un
+      // telefono si': li' il ritratto e' gia' largo quanto lo schermo, e a 2.08
+      // diventava una colonna piu' alta del display — la nebulosa «stirata».
+      const builtHeight = buildViewScale > 0
+        ? (FLOW_VIEWBOX_W / buildViewScale) * (332 / 258)
+        : height;
+      const maxShapeScale = Math.max(1, Math.min(SHAPE_SCALE, (height * 0.82) / Math.max(1, builtHeight)));
+      const shapeScale = 1 + (maxShapeScale - 1) * shapeScaleProgress;
       // Camera Z = funzione lineare esclusiva dello scroll. Non esiste un clock
       // nel renderer e non viene applicato smoothing: scroll fermo => camera ferma.
       const cameraProgress = phase(
@@ -1057,6 +1255,25 @@ export default function ParticleNebulaCanvas() {
       ctx.fillStyle = paletteRgb('pink');
       foregroundCtx.clearRect(0, 0, width, height);
 
+      // Quanto e' verticale lo schermo: 0 su desktop, ~1.2 su un telefono.
+      const scatterBoostX = 1 + Math.min(1.4, Math.max(0, height / width - 1)) *
+        SCATTER_PORTRAIT_BOOST;
+      // Quanto colore del ritratto resta sulle particelle (1 → 0).
+      const toneHold = 1 - smoothstep(clamp01(cameraProgress / TONE_FADE_END));
+      toneQueue.length = 0;
+      let hazeCounter = 0;
+      if (hazeCtx) {
+        hazeCtx.globalCompositeOperation = 'source-over';
+        hazeCtx.clearRect(0, 0, hazeCanvas.width, hazeCanvas.height);
+      }
+      // La scia: si tengono solo i campioni ancora vivi, e ognuno pesa quanto
+      // gli resta da vivere. Senza campioni vivi il calcolo per particella si
+      // riduce al rientro verso zero.
+      const pointerNow = performance.now();
+      while (pointerTrail.length && pointerNow - pointerTrail[0].t > POINTER_TRAIL_MS) {
+        pointerTrail.shift();
+      }
+      const pointerRadiusSq = POINTER_RADIUS * POINTER_RADIUS;
       if (revealStrength > 0.001) {
         for (const particle of particles) {
           const autonomousX = Math.sin(
@@ -1088,22 +1305,47 @@ export default function ParticleNebulaCanvas() {
             Math.cos(flowPhase * 0.83 + particle.driftX * 1.4) * 0.72 +
             Math.cos(flowPhase * 0.61 + particle.driftY * 2.4) * 0.28
           ) * flowAmplitude;
-          const worldX = particle.worldX + flowX + autonomousX;
-          const worldY = particle.worldY + flowY + autonomousY;
+          // Una particella resta a fuoco finché non viene rilasciata dalla
+          // sagoma. Il seed distribuisce il rilascio durante il viaggio Z.
+          const releaseProgress = smoothstep(clamp01(
+            (cameraProgress - 0.08 - particle.releaseSeed * 0.28) / 0.72,
+          ));
+          const scatterX = particle.driftX * SCATTER_WORLD_X * scatterBoostX * releaseProgress;
+          const scatterY = particle.driftY * SCATTER_WORLD_Y * releaseProgress;
+          const worldX = particle.worldX + flowX + autonomousX + scatterX;
+          const worldY = particle.worldY + flowY + autonomousY + scatterY;
           // Il centro di partenza e' quello dell'AVATAR e resta tale finche' la
           // camera non ricentra: per questo qui si somma solo lo scarto residuo
           // `shapeShift`, che a progress 0 e' 0 — la sagoma e' gia' sull'SVG, alla
           // sua scala — e a fine percorso vale il delta richiesto, cioe' il
           // ricentraggio. Nessun ricalcolo delle particelle: cambiano solo i due
           // numeri della camera, quindi il costo per frame e' lo stesso.
-          const x = avatarCenterX + shapeShiftX + worldX * perspective * shapeScale;
-          const y = avatarCenterY + shapeShiftY + worldY * perspective * shapeScale;
+          const baseX = avatarCenterX + shapeShiftX + worldX * perspective * shapeScale;
+          const baseY = avatarCenterY + shapeShiftY + worldY * perspective * shapeScale;
+          // Lo scostamento dal cursore: somma delle spinte della scia, ognuna
+          // radiale dal suo campione, con caduta quadratica sul raggio e peso
+          // per eta'. Il valore corrente insegue quel bersaglio (POINTER_EASE),
+          // quindi la particella si sposta e rientra con un po' di peso.
+          let pushX = 0;
+          let pushY = 0;
+          for (let trailIndex = 0; trailIndex < pointerTrail.length; trailIndex += 1) {
+            const sample = pointerTrail[trailIndex];
+            const dx = baseX - sample.x;
+            const dy = baseY - sample.y;
+            const distSq = dx * dx + dy * dy;
+            if (distSq >= pointerRadiusSq || distSq < 0.01) continue;
+            const dist = Math.sqrt(distSq);
+            const falloff = 1 - dist / POINTER_RADIUS;
+            const life = 1 - (pointerNow - sample.t) / POINTER_TRAIL_MS;
+            const strength = falloff * falloff * life * POINTER_FORCE;
+            pushX += (dx / dist) * strength;
+            pushY += (dy / dist) * strength;
+          }
+          particle.offX += (pushX - particle.offX) * POINTER_EASE;
+          particle.offY += (pushY - particle.offY) * POINTER_EASE;
+          const x = baseX + particle.offX;
+          const y = baseY + particle.offY;
           const radius = particle.radius * perspective * shapeScale;
-          // Una particella resta a fuoco finché non viene rilasciata dalla
-          // sagoma. Il seed distribuisce il rilascio durante il viaggio Z.
-          const releaseProgress = smoothstep(clamp01(
-            (cameraProgress - 0.08 - particle.releaseSeed * 0.28) / 0.72,
-          ));
           const particleBokeh = releaseProgress * bokehStrength;
           // Circle of Confusion: la distanza dal piano focale produce un
           // disco più grande, con segno near/far solo per scegliere il kernel.
@@ -1171,11 +1413,11 @@ export default function ParticleNebulaCanvas() {
               // dalla particella che la genera durante il ricentraggio: qui il
               // centro e' quello dell'avatar piu' lo scarto residuo, identico
               // al calcolo sopra e per le stesse ragioni.
-              const sampleX = avatarCenterX + shapeShiftX + (
-                particle.worldX + flowX + sampleAutonomousX
+              const sampleX = avatarCenterX + shapeShiftX + particle.offX + (
+                particle.worldX + flowX + sampleAutonomousX + scatterX
               ) * samplePerspective * shapeScale;
-              const sampleY = avatarCenterY + shapeShiftY + (
-                particle.worldY + flowY + sampleAutonomousY
+              const sampleY = avatarCenterY + shapeShiftY + particle.offY + (
+                particle.worldY + flowY + sampleAutonomousY + scatterY
               ) * samplePerspective * shapeScale;
               const sampleRadius = particle.radius * samplePerspective * shapeScale;
               const sampleSignedCoC =
@@ -1284,10 +1526,50 @@ export default function ParticleNebulaCanvas() {
             const diameter = radius * 2;
             ctx.drawImage(particleSprite, x - radius, y - radius, diameter, diameter);
           }
+          // Il colore d'origine si posa SOPRA il punto appena disegnato e
+          // svanisce con `toneHold`: un solo quadratino pieno, nessun bokeh,
+          // perche' a quel punto del viaggio la particella e' ancora a fuoco.
+          // Fuori da quella finestra il ramo costa un confronto.
+          //
+          // Non si disegna qui ma sul canvas di PRIMO PIANO, dopo: questo canvas
+          // sta SOTTO il ritratto, e la polvere colorata compariva solo quando
+          // il viso era gia' volato via — due oggetti, uno che parte e uno che
+          // appare. Sopra, il viso si accende di polvere mentre e' ancora li',
+          // e quando sale verso l'header la polvere resta: e' lui che si sgrana.
+          if (hazeCtx && hazeCounter++ % HAZE_EVERY === 0 && alpha > 0.02) {
+            hazeCtx.globalAlpha = Math.min(1, alpha) * HAZE_DOT_ALPHA;
+            hazeCtx.drawImage(
+              hazeSprite,
+              x * HAZE_SCALE - HAZE_DOT / 2,
+              y * HAZE_SCALE - HAZE_DOT / 2,
+              HAZE_DOT,
+              HAZE_DOT,
+            );
+          }
+          if (particle.tone && toneHold > 0.01) {
+            toneQueue.push({
+              x,
+              y,
+              size: Math.min(2.2, Math.max(1.1, radius * 1.4)),
+              alpha: Math.min(1, alpha * 1.4) * toneHold,
+              tone: particle.tone,
+            });
+          }
         }
       }
 
       ctx.globalAlpha = 1;
+      if (hazeCtx && hazeCounter > 0) {
+        // Sotto i punti nitidi non si puo' (sono gia' disegnati), quindi la
+        // foschia va sopra in 'lighter': somma luce, non copre.
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.globalAlpha = HAZE_ALPHA;
+        ctx.drawImage(hazeCanvas, 0, 0, width, height);
+        ctx.restore();
+      }
       drawForeground(
         scrollY,
         journeyLength,
@@ -1296,6 +1578,18 @@ export default function ParticleNebulaCanvas() {
         elapsedSeconds,
         autonomyStrength,
       );
+      // La polvere col colore del ritratto, sopra il ritratto (vedi sopra).
+      // Il canvas di primo piano e' in `mix-blend-mode: screen`: sul viso la
+      // polvere lo schiarisce come una luce, sul fondo scuro resta il suo
+      // colore. Va dopo drawForeground perche' quello pulisce il canvas.
+      if (toneQueue.length) {
+        for (const dot of toneQueue) {
+          foregroundCtx.globalAlpha = dot.alpha;
+          foregroundCtx.fillStyle = dot.tone;
+          foregroundCtx.fillRect(dot.x - dot.size / 2, dot.y - dot.size / 2, dot.size, dot.size);
+        }
+        foregroundCtx.globalAlpha = 1;
+      }
       drawStickers(
         time,
         cameraProgress,
@@ -1355,6 +1649,8 @@ export default function ParticleNebulaCanvas() {
       foregroundCanvas.width = canvas.width;
       foregroundCanvas.height = canvas.height;
       stickerCanvas.width = canvas.width;
+      hazeCanvas.width = Math.max(1, Math.ceil(width * HAZE_SCALE));
+      hazeCanvas.height = Math.max(1, Math.ceil(height * HAZE_SCALE));
       stickerCanvas.height = canvas.height;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       foregroundCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -1398,6 +1694,7 @@ export default function ParticleNebulaCanvas() {
       unsubscribeFrame();
       if (frameId !== null) window.cancelAnimationFrame(frameId);
       window.removeEventListener('resize', resize);
+      window.removeEventListener('pointermove', onPointerMove);
     };
 
   }, [scrollYMotion, subscribeFrame]);
@@ -1411,7 +1708,7 @@ export default function ParticleNebulaCanvas() {
         data-dof="optical-bokeh-sprites"
         data-autonomous-motion="scroll-plus-raf"
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-0 h-screen w-screen"
+        className="nebula-bloom pointer-events-none fixed inset-0 z-0 h-screen w-screen"
       />
       <canvas
         ref={foregroundCanvasRef}
@@ -1422,7 +1719,7 @@ export default function ParticleNebulaCanvas() {
         data-foreground-medium-count={FOREGROUND_MEDIUM_PARTICLE_COUNT}
         data-dof="optical-bokeh-sprites"
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-30 h-screen w-screen"
+        className="nebula-bloom nebula-bloom--near pointer-events-none fixed inset-0 z-30 h-screen w-screen"
         style={{ mixBlendMode: 'screen' }}
       />
       {/* Navicelle: sopra la griglia Works (z-10) e sotto i dischi bokeh del

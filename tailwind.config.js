@@ -13,18 +13,21 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Sfondo pagina: magenta.
+        // Sfondo pagina: blu notte.
         canvas: token('canvas'),
-        // Fondale scuro delle card e dei pulsanti: magenta scurito, derivato
-        // dal canvas per non far saltare il contrasto del testo.
+        // Fondale delle card e dei pulsanti: un gradino sopra il blu notte.
         'dark-green': token('deep'),
-        // Rosa chiaro: testi piccoli, indicazioni, bordi, particelle.
+        // Verde segnale: indicazioni, bordi, feedback, particelle.
         'swiss-pink': token('pink'),
         'light-green': token('pink'),
         // Giallo: riservato alla tipografia display (i testi grandi).
         accent: token('accent'),
-        // Inchiostro scuro: bodycopy (testi piccoli) e sub-headline.
+        // Bianco freddo: bodycopy e sub-headline.
         ink: token('ink'),
+        // Grigio telemetria: coordinate e metadati.
+        muted: token('muted'),
+        // Il blu del vecchio fondo, ora usato come luce.
+        signal: token('signal'),
         // Palette aggiuntiva, usata oggi dalle navicelle e disponibile per
         // qualunque altro elemento abbia bisogno di queste tinte.
         violet: token('violet'),
@@ -33,6 +36,7 @@ export default {
       },
       fontFamily: {
         display: ['Epilogue', 'sans-serif'],
+        mono: ['"JetBrains Mono Variable"', 'ui-monospace', 'monospace'],
       },
     },
   },

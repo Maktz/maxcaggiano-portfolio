@@ -6,7 +6,7 @@ import {
 
 } from '@/lib/scrollMath';
 import {
-  ENTRANCE_EASE,
+  ENTRANCE_SCRUB_EASE,
   ENTRANCE_STAGGER_RATIO,
   ENTRANCE_START_SCALE,
   entranceBlur,
@@ -16,6 +16,8 @@ import { useSmoothScroll } from '@/providers/smoothScrollContext';
 import { reducedMotion } from '@/lib/motionPreference';
 import {
   RACE_SPAN_RATIO,
+  RACE_MIN_SPAN_VH,
+  BIRTH_MIN_SPAN_VH,
   BIRTH_SPAN_RATIO,
   RISE_SPAN_RATIO,
   RISE_TAIL_RATIO,
@@ -449,6 +451,17 @@ export default function ProjectsScene({
         // geometria prima degli slot dava travel = 0 al primo giro — corsa
         // lunga 1px, sezione alta 1px, strip fermo. Errore silenzioso: nessuna
         // eccezione, solo una Works che non scorreva.
+        //
+        // Le liste vanno TAGLIATE al numero di card montate adesso (i progetti
+        // + la card «+»). La Works nasce con i mock (sei progetti) e poi
+        // Sanity ne porta meno: senza il taglio restavano in coda gli slot
+        // delle card smontate, `lastSlotX` era quello di una card che non
+        // esiste piu' e la corsa durava come per sette card. Il sintomo: le
+        // card vere uscivano a sinistra e restavano schermate di sola nebulosa
+        // prima del Metodo.
+        const cardCount = projects.length + 1;
+        cardRefs.current.length = cardCount;
+        slotCentersRef.current.length = cardCount;
         cardRefs.current.forEach((card, index) => {
           if (!card) return;
           const rect = card.getBoundingClientRect();
@@ -611,8 +624,15 @@ export default function ProjectsScene({
           // raceTravel/raceSpan = 0.921 px per px di scroll a 1440, identica
           // alla corsa lineare di prima: si allunga solo la FINESTRA di scroll
           // entro cui la stessa distanza viene percorsa.
-          raceSpan: Math.max(1, Math.max(0, travel - birthOffset) * RACE_SPAN_RATIO
-            / (1 - RACE_RAMP_RATIO)),
+          // Il pavimento (RACE_MIN_SPAN_VH): con poche card la striscia sta
+          // tutta nello schermo, `travel` e' ≤ 0 e la corsa durava 1px. Le
+          // card pero' ATTERRANO durante la corsa, quindi senza scroll a
+          // disposizione comparivano di colpo. Il pavimento lascia ai voli lo
+          // spazio di arrivare anche quando lo strip non deve muoversi.
+          raceSpan: Math.max(
+            window.innerHeight * RACE_MIN_SPAN_VH,
+            Math.max(0, travel - birthOffset) * RACE_SPAN_RATIO / (1 - RACE_RAMP_RATIO),
+          ),
           riseSpan: Math.max(1, window.innerHeight * RISE_SPAN_RATIO),
           sectionHeight: 0,
         };
@@ -621,9 +641,17 @@ export default function ProjectsScene({
         // lo strip fermo al posto che in corsa avanza. cardTotal = 1 (una card
         // sola) non ha divisioni da fare: la nascita è tutta la corsa.
         const metrics = stripMetricsRef.current;
-        metrics.birthSpan = cardTotal > 0
-          ? (metrics.raceSpan / cardTotal) * BIRTH_SPAN_RATIO
-          : metrics.raceSpan;
+        // Il pavimento (BIRTH_MIN_SPAN_VH) e' lo «scatto» segnalato arrivando
+        // ai Lavori: con tre card la nascita durava ~360px, e la prima card
+        // attraversava mezzo schermo crescendo da meta' scala in ~200px di
+        // scroll — un colpo di rotella con l'inerzia di Lenis — per poi
+        // fermarsi di colpo, perche' la striscia non ha corsa da fare.
+        metrics.birthSpan = Math.max(
+          window.innerHeight * BIRTH_MIN_SPAN_VH,
+          cardTotal > 0
+            ? (metrics.raceSpan / cardTotal) * BIRTH_SPAN_RATIO
+            : metrics.raceSpan,
+        );
         metrics.sectionHeight = metrics.birthSpan + metrics.raceSpan +
           metrics.riseSpan + window.innerHeight * RISE_TAIL_RATIO;
         // L'altezza della sezione è SCRITTA in px, non lasciata a un multiplo di
@@ -655,6 +683,13 @@ export default function ProjectsScene({
           if (racedMarker) {
             racedMarker.style.top =
               `${Math.round(metrics.birthSpan + metrics.raceSpan)}px`;
+          }
+          // works-born: la prima card e' atterrata. E' il punto in cui porta
+          // «salta il viaggio»: worksTop da solo e' l'inizio della nascita, con
+          // lo schermo ancora vuoto, e chi salta deve arrivare su un lavoro.
+          const bornMarker = worksSection.querySelector<HTMLElement>('[data-snap="works-born"]');
+          if (bornMarker) {
+            bornMarker.style.top = `${Math.round(metrics.birthSpan)}px`;
           }
         }
         // Gli slot sono letti in coordinate locali della SCENA (origine: bordo
@@ -751,7 +786,11 @@ export default function ProjectsScene({
     // ricreata mai), quindi elencarla non riapre l'effetto: serve solo a
     // dichiarare la dipendenza che measureSlots usa per rimisurare maxScroll
     // quando l'altezza della sezione cambia da 300vh al valore calcolato.
-  }, [lenis]);
+    //
+    // `projects.length` invece SI' riapre l'effetto, ed e' voluto: quando
+    // Sanity sostituisce i mock cambia il numero di card, quindi slot, corsa e
+    // altezza della sezione vanno rimisurati da capo.
+  }, [lenis, projects.length]);
 
   useEffect(() => {
   // Frame condiviso con il canvas: stessa sorgente di clock, cosi card e
@@ -989,7 +1028,7 @@ export default function ProjectsScene({
         const fanDelay = index * staggerStep;
         const fanWindow = Math.max(0.05, 1 - staggerSpan);
         const fanT = clamp01((birthProgress - fanDelay) / fanWindow);
-        const fanEased = ENTRANCE_EASE(fanT);
+        const fanEased = ENTRANCE_SCRUB_EASE(fanT);
         // LA ROTAZIONE INIZIALE è fissa per card, non casuale a ogni frame: un
         // `Math.random` qui farebbe tremare la composizione e romperebbe il
         // ritorno speculare. Il seed deriva dall'indice (ricetta condivisa), quindi

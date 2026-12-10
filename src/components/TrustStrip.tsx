@@ -42,8 +42,8 @@ export default function TrustStrip() {
     if (!sectionSize) return
     const { width, height } = sectionSize
     const initial = computeInitialPositions()
-    let xPx = initial.xs.map((x) => (x / 100) * width)
-    let yPx = initial.ys.map((y) => (y / 100) * height)
+    const xPx = initial.xs.map((x) => (x / 100) * width)
+    const yPx = initial.ys.map((y) => (y / 100) * height)
 
     // Collision avoidance in pixels, one pass over pairs (a, b) with a < b
     for (let b = 1; b < xPx.length; b++) {

@@ -13,6 +13,7 @@ interface ProjectCardProps {
 // aspect-ratio impostato dal wrapper in ProjectsScene). L'entrata è
 // scroll-driven e gestita dal wrapper genitore: qui vivono solo i contenuti.
 export default function ProjectCard({ project, onOpen }: ProjectCardProps) {
+  const cover = project.galleryImages.find((item) => item.tipo === 'immagine')?.url;
   return (
     <div
       // `data-reticle-label`: la micro-label del cursore su questa card. Vive
@@ -44,54 +45,51 @@ export default function ProjectCard({ project, onOpen }: ProjectCardProps) {
       // solo per le card del metodo: su sei card in fila l'accensione
       // d'arrivata, sommata sei volte, diventerebbe uno stato permanente e il
       // giallo smetterebbe di dire «questa e' interattiva».
-      className="works-card grid-wireframe bg-dark-green p-4 md:p-5 flex flex-col gap-2.5 cursor-pointer hover:bg-dark-green transition-colors h-full overflow-hidden"
+      className="works-card grid-wireframe bg-dark-green p-3 md:p-4 flex flex-col gap-3 cursor-pointer hover:bg-dark-green transition-colors h-full overflow-hidden"
     >
-      <div className="flex items-center justify-between gap-2 text-micro text-swiss-pink shrink-0">
-        <span>[{project.code}]</span>
-        <span className="truncate">[{project.year}]</span>
+      <div className="flex items-center justify-between gap-2 text-micro text-muted shrink-0">
+        {/* Il cliente e' gia' detto dal titolo e dalla copertina: in testa va
+            il TIPO di lavoro (il primo tag), che e' la cosa che la card non
+            dice altrove. Prima il campo cliente di Sanity finiva troncato. */}
+        <span className="truncate">{project.tags[0] ?? project.code}</span>
+        <span className="shrink-0">{project.year}</span>
       </div>
 
-      {/* KineticText con `wrap` spezza il titolo sulle SPAZIE, mai dentro una
-          parola: la riga più lunga diventa la parola più lunga (CHROMATIC,
-          ~5.9em) e il titolo lungo finisce su due righe invece di essere
-          ritagliato ai bordi. Il min-content del titolo è quindi la parola,
-          non l'intera riga, e l'overflow-hidden resta solo come rete di
-          sicurezza per la parola sola che non ci sta mai.
-          La misura è la classe .works-card-title, che legge la LARGHEZZA DELLA
-          CARD invece di un breakpoint dello schermo, così il rapporto fra
-          titolo e card è costante a ogni viewport. Il fattore è 0.1296
-          (×1.5 sul 0.0864 precedente, richiesta del 10/2026): a 300px di card
-          ne fa 38.9px e il titolo più lungo occupa due righe (~70px con
-          leading 0.9) entro i ~258px utili. La riga in più la assorbe il
-          brief, che ha flex-1 e min-h-0. */}
+      {/* LA COPERTINA PRIMA DI TUTTO. In un portfolio il lavoro e' l'immagine,
+          e la copertina e' il primo elemento della galleria (in Sanity:
+          `mainImage`, messa in testa da mapProject).
+
+          Prende lo spazio che RESTA (flex-1, min-h-0), non una proporzione
+          fissa. L'altezza della card la decide ProjectsScene dalla banda
+          libera fra gli HUD, quindi e' un vincolo: con una proporzione fissa un
+          titolo su due righe spingeva il pulsante fuori dalla card (misurato:
+          632px di contenuto in 584 di card). Cosi' e' l'immagine ad
+          accorciarsi, con object-cover che ritaglia senza deformare. */}
+      <div className="relative w-full min-h-0 flex-1 overflow-hidden bg-canvas">
+        {cover ? (
+          <img
+            src={cover}
+            alt={`Copertina del progetto ${project.title}`}
+            loading="lazy"
+            decoding="async"
+            className="works-card-cover absolute inset-0 h-full w-full object-cover"
+          />
+        ) : (
+          <span className="absolute inset-0 grid place-items-center text-micro text-muted">
+            [{project.code}]
+          </span>
+        )}
+      </div>
+
+      {/* KineticText con `wrap` spezza il titolo sulle spazie, mai dentro una
+          parola: il titolo lungo va su due righe invece di essere ritagliato. */}
       <KineticText
         as="h3"
         wrap
-        className="works-card-title text-card font-display font-black leading-[0.9] tracking-tighter text-accent cursor-pointer"
+        className="works-card-title shrink-0 font-display font-black leading-[0.95] tracking-tighter text-ink cursor-pointer"
       >
         {project.title}
       </KineticText>
-
-      {/* In card verticale il respiro verticale è la risorsa scarsa: i tag
-          scendono a una riga sola e il brief accorcia, così la gerarchia resta
-          leggibile senza far crescere la card oltre il suo aspect. */}
-      <div className="flex flex-wrap gap-1 shrink-0">
-        {project.tags.map((tag) => (
-          <span key={tag} className="text-micro border border-swiss-pink/40 px-1.5 py-0.5 text-swiss-pink">
-            [{tag}]
-          </span>
-        ))}
-      </div>
-
-      <div className="bg-dark-green px-3 py-2 inline-block self-start shrink-0">
-        <span className="font-display text-body font-bold tracking-wider text-swiss-pink">
-          {project.kpi}
-        </span>
-      </div>
-
-      <p className="font-display font-normal text-body leading-[1.5] tracking-tighter text-swiss-pink flex-1 min-h-0 overflow-hidden">
-        {project.brief}
-      </p>
 
       {/* `stopPropagation` ferma l'evento prima che arrivi alla card, e quindi
           anche la sua reazione: il click sul bottone non deve far reagire il

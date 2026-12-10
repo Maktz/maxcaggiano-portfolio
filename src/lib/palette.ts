@@ -16,20 +16,22 @@ export type PaletteToken =
   | 'accent'
   | 'violet'
   | 'orchid'
-  | 'amber';
+  | 'amber'
+  | 'signal';
 
 /**
  * Tripleti RGB ("182 25 127") di un token, con fallback: se il CSS non è ancora
  * applicato il valore hardcoded evita che il renderer diventi trasparente.
  */
 const FALLBACKS: Record<PaletteToken, string> = {
-  canvas: '27 69 220',
-  deep: '16 42 130',
-  pink: '223 246 178',
+  canvas: '6 10 28',
+  deep: '11 18 48',
+  pink: '217 247 170',
   accent: '255 229 0',
   violet: '112 59 217',
   orchid: '178 59 202',
   amber: '225 138 14',
+  signal: '27 69 220',
 };
 
 const cache = new Map<PaletteToken, string>();

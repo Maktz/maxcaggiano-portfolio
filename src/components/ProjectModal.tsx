@@ -162,6 +162,12 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
   // clamp evita comunque di invocarlo con indici fuori dalla galleria.
   // Il listener è su window SOLO col modal aperto (questo componente è
   // montato solo quando c'è un case study aperto).
+  //
+  // Il listener legge stepGallery da un ref: la funzione cambia a ogni render
+  // (dipende dalla riga corrente), e metterla fra le dipendenze staccava e
+  // riattaccava il listener a ogni passo della galleria.
+  const stepGalleryRef = useRef(stepGallery);
+  stepGalleryRef.current = stepGallery;
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
@@ -169,11 +175,11 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
       if (event.metaKey || event.ctrlKey || event.altKey) return;
       event.preventDefault();
       const delta = event.key === 'ArrowRight' ? 1 : -1;
-      stepGallery(delta > 0 ? 1 : -1);
+      stepGalleryRef.current(delta > 0 ? 1 : -1);
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [stepGallery]);
+  }, []);
 
   return (
     <motion.div

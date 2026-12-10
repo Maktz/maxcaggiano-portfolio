@@ -39,6 +39,17 @@
 export const RACE_SPAN_RATIO = 1.0854;
 
 /**
+ * Corsa MINIMA, in frazione di viewport.
+ *
+ * La corsa nasce dalla distanza che la striscia deve percorrere. Con poche
+ * card (oggi due progetti + la «+») la striscia sta tutta nello schermo e
+ * quella distanza e' zero: senza un minimo le card atterravano in 1px di
+ * scroll, cioe' comparivano di colpo. 0.8 viewport e' lo spazio di un volo
+ * leggibile per tre card; con sei o piu' card vince la distanza reale.
+ */
+export const RACE_MIN_SPAN_VH = 0.8;
+
+/**
  * Durata della NASCITA come quota di un volo di corsa.
  *
  * Ogni volo di corsa copre uno step, e la card 1 deve durare
@@ -46,6 +57,12 @@ export const RACE_SPAN_RATIO = 1.0854;
  * posto che in corsa avanza. 1 ⇒ birthSpan = raceSpan/(card−1) = 391px.
  */
 export const BIRTH_SPAN_RATIO = 1;
+
+/**
+ * Nascita MINIMA, in frazione di viewport: la prima card deve planare in
+ * almeno 0.8 schermi di scroll. Con molte card vince la regola sopra.
+ */
+export const BIRTH_MIN_SPAN_VH = 0.8;
 
 /**
  * Span della SALITA = 1.5·vh.
@@ -171,7 +188,11 @@ export const SNAP_DEBOUNCE_MS = 257;
  * finisce la dissoluzione prima, lasciando un tratto finale in cui la
  * pagina è già vuota.
  */
-export const HERO_SCROLL_LENGTH = 0.27;
+// 0.27 → 0.4 (12/2026): a 0.27 tutta la dissoluzione stava in 243px a 1440,
+// cioe' un solo colpo di rotella, e il viso «spariva» invece di sgranarsi.
+// Con 0.4 sono ~360px: abbastanza per vedere le particelle prendere il posto
+// del ritratto, non tanto da tornare al tratto morto del vecchio 0.54.
+export const HERO_SCROLL_LENGTH = 0.4;
 export const DISSOLVE_START = 0;
 export const DISSOLVE_END = 1;
 

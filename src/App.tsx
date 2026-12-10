@@ -18,9 +18,11 @@ import AboutScene from '@/components/AboutScene';
 import MethodScene from '@/components/MethodScene';
 import ContactScene from '@/components/ContactScene';
 import TrustStrip from '@/components/TrustStrip';
+import { TRUST_READY } from '@/lib/trust';
 import ProjectModal from '@/components/ProjectModal';
 import AddProjectModal from '@/components/AddProjectModal';
 import ReticleCursor from '@/components/ReticleCursor';
+import JourneyRail from '@/components/JourneyRail';
 import { useSmoothScroll } from '@/providers/smoothScrollContext';
 import {
   readSceneTop,
@@ -32,7 +34,6 @@ import { registerAddProjectModal, clearAddProjectModal, closeAddProjectModal } f
 import { lockScroll, unlockScroll } from '@/lib/scrollLock';
 import { useProjects } from '@/hooks/useProjects';
 import { COORD_MILANO, COORD_POTENZA, COORD_VIA_LATTEA } from '@/lib/entryCopy';
-import { OORT_RA, OORT_DEC } from '@/data/mission';
 import { telemetryFor } from '@/lib/telemetry';
 import {
   measureTelemetryBounds,
@@ -41,20 +42,8 @@ import {
   TelemetryBounds,
 } from '@/lib/telemetryBounds';
 
-// Telemetria, valori in gradi.
-// VIA LATTEA = Sagittarius A*, il nucleo galattico. Coordinate prese da
-// Wikipedia (epoch J2000, ICRS): RA 17h 45m 40.0409s e Dec -29 0' 28.118",
-// convertite in gradi decimali.
-// PIANETA TERRA = posizione eliocentrica della Terra all'equinozio J2000.0.
-// I vecchi 0,0 erano l'ORIGINE del sistema (equinozio vernale), non la
-// Terra: la conversione reale e' lambda = L + 180 = 100.4665 gradi con
-// eps = 23.4392911. Terra si dichiara sui LAVORI; nella nebulosa i numeri
-// scendono invece verso l'apice solare (OORT_*), soglia del Sistema Solare.
-const EARTH_RA = 101.3842;
-const EARTH_DEC = 23.0266;
-const GALAXY_RA = 266.4168;
-const GALAXY_DEC = -29.0078;
-const EARTH_LABEL = 'PIANETA TERRA';
+// I valori della telemetria (Terra, Sagittarius A*, apice solare) e il loro
+// perche' vivono in `lib/telemetry.ts`: qui ne restava una copia non usata.
 // L'etichetta di «Costruiamo». Mancava, e la sua assenza era un difetto visibile:
 // i confronti sotto vanno dal fondo alla testa e senza questo ramo la sezione
 // finale ereditava l'etichetta della sezione precedente («IL MIO METODO»),
@@ -422,7 +411,8 @@ export default function App() {
           <NebulaScene scrollY={scrollY} />
         </section>
 
-        <TrustStrip />
+        {/* Nascosta finche' i contenuti sono segnaposto: vedi TRUST_READY. */}
+        {TRUST_READY && <TrustStrip />}
 
         {/* CHI SONO: la sezione che spiega chi c'è prima di mostrare i lavori.
             Vive fra la dissolvenza e la Works perche' e' l'ordine in cui si
@@ -493,6 +483,7 @@ export default function App() {
         >
           <div aria-hidden="true" data-snap="works-start" className="absolute left-0 top-0 h-0 w-0" />
           <div aria-hidden="true" data-snap="works-raced" className="absolute left-0 top-0 h-0 w-0" />
+          <div aria-hidden="true" data-snap="works-born" className="absolute left-0 top-0 h-0 w-0" />
           <ProjectsScene
             projects={projects}
             onOpenProject={handleOpenProject}
@@ -548,6 +539,10 @@ export default function App() {
       >
         <span ref={telemetryLineRef} data-coord="via-lattea">{COORD_VIA_LATTEA}</span>
       </motion.div>
+      {/* La barra del viaggio: le tappe della telemetria rese visibili e
+          cliccabili. Compare con le coordinate (stessa opacita', stesso stato
+          d'ingresso), perche' racconta lo stesso percorso. */}
+      <JourneyRail activeStage={activeStage} opacity={telemetryOpacity} />
       <AnimatePresence>
         {/* La guardia sull'indice serve perché l'array dei progetti non è più
             una costante: se Sanity restituisce meno voci di quelle che la Works

@@ -21,11 +21,13 @@
   /* ── PALETTE GREZZA (sorgente unica, letta anche dal Canvas) ───────────
      Tripletti RGB spazio-separati: Tailwind li usa come
      `rgb(var(--x) / <alpha-value>)` e il Canvas ricostruisce `rgb()`. */
-  --color-canvas: 27 69 220;    /* #1B45DC sfondo pagina, blu            → bg             */
-  --color-deep: 16 42 130;     /* #102A82 fondale card/pulsanti         → surface        */
-  --color-pink: 223 246 178;   /* #DFF6B2 testo, hint, feedback         → accent-action  */
+  --color-canvas: 6 10 28;      /* #060A1C sfondo pagina, blu notte      → bg             */
+  --color-deep: 11 18 48;      /* #0B1230 fondale card/pulsanti         → surface        */
+  --color-signal: 27 69 220;   /* #1B45DC il vecchio fondo: ora è LUCE (alone nebulosa)   */
+  --color-pink: 217 247 170;   /* #D9F7AA hint, feedback, segnale       → accent-action  */
   --color-accent: 255 229 0;    /* #FFE500 titoli display               → accent-identity */
-  --color-ink: 223 246 178;    /* #DFF6B2 bodycopy e sub-headline       → text-primary   */
+  --color-ink: 232 236 248;    /* #E8ECF8 bodycopy e sub-headline       → text-primary   */
+  --color-muted: 141 150 181;  /* #8D96B5 telemetria e metadati, 6.6:1 su bg            */
   --color-mint: 217 247 170;   /* #D9F7AA hover card "aggiungi"                          */
   --color-violet: 112 59 217;  /* #703BD9 (particelle di scena)                           */
   --color-orchid: 178 59 202;  /* #B23BCA (particelle di scena)                           */
@@ -46,7 +48,7 @@
 
   /* Opacità che GARANTISCONO il contrasto minimo.
      --alpha-secondary a 0.85 tiene text-secondary ≥ 4.5:1 sia su bg
-     (#1B45DC) sia su surface (#102A82). */
+     (#060A1C) sia su surface (#0B1230): sul blu notte il margine è ampio. */
   --alpha-secondary: 0.85;
   --alpha-border-subtle: 0.2;
   --alpha-border-strong: 1;
@@ -88,6 +90,7 @@
   --text-hero: clamp(36.48px, 5.2512vw, 79.36px);   /* nome hero             lh 1.05 */
   --text-section: clamp(32px, 6.6vw, 68px);         /* titolo di sezione     lh ~1.0 */
   --text-card: clamp(28px, 3.9vw, 46px);            /* titolo card           lh ~0.95*/
+  --text-card-sm: clamp(22px, 2.2vw, 32px);         /* titolo sotto copertina lh 0.95 */
   --text-modal-title: clamp(32px, 6vw, 72px);       /* titolo del modal      lh ~0.9 */
   --text-metric: clamp(28px, 3.1vw, 44px);       /* valore di metrica     lh 1.1  */
   --text-header-title: clamp(24px, 5vw, 36px);   /* titolo sezione header   lh 1.0  */
@@ -95,6 +98,12 @@
   --text-body: 16px;                                /* descrizioni, tabella  lh 1.5  */
   --text-label: 12px;                               /* etichette, bottoni    lh 1.4  */
   --text-micro: 12px;                               /* tag, coordinate, hint lh 1.4  */
+
+  /* ── FAMIGLIE ────────────────────────────────────────────────────────────
+     Epilogue parla (titoli, testo). Il mono TRASMETTE: telemetria, etichette,
+     pulsanti. Due voci con due compiti, mai mescolate nella stessa riga. */
+  --font-display: 'Epilogue', sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
 }
 
 
@@ -121,6 +130,7 @@
 
 .text-label,
 .text-micro {
+  font-family: var(--font-mono);
   font-size: var(--text-label);
   line-height: 1.4;
   text-transform: uppercase;
@@ -132,8 +142,8 @@
 /* Colore secondario coerente (>= 4.5:1 su bg e surface). */
 .text-secondary { color: rgb(var(--color-text-secondary) / var(--alpha-secondary)); }
 
-/* Colore di ERRORE del form: #FFCAD3, 4.99:1 su bg (#1B45DC) e 8.74:1 su
-   surface (#102A82) — passa AA in entrambi i punti in cui il form è montato
+/* Colore di ERRORE del form: #FFCAD3, 14:1 su bg (#060A1C) e 13:1 su
+   surface (#0B1230) — passa AA in entrambi i punti in cui il form è montato
    (sezione e modal). Un solo ruolo, non una tinta "del form". */
 .text-error { color: rgb(var(--color-error)); }
 
@@ -151,7 +161,7 @@
   gap: var(--sp-2);
   min-height: 44px;                 /* area cliccabile minima */
   padding: var(--sp-3) var(--sp-6);
-  font-family: 'Epilogue', sans-serif;
+  font-family: var(--font-mono);
   font-size: var(--text-label);
   font-weight: 600;
   line-height: 1.4;
@@ -318,7 +328,7 @@ textarea:autofill {
    mai giallo bold. Formato `NN / TT · Nome sezione`.
    ===================================================================== */
 .header-breadcrumb {
-  font-family: 'Epilogue', sans-serif;
+  font-family: var(--font-mono);
   font-size: var(--text-label);
   font-weight: 600;
   line-height: 1.4;

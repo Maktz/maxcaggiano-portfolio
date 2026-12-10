@@ -20,7 +20,7 @@ export interface MethodPhase {
 }
 
 export const METHOD_LABEL = '[ROTTA DI VOLO]';
-export const METHOD_HEADLINE = 'Quattro tappe. nessun salto nel vuoto.';
+export const METHOD_HEADLINE = 'Quattro tappe. Nessun salto nel vuoto.';
 
 export const METHOD_PHASES: MethodPhase[] = [
   {
@@ -44,7 +44,7 @@ export const METHOD_PHASES: MethodPhase[] = [
   {
     code: '04',
     name: 'Pubblicazione e reportistica',
-    title: 'Atterriamo. e misuriamo.',
+    title: 'Atterriamo. E misuriamo.',
     body: 'Il progetto va online, poi leggiamo i numeri insieme: cosa funziona, cosa migliorare, dove andare dopo.',
   },
 ];

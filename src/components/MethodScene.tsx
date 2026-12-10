@@ -592,7 +592,7 @@ export default function MethodScene({ scrollY }: MethodSceneProps) {
                       stretta supererebbe la riga — la rottura avviene solo
                       allora, mai su parole che stanno. Il testo non esce
                       né viene tagliato: la card cresce con il contenuto. */}
-                  <h3 className="font-display font-black leading-[0.95] tracking-tighter text-accent break-words [font-size:clamp(28px,2.8vw,42px)]">
+                  <h3 className="font-display font-black leading-[0.95] tracking-tighter text-accent hyphenate-it [font-size:clamp(28px,2.8vw,42px)]">
                     {step.title}
                   </h3>
                   <p className="font-display font-normal leading-[1.55] tracking-tighter text-swiss-pink [font-size:clamp(15px,1.3vw,19px)]">

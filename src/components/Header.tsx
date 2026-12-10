@@ -129,7 +129,7 @@ export default function Header({ activeSection, overlay = false }: HeaderProps) 
       // e' border-box, quindi i due pixel si scambiano e il contenuto centrato
       // non si sposta nemmeno di mezzo pixel. L'elemento e' `absolute`, quindi
       // non aggiunge nulla al layout.
-      className={`fixed left-0 top-0 ${overlay ? 'z-[80]' : 'z-50'} grid h-24 w-full grid-cols-[1fr_auto_1fr] items-center pb-px bg-canvas px-4 text-center`}
+      className={`fixed left-0 top-0 ${overlay ? 'z-[80]' : 'z-50'} header-frost grid h-24 w-full grid-cols-[1fr_auto_1fr] items-center pb-px px-4 text-center`}
     >
       {/* La linea dell'header: si disegna da sinistra a destra mentre il nome
           vola, e parte con un ritardo rispetto al viaggio perche' i due

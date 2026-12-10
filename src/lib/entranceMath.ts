@@ -58,6 +58,16 @@ export const ENTRANCE_MAX_BLUR = 14;
  */
 export const ENTRANCE_EASE = (t: number): number => 1 - Math.pow(1 - t, 3);
 
+/**
+ * Curva per gli ingressi LEGATI ALLO SCROLL che percorrono molta strada (il
+ * ventaglio delle card Lavori). La cubica d'uscita qui sopra ha la massima
+ * velocita' al primo pixel (3x la media): sul testo che sale di poco non si
+ * nota, su una card che attraversa mezzo schermo si' — era lo «scatto»
+ * all'arrivo sui Lavori. Smoothstep parte e arriva da ferma, con un picco di
+ * 1.5x a meta': l'inerzia la mette gia' Lenis, la curva non deve aggiungerne.
+ */
+export const ENTRANCE_SCRUB_EASE = (t: number): number => t * t * (3 - 2 * t);
+
 /** Scala del blocco a progressed `eased` (0 → 1). */
 export const entranceScale = (eased: number): number =>
   ENTRANCE_START_SCALE + (1 - ENTRANCE_START_SCALE) * eased;

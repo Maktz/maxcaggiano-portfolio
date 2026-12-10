@@ -246,10 +246,22 @@
      utili, senza ritagli. La riga in più la assorbe il brief, che è flex-1 con
      min-h-0. */
   .works-card-title {
-    /* Il titolo di card è un RUOLO (`--text-card`), non una misura legata
-       alla larghezza della card: la coerenza vuole che lo stesso ruolo abbia
-       la stessa dimensione ovunque. Il clamp vive nel token (tokens.css). */
-    font-size: var(--text-card);
+    /* Sotto la copertina il titolo non porta piu' tutto il peso della card:
+       scende di un gradino (`--text-card-sm`), cosi' i titoli lunghi stanno
+       su due righe senza spingere la card oltre l'altezza comune. */
+    font-size: var(--text-card-sm);
+  }
+  /* La copertina "si sintonizza" all'hover: un lieve zoom. Il giallo resta
+     sul bordo, che e' gia' il segnale di interattivita'. */
+  .works-card-cover {
+    transition: transform var(--dur-scene) var(--ease-out);
+  }
+  .works-card:hover .works-card-cover {
+    transform: scale(1.03);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .works-card-cover { transition: none; }
+    .works-card:hover .works-card-cover { transform: none; }
   }
 
   .grid-master {
@@ -524,7 +536,9 @@
      font-size a mano fuori scala: a parità di token le card parlano con la
      stessa voce. */
   .add-project-card__lead {
-    font-size: var(--text-card);
+    /* Stesso gradino dei titoli sotto copertina (`--text-card-sm`): a 46px
+       «Aggiungi il tuo progetto qui» occupava tre righe e sbordava. */
+    font-size: var(--text-card-sm);
   }
 
   /* Tre gesti sul '+', e i tre hanno tempi diversi per una ragione precisa:
@@ -770,5 +784,131 @@
       animation: none;
       opacity: 1;
     }
+  }
+
+  /* ── BARRA DEL VIAGGIO ─────────────────────────────────────────────────
+     Un punto per tappa sulla linea verticale. Visitata = piena, attuale =
+     gialla con alone, da visitare = solo il contorno. L'etichetta compare
+     accanto alla tappa ATTUALE e, all'hover, a quella puntata: cinque
+     etichette sempre accese coprirebbero il contenuto a destra. */
+  .journey-stop {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 44px;              /* area cliccabile minima */
+    height: 44px;
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+  }
+  .journey-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 9999px;
+    border: 1px solid rgb(var(--color-muted));
+    background: rgb(var(--color-canvas));
+    transition: background-color var(--dur-ui) var(--ease-out),
+      border-color var(--dur-ui) var(--ease-out), box-shadow var(--dur-ui) var(--ease-out);
+  }
+  .journey-stop.is-visited .journey-dot {
+    border-color: rgb(var(--color-pink));
+    background: rgb(var(--color-pink));
+  }
+  .journey-stop.is-current .journey-dot {
+    width: 13px;
+    height: 13px;
+    border-color: rgb(var(--color-accent));
+    background: rgb(var(--color-accent));
+    box-shadow: 0 0 12px rgb(var(--color-accent) / 0.8);
+  }
+  .journey-label {
+    position: absolute;
+    padding: 2px 6px;
+    background: rgb(var(--color-canvas) / 0.85);
+    right: 40px;
+    top: 50%;
+    transform: translateY(-50%);
+    white-space: nowrap;
+    color: rgb(var(--color-muted));
+    opacity: 0;
+    transition: opacity var(--dur-ui) var(--ease-out);
+    pointer-events: none;
+  }
+  /* L'etichetta della tappa corrente NON resta accesa: sporgeva di 120px
+     verso sinistra e finiva sopra le card dei Lavori. Dove ci si trova lo
+     dice gia' il titolo nell'header; qui basta il punto acceso, e il nome
+     compare al passaggio del mouse o del focus. */
+  .journey-stop.is-current .journey-label {
+    color: rgb(var(--color-accent));
+  }
+  .journey-stop:hover .journey-label,
+  .journey-stop:focus-visible .journey-label {
+    opacity: 1;
+  }
+  .journey-skip {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 32px);
+    white-space: nowrap;
+    min-height: 44px;
+    background: none;
+    border: 0;
+    padding: 0;
+    color: rgb(var(--color-pink));
+    text-decoration: underline;
+    text-underline-offset: 6px;
+    text-transform: none;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+  }
+  .journey-skip:hover { color: rgb(var(--color-accent)); }
+}
+
+/* LO SFOCATO. Tre gesti presi da niceunderground, dove la profondita' viene
+   dalla luce che si spande e non dal colore.
+
+   1. IL TITOLO CHE EMETTE LUCE. Un alone stretto e uno largo del suo stesso
+      giallo: il titolo sembra retroilluminato, non stampato sopra la
+      nebulosa. Solo sulla hero: ripetuto ovunque diventerebbe un effetto. */
+.title-glow {
+  text-shadow:
+    0 0 14px rgb(var(--color-accent) / 0.45),
+    0 0 54px rgb(var(--color-accent) / 0.22);
+}
+
+/* 2. LE PARTICELLE CHE IRRADIANO. Un drop-shadow sul canvas intero vale come
+      bloom: ogni punto si porta dietro un alone morbido, e dove la polvere e'
+      fitta gli aloni si sommano in una luce velata — e' quello che fa
+      sembrare la nebulosa vista attraverso un obiettivo e non disegnata.
+      Il secondo alone e' nel blu del vecchio fondo, cosi' la luce ha una
+      temperatura. Il layer vicino (bokeh) ha un alone piu' largo: e' piu'
+      fuori fuoco. Solo da 768px in su: su mobile un filtro su un canvas a
+      schermo intero, ridipinto a ogni frame, costa troppo alla GPU. */
+@media (min-width: 768px) {
+  .nebula-bloom {
+    filter:
+      drop-shadow(0 0 2px rgb(var(--color-pink) / 0.55))
+      drop-shadow(0 0 10px rgb(var(--color-signal) / 0.55));
+  }
+
+  .nebula-bloom--near {
+    filter: blur(0.6px) drop-shadow(0 0 14px rgb(var(--color-pink) / 0.35));
+  }
+}
+
+/* 3. LA BARRA SMERIGLIATA. L'header non copre piu' la nebulosa con un pieno:
+      la lascia passare sfocata. Chi scorre vede la polvere scivolare sotto il
+      vetro, e l'header diventa parte della scena invece di un bordo.
+      Senza supporto a backdrop-filter resta il fondo quasi pieno. */
+.header-frost {
+  background: rgb(var(--color-canvas) / 0.9);
+}
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .header-frost {
+    background: rgb(var(--color-canvas) / 0.42);
+    -webkit-backdrop-filter: blur(10px) saturate(1.2);
+    backdrop-filter: blur(10px) saturate(1.2);
   }
 }

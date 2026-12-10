@@ -13,6 +13,7 @@ import * as avatarController from '@/lib/avatarController';
 import { unlockScroll } from '@/lib/scrollLock';
 import { announceHeroReady, settleHero, scrollToHero } from '@/lib/heroEntryControl';
 import { entryState } from '@/lib/entryState';
+import { PORTRAIT_MODE } from '@/lib/portraitMode';
 import { reducedMotion } from '@/lib/motionPreference';
 import {
   HERO_COLUMN_GAP_PX,
@@ -622,7 +623,25 @@ export default function HeroScene({ scrollY }: { scrollY: MotionValue<number> })
       }),
     [stageOpacity],
   );
-  const avatarOpacity = stageOpacity;
+  // A META' VOLO IL RITRATTO SI SGRANA. Volava intero verso l'header mentre la
+  // sagoma di polvere restava sotto: due oggetti, uno che parte e uno che
+  // compare, e il passaggio si leggeva «appiccicato». Ora l'opacita' scende
+  // fino al 15% a meta' tragitto e risale all'arrivo: il viso si scioglie nella
+  // polvere e si ricompone, piccolo, come marchio. Il seno vale 0 ai due
+  // estremi, quindi a riposo e nell'header l'opacita' e' esattamente quella
+  // dello stato d'ingresso. Con movimento ridotto `flight` resta 0 e non cambia
+  // nulla.
+  const avatarOpacity = useTransform(
+    [stageOpacity, flight],
+    ([stage, f]: number[]) => {
+      const t = Math.min(1, Math.max(0, f));
+      // Col ritratto a RETINO il viso nella hero lo disegnano le particelle:
+      // l'SVG a riposo e' invisibile e compare solo mentre vola a diventare
+      // il marchio (t² : nasce lento, e' pieno all'arrivo nell'header).
+      if (PORTRAIT_MODE === 'retino') return stage * t * t;
+      return stage * (1 - 0.85 * Math.sin(Math.PI * t));
+    },
+  );
 
   // ── IL VOLO ───────────────────────────────────────────────────────────────
   // Il ritratto non segue lo scroll nel viaggio verso l'header: lo scroll lo
@@ -1874,7 +1893,7 @@ export default function HeroScene({ scrollY }: { scrollY: MotionValue<number> })
                 accessibilita' contiene l'unica versione del titolo. */}
             <h2
               tabIndex={-1}
-              className="text-hero font-display font-black leading-[1.0] tracking-tighter text-accent"
+              className="title-glow text-hero font-display font-black leading-[1.0] tracking-tighter text-accent"
             >
               {/* Il testo per gli screen reader vive qui, intero e in chiaro
                   fin dal primo frame. I tre `<span>` sotto mostrano i simboli

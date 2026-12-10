@@ -3,6 +3,7 @@ import KineticText from './KineticText';
 import ContactForm from './ContactForm';
 import Reveal from './Reveal';
 import { openAddProjectModal } from '@/lib/addProjectControl';
+import { useJourneyComplete } from '@/hooks/useJourneyComplete';
 
 // LA SEZIONE "LET'S BUILD".
 //
@@ -22,6 +23,7 @@ import { openAddProjectModal } from '@/lib/addProjectControl';
 // prima. Così «tutte le sezioni entrano allo stesso modo» vale anche per
 // l'ultima, e cambiare la ricetta in `entranceMath` la cambia ovunque.
 export default function ContactScene({ scrollY }: { scrollY: MotionValue<number> }) {
+  const journeyComplete = useJourneyComplete();
   return (
     <div className="min-h-screen w-full bg-transparent relative overflow-hidden flex flex-col items-center justify-center px-4 pt-16">
       <div className="relative z-10 w-full max-w-3xl">
@@ -43,11 +45,27 @@ export default function ContactScene({ scrollY }: { scrollY: MotionValue<number>
           </KineticText>
         </Reveal>
 
+        {/* IL PREMIO DEL VIAGGIO. Lo sconto del 5% non e' una promozione
+            appesa al form: e' la ricompensa di chi ha fatto tutte le tappe.
+            Chi ha saltato il viaggio non vede nulla, nessun "ti sei perso"
+            (niente pressione: e' un regalo, non un ricatto). `role=status`
+            perche' compare mentre si arriva, e chi usa uno screen reader deve
+            sentirlo senza cercarlo. */}
+        {journeyComplete && (
+          <p
+            role="status"
+            className="mb-6 border border-accent/60 px-4 py-3 text-center text-micro text-accent"
+          >
+            [VIAGGIO COMPLETATO] Hai visto tutte le tappe: sul primo progetto
+            insieme c&rsquo;&egrave; il 5% di sconto. Scrivilo nel messaggio.
+          </p>
+        )}
+
         <Reveal scrollY={scrollY} scene="contact" index={1}>
           <ContactForm source="contact-section" />
         </Reveal>
 
-        <Reveal scrollY={scrollY} scene="contact" index={2} className="mt-8 text-center text-micro text-swiss-pink">
+        <Reveal scrollY={scrollY} scene="contact" index={2} className="mt-8 text-center text-micro text-muted">
           [Max Caggiano // ART DIRECTION // © 2026]
         </Reveal>
       </div>

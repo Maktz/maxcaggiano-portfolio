@@ -384,6 +384,11 @@ const createRocket = (
 
 let heroEnteredAt = 0;
 
+// I razzi di passaggio sono spenti: erano la nota piu' giocosa del sito e non
+// raccontavano niente. Resta il razzo coreografato dell'ingresso, che il viso
+// segue con lo sguardo: e' una reazione, non una decorazione.
+const AMBIENT_ROCKETS_ENABLED = false;
+
 // Elenco vuoto condiviso: restituito a ogni frame chiuso deve essere lo stesso
 // riferimento, altrimenti il renderer riceverebbe un array nuovo 60 volte al
 // secondo e non potrebbe nemmeno accorgersi che i razzi sono spariti.
@@ -391,6 +396,7 @@ const EMPTY: StickerRocket[] = [];
 
 /** true se lo stato e' 'hero' e il ritardo e' passato. */
 export const ambientRocketsAllowed = (): boolean =>
+  AMBIENT_ROCKETS_ENABLED &&
   entryState.get() === 'hero' && Date.now() - heroEnteredAt >= ENTRY_CONFIG.ambientRocketDelay;
 
 /**
