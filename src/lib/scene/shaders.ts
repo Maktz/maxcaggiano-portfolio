@@ -19,24 +19,35 @@ in vec3 aA; in vec3 aB; in vec3 aCol; in float aSize; in float aGroup; in float 
 uniform mat4 uView, uProj;
 uniform float uRead, uTime, uFocus, uAperture, uPx, uSurprise, uHold, uSet, uAspect, uMouseOn, uMaxPt, uRs, uRoute;
 uniform vec2 uMouse; uniform vec3 uInk;
+// le tre tinte, e quella del capitolo in corso
+uniform vec3 uPal[3]; uniform vec3 uAcc;
 uniform float uTW[${MAX_WEIGHTS}];
 uniform float uTL[${MAX_STATIONS}];
 // impulsi: xyz è il punto di partenza sulla sfera, w l'età in secondi (negativa: posto vuoto)
 uniform vec4 uPulse[${PULSES}];
 uniform float uPulseK[${PULSES}];
+uniform vec3 uPulseC[${PULSES}];
 out vec4 vCol; out float vSoft;
 float ease(float t){ t = clamp(t, 0., 1.); return t*t*(3.-2.*t); }
-// un'onda che corre sulla superficie: un anello che si allarga e si spegne, più un lampo dove nasce
-float pulse(vec3 d){
-  float s = 0.;
+// un'onda che corre sulla superficie: un anello che si allarga e si spegne, più un lampo dove nasce.
+// pc è la sua tinta: dove due onde si incrociano i colori si mescolano
+float pulse(vec3 d, out vec3 pc){
+  float s = 0.; pc = vec3(0.);
   for (int i = 0; i < ${PULSES}; i++) {
     float age = uPulse[i].w;
     if (age < 0.) continue;
     float ang = acos(clamp(dot(d, uPulse[i].xyz), -1., 1.));
     float ring = (ang - age * 1.35) / .16;
-    s += uPulseK[i] * (exp(-ring * ring) * exp(-age * .9) + exp(-ang * ang * 50.) * exp(-age * 3.5));
+    float v = uPulseK[i] * (exp(-ring * ring) * exp(-age * .9) + exp(-ang * ang * 50.) * exp(-age * 3.5));
+    s += v; pc += uPulseC[i] * v;
   }
+  pc /= max(s, 1e-4);
   return s;
+}
+// una scintilla ogni trenta punti circa: prende una delle tre tinte e pulsa piano, come una stella lontana
+float spark(float r, out vec3 c){
+  c = uPal[int(fract(r * 13.7) * 2.999)];
+  return fract(r * 97.13) < .035 ? .55 + .45 * sin(uTime * (.6 + r * 1.4) + r * 40.) : 0.;
 }
 vec3 drift(float r, float a){ return vec3(sin(uTime*.31 + r*61.), cos(uTime*.27 + r*47.), sin(uTime*.23 + r*73.)) * a; }
 // campo di flusso: somma di onde sfasate, la polvere scivola in correnti invece di tremare
@@ -46,19 +57,27 @@ vec3 flow(vec3 p){ float t = uTime;
               sin(p.x * .7 - t * .33) + sin(p.y * .37 + t * .23)); }
 void main(){
   vec3 p; vec3 col = aCol; float alpha = 1.; float wsize = .0085; float keep = 0.;
+  // tint e tk: la tinta che il punto prende e quanto. Zero quasi ovunque: il colore è l'eccezione
+  vec3 tint = uAcc; float tk = 0.; vec3 pc;
   if (uSet > 1.5 && uSet < 2.5) {                    // polvere di fondo, rada
     p = aA + flow(aA * .4) * .35 + drift(aRand, .05);
     alpha = .2 * aSize; wsize = .011;
+    float sp = spark(aRand, tint);
+    // le scintille sono un po' più grandi: un punto colorato da un pixel si perde nel grigio
+    tk = sp > 0. ? .9 : 0.; alpha *= 1. + 2.5 * sp; wsize *= 1. + .7 * step(.001, sp);
   } else if (uSet > 2.5) {                            // la rotta: disegnata fin dove è arrivata la camera
     p = aA + drift(aRand, .003);
     float ahead = uRoute - aTid;
-    float pl = pulse(normalize(aA));
-    if (aGroup > .5) {                                 // la tappa: un anello che si accende all'arrivo
+    float pl = pulse(normalize(aA), pc);
+    if (aGroup > .5) {                                 // la tappa: si accende all'arrivo e tiene la tinta del suo capitolo
       alpha = smoothstep(-.12, 0., ahead) * (1.4 + 1.6 * exp(-ahead * ahead * 30.)) * (1. + 1.5 * pl);
       wsize = .008 * aSize;
-    } else {                                           // la linea, con la testa più luminosa
-      alpha = smoothstep(-.012, 0., ahead) * (1.2 + 3. * exp(-ahead * ahead * 260.)) * (1. + pl);
+      tint = uPal[int(aB.x + .5)]; tk = .9;
+    } else {                                           // la linea, con la testa più luminosa e colorata
+      float head = exp(-ahead * ahead * 260.);
+      alpha = smoothstep(-.012, 0., ahead) * (1.2 + 3. * head) * (1. + pl);
       wsize = .0075 * aSize;
+      tk = .9 * head;
     }
   } else if (uSet > .5) {
     vec3 s = aB + flow(aB) * .12 + drift(aRand, .03);
@@ -82,11 +101,14 @@ void main(){
     q += vec3(sin(q.y * 3.1 + tt), sin(q.z * 2.7 + tt * 1.2), sin(q.x * 2.9 + tt * .8)) * .022;
     float ay = uTime * .035, cy = cos(ay), sy = sin(ay);
     q = vec3(q.x * cy + q.z * sy, q.y, -q.x * sy + q.z * cy);
-    // dove passa un impulso la polvere si solleva appena e si accende
-    float pl = aGroup > .5 ? 0. : pulse(normalize(q));
+    // dove passa un impulso la polvere si solleva appena, si accende e prende la tinta dell'onda
+    float pl = aGroup > .5 ? 0. : pulse(normalize(q), pc);
+    float sp = aGroup > .5 ? 0. : spark(aRand, tint);
+    tk = sp > 0. ? .9 : 0.;
+    tint = mix(tint, pc, clamp(pl * 1.5, 0., 1.)); tk = max(tk, clamp(pl * 1.1, 0., .85));
     p = q * uRs * (1. + .02 * pl) + drift(aRand, .02);
-    alpha = (aGroup > .5 ? .2 : .9) * (1. + 2.6 * pl);
-    wsize = .011 * aSize * (1. + .45 * min(pl, 1.));
+    alpha = (aGroup > .5 ? .2 : .9) * (1. + 2.6 * pl) * (1. + 2. * sp);
+    wsize = .011 * aSize * (1. + .45 * min(pl, 1.)) * (1. + .7 * step(.001, sp));
   }
   vec4 mv = uView * vec4(p, 1.);
   float z = -mv.z;
@@ -98,6 +120,8 @@ void main(){
     ndc += (d / max(L, 1e-4)) * nm * .05 / vec2(uAspect, 1.);
     clip.xy = ndc * clip.w;
     lit = uSet > .5 && uSet < 1.5 ? 0. : nm;
+    // la polvere sfiorata prende la tinta del capitolo
+    tint = mix(tint, uAcc, lit); tk = max(tk, lit * .8);
   }
   gl_Position = clip;
   float zz = max(z, .06);
@@ -116,7 +140,8 @@ void main(){
   // la sfera si abbassa poco: il suo orizzonte sta sotto i titoli, non dietro
   float dim = (uSet > .5 && uSet < 1.5) || uSet > 2.5 ? 1. : 1. - (uSet < .5 ? .25 : .45) * uRead;
   // la polvere accompagna, non deve mai essere la prima cosa che si nota: resta sotto i testi e le copertine
-  vCol = vec4(mix(dust, col, keep), alpha * energy * fog * near * .5 * dim * (1. + 1.2 * lit));
+  // un punto colorato ha meno luce di uno bianco: lo si compensa appena, perché si veda senza gridare
+  vCol = vec4(mix(mix(dust, col, keep), tint, tk), alpha * energy * fog * near * .5 * dim * (1. + 1.2 * lit) * (1. + .5 * tk));
   gl_PointSize = s2;
 }`;
 

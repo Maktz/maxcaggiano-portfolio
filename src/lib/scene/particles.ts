@@ -4,7 +4,7 @@
 //
 // Formato di un punto, 13 float: A(3) B(3) colore(3) misura gruppo casuale titolo
 
-import { RS, dirAt, local, type Frame } from './journey';
+import { ROUTE_R, RS, dirAt, local, orbitLat, type Frame } from './journey';
 import { madd, makeRandom, norm3, scale3, type Vec3 } from './math';
 
 export const ATTRIBUTES: [string, number][] = [
@@ -175,30 +175,31 @@ export const buildCovers = (
 };
 
 /**
- * La rotta: un solo arco di parallelo che unisce le tappe del viaggio, in ordine di longitudine.
- * Ogni punto sa a che punto della rotta sta, in tappe: lo shader la disegna fin dove è arrivata
- * la camera. Ogni tappa è un punto pieno che si accende all'arrivo.
+ * La rotta: un tratto dell'orbita inclinata attorno alla sfera, che unisce le tappe del viaggio
+ * in ordine di longitudine. Ogni punto sa a che punto della rotta sta, in tappe: lo shader la disegna
+ * fin dove è arrivata la camera. Ogni tappa è un punto pieno che si accende all'arrivo e porta,
+ * in aB.x, l'indice della tinta del suo capitolo.
  * Non gira con la sfera: è la traccia del viaggio, non un disegno sulla polvere.
  */
-export const buildRoute = (lons: number[], lat: number, small: boolean): Float32Array => {
+export const buildRoute = (lons: number[], accents: number[], small: boolean): Float32Array => {
   const r = makeRandom(91);
   const out: number[] = [];
-  const R = RS * 1.012;
   const perDeg = small ? 6 : 11;
   for (let k = 0; k < lons.length - 1; k++) {
-    const n = Math.max(8, Math.round((lons[k + 1] - lons[k]) * Math.cos((lat * Math.PI) / 180) * perDeg));
+    const n = Math.max(8, Math.round((lons[k + 1] - lons[k]) * perDeg));
     for (let i = 0; i < n; i++) {
       const f = (i + r.rnd()) / n;
+      const lon = lons[k] + (lons[k + 1] - lons[k]) * f;
       // una linea sottile: appena un filo di dispersione, perché si legga come un tratto e non come nebbia
-      const d = dirAt(lons[k] + (lons[k + 1] - lons[k]) * f, lat + r.gauss() * 0.06);
-      out.push(...scale3(d, R), 0, 0, 0, 1, 1, 1, 0.8 + r.rnd() * 0.3, 0, r.rnd(), k + f);
+      const d = dirAt(lon, orbitLat(lon) + r.gauss() * 0.06);
+      out.push(...scale3(d, ROUTE_R), 0, 0, 0, 1, 1, 1, 0.8 + r.rnd() * 0.3, 0, r.rnd(), k + f);
     }
   }
   lons.forEach((lon, k) => {
     const m = small ? 8 : 12;
     for (let i = 0; i < m; i++) {
-      const d = norm3(madd(dirAt(lon, lat), [r.gauss(), r.gauss(), r.gauss()], 0.004));
-      out.push(...scale3(d, R), 0, 0, 0, 1, 1, 1, 1, 1, r.rnd(), k);
+      const d = norm3(madd(dirAt(lon, orbitLat(lon)), [r.gauss(), r.gauss(), r.gauss()], 0.004));
+      out.push(...scale3(d, ROUTE_R), accents[k] ?? 0, 0, 0, 1, 1, 1, 1, 1, r.rnd(), k);
     }
   });
   return new Float32Array(out);

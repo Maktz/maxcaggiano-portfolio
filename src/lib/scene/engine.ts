@@ -8,9 +8,10 @@
 // a ogni fotogramma tramite `onFrame`, senza passare per lo stato di React.
 
 import { clamp, cross3, dot3, lookAt, madd, mod, multiply, norm3, perspective, scale3, screenRect, ss, type Mat4, type ScreenRect, type Vec3 } from './math';
-import { ROUTE, ROUTE_LAT, RS, STATION_IDS, STOPS, cameraAt, chapterAt, local, makeLayout, makeTimeline, navTargets, nodeOf, routeAt, weightsAt, type Frame, type Layout, type Timeline, type Weights } from './journey';
+import { ROUTE, RS, STATION_IDS, STOPS, cameraAt, chapterAt, local, makeLayout, makeTimeline, navTargets, nodeOf, routeAt, weightsAt, type Frame, type Layout, type Timeline, type Weights } from './journey';
 import { ATTRIBUTES, STRIDE, buildCovers, buildDust, buildRoute, buildScribes, buildSphere, type CoverSource, type PlacedTitle } from './particles';
 import { Pulses } from './pulses';
+import { CHAPTER_ACCENT, STATION_ACCENT, readAccents } from './accents';
 import { BG, MAX_STATIONS, MAX_WEIGHTS, PLANE_FS, PLANE_VS, POINT_FS, POINT_VS } from './shaders';
 import { FPX, PAD, breakLines, drawTitle, makeTitle, readDisplayTokens, readInk, type DisplayTokens, type Title } from './titles';
 
@@ -63,7 +64,7 @@ interface TitleState { tex: WebGLTexture | null; pos: Vec3; size: [number, numbe
 
 const MAX_WORKS = 13;
 
-const POINT_UNIFORMS = ['uView', 'uProj', 'uRead', 'uTime', 'uFocus', 'uAperture', 'uPx', 'uSurprise', 'uHold', 'uSet', 'uAspect', 'uMouseOn', 'uMaxPt', 'uRs', 'uMouse', 'uInk', 'uTW', 'uTL', 'uRoute', 'uPulse', 'uPulseK'];
+const POINT_UNIFORMS = ['uView', 'uProj', 'uRead', 'uTime', 'uFocus', 'uAperture', 'uPx', 'uSurprise', 'uHold', 'uSet', 'uAspect', 'uMouseOn', 'uMaxPt', 'uRs', 'uMouse', 'uInk', 'uTW', 'uTL', 'uRoute', 'uPulse', 'uPulseK', 'uPulseC', 'uPal', 'uAcc'];
 const PLANE_UNIFORMS = ['uView', 'uProj', 'uPos', 'uSize', 'uRight', 'uUp', 'uTex', 'uOp', 'uFocus', 'uAperture', 'uPx', 'uTexPerUnit', 'uBias', 'uImg', 'uInk'];
 const UP: Vec3 = [0, 1, 0];
 
@@ -79,6 +80,9 @@ export class Scene {
 
   private tok: DisplayTokens = readDisplayTokens();
   private ink = readInk();
+  private pal = readAccents();
+  /** la tinta del capitolo in corso, che sfuma verso la prossima mentre la camera vola */
+  private acc: Vec3 = [...this.pal[CHAPTER_ACCENT[0]]] as Vec3;
   private stations: StationTitle[];
   private works: SceneWork[] = [];
   private titles: Title[] = [];
@@ -140,6 +144,7 @@ export class Scene {
       this.fontsReady = true;
       this.tok = readDisplayTokens();
       this.ink = readInk();
+      this.pal = readAccents();
       void this.build();
     });
     this.raf = requestAnimationFrame(this.frame);
@@ -165,7 +170,7 @@ export class Scene {
   /** Un impulso dal punto della sfera di una stazione. `k` è l'intensità: 1 per un arrivo. */
   pulseFrom(id: string, k = 1): void {
     if (this.reduced || !(id in this.nodes)) return;
-    this.pulses.add(this.nodes[id], k, performance.now() / 1000);
+    this.pulses.add(this.nodes[id], k, performance.now() / 1000, this.pal[STATION_ACCENT[id] ?? 0]);
   }
 
   /** Clic su una voce del menu: l'onda parte dalla destinazione mentre la camera ci vola. */
@@ -344,7 +349,7 @@ export class Scene {
     this.sets.scribe = this.upload(buildScribes(placed, small), this.sets.scribe);
     this.sets.cover = this.upload(buildCovers(covers, lay.st.work.frame, lay.img, this.titles.length, small), this.sets.cover);
     this.sets.dust = this.sets.dust ?? this.upload(buildDust(small));
-    this.sets.route = this.sets.route ?? this.upload(buildRoute(ROUTE.map((id) => STOPS[id][0]), ROUTE_LAT, small));
+    this.sets.route = this.sets.route ?? this.upload(buildRoute(ROUTE.map((id) => STOPS[id][0]), ROUTE.map((id) => STATION_ACCENT[id]), small));
     this.ready = true;
   }
 
@@ -402,7 +407,7 @@ export class Scene {
     // più a lungo si è tenuto, più è forte
     this.surprise(380);
     const o = this.pointOnSphere(e.clientX, e.clientY);
-    if (o && !this.reduced) this.pulses.add(o, 0.5 + this.s.hold * 0.9, performance.now() / 1000);
+    if (o && !this.reduced) this.pulses.add(o, 0.5 + this.s.hold * 0.9, performance.now() / 1000, this.acc);
   };
 
   /** Il punto della sfera sotto un punto dello schermo, o il più vicino se il raggio la manca. */
@@ -441,11 +446,15 @@ export class Scene {
 
     const M = Math.max(1, this.works.length);
     const work = mod(Math.round(w.cur), M);
+    const chapter = chapterAt(T, this.tl);
+    const target = this.pal[CHAPTER_ACCENT[chapter]];
+    const ka = RM ? 1 : 1 - Math.exp(-dt * 2.5);
+    for (let i = 0; i < 3; i++) this.acc[i] += (target[i] - this.acc[i]) * ka;
     this.signals(w, work, t);
     this.onFrame({
       T,
       weights: w,
-      chapter: chapterAt(T, this.tl),
+      chapter,
       work,
       progress: clamp(scrollY / (this.tl.total * this.H)),
       hit: this.hit,
@@ -596,6 +605,9 @@ export class Scene {
     const pl = this.pulses.at(t);
     gl.uniform4fv(PU.uPulse, pl.origin);
     gl.uniform1fv(PU.uPulseK, pl.k);
+    gl.uniform3fv(PU.uPulseC, pl.color);
+    gl.uniform3fv(PU.uPal, this.pal.flat());
+    gl.uniform3f(PU.uAcc, ...this.acc);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
     const draw = (set: GPUSet | undefined, kind: number) => {
       if (!set || !set.n) return;

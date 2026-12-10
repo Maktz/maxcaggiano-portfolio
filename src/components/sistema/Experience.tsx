@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type MouseEvent } from 'react';
 import { Scene, type FrameInfo, type NavTarget } from '@/lib/scene/engine';
+import { CHAPTER_ACCENT } from '@/lib/scene/accents';
 import { ABOUT_FACTS, CAPTIONS, METHOD_COPY, SIDE, STATIONS, toWorkEntries } from '@/data/sistema';
 import { useProjects } from '@/hooks/useProjects';
 import type { ScreenRect } from '@/lib/scene/math';
@@ -149,6 +150,12 @@ export default function Experience() {
     };
   }, []);
 
+  // La tinta del capitolo sale sulla radice: il CSS la passa ai pochi dettagli colorati.
+  useEffect(() => {
+    document.documentElement.dataset.acc = String(CHAPTER_ACCENT[chapter]);
+  }, [chapter]);
+  useEffect(() => () => void delete document.documentElement.dataset.acc, []);
+
   // I lavori arrivano due volte: subito quelli di riserva, poi quelli di Sanity.
   // Finché Sanity è in volo la scena aspetta, così non si vedono progetti di esempio.
   useEffect(() => {
@@ -217,7 +224,7 @@ export default function Experience() {
         ))}
       </nav>
       <div className="hud hud-tr t-ui">
-        <span>Potenza</span> <span>{clock}</span>
+        <span className="live">Potenza</span> <span>{clock}</span>
         <br />
         <span className="dim">40.64°N 15.80°E</span>
       </div>

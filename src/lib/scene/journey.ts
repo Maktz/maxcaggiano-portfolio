@@ -1,6 +1,6 @@
 // Il viaggio della camera attorno a una sfera di polvere. Il racconto è uno solo:
 // la sfera è l'universo di un brand, la polvere sono le idee, i lavori sono polvere che ha preso forma,
-// il metodo è la rotta che la camera disegna sulla superficie passando da un punto all'altro.
+// la rotta è un'orbita che la camera traccia attorno alla sfera passando da un punto all'altro.
 // Ogni sezione è un punto della sfera: fra una stazione e l'altra la camera si allontana
 // per mostrarla intera, poi torna giù. In tutto quasi un giro completo.
 // T si misura in schermate di scroll; tutti i tempi dopo i lavori slittano con il numero di progetti.
@@ -19,10 +19,22 @@ export const SIDE_STATIONS = ['work', 'about', 'contact'];
 /** Le tappe della rotta, nell'ordine del viaggio: parte dalla polvere e arriva ai contatti. */
 export const ROUTE = ['man', 'work', 's0', 's1', 's2', 's3', 'about', 'contact'];
 /**
- * La rotta è un parallelo della sfera, a questa latitudine: alle stazioni è la superficie
- * che si vede sotto il titolo, nel quinto basso dell'inquadratura. Da lontano è un anello attorno alla sfera.
+ * La rotta è un'orbita: un cerchio massimo inclinato che gira attorno a tutta la sfera, appena fuori
+ * dalla polvere, come la traccia di un satellite. Si vede quando la camera si allontana fra una
+ * stazione e l'altra; alle stazioni resta sotto l'inquadratura e lascia il titolo da solo.
  */
-export const ROUTE_LAT = 63;
+const ORBIT_TILT = 24;
+/** La longitudine verso cui l'orbita pende: dai trasferimenti principali si vede aperta, mai di taglio. */
+const ORBIT_NODE = 100;
+export const ROUTE_R = RS * 1.08;
+/** La latitudine dell'orbita a una longitudine, in gradi. */
+export const orbitLat = (lon: number): number =>
+  (Math.atan(-Math.tan((ORBIT_TILT * Math.PI) / 180) * Math.cos(((lon - ORBIT_NODE) * Math.PI) / 180)) * 180) / Math.PI;
+/**
+ * Alle stazioni la camera sta alta e vede la calotta della sfera: la superficie sotto il titolo
+ * è a questa latitudine. Da lì parte l'onda di luce all'arrivo.
+ */
+const SURFACE_LAT = 63;
 
 /** Distanza della camera dal centro a metà di un trasferimento: da lì la sfera si vede tutta. */
 const ORBIT = 26;
@@ -154,11 +166,11 @@ const frameAt = ([lon, lat]: [number, number], radius: number, rise = 0): Frame 
 };
 
 /**
- * Il punto della sfera che rappresenta una stazione, come direzione dal centro: da lì partono
- * gli impulsi e lì passa la rotta. All'apertura e alla polvere la camera guarda la superficie
- * di fronte, quindi è il centro dell'inquadratura; altrove è la superficie sotto il titolo.
+ * Il punto della sfera da cui parte l'onda di una stazione, come direzione dal centro.
+ * All'apertura e alla polvere la camera guarda la superficie di fronte, quindi è il centro
+ * dell'inquadratura; altrove è la superficie sotto il titolo.
  */
-export const nodeOf = (id: string): Vec3 => (id === 'hero' || id === 'man' ? dirAt(...STOPS[id]) : dirAt(STOPS[id][0], ROUTE_LAT));
+export const nodeOf = (id: string): Vec3 => (id === 'hero' || id === 'man' ? dirAt(...STOPS[id]) : dirAt(STOPS[id][0], SURFACE_LAT));
 
 /**
  * Fin dove è disegnata la rotta, in tappe: 0 sulla prima, 1 sulla seconda, e così via.

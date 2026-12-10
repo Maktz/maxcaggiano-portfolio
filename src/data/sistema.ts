@@ -21,8 +21,9 @@ export const STATIONS: StationTitle[] = [
  * Seguono il titolo sullo schermo, come una nota a margine.
  */
 export const CAPTIONS: Record<string, string> = {
-  hero: 'Sono Max Caggiano, creative director e brand designer.',
-  man: 'Il mio lavoro è darle una forma.',
+  hero: 'Sono Max Caggiano, creative director tra Milano e Potenza.',
+  // l'immagine resta aperta: la forma arriva dopo, nei lavori. E torna nei contatti
+  man: 'Di solito arriva così: un nome, due appunti, una scadenza.',
 };
 
 /**
@@ -32,22 +33,22 @@ export const CAPTIONS: Record<string, string> = {
  */
 export const SIDE = {
   about: {
-    body: "Nel 2024 ho fondato, con altri, LIFE Design Festival: il primo festival della Basilicata dedicato al design della comunicazione. L'edizione 2026 ha portato a Potenza più di 350 partecipanti e 25 speaker. Il resto dell'anno lo passo su identità e sistemi visivi per aziende, istituzioni ed eventi, da Dido ADV al Potenza Basilicata Pride.",
+    body: "LIFE Design Festival è nato a Potenza nel 2024 e io sono tra quelli che l'hanno fondato. È il primo festival della Basilicata sul design della comunicazione: nel 2026 più di 350 persone hanno pagato il biglietto per ascoltare 25 speaker. Nel resto dell'anno disegno marchi e sistemi visivi: per Dido ADV, per il Potenza Basilicata Pride, per uno studio legale di Potenza, per Magnolia Italian Hostings a Bologna.",
   },
-  contact: { lead: 'Raccontami cosa vuoi costruire: un marchio nuovo, un rilancio, un evento.' },
+  contact: { lead: 'Scrivimi anche se per ora hai solo un nome e una scadenza.' },
 };
 
 export const METHOD_COPY: string[] = [
-  "Studio settore, concorrenti e pubblico prima di toccare un pixel. Capire dove si trova il tuo brand e dove c'è spazio libero.",
-  'Definiamo cosa deve ottenere il progetto e in quali punti il brand incontra le persone: sito, social, packaging, allestimenti.',
-  'Disegno, animo, scrivo. Presento, ascolto, rifinisco. Le revisioni fanno parte del viaggio, non sono un imprevisto.',
-  'Il progetto va online, poi leggiamo i numeri insieme: cosa funziona, cosa migliorare, dove andare dopo.',
+  'Leggo il settore, i concorrenti, le recensioni dei tuoi clienti. Prima di disegnare voglio sapere dove sei e chi ti sta intorno.',
+  "Decidiamo cosa deve succedere quando il progetto esce e dove le persone incontreranno il tuo marchio: un sito, un'etichetta, un palco, un feed.",
+  'Disegno, animo, scrivo. Ti faccio vedere il lavoro presto, anche quando è ancora storto, e lo sistemiamo insieme.',
+  'Il progetto esce. Qualche settimana dopo guardiamo i numeri e scegliamo cosa tenere e cosa cambiare.',
 ];
 
 export const ABOUT_FACTS: [string, string][] = [
   ['Ruolo', 'Creative director, art director'],
   ['ADCI', 'Delegato per la Basilicata'],
-  ['Stampa', 'LIFE tra i 10 festival di design più influenti in Italia, per Grafica Magazine'],
+  ['Stampa', 'Per Grafica Magazine LIFE è tra i 10 festival di design più influenti in Italia'],
   ['Formazione', 'Accademia di Belle Arti di Napoli'],
   ['Base', 'Milano / Potenza'],
 ];
@@ -65,7 +66,7 @@ export interface WorkEntry {
 /** "Il tuo progetto" chiude sempre il tamburo: è l'invito, non un caso studio. */
 export const YOUR_PROJECT: WorkEntry = {
   title: 'Il tuo progetto',
-  kind: 'Il prossimo caso studio',
+  kind: 'Posto libero',
   brief: '',
   facts: [],
   image: null,
