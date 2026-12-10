@@ -1,0 +1,638 @@
+// Il motore della scena: un unico spazio WebGL2 in cui polvere, titoli e copertine dei lavori
+// condividono la stessa camera e la stessa profondità di campo. Lo scroll guida la camera,
+// il cursore la sposta di poco, scosta la polvere e accende un flare.
+//
+// L'interfaccia HTML (menu, testi brevi, modulo) resta a React: il motore la informa
+// a ogni fotogramma tramite `onFrame`, senza passare per lo stato di React.
+
+import { clamp, lookAt, mod, perspective, ss, type Mat4, type Vec3 } from './math';
+import { cameraAt, chapterAt, makeLayout, makeTimeline, navTargets, weightsAt, type Layout, type Timeline, type Weights } from './journey';
+import { ATTRIBUTES, STRIDE, buildCore, buildCovers, buildDust, buildScribes, type CoverSource, type PlacedTitle } from './particles';
+import { BG, COPY_FS, FEEDBACK_FS, FLARE_FS, FULL_VS, MAX_WEIGHTS, PLANE_FS, PLANE_VS, POINT_FS, POINT_VS } from './shaders';
+import { FPX, PAD, breakLines, drawTitle, makeTitle, readDisplayTokens, type DisplayTokens, type Title } from './titles';
+
+export interface StationTitle {
+  id: string;
+  wide: string[];
+  narrow: string[];
+  align: 'left' | 'center';
+}
+
+export interface SceneWork {
+  title: string;
+  /** URL dell'immagine di copertina, o null per "Il tuo progetto" */
+  image: string | null;
+}
+
+export interface SceneElements {
+  canvas: HTMLCanvasElement;
+  track: HTMLElement;
+  cursor?: HTMLElement | null;
+  ring?: HTMLElement | null;
+  readout?: HTMLElement | null;
+}
+
+export interface FrameInfo {
+  T: number;
+  weights: Weights;
+  chapter: number;
+  /** indice del lavoro davanti alla camera */
+  work: number;
+  progress: number;
+}
+
+export type NavTarget = keyof ReturnType<typeof navTargets>;
+
+interface GPUSet { vao: WebGLVertexArrayObject; buf: WebGLBuffer; n: number }
+interface Target { tex: WebGLTexture; fb: WebGLFramebuffer }
+interface LoadedImage { el: HTMLImageElement; tex: WebGLTexture; aspect: number; width: number }
+interface TitleState { tex: WebGLTexture | null; pos: [number, number, number]; size: [number, number]; upp: number; dec: number; shown: boolean }
+
+const MAX_WORKS = 13;
+
+const POINT_UNIFORMS = ['uView', 'uProj', 'uRead', 'uTime', 'uMix', 'uFocus', 'uAperture', 'uPx', 'uSurprise', 'uHold', 'uSet', 'uAspect', 'uMouseOn', 'uMaxPt', 'uZone', 'uSwitch', 'uCoreS', 'uMouse', 'uCoreO', 'uTW'];
+const PLANE_UNIFORMS = ['uView', 'uProj', 'uPos', 'uSize', 'uRotX', 'uTex', 'uOp', 'uFocus', 'uAperture', 'uPx', 'uTexPerUnit', 'uBias', 'uImg'];
+const FULL_UNIFORMS = ['uCur', 'uHist', 'uDecay', 'uTex', 'uM', 'uAsp', 'uOn'];
+
+type Uniforms = Record<string, WebGLUniformLocation | null>;
+
+export class Scene {
+  readonly ok: boolean;
+  private gl: WebGL2RenderingContext | null;
+  private els: SceneElements;
+  private onFrame: (f: FrameInfo) => void;
+  private reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  private fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  private tok: DisplayTokens = readDisplayTokens();
+  private stations: StationTitle[];
+  private works: SceneWork[] = [];
+  private titles: Title[] = [];
+  private tstate: TitleState[] = [];
+  private images: (LoadedImage | null)[] = [];
+  private tl: Timeline = makeTimeline(1);
+  private lay: Layout | null = null;
+  private ready = false;
+  private fontsReady = false;
+  private buildToken = 0;
+  /** righe del titolo più lungo fra i lavori: decide la distanza fra le righe del tamburo */
+  private drumLines = 1;
+
+  private pointProg: WebGLProgram | null = null;
+  private planeProg: WebGLProgram | null = null;
+  private full: Record<'feedback' | 'copy' | 'flare', WebGLProgram> | null = null;
+  private PU: Uniforms = {};
+  private QU: Uniforms = {};
+  private FU: Record<string, Uniforms> = {};
+  private fsVAO: WebGLVertexArrayObject | null = null;
+  private quadVAO: WebGLVertexArrayObject | null = null;
+  private sets: Partial<Record<'core' | 'scribe' | 'cover' | 'dust', GPUSet>> = {};
+  private fb: { cur: Target; hist: [Target, Target]; i: number } | null = null;
+  private garbage: { buffers: WebGLBuffer[]; textures: WebGLTexture[]; vaos: WebGLVertexArrayObject[] } = { buffers: [], textures: [], vaos: [] };
+
+  private W = 1;
+  private H = 1;
+  private DPR = 1;
+  private raf = 0;
+  private resizeTimer = 0;
+  private s = {
+    mx: 0, my: 0, tmx: 0, tmy: 0, on: false, px: 0, py: 0, rx: 0, ry: 0, cx: 0, cy: 0,
+    roll: 0, sur: 0, surUntil: 0, hold: 0, holdT: 0, fov: 34, fl: 0, last: performance.now(),
+    sy: 0, t0: performance.now(), roTick: -1, holding: false,
+  };
+
+  constructor(els: SceneElements, stations: StationTitle[], onFrame: (f: FrameInfo) => void) {
+    this.els = els;
+    this.stations = stations;
+    this.onFrame = onFrame;
+    this.gl = els.canvas.getContext('webgl2', { antialias: true, alpha: false });
+    this.ok = !!this.gl && this.initGL();
+    this.s.sy = scrollY;
+    this.resize();
+    addEventListener('resize', this.onResize);
+    addEventListener('pointermove', this.onMove);
+    addEventListener('pointerdown', this.onDown);
+    addEventListener('pointerup', this.onUp);
+    document.addEventListener('mouseleave', this.onLeave);
+    // il titolo si misura con il font vero: aspettarlo evita un primo disegno con il font di riserva
+    document.fonts.load(`${this.tok.weight} 100px ${this.tok.family}`).finally(() => {
+      this.fontsReady = true;
+      this.tok = readDisplayTokens();
+      void this.build();
+    });
+    this.raf = requestAnimationFrame(this.frame);
+  }
+
+  /** I lavori del tamburo, "Il tuo progetto" compreso. Può arrivare più volte: prima i dati di riserva, poi Sanity. */
+  setWorks(works: SceneWork[]): void {
+    this.works = works.slice(0, MAX_WORKS);
+    this.tl = makeTimeline(this.works.length);
+    this.resize();
+    void this.build();
+  }
+
+  /** Posizione di scroll, in pixel, di una voce del menu. */
+  scrollTop(target: NavTarget): number {
+    return navTargets(this.tl)[target] * this.H;
+  }
+
+  surprise(ms = 500): void {
+    this.s.surUntil = performance.now() + ms;
+  }
+
+  dispose(): void {
+    cancelAnimationFrame(this.raf);
+    clearTimeout(this.resizeTimer);
+    removeEventListener('resize', this.onResize);
+    removeEventListener('pointermove', this.onMove);
+    removeEventListener('pointerdown', this.onDown);
+    removeEventListener('pointerup', this.onUp);
+    document.removeEventListener('mouseleave', this.onLeave);
+    document.body.classList.remove('holding');
+    this.buildToken++;
+    const gl = this.gl;
+    if (!gl) return;
+    // niente loseContext: in sviluppo StrictMode rimonta lo stesso canvas, e un contesto perso non torna
+    for (const s of Object.values(this.sets)) if (s) { gl.deleteVertexArray(s.vao); gl.deleteBuffer(s.buf); }
+    for (const t of this.tstate) if (t.tex) gl.deleteTexture(t.tex);
+    for (const im of this.images) if (im) gl.deleteTexture(im.tex);
+    this.deleteTargets();
+    for (const b of this.garbage.buffers) gl.deleteBuffer(b);
+    for (const v of this.garbage.vaos) gl.deleteVertexArray(v);
+    for (const p of [this.pointProg, this.planeProg, ...(this.full ? Object.values(this.full) : [])]) if (p) gl.deleteProgram(p);
+  }
+
+  /* ---------------------------------------------------------------- GL */
+
+  private compile(type: number, src: string): WebGLShader {
+    const gl = this.gl!;
+    const sh = gl.createShader(type)!;
+    gl.shaderSource(sh, src);
+    gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh) ?? 'shader');
+    return sh;
+  }
+
+  private program(vs: string, fs: string): WebGLProgram {
+    const gl = this.gl!;
+    const p = gl.createProgram()!;
+    const a = this.compile(gl.VERTEX_SHADER, vs);
+    const b = this.compile(gl.FRAGMENT_SHADER, fs);
+    gl.attachShader(p, a);
+    gl.attachShader(p, b);
+    gl.linkProgram(p);
+    gl.deleteShader(a);
+    gl.deleteShader(b);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) ?? 'program');
+    return p;
+  }
+
+  private uniforms(p: WebGLProgram, names: string[]): Uniforms {
+    const gl = this.gl!;
+    return Object.fromEntries(names.map((n) => [n, gl.getUniformLocation(p, n)]));
+  }
+
+  private quad(programs: WebGLProgram[]): WebGLVertexArrayObject {
+    const gl = this.gl!;
+    const v = gl.createVertexArray()!;
+    gl.bindVertexArray(v);
+    const b = gl.createBuffer()!;
+    gl.bindBuffer(gl.ARRAY_BUFFER, b);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-0.5, -0.5, 0.5, -0.5, -0.5, 0.5, 0.5, 0.5]), gl.STATIC_DRAW);
+    for (const p of programs) {
+      const l = gl.getAttribLocation(p, 'aQ');
+      if (l >= 0) { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 0, 0); }
+    }
+    gl.bindVertexArray(null);
+    this.garbage.buffers.push(b);
+    this.garbage.vaos.push(v);
+    return v;
+  }
+
+  private initGL(): boolean {
+    try {
+      this.pointProg = this.program(POINT_VS, POINT_FS);
+      this.planeProg = this.program(PLANE_VS, PLANE_FS);
+      this.full = { feedback: this.program(FULL_VS, FEEDBACK_FS), copy: this.program(FULL_VS, COPY_FS), flare: this.program(FULL_VS, FLARE_FS) };
+      this.PU = this.uniforms(this.pointProg, POINT_UNIFORMS);
+      this.QU = this.uniforms(this.planeProg, PLANE_UNIFORMS);
+      for (const [k, p] of Object.entries(this.full)) this.FU[k] = this.uniforms(p, FULL_UNIFORMS);
+      this.fsVAO = this.quad(Object.values(this.full));
+      this.quadVAO = this.quad([this.planeProg]);
+      return true;
+    } catch (err) {
+      if (import.meta.env.DEV) console.error('[scena]', err);
+      return false;
+    }
+  }
+
+  private upload(data: Float32Array, old?: GPUSet): GPUSet {
+    const gl = this.gl!;
+    if (old) { gl.deleteVertexArray(old.vao); gl.deleteBuffer(old.buf); }
+    const vao = gl.createVertexArray()!;
+    gl.bindVertexArray(vao);
+    const buf = gl.createBuffer()!;
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+    let off = 0;
+    for (const [n, k] of ATTRIBUTES) {
+      const loc = gl.getAttribLocation(this.pointProg!, n);
+      if (loc >= 0) { gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, k, gl.FLOAT, false, STRIDE * 4, off * 4); }
+      off += k;
+    }
+    gl.bindVertexArray(null);
+    return { vao, buf, n: data.length / STRIDE };
+  }
+
+  private texture(src: TexImageSource, reuse?: WebGLTexture | null): WebGLTexture {
+    const gl = this.gl!;
+    const t = reuse ?? gl.createTexture()!;
+    gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    return t;
+  }
+
+  private target(w: number, h: number): Target {
+    const gl = this.gl!;
+    const tex = gl.createTexture()!;
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    const fb = gl.createFramebuffer()!;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+    gl.clearColor(BG[0], BG[1], BG[2], 1);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    return { tex, fb };
+  }
+
+  private deleteTargets(): void {
+    const gl = this.gl;
+    if (!gl || !this.fb) return;
+    for (const t of [this.fb.cur, ...this.fb.hist]) { gl.deleteTexture(t.tex); gl.deleteFramebuffer(t.fb); }
+    this.fb = null;
+  }
+
+  /* ---------------------------------------------------------------- contenuti */
+
+  private loadImage(url: string): Promise<HTMLImageElement | null> {
+    return new Promise((res) => {
+      const im = new Image();
+      // senza crossOrigin il canvas non potrebbe leggere i pixel per formare la copertina di polvere
+      im.crossOrigin = 'anonymous';
+      im.onload = () => res(im);
+      im.onerror = () => res(null);
+      im.src = url;
+    });
+  }
+
+  private async build(): Promise<void> {
+    if (!this.ok || !this.fontsReady || !this.works.length) return;
+    const token = ++this.buildToken;
+    const gl = this.gl!;
+    const els = await Promise.all(this.works.map((w) => (w.image ? this.loadImage(w.image) : Promise.resolve(null))));
+    if (token !== this.buildToken) return; // nel frattempo sono arrivati altri dati o la scena è stata smontata
+    for (const im of this.images) if (im) gl.deleteTexture(im.tex);
+    this.images = els.map((el) => (el ? { el, tex: this.texture(el), aspect: el.naturalWidth / el.naturalHeight, width: el.naturalWidth } : null));
+
+    const asp = this.W / this.H;
+    const lay = makeLayout(asp, this.tl, this.tok.size, this.tok.sizeNarrow);
+    this.lay = lay;
+    const small = this.W < 700;
+
+    // titoli: prima le stazioni, poi un titolo per lavoro
+    for (const t of this.tstate) if (t.tex) gl.deleteTexture(t.tex);
+    this.titles = [
+      ...this.stations.map((s) => makeTitle(s.id, s.wide, s.narrow, s.align)),
+      ...this.works.map((w, i) => {
+        const wide = w.title.length <= 28 ? [w.title] : breakLines(w.title, 18);
+        return makeTitle(`w${i}`, wide, breakLines(w.title, 16), 'center');
+      }),
+    ];
+    this.drumLines = Math.max(1, ...this.titles.slice(this.stations.length).map((t) => (lay.wide ? t.wide : t.narrow).length));
+    const placed: PlacedTitle[] = [];
+    this.tstate = this.titles.map((t) => {
+      t.lines = lay.wide ? t.wide : t.narrow;
+      t.measured = false;
+      const c = drawTitle(t, this.tok, 1);
+      const st = t.id.startsWith('w') ? lay.st.work : lay.st[t.id];
+      const lineH = Math.min(st.lineH, st.maxW / ((c.width - PAD * 2) / (FPX * this.tok.leading)));
+      const upp = lineH / (FPX * this.tok.leading);
+      const size: [number, number] = [c.width * upp, c.height * upp];
+      const cx = st.left !== undefined ? st.left + size[0] / 2 - PAD * upp : st.cx ?? 0;
+      const pos: [number, number, number] = [cx, st.y, st.z];
+      placed.push({ canvas: c, pos, size, chars: t.lines.join('').length });
+      return { tex: this.texture(c), pos, size, upp, dec: 1, shown: false };
+    });
+
+    const covers: CoverSource[] = this.images.map((im) => ({ image: im?.el ?? null, aspect: im?.aspect ?? 0.8 }));
+    this.sets.core = this.sets.core ?? this.upload(buildCore(small));
+    this.sets.scribe = this.upload(buildScribes(placed, small), this.sets.scribe);
+    this.sets.cover = this.upload(buildCovers(covers, lay.img, this.titles.length, small), this.sets.cover);
+    this.sets.dust = this.sets.dust ?? this.upload(buildDust(small));
+    this.ready = true;
+  }
+
+  /* ---------------------------------------------------------------- input */
+
+  private resize(): void {
+    this.DPR = Math.min(1.75, devicePixelRatio || 1);
+    this.W = innerWidth;
+    this.H = innerHeight;
+    const c = this.els.canvas;
+    c.width = Math.round(this.W * this.DPR);
+    c.height = Math.round(this.H * this.DPR);
+    this.els.track.style.height = `${(this.tl.total + 1) * this.H}px`;
+    if (!this.gl || !this.ok) return;
+    this.gl.viewport(0, 0, c.width, c.height);
+    this.deleteTargets();
+    this.fb = { cur: this.target(c.width, c.height), hist: [this.target(c.width, c.height), this.target(c.width, c.height)], i: 0 };
+  }
+
+  private onResize = (): void => {
+    this.resize();
+    clearTimeout(this.resizeTimer);
+    this.resizeTimer = window.setTimeout(() => void this.build(), 200);
+  };
+
+  private onMove = (e: PointerEvent): void => {
+    this.s.tmx = (e.clientX / this.W) * 2 - 1;
+    this.s.tmy = -((e.clientY / this.H) * 2 - 1);
+    if (e.pointerType === 'mouse') {
+      this.s.on = true;
+      this.s.px = e.clientX;
+      this.s.py = e.clientY;
+      if (this.els.cursor) this.els.cursor.style.transform = `translate(${e.clientX}px,${e.clientY}px)`;
+    }
+  };
+
+  private onLeave = (): void => { this.s.on = false; };
+
+  private onDown = (e: PointerEvent): void => {
+    const el = e.target as Element | null;
+    if (el?.closest?.('a,button,input,textarea,label,form')) return;
+    this.s.holding = true;
+    this.s.holdT = 1;
+    document.body.classList.add('holding');
+    this.els.ring?.classList.add('hold');
+  };
+
+  private onUp = (): void => {
+    if (!this.s.holding) return;
+    this.s.holding = false;
+    this.s.holdT = 0;
+    document.body.classList.remove('holding');
+    this.els.ring?.classList.remove('hold');
+    // lasciando la presa il nucleo si espande, come una sorpresa
+    this.surprise(380);
+  };
+
+  /* ---------------------------------------------------------------- fotogramma */
+
+  private frame = (now: number): void => {
+    this.raf = requestAnimationFrame(this.frame);
+    const s = this.s;
+    const RM = this.reduced;
+    const dt = Math.min(0.05, (now - s.last) / 1000);
+    s.last = now;
+    const t = now / 1000;
+    // scroll morbido: la camera non salta mai
+    s.sy += (scrollY - s.sy) * (RM ? 1 : 1 - Math.exp(-dt * 6.5));
+    const T = s.sy / this.H;
+    const intro = RM ? 1 : ss(0.3, 2.4, (now - s.t0) / 1000);
+    const w = weightsAt(T, this.tl, intro);
+    const k = 1 - Math.exp(-dt * 6);
+    s.mx += (s.tmx - s.mx) * k;
+    s.my += (s.tmy - s.my) * k;
+    s.roll += ((RM ? 0 : clamp(-(s.tmx - s.mx) * 0.14, -0.07, 0.07)) - s.roll) * (1 - Math.exp(-dt * 3));
+    const sur = now < s.surUntil ? 1 : 0;
+    s.sur += (sur - s.sur) * (1 - Math.exp(-dt * (sur ? 16 : 5)));
+    s.hold += (s.holdT - s.hold) * (1 - Math.exp(-dt * (s.holdT ? 1.4 : 6)));
+
+    const M = Math.max(1, this.works.length);
+    this.onFrame({
+      T,
+      weights: w,
+      chapter: chapterAt(T, this.tl),
+      work: mod(Math.round(w.cur), M),
+      progress: clamp(scrollY / (this.tl.total * this.H)),
+    });
+
+    if (this.ready && this.lay && this.fb) this.render(T, t, dt, w, M);
+    this.cursorFrame(now);
+  };
+
+  private render(T: number, t: number, dt: number, w: Weights, M: number): void {
+    const gl = this.gl!;
+    const s = this.s;
+    const RM = this.reduced;
+    const lay = this.lay!;
+    const fb = this.fb!;
+    const asp = this.W / this.H;
+    const cv = this.els.canvas;
+
+    // camera: il percorso dello scroll, più il cursore con inerzia e un'inclinazione leggera
+    const c = cameraAt(lay, T);
+    const par = RM ? 0 : 1;
+    s.cx += (s.mx * 0.5 * par - s.cx) * (1 - Math.exp(-dt * 2.2));
+    s.cy += (s.my * 0.28 * par - s.cy) * (1 - Math.exp(-dt * 2.2));
+    const drift = RM ? 0 : Math.sin(t * 0.13) * 0.07;
+    const eye: Vec3 = [c.e[0] + s.cx + drift, c.e[1] + s.cy, c.e[2]];
+    s.fov += (34 - s.hold * 9 - s.fov) * (1 - Math.exp(-dt * 3));
+    const view: Mat4 = lookAt(eye, c.l, [Math.sin(s.roll), Math.cos(s.roll), 0]);
+    const proj: Mat4 = perspective((s.fov * Math.PI) / 180, asp, 0.05, 90);
+    const px = cv.height / (2 * Math.tan((s.fov * Math.PI) / 360));
+    const focus = c.f - s.hold * 0.4;
+    const core = w.coreZone ? lay.coreContact : lay.coreHero;
+
+    // pesi: le particelle si radunano sulla stazione attiva
+    const nT = this.titles.length;
+    const tw = new Array<number>(MAX_WEIGHTS).fill(0);
+    this.titles.forEach((tt, i) => { tw[i] = w[tt.id] ?? 0; });
+    const nearest = (i: number) => {
+      let dmin = 9;
+      for (let kk = Math.floor(w.cur) - 1; kk <= Math.ceil(w.cur) + 1; kk++) if (mod(kk, M) === i) dmin = Math.min(dmin, Math.abs(kk - w.cur));
+      return dmin;
+    };
+    const firstWork = this.stations.length;
+    for (let i = 0; i < M; i++) {
+      const dmin = nearest(i);
+      tw[firstWork + i] = w.work * clamp(1 - dmin * 2.2);
+      // la condensazione delle copertine ha una finestra più ampia dei titoli: si vede la polvere che prende forma
+      tw[nT + i] = w.work * clamp(1 - dmin * 1.35);
+    }
+    let read = w.work;
+    for (let i = 0; i < firstWork; i++) read = Math.max(read, tw[i]);
+    read = Math.min(1, read);
+
+    // 1. particelle, in un fotogramma a parte
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fb.cur.fb);
+    gl.clearColor(BG[0], BG[1], BG[2], 1);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.enable(gl.BLEND);
+    gl.useProgram(this.pointProg);
+    const PU = this.PU;
+    gl.uniformMatrix4fv(PU.uView, false, view);
+    gl.uniformMatrix4fv(PU.uProj, false, proj);
+    gl.uniform1f(PU.uTime, RM ? 0 : t);
+    gl.uniform1f(PU.uFocus, focus);
+    gl.uniform1f(PU.uAperture, c.ap);
+    gl.uniform1f(PU.uPx, px);
+    gl.uniform1f(PU.uSurprise, s.sur);
+    gl.uniform1f(PU.uHold, RM ? 0 : s.hold);
+    gl.uniform1f(PU.uAspect, asp);
+    gl.uniform1f(PU.uMouseOn, this.fine && !RM && s.on ? 1 : 0);
+    gl.uniform1f(PU.uMaxPt, 64 * this.DPR);
+    gl.uniform2f(PU.uMouse, s.mx, s.my);
+    gl.uniform1f(PU.uMix, w.coreMix);
+    gl.uniform1f(PU.uZone, w.coreZone);
+    gl.uniform1f(PU.uSwitch, w.coreSwitch);
+    gl.uniform1f(PU.uCoreS, core.s);
+    gl.uniform3f(PU.uCoreO, core.x, core.y, core.z);
+    gl.uniform1fv(PU.uTW, tw);
+    gl.uniform1f(PU.uRead, read);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+    const draw = (set: GPUSet | undefined, kind: number) => {
+      if (!set || !set.n) return;
+      gl.uniform1f(PU.uSet, kind);
+      gl.bindVertexArray(set.vao);
+      gl.drawArrays(gl.POINTS, 0, set.n);
+    };
+    draw(this.sets.dust, 2);
+    draw(this.sets.scribe, 1);
+    draw(this.sets.cover, 1);
+    draw(this.sets.core, 0);
+
+    // 2. feedback: solo la polvere lascia la scia; titoli e foto si disegnano dopo, sempre nitidi
+    gl.disable(gl.BLEND);
+    const hp = fb.hist[fb.i];
+    const hn = fb.hist[1 - fb.i];
+    fb.i = 1 - fb.i;
+    const F = this.full!;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, hn.fb);
+    gl.useProgram(F.feedback);
+    gl.bindVertexArray(this.fsVAO);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, fb.cur.tex);
+    gl.uniform1i(this.FU.feedback.uCur, 0);
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D, hp.tex);
+    gl.uniform1i(this.FU.feedback.uHist, 1);
+    gl.uniform1f(this.FU.feedback.uDecay, RM ? 0 : Math.exp(-dt * 13));
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.useProgram(F.copy);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, hn.tex);
+    gl.uniform1i(this.FU.copy.uTex, 0);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    gl.enable(gl.BLEND);
+
+    // 3. piani: foto e titoli, nello stesso spazio e con lo stesso fuoco
+    const QU = this.QU;
+    gl.useProgram(this.planeProg);
+    gl.bindVertexArray(this.quadVAO);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.uniform1i(QU.uTex, 0);
+    gl.uniformMatrix4fv(QU.uView, false, view);
+    gl.uniformMatrix4fv(QU.uProj, false, proj);
+    gl.uniform1f(QU.uFocus, focus);
+    gl.uniform1f(QU.uAperture, c.ap);
+    gl.uniform1f(QU.uPx, px);
+    const plane = (tex: WebGLTexture | null, pos: Vec3, size: [number, number], rot: number, op: number, tpu: number, bias: number, img: boolean) => {
+      if (!tex || op < 0.004) return;
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.uniform3f(QU.uPos, pos[0], pos[1], pos[2]);
+      gl.uniform2f(QU.uSize, size[0], size[1]);
+      gl.uniform1f(QU.uRotX, rot);
+      gl.uniform1f(QU.uOp, op);
+      gl.uniform1f(QU.uTexPerUnit, tpu);
+      gl.uniform1f(QU.uBias, bias);
+      gl.uniform1f(QU.uImg, img ? 1 : 0);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    };
+    // la foto copre ciò che ha dietro: fusione normale, non additiva come la polvere e i titoli
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    if (w.work > 0.01) {
+      this.images.forEach((im, i) => {
+        if (!im) return;
+        const h = lay.img.h;
+        plane(im.tex, [lay.img.x, lay.img.y, lay.img.z], [h * im.aspect, h], 0, ss(0.9, 1, tw[nT + i]), im.width / (h * im.aspect), 0, true);
+      });
+    }
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+    for (let i = 0; i < firstWork; i++) {
+      const st = this.tstate[i];
+      const v = tw[i];
+      const op = ss(0.5, 0.95, v);
+      // il titolo si decodifica ogni volta che la camera ci arriva
+      if (op > 0.02 && !st.shown) { st.shown = true; st.dec = RM ? 1 : 0; }
+      if (v < 0.1) st.shown = false;
+      if (st.dec < 1) {
+        st.dec = Math.min(1, st.dec + dt);
+        st.tex = this.texture(drawTitle(this.titles[i], this.tok, st.dec), st.tex);
+      }
+      plane(st.tex, st.pos, st.size, 0, op, 1 / st.upp, 0, false);
+    }
+    // il tamburo dei lavori: titoli su un cilindro, la messa a fuoco sceglie quello davanti
+    if (w.work > 0.01) {
+      const R = 2.6;
+      const base = Math.floor(w.cur);
+      const gap = (lay.st.work.lineH * (this.drumLines + 0.5)) / R;
+      for (let j = -3; j <= 3; j++) {
+        const kk = base + j;
+        const d = kk - w.cur;
+        const ad = Math.abs(d);
+        const idx = firstWork + mod(kk, M);
+        const st = this.tstate[idx];
+        if (!st) continue;
+        const th = d * gap;
+        const pos: Vec3 = [st.pos[0], st.pos[1] - Math.sin(th) * R, st.pos[2] - R + Math.cos(th) * R];
+        const focusOp = ad < 0.5 ? ss(0.15, 0.7, tw[idx] / Math.max(w.work, 0.001)) * 0.85 + 0.15 : 0.55;
+        let op = w.work * Math.max(0, 1 - ad * 0.24) * (1 - ss(2.4, 3.2, ad)) * focusOp;
+        // su schermi stretti la copertina sta sopra il cilindro: i titoli che salgono le lasciano spazio
+        if (!lay.wide) op *= 1 - 0.92 * ss(0.2, 0.75, -d);
+        plane(st.tex, pos, st.size, th, op, 1 / st.upp, ad * 1.7, false);
+      }
+    }
+    // 4. flare: segue il cursore, sopra a tutto
+    s.fl += ((this.fine && s.on && !RM ? 1 - 0.5 * s.hold : 0) - s.fl) * (1 - Math.exp(-dt * 4));
+    if (s.fl > 0.01) {
+      gl.blendFunc(gl.ONE, gl.ONE);
+      gl.useProgram(F.flare);
+      gl.bindVertexArray(this.fsVAO);
+      gl.uniform2f(this.FU.flare.uM, s.mx, s.my);
+      gl.uniform1f(this.FU.flare.uAsp, asp);
+      gl.uniform1f(this.FU.flare.uOn, s.fl);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    }
+  }
+
+  /** Cursore, anello e valori accanto al puntatore, come un nodo che stampa i suoi dati. */
+  private cursorFrame(now: number): void {
+    if (!this.fine) return;
+    const s = this.s;
+    s.rx += (s.px - s.rx) * 0.2;
+    s.ry += (s.py - s.ry) * 0.2;
+    if (this.els.ring) this.els.ring.style.transform = `translate(${s.rx}px,${s.ry}px)`;
+    const ro = this.els.readout;
+    if (!ro) return;
+    ro.style.opacity = s.on ? '1' : '0';
+    ro.style.transform = `translate(${s.rx + 26}px,${s.ry + 14}px)`;
+    const tick = (now / 80) | 0;
+    if (tick !== s.roTick) {
+      s.roTick = tick;
+      const f = (v: number) => `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(3)}`;
+      ro.textContent = `X ${f(s.mx)}\nY ${f(s.my)}\nZ ${((-s.sy / this.H) * 4.6).toFixed(2)}`;
+    }
+  }
+}

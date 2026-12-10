@@ -1,0 +1,117 @@
+// I titoli della scena: testo disegnato su un canvas e poi usato come texture di un piano 3D.
+// Misura, interlinea, crenatura e famiglia arrivano dai token CSS del ruolo "display"
+// (src/styles/sistema.css): la scena e la pagina leggono la stessa definizione.
+
+export interface DisplayTokens {
+  family: string;
+  weight: string;
+  tracking: number;
+  leading: number;
+  size: number;
+  sizeNarrow: number;
+}
+
+export const readDisplayTokens = (): DisplayTokens => {
+  const cs = getComputedStyle(document.documentElement);
+  const v = (n: string) => cs.getPropertyValue(`--display-${n}`).trim();
+  return {
+    family: v('family') || 'sans-serif',
+    weight: v('weight') || '400',
+    tracking: Number(v('tracking')) || 0,
+    leading: Number(v('leading')) || 1,
+    size: Number(v('size')) || 0.1,
+    sizeNarrow: Number(v('size-narrow')) || 0.06,
+  };
+};
+
+/** Il titolo viene disegnato al doppio di quanto serve a schermo: non viene mai ingrandito. */
+export const FPX = 300;
+/** Margine attorno al testo: la sfocatura della profondità di campo non deve tagliarsi sul bordo. */
+export const PAD = 112;
+/** Solo glifi che il font possiede: un carattere mancante cadrebbe su un altro font. */
+const GLYPHS = 'AKMRSXZakmrsxz0123456789/#+*';
+
+export interface Title {
+  id: string;
+  wide: string[];
+  narrow: string[];
+  align: 'left' | 'center';
+  lines: string[];
+  canvas: HTMLCanvasElement;
+  measured: boolean;
+}
+
+export const makeTitle = (id: string, wide: string[], narrow: string[], align: Title['align']): Title => ({
+  id,
+  wide,
+  narrow,
+  align,
+  lines: wide,
+  canvas: document.createElement('canvas'),
+  measured: false,
+});
+
+const font = (tok: DisplayTokens) => `${tok.weight} ${FPX}px ${tok.family}`;
+
+const setDisplay = (g: CanvasRenderingContext2D, tok: DisplayTokens) => {
+  g.font = font(tok);
+  // letterSpacing sul canvas manca in Safari meno recenti: lì il titolo esce senza crenatura, non rotto
+  if ('letterSpacing' in g) (g as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = `${tok.tracking * FPX}px`;
+};
+
+/**
+ * Disegna il titolo. `k` è l'avanzamento della decodifica: sotto 1 una parte dei caratteri
+ * è sostituita da glifi casuali, che restano larghi quanto la riga finale.
+ */
+export const drawTitle = (t: Title, tok: DisplayTokens, k: number): HTMLCanvasElement => {
+  const c = t.canvas;
+  const g = c.getContext('2d', { willReadFrequently: true });
+  if (!g) return c;
+  setDisplay(g, tok);
+  if (!t.measured) {
+    const w = Math.max(...t.lines.map((l) => g.measureText(l).width));
+    c.width = Math.ceil(w + PAD * 2);
+    c.height = Math.ceil(t.lines.length * FPX * tok.leading + PAD * 2 + FPX * 0.12);
+    t.measured = true;
+    setDisplay(g, tok); // cambiare la misura del canvas azzera lo stato del contesto
+  }
+  g.clearRect(0, 0, c.width, c.height);
+  g.fillStyle = '#fff';
+  g.textBaseline = 'alphabetic';
+  g.textAlign = 'left';
+  const total = t.lines.join('').length;
+  let ci = 0;
+  t.lines.forEach((line, i) => {
+    const clean = g.measureText(line).width;
+    const x = t.align === 'left' ? PAD : (c.width - clean) / 2;
+    const y = PAD + FPX * 0.8 + i * FPX * tok.leading;
+    let s = line;
+    if (k < 1) {
+      let o = '';
+      for (let j = 0; j < line.length; j++, ci++) {
+        o += line[j] === ' ' || ci / total < k * 1.2 - 0.2 ? line[j] : GLYPHS[(Math.random() * GLYPHS.length) | 0];
+      }
+      s = o;
+    }
+    g.fillText(s, x, y, k < 1 ? clean : undefined);
+  });
+  return c;
+};
+
+/**
+ * Spezza un titolo che arriva dal CMS in righe di al massimo `max` caratteri,
+ * senza mai spezzare una parola. I titoli delle stazioni invece sono spezzati a mano, per senso.
+ */
+export const breakLines = (text: string, max: number): string[] => {
+  const words = text.trim().split(/\s+/);
+  const lines: string[] = [];
+  let cur = '';
+  for (const w of words) {
+    if (cur && (cur + ' ' + w).length > max) {
+      lines.push(cur);
+      cur = w;
+    } else cur = cur ? `${cur} ${w}` : w;
+  }
+  if (cur) lines.push(cur);
+  return lines;
+};

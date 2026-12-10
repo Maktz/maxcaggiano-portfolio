@@ -9,3 +9,8 @@ dist
 *.tsbuildinfo
 
 .DS_Store
+
+# Random Grotesque è un font commerciale (RandomMaerks): il repository è pubblico,
+# quindi i file restano solo in locale finché la licenza non ne permette la distribuzione.
+# Senza questi file il sito ripiega su Mona Sans (OFL), alla stessa larghezza.
+public/fonts/rg/
