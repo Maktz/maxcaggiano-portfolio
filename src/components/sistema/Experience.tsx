@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type MouseEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type MouseEvent } from 'react';
 import { Scene, type FrameInfo, type NavTarget } from '@/lib/scene/engine';
-import { ABOUT_FACTS, METHOD_COPY, STATIONS, toWorkEntries } from '@/data/sistema';
+import { STOPS } from '@/lib/scene/journey';
+import { ABOUT_FACTS, HERO_FACTS, METHOD_COPY, SIDE, STATIONS, toWorkEntries } from '@/data/sistema';
 import { useProjects } from '@/hooks/useProjects';
 import type { ScreenRect } from '@/lib/scene/math';
 import ProjectDossier from './ProjectDossier';
@@ -13,6 +14,38 @@ const NAV: { label: string; target: NavTarget; chapter: number }[] = [
 ];
 
 const romeTime = () => new Date().toLocaleTimeString('it-IT', { timeZone: 'Europe/Rome' });
+
+/** Da questa larghezza il testo sta in una colonna a destra; sotto scende in basso. Stesso valore in sistema.css */
+const SIDE_MQ = '(min-width: 1024px)';
+
+/** Un testo che si accende parola per parola quando la sua stazione arriva a fuoco. */
+function Words({ text, className }: { text: string; className: string }) {
+  return (
+    <p className={className}>
+      {text.split(/\s+/).map((w, i) => (
+        <span key={i} className="wd" style={{ '--i': i } as CSSProperties}>
+          {w}{' '}
+        </span>
+      ))}
+    </p>
+  );
+}
+
+function Facts({ rows }: { rows: [string, string][] }) {
+  return (
+    <dl className="facts t-ui">
+      {rows.map(([k, v]) => (
+        <div key={k}>
+          <dt>{k}</dt>
+          <dd>{v}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+/** I punti della sfera, uno per stazione, sulla mappa dell'orbita in cima alla colonna. */
+const ORBIT_STOPS = Object.entries(STOPS).map(([id, [lon]]) => ({ id, lon }));
 
 /**
  * Il sito come un unico spazio: la scena WebGL disegna polvere, titoli e copertine,
@@ -31,6 +64,8 @@ export default function Experience() {
   const barRef = useRef<HTMLElement>(null);
   const sceneRef = useRef<Scene | null>(null);
   const coverHitRef = useRef<HTMLButtonElement>(null);
+  const sideRef = useRef<HTMLElement>(null);
+  const orbitRef = useRef<SVGGElement>(null);
   const titleHitRef = useRef<HTMLButtonElement>(null);
 
   const [chapter, setChapter] = useState(0);
@@ -59,6 +94,7 @@ export default function Experience() {
       el.style.width = `${r.w}px`;
       el.style.height = `${r.h}px`;
     };
+    const dots = Array.from(root.querySelectorAll<SVGCircleElement>('[data-lon]'));
     let lastChapter = -1;
     let lastWork = -1;
     const onFrame = (f: FrameInfo) => {
@@ -67,7 +103,15 @@ export default function Experience() {
         el.style.opacity = v.toFixed(3);
         el.style.visibility = v > 0.01 ? 'visible' : 'hidden';
         el.inert = v < 0.5;
-        if (!el.classList.contains('o-man')) el.style.transform = `translateY(${(1 - v) * 14}px)`;
+        el.style.transform = `translateY(${(1 - v) * 14}px)`;
+        // le parole si accendono quando la stazione è a fuoco, una volta per arrivo
+        const on = v > 0.5;
+        if (on !== el.classList.contains('on')) el.classList.toggle('on', on);
+      }
+      orbitRef.current?.setAttribute('transform', `rotate(${f.lon.toFixed(2)} 40 40)`);
+      for (const d of dots) {
+        const near = Math.abs(Number(d.dataset.lon) - f.lon) < 7;
+        if (near !== d.classList.contains('on')) d.classList.toggle('on', near);
       }
       if (barRef.current) barRef.current.style.width = `${f.progress * 100}%`;
       place(coverHitRef.current, f.hit.cover);
@@ -75,7 +119,8 @@ export default function Experience() {
       if (f.chapter !== lastChapter) setChapter((lastChapter = f.chapter));
       if (f.work !== lastWork) setWork((lastWork = f.work));
     };
-    const scene = new Scene({ canvas, track, cursor: curRef.current, ring: ringRef.current }, STATIONS, onFrame);
+    const inset = () => (matchMedia(SIDE_MQ).matches ? sideRef.current?.offsetWidth ?? 0 : 0);
+    const scene = new Scene({ canvas, track, cursor: curRef.current, ring: ringRef.current, inset }, STATIONS, onFrame);
     if (!scene.ok) setNoGL(true);
     sceneRef.current = scene;
     return () => {
@@ -152,71 +197,80 @@ export default function Experience() {
         <i ref={barRef} />
       </div>
 
-      <div className="ov o-hero t-ui" data-w="hero">
-        <span>Creative director e brand designer</span>
-        <br />
-        <span className="dim">Milano / Potenza</span>
-      </div>
-      <p className="ov o-man t-lead" data-w="man">Il mio lavoro è darle una forma.</p>
-      <div className="ov o-work t-ui" data-w="work">
-        <span>{current.meta[0]}</span>
-        <span className="dim">{current.meta[1]}</span>
-        <a href="#" className="o-open" onClick={activate}>
-          {isProject ? 'Apri il progetto →' : 'Scrivimi →'}
-        </a>
-      </div>
       <button ref={coverHitRef} type="button" className="hit" aria-label={isProject ? `Apri ${current.title}` : 'Vai ai contatti'} onClick={activate} onMouseEnter={hover(true)} onMouseLeave={hover(false)} />
       <button ref={titleHitRef} type="button" className="hit" tabIndex={-1} aria-hidden="true" onClick={activate} onMouseEnter={hover(true)} onMouseLeave={hover(false)} />
-      {METHOD_COPY.map((text, j) => (
-        <div key={j} className="ov o-step t-body" data-w={`s${j}`}>
-          {text}
-        </div>
-      ))}
-      <div className="ov o-about" data-w="about">
-        <div>
-          <p className="t-lead">Sono Max, creative director e brand designer. Prendo un marchio e gli costruisco attorno un mondo: identità, motion, suono.</p>
-          <p className="t-body">Vengo dall'audio. A Potenza faccio parte di ADA.lab: sala di registrazione, sala prove, studio di mix e mastering. Lì ho imparato che un'identità si sente prima ancora di vedersi.</p>
-        </div>
-        <dl className="facts t-ui">
-          {ABOUT_FACTS.map(([k, v]) => (
-            <div key={k}>
-              <dt>{k}</dt>
-              <dd>{v}</dd>
-            </div>
+
+      {/* La colonna laterale: il testo da leggere della stazione davanti, accanto alla scena */}
+      <aside ref={sideRef} className="side" aria-label="Testo della sezione">
+        <svg className="orbit" viewBox="0 0 80 80" aria-hidden="true">
+          <circle cx="40" cy="40" r="30" />
+          {ORBIT_STOPS.map((s) => (
+            <circle key={s.id} className="stop" data-lon={s.lon} r="2" cx={40 + 30 * Math.sin((s.lon * Math.PI) / 180)} cy={40 - 30 * Math.cos((s.lon * Math.PI) / 180)} />
           ))}
-        </dl>
-      </div>
-      <div className="ov o-contact" data-w="contact">
-        <p className="cl t-lead">Raccontami cosa vuoi costruire: un marchio nuovo, un rilancio, una campagna.</p>
-        <form onSubmit={submit}>
-          <label className="t-ui" htmlFor="f-n">
-            Nome
-            <input id="f-n" autoComplete="name" />
-          </label>
-          <label className="t-ui" htmlFor="f-e">
-            Email
-            <input id="f-e" type="email" autoComplete="email" />
-          </label>
-          <label className="t-ui" htmlFor="f-p">
-            Il progetto
-            <textarea id="f-p" rows={2} />
-          </label>
-          <button className="send" type="submit">
-            Invia →
-          </button>
-          <p className="t-ui dim" role="status">
-            {note}
-          </p>
-        </form>
-      </div>
+          <g ref={orbitRef}>
+            <line x1="40" y1="40" x2="40" y2="6" />
+          </g>
+        </svg>
+
+        <div className="sb" data-w="hero">
+          <Words className="t-lead" text={SIDE.hero.lead} />
+          <Words className="t-body dim" text={SIDE.hero.body} />
+          <Facts rows={HERO_FACTS} />
+        </div>
+        <div className="sb" data-w="man">
+          <Words className="t-lead" text={SIDE.man.lead} />
+        </div>
+        <div className="sb sb-work" data-w="work">
+          <div key={work} className="sb-in">
+            <p className="t-ui dim">{current.kind}</p>
+            {current.brief && <Words className="t-body" text={current.brief} />}
+            {current.facts.length > 0 && <Facts rows={current.facts} />}
+            <a href="#" className="o-open t-ui" onClick={activate}>
+              {isProject ? 'Apri il progetto →' : 'Scrivimi →'}
+            </a>
+          </div>
+        </div>
+        {METHOD_COPY.map((text, j) => (
+          <div key={j} className="sb" data-w={`s${j}`}>
+            <Words className="t-body" text={text} />
+          </div>
+        ))}
+        <div className="sb" data-w="about">
+          <Words className="t-body" text={SIDE.about.body} />
+          <Facts rows={ABOUT_FACTS} />
+        </div>
+        <div className="sb sb-contact" data-w="contact">
+          <Words className="t-lead cl" text={SIDE.contact.lead} />
+          <form onSubmit={submit}>
+            <label className="t-ui" htmlFor="f-n">
+              Nome
+              <input id="f-n" autoComplete="name" />
+            </label>
+            <label className="t-ui" htmlFor="f-e">
+              Email
+              <input id="f-e" type="email" autoComplete="email" />
+            </label>
+            <label className="t-ui" htmlFor="f-p">
+              Il progetto
+              <textarea id="f-p" rows={2} />
+            </label>
+            <button className="send" type="submit">
+              Invia →
+            </button>
+            <p className="t-ui dim" role="status">
+              {note}
+            </p>
+          </form>
+        </div>
+      </aside>
 
       <main ref={trackRef} className="track">
-        <h1 className="sr">Ogni brand merita il suo universo.</h1>
-        <h2 className="sr">Un'idea all'inizio è polvere.</h2>
-        <h2 className="sr">Lavori: {works.map((w) => w.title).join(', ')}.</h2>
-        <h2 className="sr">Metodo: mappo il territorio, fisso la rotta, costruisco e poi aggiustiamo, atterriamo e misuriamo.</h2>
-        <h2 className="sr">Chi sono: due metà, un solo flusso.</h2>
-        <h2 className="sr">Avvia un progetto.</h2>
+        <h1 className="sr">Ogni brand merita il suo universo</h1>
+        <h2 className="sr">Un'idea all'inizio è polvere</h2>
+        <h2 className="sr">Lavori: {works.map((w) => w.title).join(', ')}</h2>
+        <h2 className="sr">Metodo: mappo il territorio, fisso la rotta, costruisco e poi aggiustiamo, atterriamo e misuriamo</h2>
+        <h2 className="sr">Chi sono: due metà, un solo flusso</h2>
+        <h2 className="sr">Avvia un progetto</h2>
       </main>
       {open !== null && <ProjectDossier projects={projects} index={open} onClose={close} onStep={step} />}
       <div ref={curRef} className="cur" aria-hidden="true" />

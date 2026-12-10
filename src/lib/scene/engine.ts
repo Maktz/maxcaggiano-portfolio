@@ -1,15 +1,15 @@
-// Il motore della scena: un unico spazio WebGL2 in cui polvere, titoli e copertine dei lavori
-// condividono la stessa camera e la stessa profondità di campo. Lo scroll guida la camera,
-// il cursore la sposta di poco, scosta la polvere e accende un flare.
+// Il motore della scena: un unico spazio WebGL2 in cui la sfera di polvere, i titoli e le copertine
+// dei lavori condividono la stessa camera e la stessa profondità di campo. Lo scroll fa girare
+// la camera attorno alla sfera; il cursore la sposta di poco, scosta la polvere e accende un flare.
 //
 // L'interfaccia HTML (menu, testi brevi, modulo) resta a React: il motore la informa
 // a ogni fotogramma tramite `onFrame`, senza passare per lo stato di React.
 
-import { clamp, lookAt, mod, multiply, perspective, screenRect, ss, type Mat4, type ScreenRect, type Vec3 } from './math';
-import { cameraAt, chapterAt, makeLayout, makeTimeline, navTargets, weightsAt, type Layout, type Timeline, type Weights } from './journey';
-import { ATTRIBUTES, STRIDE, buildCore, buildCovers, buildDust, buildScribes, type CoverSource, type PlacedTitle } from './particles';
-import { BG, COPY_FS, FEEDBACK_FS, FLARE_FS, FULL_VS, MAX_WEIGHTS, PLANE_FS, PLANE_VS, POINT_FS, POINT_VS } from './shaders';
-import { FPX, PAD, breakLines, drawTitle, makeTitle, readDisplayTokens, type DisplayTokens, type Title } from './titles';
+import { clamp, cross3, lookAt, madd, mod, multiply, norm3, perspective, scale3, screenRect, ss, type Mat4, type ScreenRect, type Vec3 } from './math';
+import { RS, cameraAt, chapterAt, local, makeLayout, makeTimeline, navTargets, weightsAt, type Frame, type Layout, type Timeline, type Weights } from './journey';
+import { ATTRIBUTES, STRIDE, buildCovers, buildDust, buildScribes, buildSphere, type CoverSource, type PlacedTitle } from './particles';
+import { BG, COPY_FS, FEEDBACK_FS, FLARE_FS, FULL_VS, MAX_STATIONS, MAX_WEIGHTS, PLANE_FS, PLANE_VS, POINT_FS, POINT_VS } from './shaders';
+import { FPX, PAD, breakLines, drawTitle, makeTitle, readDisplayTokens, readInk, type DisplayTokens, type Title } from './titles';
 
 export interface StationTitle {
   id: string;
@@ -29,6 +29,8 @@ export interface SceneElements {
   track: HTMLElement;
   cursor?: HTMLElement | null;
   ring?: HTMLElement | null;
+  /** larghezza in pixel della colonna laterale a destra: la scena si centra nello spazio che resta */
+  inset?: () => number;
 }
 
 export interface FrameInfo {
@@ -38,6 +40,8 @@ export interface FrameInfo {
   /** indice del lavoro davanti alla camera */
   work: number;
   progress: number;
+  /** longitudine del punto della sfera che la camera guarda, in gradi */
+  lon: number;
   /** dove sono sullo schermo la copertina e il titolo del lavoro davanti: lì l'interfaccia mette i pulsanti */
   hit: { cover: ScreenRect | null; title: ScreenRect | null };
 }
@@ -47,12 +51,13 @@ export type NavTarget = keyof ReturnType<typeof navTargets>;
 interface GPUSet { vao: WebGLVertexArrayObject; buf: WebGLBuffer; n: number }
 interface Target { tex: WebGLTexture; fb: WebGLFramebuffer }
 interface LoadedImage { el: HTMLImageElement; tex: WebGLTexture; aspect: number; width: number }
-interface TitleState { tex: WebGLTexture | null; pos: [number, number, number]; size: [number, number]; upp: number; dec: number; shown: boolean }
+interface TitleState { tex: WebGLTexture | null; pos: Vec3; size: [number, number]; frame: Frame; upp: number; dec: number; shown: boolean }
 
 const MAX_WORKS = 13;
 
-const POINT_UNIFORMS = ['uView', 'uProj', 'uRead', 'uTime', 'uMix', 'uFocus', 'uAperture', 'uPx', 'uSurprise', 'uHold', 'uSet', 'uAspect', 'uMouseOn', 'uMaxPt', 'uZone', 'uSwitch', 'uCoreS', 'uMouse', 'uCoreO', 'uTW'];
-const PLANE_UNIFORMS = ['uView', 'uProj', 'uPos', 'uSize', 'uRotX', 'uTex', 'uOp', 'uFocus', 'uAperture', 'uPx', 'uTexPerUnit', 'uBias', 'uImg'];
+const POINT_UNIFORMS = ['uView', 'uProj', 'uRead', 'uTime', 'uFocus', 'uAperture', 'uPx', 'uSurprise', 'uHold', 'uSet', 'uAspect', 'uMouseOn', 'uMaxPt', 'uRs', 'uMouse', 'uInk', 'uTW', 'uTL'];
+const PLANE_UNIFORMS = ['uView', 'uProj', 'uPos', 'uSize', 'uRight', 'uUp', 'uTex', 'uOp', 'uFocus', 'uAperture', 'uPx', 'uTexPerUnit', 'uBias', 'uImg', 'uInk'];
+const UP: Vec3 = [0, 1, 0];
 const FULL_UNIFORMS = ['uCur', 'uHist', 'uDecay', 'uTex', 'uM', 'uAsp', 'uOn'];
 
 type Uniforms = Record<string, WebGLUniformLocation | null>;
@@ -66,6 +71,7 @@ export class Scene {
   private fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
 
   private tok: DisplayTokens = readDisplayTokens();
+  private ink = readInk();
   private stations: StationTitle[];
   private works: SceneWork[] = [];
   private titles: Title[] = [];
@@ -87,12 +93,15 @@ export class Scene {
   private FU: Record<string, Uniforms> = {};
   private fsVAO: WebGLVertexArrayObject | null = null;
   private quadVAO: WebGLVertexArrayObject | null = null;
-  private sets: Partial<Record<'core' | 'scribe' | 'cover' | 'dust', GPUSet>> = {};
+  private sets: Partial<Record<'sphere' | 'scribe' | 'cover' | 'dust', GPUSet>> = {};
   private fb: { cur: Target; hist: [Target, Target]; i: number } | null = null;
   private garbage: { buffers: WebGLBuffer[]; textures: WebGLTexture[]; vaos: WebGLVertexArrayObject[] } = { buffers: [], textures: [], vaos: [] };
 
   private W = 1;
   private H = 1;
+  /** colonna laterale, in pixel */
+  private side = 0;
+  private lon = 0;
   private DPR = 1;
   private raf = 0;
   private resizeTimer = 0;
@@ -120,6 +129,7 @@ export class Scene {
     document.fonts.load(`${this.tok.weight} 100px ${this.tok.family}`).finally(() => {
       this.fontsReady = true;
       this.tok = readDisplayTokens();
+      this.ink = readInk();
       void this.build();
     });
     this.raf = requestAnimationFrame(this.frame);
@@ -306,7 +316,8 @@ export class Scene {
     for (const im of this.images) if (im) gl.deleteTexture(im.tex);
     this.images = els.map((el) => (el ? { el, tex: this.texture(el), aspect: el.naturalWidth / el.naturalHeight, width: el.naturalWidth } : null));
 
-    const asp = this.W / this.H;
+    // la scena si dispone nello spazio libero accanto alla colonna laterale
+    const asp = (this.W - this.side) / this.H;
     const lay = makeLayout(asp, this.tl, this.tok.size, this.tok.sizeNarrow);
     this.lay = lay;
     const small = this.W < 700;
@@ -331,15 +342,16 @@ export class Scene {
       const upp = lineH / (FPX * this.tok.leading);
       const size: [number, number] = [c.width * upp, c.height * upp];
       const cx = st.left !== undefined ? st.left + size[0] / 2 - PAD * upp : st.cx ?? 0;
-      const pos: [number, number, number] = [cx, st.y, st.z];
-      placed.push({ canvas: c, pos, size, chars: t.lines.join('').length });
-      return { tex: this.texture(c), pos, size, upp, dec: 1, shown: false };
+      const pos = local(st.frame, cx, st.y);
+      // solo i titoli delle stazioni si sciolgono in polvere: quelli dei lavori stanno sul tamburo
+      if (!t.id.startsWith('w')) placed.push({ canvas: c, pos, size, frame: st.frame, chars: t.lines.join('').length });
+      return { tex: this.texture(c), pos, size, frame: st.frame, upp, dec: 1, shown: false };
     });
 
     const covers: CoverSource[] = this.images.map((im) => ({ image: im?.el ?? null, aspect: im?.aspect ?? 0.8 }));
-    this.sets.core = this.sets.core ?? this.upload(buildCore(small));
+    this.sets.sphere = this.sets.sphere ?? this.upload(buildSphere(small));
     this.sets.scribe = this.upload(buildScribes(placed, small), this.sets.scribe);
-    this.sets.cover = this.upload(buildCovers(covers, lay.img, this.titles.length, small), this.sets.cover);
+    this.sets.cover = this.upload(buildCovers(covers, lay.st.work.frame, lay.img, this.titles.length, small), this.sets.cover);
     this.sets.dust = this.sets.dust ?? this.upload(buildDust(small));
     this.ready = true;
   }
@@ -350,6 +362,7 @@ export class Scene {
     this.DPR = Math.min(1.75, devicePixelRatio || 1);
     this.W = innerWidth;
     this.H = innerHeight;
+    this.side = this.els.inset?.() ?? 0;
     const c = this.els.canvas;
     c.width = Math.round(this.W * this.DPR);
     c.height = Math.round(this.H * this.DPR);
@@ -428,6 +441,7 @@ export class Scene {
       chapter: chapterAt(T, this.tl),
       work: mod(Math.round(w.cur), M),
       progress: clamp(scrollY / (this.tl.total * this.H)),
+      lon: this.lon,
       hit: this.hit,
     });
 
@@ -444,19 +458,25 @@ export class Scene {
     const asp = this.W / this.H;
     const cv = this.els.canvas;
 
-    // camera: il percorso dello scroll, più il cursore con inerzia e un'inclinazione leggera
+    // camera: l'orbita dello scroll, più il cursore con inerzia e un'inclinazione leggera.
+    // Lo spostamento del cursore si misura nel piano della camera e cresce con la distanza
     const c = cameraAt(lay, T);
-    const par = RM ? 0 : 1;
+    this.lon = c.lon;
+    const fwd = norm3(madd(c.l, c.e, -1));
+    const right = norm3(cross3(fwd, UP));
+    const up = cross3(right, fwd);
+    const par = RM ? 0 : c.f / 4.6;
     s.cx += (s.mx * 0.5 * par - s.cx) * (1 - Math.exp(-dt * 2.2));
     s.cy += (s.my * 0.28 * par - s.cy) * (1 - Math.exp(-dt * 2.2));
     const drift = RM ? 0 : Math.sin(t * 0.13) * 0.07;
-    const eye: Vec3 = [c.e[0] + s.cx + drift, c.e[1] + s.cy, c.e[2]];
+    const eye = madd(madd(c.e, right, s.cx + drift), up, s.cy);
     s.fov += (34 - s.hold * 9 - s.fov) * (1 - Math.exp(-dt * 3));
-    const view: Mat4 = lookAt(eye, c.l, [Math.sin(s.roll), Math.cos(s.roll), 0]);
-    const proj: Mat4 = perspective((s.fov * Math.PI) / 180, asp, 0.05, 90);
+    const view: Mat4 = lookAt(eye, c.l, madd(scale3(UP, Math.cos(s.roll)), right, Math.sin(s.roll)));
+    const proj: Mat4 = perspective((s.fov * Math.PI) / 180, asp, 0.05, 120);
+    // spostamento ottico: il centro dell'immagine va nel mezzo dello spazio libero, non sotto la colonna
+    proj[8] = this.side / this.W;
     const px = cv.height / (2 * Math.tan((s.fov * Math.PI) / 360));
     const focus = c.f - s.hold * 0.4;
-    const core = w.coreZone ? lay.coreContact : lay.coreHero;
 
     // pesi: le particelle si radunano sulla stazione attiva
     const nT = this.titles.length;
@@ -477,6 +497,11 @@ export class Scene {
     let read = w.work;
     for (let i = 0; i < firstWork; i++) read = Math.max(read, tw[i]);
     read = Math.min(1, read);
+    // quanto ogni titolo di stazione si è già sciolto in polvere
+    const out = new Array<number>(MAX_STATIONS).fill(0);
+    for (let i = 0; i < Math.min(firstWork, MAX_STATIONS); i++) out[i] = w[`out_${this.titles[i].id}`] ?? 0;
+    const wf = lay.st.work.frame;
+    const imgPos = local(wf, lay.img.x, lay.img.y, lay.img.z);
 
     // zone cliccabili del lavoro davanti alla camera, solo quando la stazione dei lavori è a fuoco
     this.hit = { cover: null, title: null };
@@ -485,9 +510,9 @@ export class Scene {
       const fi = mod(Math.round(w.cur), M);
       const im = this.images[fi];
       const h = lay.img.h;
-      this.hit.cover = screenRect(vp, [lay.img.x, lay.img.y, lay.img.z], [h * (im ? im.aspect : 0.8), h], this.W, this.H);
+      this.hit.cover = screenRect(vp, imgPos, [h * (im ? im.aspect : 0.8), h], this.W, this.H, wf.r, wf.u);
       const ts = this.tstate[firstWork + fi];
-      if (ts) this.hit.title = screenRect(vp, ts.pos, [ts.size[0], ts.size[1] * 0.6], this.W, this.H);
+      if (ts) this.hit.title = screenRect(vp, ts.pos, [ts.size[0], ts.size[1] * 0.6], this.W, this.H, wf.r, wf.u);
     }
 
     // 1. particelle, in un fotogramma a parte
@@ -509,12 +534,10 @@ export class Scene {
     gl.uniform1f(PU.uMouseOn, this.fine && !RM && s.on ? 1 : 0);
     gl.uniform1f(PU.uMaxPt, 64 * this.DPR);
     gl.uniform2f(PU.uMouse, s.mx, s.my);
-    gl.uniform1f(PU.uMix, w.coreMix);
-    gl.uniform1f(PU.uZone, w.coreZone);
-    gl.uniform1f(PU.uSwitch, w.coreSwitch);
-    gl.uniform1f(PU.uCoreS, core.s);
-    gl.uniform3f(PU.uCoreO, core.x, core.y, core.z);
+    gl.uniform1f(PU.uRs, RS);
+    gl.uniform3f(PU.uInk, ...this.ink);
     gl.uniform1fv(PU.uTW, tw);
+    gl.uniform1fv(PU.uTL, out);
     gl.uniform1f(PU.uRead, read);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
     const draw = (set: GPUSet | undefined, kind: number) => {
@@ -526,7 +549,7 @@ export class Scene {
     draw(this.sets.dust, 2);
     draw(this.sets.scribe, 1);
     draw(this.sets.cover, 1);
-    draw(this.sets.core, 0);
+    draw(this.sets.sphere, 0);
 
     // 2. feedback: solo la polvere lascia la scia; titoli e foto si disegnano dopo, sempre nitidi
     gl.disable(gl.BLEND);
@@ -564,12 +587,14 @@ export class Scene {
     gl.uniform1f(QU.uFocus, focus);
     gl.uniform1f(QU.uAperture, c.ap);
     gl.uniform1f(QU.uPx, px);
-    const plane = (tex: WebGLTexture | null, pos: Vec3, size: [number, number], rot: number, op: number, tpu: number, bias: number, img: boolean) => {
+    gl.uniform3f(QU.uInk, ...this.ink);
+    const plane = (tex: WebGLTexture | null, pos: Vec3, size: [number, number], r: Vec3, u: Vec3, op: number, tpu: number, bias: number, img: boolean) => {
       if (!tex || op < 0.004) return;
       gl.bindTexture(gl.TEXTURE_2D, tex);
       gl.uniform3f(QU.uPos, pos[0], pos[1], pos[2]);
       gl.uniform2f(QU.uSize, size[0], size[1]);
-      gl.uniform1f(QU.uRotX, rot);
+      gl.uniform3f(QU.uRight, r[0], r[1], r[2]);
+      gl.uniform3f(QU.uUp, u[0], u[1], u[2]);
       gl.uniform1f(QU.uOp, op);
       gl.uniform1f(QU.uTexPerUnit, tpu);
       gl.uniform1f(QU.uBias, bias);
@@ -582,7 +607,7 @@ export class Scene {
       this.images.forEach((im, i) => {
         if (!im) return;
         const h = lay.img.h;
-        plane(im.tex, [lay.img.x, lay.img.y, lay.img.z], [h * im.aspect, h], 0, ss(0.9, 1, tw[nT + i]), im.width / (h * im.aspect), 0, true);
+        plane(im.tex, imgPos, [h * im.aspect, h], wf.r, wf.u, ss(0.9, 1, tw[nT + i]), im.width / (h * im.aspect), 0, true);
       });
     }
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
@@ -597,7 +622,7 @@ export class Scene {
         st.dec = Math.min(1, st.dec + dt);
         st.tex = this.texture(drawTitle(this.titles[i], this.tok, st.dec), st.tex);
       }
-      plane(st.tex, st.pos, st.size, 0, op, 1 / st.upp, 0, false);
+      plane(st.tex, st.pos, st.size, st.frame.r, st.frame.u, op, 1 / st.upp, 0, false);
     }
     // il tamburo dei lavori: titoli su un cilindro, la messa a fuoco sceglie quello davanti
     if (w.work > 0.01) {
@@ -612,12 +637,13 @@ export class Scene {
         const st = this.tstate[idx];
         if (!st) continue;
         const th = d * gap;
-        const pos: Vec3 = [st.pos[0], st.pos[1] - Math.sin(th) * R, st.pos[2] - R + Math.cos(th) * R];
+        const pos = madd(madd(st.pos, wf.u, -Math.sin(th) * R), wf.n, -R + Math.cos(th) * R);
+        const tilt = madd(scale3(wf.u, Math.cos(th)), wf.n, Math.sin(th));
         const focusOp = ad < 0.5 ? ss(0.15, 0.7, tw[idx] / Math.max(w.work, 0.001)) * 0.85 + 0.15 : 0.55;
         let op = w.work * Math.max(0, 1 - ad * 0.24) * (1 - ss(2.4, 3.2, ad)) * focusOp;
         // su schermi stretti la copertina sta sopra il cilindro: i titoli che salgono le lasciano spazio
         if (!lay.wide) op *= 1 - 0.92 * ss(0.2, 0.75, -d);
-        plane(st.tex, pos, st.size, th, op, 1 / st.upp, ad * 1.7, false);
+        plane(st.tex, pos, st.size, wf.r, tilt, op, 1 / st.upp, ad * 1.7, false);
       }
     }
     // 4. flare: segue il cursore, sopra a tutto

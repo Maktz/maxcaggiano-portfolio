@@ -1,10 +1,11 @@
-// Le particelle sono una sola materia: lo stesso tipo di punto forma il nucleo, la scia,
-// i titoli e le copertine. Ogni punto ha due posizioni, A (dove si raduna) e B (dove vive
-// nella scia), e la scena decide quanto stare fra le due.
+// Le particelle sono una sola materia: lo stesso tipo di punto forma la sfera, i titoli
+// che si sciolgono e le copertine. Ogni punto ha due posizioni, A (dove si raduna) e B
+// (dove vive sulla sfera), e la scena decide quanto stare fra le due.
 //
 // Formato di un punto, 13 float: A(3) B(3) colore(3) misura gruppo casuale titolo
 
-import { makeRandom } from './math';
+import { RS, local, type Frame } from './journey';
+import { madd, makeRandom, norm3, scale3, type Vec3 } from './math';
 
 export const ATTRIBUTES: [string, number][] = [
   ['aA', 3], ['aB', 3], ['aCol', 3], ['aSize', 1], ['aGroup', 1], ['aRand', 1], ['aTid', 1],
@@ -16,47 +17,55 @@ const COVER_GROUP = 2;
 
 type Rand = ReturnType<typeof makeRandom>;
 
-/** Un punto della scia: tre bracci che ruotano lungo l'asse del viaggio. */
-const streamPoint = (r: Rand, zMid: number, spread: number): [number, number, number] => {
-  const z = zMid + 6 - Math.pow(r.rnd(), 1.3) * 13;
-  const rad = 0.3 + Math.abs(r.gauss()) * spread;
-  const a = ((r.rnd() * 3) | 0) * 2.094 + z * 0.33 + (r.rnd() - 0.5) * 1.1;
-  return [Math.cos(a) * rad, Math.sin(a) * rad * 0.75, z];
+/** Un punto sulla superficie della sfera, vicino alla normale `n`: lì la polvere aspetta di prendere forma. */
+const surfacePoint = (r: Rand, f: Frame, spread: number): Vec3 => {
+  const d = norm3(madd(madd(f.n, f.r, r.gauss() * spread), f.u, r.gauss() * spread));
+  return scale3(d, RS * (0.96 + r.rnd() * 0.08));
 };
 
-/** Il nucleo: a riposo una nube densa al centro, nella scia diventa polvere. */
-export const buildCore = (small: boolean): Float32Array => {
+/**
+ * La sfera: un guscio sottile con zone più fitte e più rade, come filamenti, e poca nebbia dentro.
+ * Le posizioni sono sulla sfera di raggio 1: la scala la dà lo shader, che la fa respirare.
+ */
+export const buildSphere = (small: boolean): Float32Array => {
   const r = makeRandom(21);
-  const n = small ? 12000 : 24000;
+  const n = small ? 6500 : 12000;
   const out = new Float32Array(n * STRIDE);
-  for (let i = 0, o = 0; i < n; i++) {
+  let got = 0;
+  while (got < n) {
     const u = r.rnd() * 2 - 1;
     const a = r.rnd() * Math.PI * 2;
     const s = Math.sqrt(1 - u * u);
-    const rad = Math.pow(Math.abs(r.gauss()), 1.25) * 1.25 + r.rnd() * 0.08;
-    const tone = 0.82 + r.rnd() * 0.2;
-    const z = 5 - Math.pow(r.rnd(), 1.4) * 17;
-    const sr = 0.3 + Math.abs(r.gauss()) * 2.1;
-    const sa = ((r.rnd() * 3) | 0) * 2.094 + z * 0.33 + (r.rnd() - 0.5) * 1.1;
+    const x = Math.cos(a) * s, y = u, z = Math.sin(a) * s;
+    // densità a filamenti: dove le onde si sommano la polvere si addensa, altrove resta qualche punto
+    const fil = Math.sin(3.1 * x + 1.3) * Math.sin(2.7 * y + 0.4) * Math.sin(3.4 * z + 2.1) + 0.5 * Math.sin(7.3 * x - 5.1 * z + 1.7 * y);
+    if (r.rnd() > 0.18 + 0.82 * Math.max(0, Math.min(1, (fil + 0.15) / 0.8))) continue;
+    const inner = r.rnd() < 0.12;
+    const rad = inner ? Math.pow(r.rnd(), 0.6) * 0.9 : 1 + r.gauss() * 0.03;
+    const tone = 0.78 + r.rnd() * 0.22;
     out.set([
-      Math.cos(a) * s * rad, u * rad, Math.sin(a) * s * rad,
-      Math.cos(sa) * sr, Math.sin(sa) * sr * 0.75, z,
-      tone, tone * 0.985, tone * 0.96,
-      (0.85 + r.rnd() * 0.45) * (small ? 1.2 : 1), 0, r.rnd(), -1,
-    ], o);
-    o += STRIDE;
+      x * rad, y * rad, z * rad,
+      0, 0, 0,
+      tone, tone, tone,
+      (0.8 + r.rnd() * 0.5) * (small ? 1.2 : 1), inner ? 1 : 0, r.rnd(), -1,
+    ], got * STRIDE);
+    got++;
   }
   return out;
 };
 
 export interface PlacedTitle {
   canvas: HTMLCanvasElement;
-  pos: [number, number, number];
+  pos: Vec3;
   size: [number, number];
+  frame: Frame;
   chars: number;
 }
 
-/** Particelle che scrivono: per ogni titolo, punti presi dalle lettere. A riposo vivono nella scia vicina. */
+/**
+ * La polvere di un titolo: punti presi dalle lettere. Non si vedono finché il titolo è davanti:
+ * quando la camera se ne va il titolo si scioglie in questi punti, che ricadono sulla sfera.
+ */
 export const buildScribes = (titles: PlacedTitle[], small: boolean): Float32Array => {
   const r = makeRandom(33);
   const out: number[] = [];
@@ -65,7 +74,8 @@ export const buildScribes = (titles: PlacedTitle[], small: boolean): Float32Arra
     const g = c.getContext('2d', { willReadFrequently: true });
     if (!g || !c.width || !c.height) return;
     const d = g.getImageData(0, 0, c.width, c.height).data;
-    const n = Math.round((small ? 900 : 1700) * Math.min(1.4, t.chars / 16 + 0.4));
+    const n = Math.round((small ? 600 : 1100) * Math.min(1.4, t.chars / 16 + 0.4));
+    const f = t.frame;
     let got = 0;
     let tries = 0;
     while (got < n && tries < n * 60) {
@@ -73,10 +83,8 @@ export const buildScribes = (titles: PlacedTitle[], small: boolean): Float32Arra
       const x = (r.rnd() * c.width) | 0;
       const y = (r.rnd() * c.height) | 0;
       if (d[(y * c.width + x) * 4 + 3] < 140) continue;
-      const wx = t.pos[0] + (x / c.width - 0.5) * t.size[0];
-      const wy = t.pos[1] - (y / c.height - 0.5) * t.size[1];
-      const wz = t.pos[2] + (r.rnd() - 0.5) * 0.02;
-      out.push(wx, wy, wz, ...streamPoint(r, t.pos[2], 2.2), 1, 1, 1, 0.85 + r.rnd() * 0.4, 0, r.rnd(), ti);
+      const p = madd(madd(madd(t.pos, f.r, (x / c.width - 0.5) * t.size[0]), f.u, -(y / c.height - 0.5) * t.size[1]), f.n, (r.rnd() - 0.5) * 0.02);
+      out.push(...p, ...surfacePoint(r, f, 0.22), 1, 1, 1, 0.85 + r.rnd() * 0.4, 0, r.rnd(), ti);
       got++;
     }
   });
@@ -90,12 +98,13 @@ export interface CoverSource {
 }
 
 /**
- * Copertine: ogni lavoro ha i suoi punti. A riposo sono polvere nella scia dei lavori,
- * all'arrivo sul progetto si condensano nell'immagine e ne prendono i colori.
+ * Copertine: ogni lavoro ha i suoi punti. A riposo sono polvere invisibile sulla sfera,
+ * all'arrivo sul progetto si sollevano, si condensano nell'immagine e ne prendono i colori.
  * Un lavoro senza immagine diventa una cornice vuota con un segno + al centro.
  */
 export const buildCovers = (
   covers: CoverSource[],
+  frame: Frame,
   img: { x: number; y: number; z: number; h: number },
   firstWeight: number,
   small: boolean,
@@ -103,10 +112,11 @@ export const buildCovers = (
   const r = makeRandom(77);
   const out: number[] = [];
   const H0 = img.h;
-  const z0 = img.z + 0.05;
+  // un punto della copertina, in coordinate locali della stazione dei lavori
+  const at = (x: number, y: number, dz = 0): Vec3 => local(frame, img.x + x, img.y + y, img.z + 0.05 + dz);
   const withImage = covers.filter((c) => c.image).length || 1;
   // il totale dei punti resta costante: più progetti, meno punti per copertina
-  const perCover = Math.round(Math.min(small ? 7000 : 15000, (small ? 24000 : 48000) / withImage));
+  const perCover = Math.round(Math.min(small ? 5000 : 10000, (small ? 16000 : 30000) / withImage));
   const sampler = document.createElement('canvas');
   const sg = sampler.getContext('2d', { willReadFrequently: true });
 
@@ -133,8 +143,8 @@ export const buildCovers = (
         const py = Math.min(ch - 1, (v * ch) | 0);
         const o = (py * cw + px) * 4;
         out.push(
-          img.x + (u - 0.5) * Wd, img.y - (v - 0.5) * H0, z0 + (r.rnd() - 0.5) * 0.03,
-          ...streamPoint(r, -18, 2.4),
+          ...at((u - 0.5) * Wd, -(v - 0.5) * H0, (r.rnd() - 0.5) * 0.03),
+          ...surfacePoint(r, frame, 0.3),
           d[o] / 255, d[o + 1] / 255, d[o + 2] / 255,
           0.8 + r.rnd() * 0.5, COVER_GROUP, r.rnd(), tid,
         );
@@ -143,7 +153,7 @@ export const buildCovers = (
     }
     // il tuo progetto: una cornice che aspetta
     const Wd = H0 * 0.8;
-    const n = small ? 1600 : 3000;
+    const n = small ? 1200 : 2200;
     for (let k = 0; k < n; k++) {
       let x: number;
       let y: number;
@@ -158,22 +168,25 @@ export const buildCovers = (
         if (r.rnd() < 0.5) { x = a; y = 0; } else { x = 0; y = a; }
       }
       const tone = 0.86 + r.rnd() * 0.1;
-      out.push(img.x + x, img.y + y, z0, ...streamPoint(r, -18, 2.4), tone, tone * 0.97, tone * 0.93, 0.8 + r.rnd() * 0.4, COVER_GROUP, r.rnd(), tid);
+      out.push(...at(x, y), ...surfacePoint(r, frame, 0.3), tone, tone, tone, 0.8 + r.rnd() * 0.4, COVER_GROUP, r.rnd(), tid);
     }
   });
   return new Float32Array(out);
 };
 
-/** Polvere di fondo lungo tutto il viaggio. */
+/** Polvere di fondo: rada, attorno alla sfera, fino a dove arriva la camera. */
 export const buildDust = (small: boolean): Float32Array => {
   const r = makeRandom(5);
-  const n = small ? 3500 : 7500;
+  const n = small ? 1800 : 3200;
   const out = new Float32Array(n * STRIDE);
   for (let k = 0, o = 0; k < n; k++) {
+    const d = norm3([r.gauss(), r.gauss(), r.gauss()]);
+    const rad = RS + 1.5 + Math.pow(r.rnd(), 0.7) * 30;
+    const tone = 0.8 + r.rnd() * 0.15;
     out.set([
-      (r.rnd() - 0.5) * 22, (r.rnd() - 0.5) * 14, 9 - r.rnd() * 78,
+      ...scale3(d, rad),
       0, 0, 0,
-      0.84 + r.rnd() * 0.1, 0.83 + r.rnd() * 0.08, 0.8 + r.rnd() * 0.1,
+      tone, tone, tone,
       0.25 + r.rnd() * 0.75, -1, r.rnd(), 0,
     ], o);
     o += STRIDE;

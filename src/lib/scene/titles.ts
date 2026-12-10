@@ -24,6 +24,13 @@ export const readDisplayTokens = (): DisplayTokens => {
   };
 };
 
+/** Il colore del testo, dal token --ink: la scena usa lo stesso bianco caldo della pagina. */
+export const readInk = (): [number, number, number] => {
+  const hex = getComputedStyle(document.documentElement).getPropertyValue('--ink').trim().replace('#', '');
+  if (!/^[0-9a-f]{6}$/i.test(hex)) return [0.93, 0.9, 0.82];
+  return [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255) as [number, number, number];
+};
+
 /** Il titolo viene disegnato al doppio di quanto serve a schermo: non viene mai ingrandito. */
 export const FPX = 300;
 /** Margine attorno al testo: la sfocatura della profondità di campo non deve tagliarsi sul bordo. */

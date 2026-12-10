@@ -30,6 +30,12 @@ export const makeRandom = (seed: number) => {
   return { rnd, gauss };
 };
 
+/* vettori: i contenuti stanno su una sfera, ogni stazione ha il suo orientamento */
+export const madd = (a: Vec3, b: Vec3, s: number): Vec3 => [a[0] + b[0] * s, a[1] + b[1] * s, a[2] + b[2] * s];
+export const scale3 = (a: Vec3, s: number): Vec3 => [a[0] * s, a[1] * s, a[2] * s];
+export const norm3 = (a: Vec3): Vec3 => scale3(a, 1 / (Math.hypot(...a) || 1));
+export const cross3 = (a: Vec3, b: Vec3): Vec3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+
 export const perspective = (fov: number, asp: number, n: number, f: number): Mat4 => {
   const t = 1 / Math.tan(fov / 2);
   return [t / asp, 0, 0, 0, 0, t, 0, 0, 0, 0, (f + n) / (n - f), -1, 0, 0, (2 * f * n) / (n - f), 0];
@@ -69,10 +75,13 @@ export interface ScreenRect { x: number; y: number; w: number; h: number }
  * Rettangolo sullo schermo, in pixel CSS, che contiene un piano della scena.
  * Serve a mettere un pulsante HTML vero sopra una copertina o un titolo disegnati in WebGL.
  */
-export const screenRect = (vp: Mat4, center: Vec3, size: [number, number], W: number, H: number): ScreenRect | null => {
+export const screenRect = (
+  vp: Mat4, center: Vec3, size: [number, number], W: number, H: number,
+  r: Vec3 = [1, 0, 0], u: Vec3 = [0, 1, 0],
+): ScreenRect | null => {
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
   for (const [sx, sy] of [[-0.5, -0.5], [0.5, -0.5], [-0.5, 0.5], [0.5, 0.5]]) {
-    const p: Vec3 = [center[0] + sx * size[0], center[1] + sy * size[1], center[2]];
+    const p = madd(madd(center, r, sx * size[0]), u, sy * size[1]);
     const cw = vp[3] * p[0] + vp[7] * p[1] + vp[11] * p[2] + vp[15];
     if (cw <= 0) return null; // dietro la camera
     const cx = (vp[0] * p[0] + vp[4] * p[1] + vp[8] * p[2] + vp[12]) / cw;

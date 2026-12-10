@@ -1,4 +1,4 @@
-// Shader della scena. Tutto è luce su fondo grafite: la polvere e i titoli si sommano,
+// Shader della scena. Tutto è luce calda su fondo grafite: la polvere e i titoli si sommano,
 // solo le foto dei lavori coprono ciò che hanno dietro.
 
 /** Massimo di pesi per titoli e copertine: 8 stazioni + 13 lavori + 13 copertine, con margine. */
@@ -6,13 +6,17 @@ export const MAX_WEIGHTS = 48;
 
 export const BG: [number, number, number] = [0.059, 0.059, 0.067];
 
+/** Quante stazioni hanno un titolo che si scioglie in polvere. */
+export const MAX_STATIONS = 16;
+
 export const POINT_VS = `#version 300 es
 precision highp float;
 in vec3 aA; in vec3 aB; in vec3 aCol; in float aSize; in float aGroup; in float aRand; in float aTid;
 uniform mat4 uView, uProj;
-uniform float uRead, uTime, uMix, uFocus, uAperture, uPx, uSurprise, uHold, uSet, uAspect, uMouseOn, uMaxPt, uZone, uSwitch, uCoreS;
-uniform vec2 uMouse; uniform vec3 uCoreO;
+uniform float uRead, uTime, uFocus, uAperture, uPx, uSurprise, uHold, uSet, uAspect, uMouseOn, uMaxPt, uRs;
+uniform vec2 uMouse; uniform vec3 uInk;
 uniform float uTW[${MAX_WEIGHTS}];
+uniform float uTL[${MAX_STATIONS}];
 out vec4 vCol; out float vSoft;
 float ease(float t){ t = clamp(t, 0., 1.); return t*t*(3.-2.*t); }
 vec3 drift(float r, float a){ return vec3(sin(uTime*.31 + r*61.), cos(uTime*.27 + r*47.), sin(uTime*.23 + r*73.)) * a; }
@@ -23,38 +27,34 @@ vec3 flow(vec3 p){ float t = uTime;
               sin(p.x * .7 - t * .33) + sin(p.y * .37 + t * .23)); }
 void main(){
   vec3 p; vec3 col = aCol; float alpha = 1.; float wsize = .0085; float keep = 0.;
-  if (uSet > 1.5) {                                   // polvere lontana
-    p = aA + flow(aA) * .3 + drift(aRand, .05);
-    alpha = .3 * aSize; wsize = .011;
-  } else if (uSet > .5) {                             // particelle che scrivono i titoli e formano le copertine
-    float w = uTW[int(aTid + .5)];
-    float e = ease(w * 1.45 - aRand * .45);
-    vec3 s = aB + flow(aB) * .24 + drift(aRand, .04);
-    p = mix(s, aA + drift(aRand, .006), e);
-    if (aGroup > 1.5) {                                // copertina: la polvere si condensa nell'immagine e ne prende i colori
-      col = aCol; keep = e;
-      alpha = mix(.5, .95, e) * (1. - .92 * smoothstep(.86, 1., w));
+  if (uSet > 1.5) {                                   // polvere di fondo, rada
+    p = aA + flow(aA * .4) * .35 + drift(aRand, .05);
+    alpha = .2 * aSize; wsize = .011;
+  } else if (uSet > .5) {
+    vec3 s = aB + flow(aB) * .12 + drift(aRand, .03);
+    if (aGroup > 1.5) {                                // copertina: la polvere sale dalla sfera, si condensa nell'immagine e ne prende i colori
+      float w = uTW[int(aTid + .5)];
+      float e = ease(w * 1.45 - aRand * .45);
+      p = mix(s, aA + drift(aRand, .006), e);
+      keep = e;
+      alpha = .95 * smoothstep(0., .35, e) * (1. - .92 * smoothstep(.86, 1., w));
       wsize = mix(.009, .0052, e) * aSize;
-    } else {
-      col = vec3(.93, .92, .89) * (.7 + .3 * aRand);
-      alpha = mix(.32, .8, e); wsize = mix(.0075, .0058, e) * aSize;
+    } else {                                           // titolo che se ne va: parte dalle lettere e ricade sulla sfera
+      float L = uTL[int(aTid + .5)];
+      float e = 1. - ease(L * 1.4 - aRand * .4);
+      p = mix(s, aA + drift(aRand, .006), e);
+      alpha = .8 * smoothstep(0., .06, L) * (1. - smoothstep(.45, 1., L));
+      wsize = mix(.008, .006, e) * aSize;
     }
-  } else {                                            // il nucleo: una nube di polvere che respira
-    float tt = uTime * .28, r = length(aA);
-    vec3 q = aA * (1. - .26 * uHold) * (1. + .16 * uSurprise);
-    q += vec3(sin(q.y * 2.3 + tt), sin(q.z * 2.1 + tt * 1.2), sin(q.x * 1.9 + tt * .8)) * (.18 + .1 * r);
-    q += vec3(sin(q.z * 4.7 - tt * 1.4), sin(q.x * 5.1 + tt), sin(q.y * 4.3 + tt * .6)) * .05;
-    float ay = uTime * .06, cy = cos(ay), sy = sin(ay);
-    q = vec3(q.x * cy + q.z * sy, q.y, -q.x * sy + q.z * cy) * vec3(1.45, 1., 1.);
-    float core = exp(-r * r * 1.4);
-    vec3 h = q * uCoreS + uCoreO;
-    float m = clamp(uMix + uHold * .2 * aRand, 0., 1.);
-    float e = ease((m - aRand * .45) / .55);
-    vec3 s = aB; s.z -= uZone * 54.; s += flow(s) * .24 * e;
-    p = mix(h, s, e) + drift(aRand, .03 * e + .004);
-    col = mix(aCol * (.5 + .35 * core), vec3(.9, .88, .85) * (.55 + .6 * aRand), e);
-    alpha = mix(.2 + .26 * core, .34, e) * mix(1., uSwitch, e);
-    wsize = mix(.0068 * aSize * clamp(uCoreS, .6, 1.6), .0095 * aSize, e);
+  } else {                                            // la sfera: un guscio di polvere che respira e gira piano
+    float tt = uTime * .22;
+    vec3 q = aA * (1. - .18 * uHold) * (1. + .1 * uSurprise);
+    q += vec3(sin(q.y * 3.1 + tt), sin(q.z * 2.7 + tt * 1.2), sin(q.x * 2.9 + tt * .8)) * .022;
+    float ay = uTime * .035, cy = cos(ay), sy = sin(ay);
+    q = vec3(q.x * cy + q.z * sy, q.y, -q.x * sy + q.z * cy);
+    p = q * uRs + drift(aRand, .02);
+    alpha = aGroup > .5 ? .2 : .9;
+    wsize = .011 * aSize;
   }
   vec4 mv = uView * vec4(p, 1.);
   float z = -mv.z;
@@ -66,18 +66,20 @@ void main(){
   }
   gl_Position = clip;
   float zz = max(z, .06);
-  float base = wsize * uPx / zz;
+  // oltre otto unità i punti smettono di rimpicciolire: la sfera vista da lontano resta polvere, non nebbia
+  float base = wsize * uPx / zz * clamp(zz / 8., 1., 3.);
   float coc = uAperture * abs(z - uFocus) / zz * uPx;  // profondità di campo
   float s2 = clamp(max(base, coc), 1., uMaxPt);
   vSoft = clamp(coc / s2, 0., 1.);
   float energy = clamp((base * base) / (s2 * s2) * 1.2, .0025, 1.);
   float near = smoothstep(.3, 1.3, z);
-  float fog = exp(-max(z - 4., 0.) * .085);
-  // bianco sporco: la polvere tiene la sua variazione di luce ma non arriva mai al bianco del testo,
-  // e quando c'è un titolo da leggere si abbassa ancora
+  // la nebbia parte da dove guarda la camera: la sfera intera resta leggibile anche da lontano
+  float fog = exp(-max(z - uFocus - 3., 0.) * .05);
+  // la polvere prende il bianco caldo del testo, un gradino sotto; quando c'è da leggere si abbassa ancora
   float lum = dot(col, vec3(.333));
-  vec3 dust = vec3(.79, .76, .71) * lum;
-  float dim = (uSet > .5 && uSet < 1.5) ? mix(1. - .55 * uRead, 1., step(1.5, aGroup)) : 1. - .42 * uRead;
+  vec3 dust = uInk * .84 * lum;
+  // la sfera si abbassa poco: il suo orizzonte sta sotto i titoli, non dietro
+  float dim = (uSet > .5 && uSet < 1.5) ? 1. : 1. - (uSet < .5 ? .25 : .45) * uRead;
   // la polvere accompagna, non deve mai essere la prima cosa che si nota: resta sotto i testi e le copertine
   vCol = vec4(mix(dust, col, keep), alpha * energy * fog * near * .5 * dim);
   gl_PointSize = s2;
@@ -98,11 +100,11 @@ void main(){
 export const PLANE_VS = `#version 300 es
 precision highp float;
 in vec2 aQ;
-uniform mat4 uView, uProj; uniform vec3 uPos; uniform vec2 uSize; uniform float uRotX;
+uniform mat4 uView, uProj; uniform vec3 uPos, uRight, uUp; uniform vec2 uSize;
 out vec2 vUv; out float vZ;
 void main(){
-  float c = cos(uRotX), s = sin(uRotX);
-  vec3 p = vec3(aQ.x * uSize.x, aQ.y * uSize.y * c, aQ.y * uSize.y * s) + uPos;
+  // ogni piano ha il suo orientamento: sta tangente alla sfera, nel punto della sua stazione
+  vec3 p = uPos + uRight * (aQ.x * uSize.x) + uUp * (aQ.y * uSize.y);
   vec4 mv = uView * vec4(p, 1.); vZ = -mv.z;
   gl_Position = uProj * mv; vUv = vec2(aQ.x + .5, .5 - aQ.y);
 }`;
@@ -110,7 +112,7 @@ void main(){
 export const PLANE_FS = `#version 300 es
 precision highp float;
 in vec2 vUv; in float vZ;
-uniform sampler2D uTex; uniform float uOp, uFocus, uAperture, uPx, uTexPerUnit, uBias, uImg;
+uniform sampler2D uTex; uniform float uOp, uFocus, uAperture, uPx, uTexPerUnit, uBias, uImg; uniform vec3 uInk;
 out vec4 o;
 void main(){
   float z = max(vZ, .06);
@@ -119,12 +121,12 @@ void main(){
   float tpp = uTexPerUnit * z / uPx;
   float soft = log2(max(coc * tpp, 1.)) + uBias;
   float lod = max(log2(max(tpp, 1e-3)), 0.) + soft;
-  if (soft < .05) { o = vec4(vec3(.93, .92, .89), textureLod(uTex, vUv, max(log2(max(tpp, 1e-3)) - .3, 0.)).a * uOp); return; }
+  if (soft < .05) { o = vec4(uInk, textureLod(uTex, vUv, max(log2(max(tpp, 1e-3)) - .3, 0.)).a * uOp); return; }
   vec2 px = exp2(lod) / vec2(textureSize(uTex, 0));
   vec4 c = textureLod(uTex, vUv, lod) * .4
     + (textureLod(uTex, vUv + vec2(px.x, 0.), lod) + textureLod(uTex, vUv - vec2(px.x, 0.), lod)
      + textureLod(uTex, vUv + vec2(0., px.y), lod) + textureLod(uTex, vUv - vec2(0., px.y), lod)) * .15;
-  o = vec4(vec3(.93, .92, .89), c.a * uOp);
+  o = vec4(uInk, c.a * uOp);
 }`;
 
 // passate a schermo intero
