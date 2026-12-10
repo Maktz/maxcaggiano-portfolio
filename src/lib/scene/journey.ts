@@ -1,8 +1,9 @@
 // Il viaggio della camera attorno a una sfera di polvere. Il racconto è uno solo:
 // la sfera è l'universo di un brand, la polvere sono le idee, i lavori sono polvere che ha preso forma,
 // la rotta è un'orbita che la camera traccia attorno alla sfera passando da un punto all'altro.
-// Ogni sezione è un punto della sfera: fra una stazione e l'altra la camera si allontana
-// per mostrarla intera, poi torna giù. In tutto quasi un giro completo.
+// Ogni sezione è un punto della sfera. Il ritmo è sempre lo stesso: a ogni cambio di sezione
+// la camera si stacca, mostra la sfera intera mentre la rotta allunga di un tratto, poi torna giù.
+// Dentro il metodo invece scivola vicina da una fase all'altra. In tutto quasi un giro completo.
 // T si misura in schermate di scroll; tutti i tempi dopo i lavori slittano con il numero di progetti.
 
 import { clamp, cross3, lerp, madd, norm3, scale3, ss, type Vec3 } from './math';
@@ -13,11 +14,26 @@ export const TAN = Math.tan((17 * Math.PI) / 180);
 export const RS = 7;
 /** Quanto galleggiano i contenuti sopra la superficie: abbastanza perché la polvere dietro sia già sfocata. */
 const LIFT = 1.1;
-/** Le stazioni con testo da leggere: solo qui si apre la colonna laterale. */
-export const SIDE_STATIONS = ['work', 'about', 'contact'];
+/**
+ * Le stazioni con testo da leggere: qui si apre la colonna laterale. Dopo l'apertura e la polvere
+ * il testo sta sempre lì, metodo compreso; prima c'è solo una frase sotto il titolo.
+ */
+export const SIDE_STATIONS = ['work', 's0', 's1', 's2', 's3', 'about', 'contact'];
 
-/** Le tappe della rotta, nell'ordine del viaggio: parte dalla polvere e arriva ai contatti. */
-export const ROUTE = ['man', 'work', 's0', 's1', 's2', 's3', 'about', 'contact'];
+/** Le tappe della rotta, una per sezione: parte dall'apertura e arriva ai contatti. */
+export const ROUTE = ['hero', 'man', 'work', 's0', 'about', 'contact'];
+
+/** Tutte le stazioni in ordine di viaggio, fasi del metodo comprese. */
+export const STATION_IDS = ['hero', 'man', 'work', 's0', 's1', 's2', 's3', 'about', 'contact'];
+
+/** Un cambio di sezione, in schermate: la camera sale, resta lontana mentre la rotta si allunga, torna giù. */
+const TRANSFER = 0.6;
+/** Dentro il trasferimento: quando la camera è lontana e la rotta si disegna. */
+const FAR_IN = 0.15;
+const FAR_OUT = 0.45;
+/** Una fase del metodo e lo scivolamento fino alla successiva. */
+const STEP = 0.45;
+const GLIDE = 0.3;
 /**
  * La rotta è un'orbita: un cerchio massimo inclinato che gira attorno a tutta la sfera, appena fuori
  * dalla polvere, come la traccia di un satellite. Si vede quando la camera si allontana fra una
@@ -68,39 +84,54 @@ export interface Timeline {
   works: number;
   workStart: number;
   workEnd: number;
-  /** quanto slitta tutto ciò che viene dopo i lavori, rispetto al viaggio con tre elementi */
-  shift: number;
-  total: number;
+  /** quando arriva la fase j del metodo */
   method: (j: number) => number;
+  aboutStart: number;
+  contactStart: number;
+  /** dove comincia ogni cambio di sezione: apertura→polvere, polvere→lavori, lavori→metodo, metodo→chi sono, chi sono→contatti */
+  transfers: number[];
+  total: number;
 }
 
 export const makeTimeline = (works: number): Timeline => {
   const steps = Math.max(1, works - 1);
-  // l'apertura dura poco: in due schermate si passa dall'universo alla polvere ai lavori
-  const workStart = 1.95;
+  const heroEnd = 0.3;
+  const manStart = heroEnd + TRANSFER;
+  const manEnd = manStart + 0.55;
+  const workStart = manEnd + TRANSFER;
   // ogni progetto ha tre quarti di schermata: abbastanza per vedere la polvere che prende forma
   const workEnd = workStart + Math.max(1.4, steps * 0.75);
-  const shift = workEnd - 5.75;
-  return { works, workStart, workEnd, shift, total: 11.6 + shift, method: (j) => 6.3 + shift + 0.75 * j };
+  const methodStart = workEnd + TRANSFER;
+  const method = (j: number) => methodStart + j * (STEP + GLIDE);
+  const methodEnd = method(3) + STEP;
+  const aboutStart = methodEnd + TRANSFER;
+  const aboutEnd = aboutStart + 0.85;
+  const contactStart = aboutEnd + TRANSFER;
+  return {
+    works,
+    workStart,
+    workEnd,
+    method,
+    aboutStart,
+    contactStart,
+    transfers: [heroEnd, manEnd, workEnd, methodEnd, aboutEnd],
+    total: contactStart + 0.5,
+  };
 };
 
 /** Dove porta ogni voce del menu, in schermate. */
 export const navTargets = (tl: Timeline) => ({
-  works: tl.workStart - 0.05,
+  works: tl.workStart,
   method: tl.method(0),
-  about: 9.4 + tl.shift,
+  about: tl.aboutStart,
   contact: tl.total,
 });
 
 /** Capitolo attivo, per accendere la voce del menu. 0 apertura, 1 polvere, 2 lavori, 3 metodo, 4 chi sono, 5 contatti. */
 export const chapterAt = (T: number, tl: Timeline): number => {
-  const d = tl.shift;
-  if (T < 0.7) return 0;
-  if (T < 1.7) return 1;
-  if (T < tl.workEnd + 0.25) return 2;
-  if (T < 9.1 + d) return 3;
-  if (T < 10.6 + d) return 4;
-  return 5;
+  // il capitolo cambia a metà del trasferimento, quando la camera è più lontana
+  const k = tl.transfers.findIndex((t0) => T < t0 + TRANSFER / 2);
+  return k < 0 ? 5 : k;
 };
 
 export type Weights = Record<string, number>;
@@ -109,18 +140,21 @@ interface Win { a0: number; a1: number; b0: number; b1: number }
 
 /** Finestre delle stazioni, in schermate: la stazione arriva fra a0 e a1 e se ne va fra b0 e b1. */
 const windows = (tl: Timeline): Record<string, Win> => {
-  const d = tl.shift;
+  const [heroEnd, manEnd, workEnd, methodEnd, aboutEnd] = tl.transfers;
+  const stay = (start: number, end: number): Win => ({ a0: start - 0.2, a1: start, b0: end, b1: end + 0.2 });
   const W: Record<string, Win> = {
-    hero: { a0: -2, a1: -1, b0: 0.2, b1: 0.5 },
-    man: { a0: 0.8, a1: 1.05, b0: 1.45, b1: 1.65 },
-    work: { a0: 1.75, a1: tl.workStart, b0: tl.workEnd, b1: tl.workEnd + 0.25 },
-    about: { a0: 9.15 + d, a1: 9.4 + d, b0: 10.25 + d, b1: 10.5 + d },
-    contact: { a0: 10.75 + d, a1: 11.05 + d, b0: 1e6, b1: 1e6 + 1 },
+    hero: { a0: -2, a1: -1, b0: heroEnd - 0.1, b1: heroEnd + 0.15 },
+    man: stay(heroEnd + TRANSFER, manEnd),
+    work: stay(tl.workStart, workEnd),
+    about: stay(tl.aboutStart, aboutEnd),
+    contact: { a0: tl.contactStart - 0.2, a1: tl.contactStart, b0: 1e6, b1: 1e6 + 1 },
   };
   for (let j = 0; j < 4; j++) {
     const Tj = tl.method(j);
-    W[`s${j}`] = { a0: Tj - 0.3, a1: Tj - 0.1, b0: Tj + 0.18, b1: Tj + 0.36 };
+    W[`s${j}`] = { a0: Tj - 0.2, a1: Tj, b0: Tj + STEP, b1: Tj + STEP + 0.15 };
   }
+  // la colonna resta aperta per tutto il metodo: fra una fase e l'altra cambia solo il testo
+  W.method = { a0: W.s0.a0, a1: W.s0.a1, b0: methodEnd, b1: methodEnd + 0.2 };
   return W;
 };
 
@@ -136,7 +170,7 @@ export const weightsAt = (T: number, tl: Timeline, intro: number): Weights => {
   }
   w.hero *= intro;
   // la colonna laterale: aperta quando una stazione con testo da leggere è davanti
-  w.side = Math.max(...SIDE_STATIONS.map((id) => w[id]));
+  w.side = Math.max(w.method, ...SIDE_STATIONS.map((id) => w[id]));
   const steps = Math.max(1, tl.works - 1);
   const c = clamp((T - tl.workStart) / (tl.workEnd - tl.workStart)) * steps;
   const f = Math.floor(c);
@@ -174,17 +208,12 @@ export const nodeOf = (id: string): Vec3 => (id === 'hero' || id === 'man' ? dir
 
 /**
  * Fin dove è disegnata la rotta, in tappe: 0 sulla prima, 1 sulla seconda, e così via.
- * Avanza solo mentre la camera vola da una stazione all'altra; sotto zero non è ancora partita.
+ * Avanza solo nei cambi di sezione, mentre la camera è lontana e la sfera si vede intera:
+ * ogni volta un tratto, sempre nello stesso modo. Sotto zero non è ancora partita.
  */
-export const routeAt = (T: number, tl: Timeline): number => {
-  const W = windows(tl);
-  let p = -1 + ss(W.man.a0, W.man.a1, T);
-  for (let k = 0; k < ROUTE.length - 1; k++) p += ss(W[ROUTE[k]].b0, W[ROUTE[k + 1]].a1, T);
-  return p;
-};
-
-/** Le stazioni in ordine di viaggio, per riconoscere l'arrivo su una nuova. */
-export const STATION_IDS = ['hero', ...ROUTE];
+export const routeAt = (T: number, tl: Timeline): number =>
+  // il punto di partenza compare mentre la camera lascia l'apertura, poi ogni cambio aggiunge un tratto
+  tl.transfers.reduce((p, t0) => p + ss(t0 + FAR_IN, t0 + FAR_OUT, T), ss(tl.transfers[0] - 0.1, tl.transfers[0] + FAR_IN, T) - 1);
 
 /** Un punto in coordinate locali di una stazione: x verso destra, y verso l'alto, z verso l'esterno. */
 export const local = (f: Frame, x: number, y: number, z = 0): Vec3 => madd(madd(madd(f.o, f.r, x), f.u, y), f.n, z);
@@ -213,13 +242,19 @@ interface Key {
   ap: number;
 }
 
+/** Lo spazio della copertina dei lavori, in coordinate locali della stazione: centro, altezza e larghezza massime. */
+export interface CoverBox { x: number; y: number; z: number; h: number; w: number }
+
+/** L'altezza di una copertina con questo rapporto: piena in verticale, ridotta se in larghezza non entra. */
+export const coverH = (box: CoverBox, aspect: number): number => Math.min(box.h, box.w / aspect);
+
 export interface Layout {
   wide: boolean;
   /** i lavori stanno accanto alla colonna: se lo spazio che resta è verticale, la copertina va sopra il tamburo */
   workWide: boolean;
   st: Record<string, Station>;
   /** copertina dei lavori, in coordinate locali della stazione dei lavori */
-  img: { x: number; y: number; z: number; h: number };
+  img: CoverBox;
   keys: Key[];
 }
 
@@ -236,7 +271,6 @@ export const makeLayout = (asp: number, aspSide: number, tl: Timeline, displaySi
   // display: stessa misura sullo schermo in ogni stazione, qualunque sia la distanza della camera
   const DS = wide ? displaySize : displaySizeNarrow;
   const dsz = (dist: number) => DS * 2 * dist * TAN;
-  const d = tl.shift;
   const surf = RS + LIFT;
 
   // apertura: la camera lontana vede la sfera intera, il titolo galleggia davanti
@@ -254,8 +288,9 @@ export const makeLayout = (asp: number, aspSide: number, tl: Timeline, displaySi
   // la polvere: la camera è bassa, il titolo galleggia sopra un campo di punti fuori fuoco
   st.man = { frame: frameAt(STOPS.man, surf, 0), cx: 0, y: 0.12, maxW: dh.w * 1.6, lineH: dsz(D) };
   st.work = { frame: frameAt(STOPS.work, surf, RISE), cx: workWide ? -sh.w * 0.3 : 0, y: workWide ? 0 : -sh.h * 0.12, maxW: workWide ? sh.w : sh.w * 1.8, lineH: dsz(D) };
+  // le fasi del metodo si dispongono come chi sono: il testo sta nella colonna accanto
   for (let j = 0; j < 4; j++) {
-    st[`s${j}`] = { frame: frameAt(STOPS[`s${j}`], surf, RISE), left: -dh.w * 0.86, y: wide ? dh.h * 0.1 : dh.h * 0.25, maxW: dh.w * (wide ? 1.3 : 1.72), lineH: dsz(D) };
+    st[`s${j}`] = { frame: frameAt(STOPS[`s${j}`], surf, RISE), left: -sh.w * 0.86, y: wide ? sh.h * 0.1 : sh.h * 0.45, maxW: sh.w * (wide ? 1.3 : 1.72), lineH: dsz(D) };
   }
   st.about = { frame: frameAt(STOPS.about, surf, RISE), left: -sh.w * 0.86, y: wide ? sh.h * 0.1 : sh.h * 0.45, maxW: sh.w * (wide ? 1.3 : 1.72), lineH: dsz(D) };
   st.contact = { frame: frameAt(STOPS.contact, surf, RISE), left: -ch.w * 0.86, y: wide ? ch.h * 0.1 : ch.h * 0.55, maxW: ch.w * (wide ? 1.3 : 1.72), lineH: dsz(ce) };
@@ -272,10 +307,16 @@ export const makeLayout = (asp: number, aspSide: number, tl: Timeline, displaySi
     // Alla polvere si apre appena, quanto basta a staccare il titolo dalla superficie
     keys.push({ T, lon, lat, lr, r: lr + dist, dl, up: low ? 0 : RISE, f: dist, ap: id === 'man' ? 0.005 : hero ? 0.003 : 0.0035 });
   };
-  const away = (T: number, a: string, b: string, r = ORBIT) => {
-    const lon = (STOPS[a][0] + STOPS[b][0]) / 2;
-    const lat = (STOPS[a][1] + STOPS[b][1]) / 2;
+  const away = (T: number, a: string, b: string, frac: number, r = ORBIT) => {
+    const lon = lerp(STOPS[a][0], STOPS[b][0], frac);
+    const lat = lerp(STOPS[a][1], STOPS[b][1], frac);
     keys.push({ T, lon, lat, lr: 0, r, dl: 0, up: 0, f: r - RS + 0.6, ap: 0.004 });
+  };
+  // un cambio di sezione: la camera sale, resta lontana girando piano attorno alla sfera
+  // mentre la rotta si allunga, poi scende sulla stazione successiva
+  const transfer = (T0: number, a: string, b: string) => {
+    away(T0 + FAR_IN, a, b, 0.3);
+    away(T0 + FAR_OUT, a, b, 0.7);
   };
   // due punti vicini: la camera scivola sulla superficie senza allontanarsi
   const glide = (T: number, a: string, b: string, up = RISE) => {
@@ -284,36 +325,37 @@ export const makeLayout = (asp: number, aspSide: number, tl: Timeline, displaySi
     keys.push({ T, lon, lat, lr: surf, r: surf + D + 2.4, dl: 0, up, f: D + 1.4, ap: 0.004 });
   };
 
+  const [heroEnd, manEnd, workEnd, methodEnd, aboutEnd] = tl.transfers;
   at(0, 'hero', heroDist);
-  at(0.35, 'hero', heroDist - 1.5);
-  away(0.62, 'hero', 'man');
-  at(1.0, 'man', D);
-  at(1.45, 'man', D - 0.25);
-  // dalla polvere ai lavori la camera sale piano: la polvere che lascia è quella che diventa copertina
-  glide(1.72, 'man', 'work', RISE * 0.5);
+  at(heroEnd, 'hero', heroDist - 1.5);
+  transfer(heroEnd, 'hero', 'man');
+  at(heroEnd + TRANSFER, 'man', D);
+  at(manEnd, 'man', D - 0.25);
+  transfer(manEnd, 'man', 'work');
   at(tl.workStart, 'work', D);
-  at(tl.workEnd, 'work', D - 0.2);
+  at(workEnd, 'work', D - 0.2);
+  transfer(workEnd, 'work', 's0');
   for (let j = 0; j < 4; j++) {
     const Tj = tl.method(j);
     const id = `s${j}`;
-    if (j === 0) away(Tj - 0.42, 'work', id);
-    else glide(Tj - 0.42, `s${j - 1}`, id);
     const side = j % 2 ? -2.5 : 2.5;
-    at(Tj - 0.12, id, D, side);
-    at(Tj + 0.14, id, D - 0.25, side * 0.7);
+    at(Tj, id, D, side);
+    at(Tj + STEP, id, D - 0.25, side * 0.7);
+    if (j < 3) glide(Tj + STEP + GLIDE / 2, id, `s${j + 1}`);
   }
-  away(9.0 + d, 's3', 'about');
-  at(9.35 + d, 'about', D);
-  at(10.25 + d, 'about', D - 0.25);
-  away(10.6 + d, 'about', 'contact');
-  at(11.0 + d, 'contact', ce);
+  transfer(methodEnd, 's3', 'about');
+  at(tl.aboutStart, 'about', D);
+  at(aboutEnd, 'about', D - 0.25);
+  transfer(aboutEnd, 'about', 'contact');
+  at(tl.contactStart, 'contact', ce);
   at(tl.total + 1, 'contact', ce - 0.2);
 
   return {
     wide,
     workWide,
     st,
-    img: workWide ? { x: sh.w * 0.62, y: sh.h * 0.05, z: -0.2, h: sh.h * 0.78 } : { x: 0, y: sh.h * 0.56, z: -0.2, h: sh.h * 0.55 },
+    // w è la larghezza massima: una copertina orizzontale si ferma prima della colonna laterale
+    img: workWide ? { x: sh.w * 0.62, y: sh.h * 0.05, z: -0.2, h: sh.h * 0.78, w: sh.w * 0.64 } : { x: 0, y: sh.h * 0.56, z: -0.2, h: sh.h * 0.55, w: sh.w * 1.7 },
     keys,
   };
 };

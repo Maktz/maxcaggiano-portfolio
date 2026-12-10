@@ -16,15 +16,18 @@
 @media (min-width:1024px){:root{--side-w:clamp(300px,26vw,380px)}}
 
 /* ============ punte di colore ============
-   Tre tinte usate come segnale, mai come superficie: vermiglio, oltremare, acqua.
-   Ogni capitolo ne prende una (data-acc sulla radice, la scena legge le stesse tre) e la passa
-   a pochi dettagli: la voce attiva del menu, la barra di avanzamento, il segnale accanto all'ora,
-   il focus, la selezione, l'invio del modulo. Il testo resta bianco caldo: il colore non porta
-   mai da solo un'informazione. Contro il fondo ognuna supera 4:1, quindi regge anche come focus */
+   Due tinte usate come segnale, mai come superficie: vermiglio e oltremare. Ogni capitolo ne prende una;
+   ai lavori lasciano il posto alle due del progetto, prese dalla copertina. La scena scrive la tinta
+   del momento in --acc e il CSS la passa a pochi dettagli: la voce attiva del menu, la barra di
+   avanzamento, il segnale accanto all'ora, il focus, la selezione, l'invio del modulo.
+   Il testo resta bianco caldo: il colore non porta mai da solo un'informazione.
+   Ogni tinta supera 4:1 sul fondo, quindi regge anche come bordo di focus */
 @property --acc{syntax:"<color>";inherits:true;initial-value:#5868FF}
-:root{--c1:#FF5B3A;--c2:#5868FF;--c3:#5FE0C0;--acc:var(--c2);transition:--acc .9s ease}
-:root[data-acc="0"]{--acc:var(--c1)}
-:root[data-acc="2"]{--acc:var(--c3)}
+:root{--c1:#FF5B3A;--c2:#5868FF;--acc:var(--c2);transition:--acc .9s ease}
+/* i due colori di un progetto, come due campioni accanto al suo nome */
+.sw{display:inline-flex;gap:3px;margin-right:10px;vertical-align:1px}
+.sw i{display:block;width:8px;height:8px}
+dd.sw{margin:0;align-self:center}
 ::selection{background:var(--acc);color:var(--bg)}
 
 /* ============ tipografia: un ruolo per funzione, una sola fonte di verità ============
@@ -143,7 +146,7 @@ body.holding{user-select:none}
  .sb{bottom:36px;gap:14px}
  .cap .t-lead{font-size:18px}
  /* sul telefono resta l'essenziale: il testo lungo è nella scheda del progetto */
- .sb .facts,.sb-work .t-body,.sb-contact .cl{display:none}
+ .sb .facts,.sb-work .t-body:not(.invite),.sb-contact .cl{display:none}
 }
 @media (prefers-reduced-motion:reduce){.grain{animation:none}.wd{opacity:1}.on .wd{animation:none}.live::before{animation:none}}
 
@@ -153,7 +156,7 @@ body.holding{user-select:none}
 .hit:focus-visible{outline:2px solid var(--acc);outline-offset:6px}
 .o-open{justify-self:start;color:var(--ink);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px;text-decoration-color:var(--acc)}
 .ring.open{width:72px;height:72px;margin:-36px 0 0 -36px;border-color:var(--acc)}
-.ring::after{content:"Apri";position:absolute;inset:0;display:grid;place-items:center;font:var(--ui);color:#fff;opacity:0;transition:opacity .25s}
+.ring::after{content:attr(data-label);position:absolute;inset:0;display:grid;place-items:center;font:var(--ui);color:#fff;opacity:0;transition:opacity .25s}
 .ring.open::after{opacity:1}
 
 /* ============ scheda progetto ============

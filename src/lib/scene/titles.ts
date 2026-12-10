@@ -105,20 +105,41 @@ export const drawTitle = (t: Title, tok: DisplayTokens, k: number): HTMLCanvasEl
   return c;
 };
 
+const scratch = document.createElement('canvas').getContext('2d');
+
 /**
- * Spezza un titolo che arriva dal CMS in righe di al massimo `max` caratteri,
- * senza mai spezzare una parola. I titoli delle stazioni invece sono spezzati a mano, per senso.
+ * Spezza il titolo di un lavoro in righe che stanno in `maxPx` (pixel del canvas del titolo),
+ * misurandole con il font vero. Così ogni lavoro ha la stessa misura di carattere: un titolo
+ * lungo va a capo invece di rimpicciolire. Su due righe sceglie il taglio più bilanciato.
  */
-export const breakLines = (text: string, max: number): string[] => {
-  const words = text.trim().split(/\s+/);
+export const fitLines = (text: string, maxPx: number, tok: DisplayTokens): string[] => {
+  const g = scratch;
+  const clean = text.trim().replace(/\s+/g, ' ');
+  if (!g) return [clean];
+  setDisplay(g, tok);
+  const wd = (s: string) => g.measureText(s).width;
+  if (wd(clean) <= maxPx) return [clean];
+  const words = clean.split(' ');
   const lines: string[] = [];
   let cur = '';
   for (const w of words) {
-    if (cur && (cur + ' ' + w).length > max) {
+    const next = cur ? `${cur} ${w}` : w;
+    if (cur && wd(next) > maxPx) {
       lines.push(cur);
       cur = w;
-    } else cur = cur ? `${cur} ${w}` : w;
+    } else cur = next;
   }
   if (cur) lines.push(cur);
-  return lines;
+  if (lines.length !== 2) return lines;
+  let best = lines;
+  let bestW = Math.max(...lines.map(wd));
+  for (let k = 1; k < words.length; k++) {
+    const pair = [words.slice(0, k).join(' '), words.slice(k).join(' ')];
+    const m = Math.max(...pair.map(wd));
+    if (m <= maxPx && m < bestW) {
+      best = pair;
+      bestW = m;
+    }
+  }
+  return best;
 };

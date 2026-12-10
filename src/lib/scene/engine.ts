@@ -8,12 +8,13 @@
 // a ogni fotogramma tramite `onFrame`, senza passare per lo stato di React.
 
 import { clamp, cross3, dot3, lookAt, madd, mod, multiply, norm3, perspective, scale3, screenRect, ss, type Mat4, type ScreenRect, type Vec3 } from './math';
-import { ROUTE, RS, STATION_IDS, STOPS, cameraAt, chapterAt, local, makeLayout, makeTimeline, navTargets, nodeOf, routeAt, weightsAt, type Frame, type Layout, type Timeline, type Weights } from './journey';
+import { ROUTE, RS, STATION_IDS, STOPS, cameraAt, coverH, chapterAt, local, makeLayout, makeTimeline, navTargets, nodeOf, routeAt, weightsAt, type Frame, type Layout, type Timeline, type Weights } from './journey';
 import { ATTRIBUTES, STRIDE, buildCovers, buildDust, buildRoute, buildScribes, buildSphere, type CoverSource, type PlacedTitle } from './particles';
 import { Pulses } from './pulses';
 import { CHAPTER_ACCENT, STATION_ACCENT, readAccents } from './accents';
+import { coverColors, toHex } from './coverColors';
 import { BG, MAX_STATIONS, MAX_WEIGHTS, PLANE_FS, PLANE_VS, POINT_FS, POINT_VS } from './shaders';
-import { FPX, PAD, breakLines, drawTitle, makeTitle, readDisplayTokens, readInk, type DisplayTokens, type Title } from './titles';
+import { FPX, PAD, drawTitle, fitLines, makeTitle, readDisplayTokens, readInk, type DisplayTokens, type Title } from './titles';
 
 export interface StationTitle {
   id: string;
@@ -48,12 +49,22 @@ export interface FrameInfo {
   hit: { cover: ScreenRect | null; title: ScreenRect | null };
   /** dove sta sullo schermo il testo di ogni titolo visibile: le didascalie si appoggiano sotto */
   anchors: Record<string, ScreenRect>;
+  /** la tinta del momento, in esadecimale: quella del capitolo o, ai lavori, quella del progetto davanti */
+  accent: string;
+  /** le due tinte di ogni lavoro, prese dalla copertina; null per chi non ne ha */
+  palettes: ([string, string] | null)[];
 }
 
 export type NavTarget = keyof ReturnType<typeof navTargets>;
 
 /** La stazione a cui porta ogni voce del menu: l'impulso parte da lì appena si clicca. */
 const NAV_STATION: Record<NavTarget, string> = { works: 'work', method: 's0', about: 'about', contact: 'contact' };
+
+/**
+ * I titoli dei lavori sono più piccoli di quelli delle stazioni: sul tamburo ne stanno tre,
+ * e un nome lungo deve andare al massimo su due righe senza cambiare misura.
+ */
+const DRUM_SCALE = 0.74;
 
 /** La vista della camera nell'ultimo fotogramma: serve a trovare il punto della sfera sotto un clic. */
 interface CameraView { eye: Vec3; x: Vec3; y: Vec3; z: Vec3; tanH: number; shift: number }
@@ -64,7 +75,7 @@ interface TitleState { tex: WebGLTexture | null; pos: Vec3; size: [number, numbe
 
 const MAX_WORKS = 13;
 
-const POINT_UNIFORMS = ['uView', 'uProj', 'uRead', 'uTime', 'uFocus', 'uAperture', 'uPx', 'uSurprise', 'uHold', 'uSet', 'uAspect', 'uMouseOn', 'uMaxPt', 'uRs', 'uMouse', 'uInk', 'uTW', 'uTL', 'uRoute', 'uPulse', 'uPulseK', 'uPulseC', 'uPal', 'uAcc'];
+const POINT_UNIFORMS = ['uView', 'uProj', 'uRead', 'uTime', 'uFocus', 'uAperture', 'uPx', 'uSurprise', 'uHold', 'uSet', 'uAspect', 'uMouseOn', 'uMaxPt', 'uRs', 'uMouse', 'uInk', 'uTW', 'uTL', 'uRoute', 'uPulse', 'uPulseK', 'uPulseC', 'uPal', 'uSite', 'uAcc'];
 const PLANE_UNIFORMS = ['uView', 'uProj', 'uPos', 'uSize', 'uRight', 'uUp', 'uTex', 'uOp', 'uFocus', 'uAperture', 'uPx', 'uTexPerUnit', 'uBias', 'uImg', 'uInk'];
 const UP: Vec3 = [0, 1, 0];
 
@@ -80,9 +91,15 @@ export class Scene {
 
   private tok: DisplayTokens = readDisplayTokens();
   private ink = readInk();
+  /** le due tinte del sito */
   private pal = readAccents();
-  /** la tinta del capitolo in corso, che sfuma verso la prossima mentre la camera vola */
+  /** le due tinte di ogni lavoro, prese dalla copertina */
+  private workPal: ([Vec3, Vec3] | null)[] = [];
+  private workHex: ([string, string] | null)[] = [];
+  /** la tinta del momento e le due delle scintille: sfumano verso le prossime mentre la camera vola */
   private acc: Vec3 = [...this.pal[CHAPTER_ACCENT[0]]] as Vec3;
+  private spark: [Vec3, Vec3] = [[...this.pal[0]] as Vec3, [...this.pal[1]] as Vec3];
+  private curWork = 0;
   private stations: StationTitle[];
   private works: SceneWork[] = [];
   private titles: Title[] = [];
@@ -170,7 +187,13 @@ export class Scene {
   /** Un impulso dal punto della sfera di una stazione. `k` è l'intensità: 1 per un arrivo. */
   pulseFrom(id: string, k = 1): void {
     if (this.reduced || !(id in this.nodes)) return;
-    this.pulses.add(this.nodes[id], k, performance.now() / 1000, this.pal[STATION_ACCENT[id] ?? 0]);
+    this.pulses.add(this.nodes[id], k, performance.now() / 1000, this.colorOf(id));
+  }
+
+  /** La tinta di una stazione: ai lavori quella del progetto davanti, altrove quella del suo capitolo. */
+  private colorOf(id: string): Vec3 {
+    if (id === 'work' && this.workPal[this.curWork]) return this.workPal[this.curWork]![0];
+    return this.pal[STATION_ACCENT[id] ?? 0];
   }
 
   /** Clic su una voce del menu: l'onda parte dalla destinazione mentre la camera ci vola. */
@@ -312,19 +335,30 @@ export class Scene {
     if (token !== this.buildToken) return; // nel frattempo sono arrivati altri dati o la scena è stata smontata
     for (const im of this.images) if (im) gl.deleteTexture(im.tex);
     this.images = els.map((el) => (el ? { el, tex: this.texture(el), aspect: el.naturalWidth / el.naturalHeight, width: el.naturalWidth } : null));
+    // i colori di ogni progetto: se la copertina ne ha uno solo, il secondo è la tinta del sito più lontana
+    this.workPal = els.map((el) => {
+      const c = el ? coverColors(el) : null;
+      if (!c) return null;
+      const far = (p: Vec3) => Math.abs(p[0] - c[0][0]) + Math.abs(p[1] - c[0][1]) + Math.abs(p[2] - c[0][2]);
+      return [c[0], c[1] ?? (far(this.pal[0]) > far(this.pal[1]) ? this.pal[0] : this.pal[1])];
+    });
+    this.workHex = this.workPal.map((p) => (p ? [toHex(p[0]), toHex(p[1])] : null));
 
     // le stazioni con la colonna laterale si dispongono nello spazio che resta accanto
     const lay = makeLayout(this.W / this.H, (this.W - this.side) / this.H, this.tl, this.tok.size, this.tok.sizeNarrow);
     this.lay = lay;
     const small = this.W < 700;
 
-    // titoli: prima le stazioni, poi un titolo per lavoro
+    // titoli: prima le stazioni, poi un titolo per lavoro. I lavori hanno tutti la stessa misura:
+    // la riga più lunga che entra nello spazio del tamburo decide dove andare a capo, non quanto rimpicciolire
     for (const t of this.tstate) if (t.tex) gl.deleteTexture(t.tex);
+    const drumH = lay.st.work.lineH * DRUM_SCALE;
+    const wmax = (lay.st.work.maxW / drumH) * FPX * this.tok.leading;
     this.titles = [
       ...this.stations.map((s) => makeTitle(s.id, s.wide, s.narrow, s.align)),
       ...this.works.map((w, i) => {
-        const wide = w.title.length <= 28 ? [w.title] : breakLines(w.title, 18);
-        return makeTitle(`w${i}`, wide, breakLines(w.title, 16), 'center');
+        const lines = fitLines(w.title, wmax, this.tok);
+        return makeTitle(`w${i}`, lines, lines, 'center');
       }),
     ];
     this.drumLines = Math.max(1, ...this.titles.slice(this.stations.length).map((t) => (lay.wide ? t.wide : t.narrow).length));
@@ -334,7 +368,8 @@ export class Scene {
       t.measured = false;
       const c = drawTitle(t, this.tok, 1);
       const st = t.id.startsWith('w') ? lay.st.work : lay.st[t.id];
-      const lineH = Math.min(st.lineH, st.maxW / ((c.width - PAD * 2) / (FPX * this.tok.leading)));
+      // i lavori hanno tutti la misura del tamburo; il minimo resta solo per una parola più larga della colonna
+      const lineH = Math.min(t.id.startsWith('w') ? drumH : st.lineH, st.maxW / ((c.width - PAD * 2) / (FPX * this.tok.leading)));
       const upp = lineH / (FPX * this.tok.leading);
       const size: [number, number] = [c.width * upp, c.height * upp];
       const cx = st.left !== undefined ? st.left + size[0] / 2 - PAD * upp : st.cx ?? 0;
@@ -447,9 +482,17 @@ export class Scene {
     const M = Math.max(1, this.works.length);
     const work = mod(Math.round(w.cur), M);
     const chapter = chapterAt(T, this.tl);
-    const target = this.pal[CHAPTER_ACCENT[chapter]];
+    this.curWork = work;
+    // ai lavori comandano i colori del progetto davanti, altrove le due tinte del sito
+    const own = chapter === 2 ? this.workPal[work] : null;
+    const target = own ? own[0] : this.pal[CHAPTER_ACCENT[chapter]];
+    const sparks = own ?? this.pal;
     const ka = RM ? 1 : 1 - Math.exp(-dt * 2.5);
-    for (let i = 0; i < 3; i++) this.acc[i] += (target[i] - this.acc[i]) * ka;
+    for (let i = 0; i < 3; i++) {
+      this.acc[i] += (target[i] - this.acc[i]) * ka;
+      this.spark[0][i] += (sparks[0][i] - this.spark[0][i]) * ka;
+      this.spark[1][i] += (sparks[1][i] - this.spark[1][i]) * ka;
+    }
     this.signals(w, work, t);
     this.onFrame({
       T,
@@ -459,6 +502,8 @@ export class Scene {
       progress: clamp(scrollY / (this.tl.total * this.H)),
       hit: this.hit,
       anchors: this.anchors,
+      accent: toHex(target),
+      palettes: this.workHex,
     });
 
     if (this.ready && this.lay) this.render(T, t, dt, w, M);
@@ -557,7 +602,7 @@ export class Scene {
     if (w.work > 0.6) {
       const fi = mod(Math.round(w.cur), M);
       const im = this.images[fi];
-      const h = lay.img.h;
+      const h = coverH(lay.img, im ? im.aspect : 0.8);
       this.hit.cover = screenRect(vp, imgPos, [h * (im ? im.aspect : 0.8), h], this.W, this.H, wf.r, wf.u);
       const ts = this.tstate[firstWork + fi];
       if (ts) this.hit.title = screenRect(vp, ts.pos, [ts.size[0], ts.size[1] * 0.6], this.W, this.H, wf.r, wf.u);
@@ -606,7 +651,8 @@ export class Scene {
     gl.uniform4fv(PU.uPulse, pl.origin);
     gl.uniform1fv(PU.uPulseK, pl.k);
     gl.uniform3fv(PU.uPulseC, pl.color);
-    gl.uniform3fv(PU.uPal, this.pal.flat());
+    gl.uniform3fv(PU.uPal, this.spark.flat());
+    gl.uniform3fv(PU.uSite, this.pal.flat());
     gl.uniform3f(PU.uAcc, ...this.acc);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
     const draw = (set: GPUSet | undefined, kind: number) => {
@@ -651,7 +697,7 @@ export class Scene {
     if (w.work > 0.01) {
       this.images.forEach((im, i) => {
         if (!im) return;
-        const h = lay.img.h;
+        const h = coverH(lay.img, im.aspect);
         plane(im.tex, imgPos, [h * im.aspect, h], wf.r, wf.u, ss(0.9, 1, tw[nT + i]), im.width / (h * im.aspect), 0, true);
       });
     }
@@ -673,7 +719,7 @@ export class Scene {
     if (w.work > 0.01) {
       const R = 2.6;
       const base = Math.floor(w.cur);
-      const gap = (lay.st.work.lineH * (this.drumLines + 0.5)) / R;
+      const gap = (lay.st.work.lineH * DRUM_SCALE * (this.drumLines + 0.5)) / R;
       for (let j = -3; j <= 3; j++) {
         const kk = base + j;
         const d = kk - w.cur;

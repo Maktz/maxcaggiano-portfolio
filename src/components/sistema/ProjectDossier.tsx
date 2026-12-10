@@ -1,9 +1,11 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type CSSProperties } from 'react';
 import type { Project } from '@/data/projects';
 
 interface Props {
   projects: Project[];
   index: number;
+  /** le due tinte prese dalla copertina: colorano i dettagli della scheda */
+  palette: [string, string] | null;
   onClose: () => void;
   onStep: (delta: number) => void;
 }
@@ -24,7 +26,7 @@ const facts = (p: Project): [string, string][] =>
  * il visitatore non lascia lo spazio, lo guarda attraverso.
  * A sinistra i dati, fermi; a destra la galleria, che scorre.
  */
-export default function ProjectDossier({ projects, index, onClose, onStep }: Props) {
+export default function ProjectDossier({ projects, index, palette, onClose, onStep }: Props) {
   const p = projects[index];
   const closeRef = useRef<HTMLButtonElement>(null);
   const sheetRef = useRef<HTMLDivElement>(null);
@@ -71,7 +73,7 @@ export default function ProjectDossier({ projects, index, onClose, onStep }: Pro
   const gallery = p.galleryImages;
 
   return (
-    <div className="dossier" role="dialog" aria-modal="true" aria-labelledby="dossier-title" data-nohold>
+    <div className="dossier" role="dialog" aria-modal="true" aria-labelledby="dossier-title" data-nohold style={palette ? ({ '--acc': palette[0] } as CSSProperties) : undefined}>
       <div className="d-back" onClick={onClose} aria-hidden="true" />
       <div className="d-sheet" ref={sheetRef}>
         <header className="d-bar t-ui">
@@ -100,6 +102,14 @@ export default function ProjectDossier({ projects, index, onClose, onStep }: Pro
                   <dd>{v}</dd>
                 </div>
               ))}
+              {palette && (
+                <div>
+                  <dt>Colori</dt>
+                  <dd className="sw" aria-label="I due colori principali della copertina">
+                    {palette.map((c) => <i key={c} style={{ background: c }} />)}
+                  </dd>
+                </div>
+              )}
             </dl>
             {p.metrics.length > 0 && (
               <ul className="d-metrics t-lead">

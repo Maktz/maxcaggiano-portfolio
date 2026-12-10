@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type MouseEvent } from 'react';
 import { Scene, type FrameInfo, type NavTarget } from '@/lib/scene/engine';
-import { CHAPTER_ACCENT } from '@/lib/scene/accents';
 import { ABOUT_FACTS, CAPTIONS, METHOD_COPY, SIDE, STATIONS, toWorkEntries } from '@/data/sistema';
 import { useProjects } from '@/hooks/useProjects';
 import type { ScreenRect } from '@/lib/scene/math';
@@ -18,11 +17,13 @@ const romeTime = () => new Date().toLocaleTimeString('it-IT', { timeZone: 'Europ
 /** Da questa larghezza il testo sta in una colonna a destra; sotto scende in basso. Stesso valore in sistema.css */
 const SIDE_MQ = '(min-width: 1024px)';
 
-/** Le didascalie sotto i titoli: apertura e polvere al centro, le fasi del metodo allineate a sinistra. */
+/**
+ * Le didascalie sotto i titoli: solo l'apertura e la polvere, al centro.
+ * Da lì in poi il testo sta sempre nella colonna laterale, metodo compreso.
+ */
 const CAPS: { id: string; text: string; lead: boolean }[] = [
   { id: 'hero', text: CAPTIONS.hero, lead: true },
   { id: 'man', text: CAPTIONS.man, lead: true },
-  ...METHOD_COPY.map((text, j) => ({ id: `s${j}`, text, lead: false })),
 ];
 const CENTERED = new Set(STATIONS.filter((s) => s.align === 'center').map((s) => s.id));
 
@@ -79,6 +80,7 @@ export default function Experience() {
   const [noGL, setNoGL] = useState(false);
   const [open, setOpen] = useState<number | null>(null);
   const [note, setNote] = useState('Il modulo non è ancora attivo.');
+  const [palettes, setPalettes] = useState<FrameInfo['palettes']>([]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -109,6 +111,8 @@ export default function Experience() {
     };
     let lastChapter = -1;
     let lastWork = -1;
+    let lastAccent = '';
+    let lastPal: FrameInfo['palettes'] | null = null;
     const onFrame = (f: FrameInfo) => {
       // la colonna esce solo dove c'è da leggere, e scivola dentro insieme alla scena
       const side = sideRef.current;
@@ -139,6 +143,9 @@ export default function Experience() {
       place(titleHitRef.current, f.hit.title);
       if (f.chapter !== lastChapter) setChapter((lastChapter = f.chapter));
       if (f.work !== lastWork) setWork((lastWork = f.work));
+      // la tinta del momento sale sulla radice: il CSS la sfuma e la passa ai pochi dettagli colorati
+      if (f.accent !== lastAccent) document.documentElement.style.setProperty('--acc', (lastAccent = f.accent));
+      if (f.palettes !== lastPal) setPalettes((lastPal = f.palettes));
     };
     const inset = () => (matchMedia(SIDE_MQ).matches ? sideRef.current?.offsetWidth ?? 0 : 0);
     const scene = new Scene({ canvas, track, cursor: curRef.current, ring: ringRef.current, inset }, STATIONS, onFrame);
@@ -150,11 +157,7 @@ export default function Experience() {
     };
   }, []);
 
-  // La tinta del capitolo sale sulla radice: il CSS la passa ai pochi dettagli colorati.
-  useEffect(() => {
-    document.documentElement.dataset.acc = String(CHAPTER_ACCENT[chapter]);
-  }, [chapter]);
-  useEffect(() => () => void delete document.documentElement.dataset.acc, []);
+  useEffect(() => () => void document.documentElement.style.removeProperty('--acc'), []);
 
   // I lavori arrivano due volte: subito quelli di riserva, poi quelli di Sanity.
   // Finché Sanity è in volo la scena aspetta, così non si vedono progetti di esempio.
@@ -246,14 +249,27 @@ export default function Experience() {
       <aside ref={sideRef} className="side" aria-label="Testo della sezione">
         <div className="sb sb-work" data-w="work">
           <div key={work} className="sb-in">
-            <p className="t-ui dim">{current.kind}</p>
-            {current.brief && <Words className="t-body" text={current.brief} />}
+            <p className="t-ui dim">
+              {palettes[work] && (
+                <span className="sw" aria-hidden="true">
+                  {palettes[work]!.map((c) => <i key={c} style={{ background: c }} />)}
+                </span>
+              )}
+              {current.kind}
+            </p>
+            {current.brief && <Words className={isProject ? 't-body' : 't-body invite'} text={current.brief} />}
             {current.facts.length > 0 && <Facts rows={current.facts} />}
             <a href="#" className="o-open t-ui" onClick={activate}>
               {isProject ? 'Apri il progetto →' : 'Scrivimi →'}
             </a>
           </div>
         </div>
+        {METHOD_COPY.map((text, j) => (
+          <div key={j} className="sb" data-w={`s${j}`}>
+            <p className="t-ui dim">Fase {j + 1} di 4</p>
+            <Words className="t-body" text={text} />
+          </div>
+        ))}
         <div className="sb" data-w="about">
           <Words className="t-body" text={SIDE.about.body} />
           <Facts rows={ABOUT_FACTS} />
@@ -291,9 +307,9 @@ export default function Experience() {
         <h2 className="sr">Chi sono: disegno identità dal 2017</h2>
         <h2 className="sr">Avvia un progetto</h2>
       </main>
-      {open !== null && <ProjectDossier projects={projects} index={open} onClose={close} onStep={step} />}
+      {open !== null && <ProjectDossier projects={projects} index={open} palette={palettes[open] ?? null} onClose={close} onStep={step} />}
       <div ref={curRef} className="cur" aria-hidden="true" />
-      <div ref={ringRef} className="ring" aria-hidden="true" />
+      <div ref={ringRef} className="ring" data-label={isProject ? 'Apri' : 'Scrivimi'} aria-hidden="true" />
     </div>
   );
 }

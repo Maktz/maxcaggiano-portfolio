@@ -19,8 +19,8 @@ in vec3 aA; in vec3 aB; in vec3 aCol; in float aSize; in float aGroup; in float 
 uniform mat4 uView, uProj;
 uniform float uRead, uTime, uFocus, uAperture, uPx, uSurprise, uHold, uSet, uAspect, uMouseOn, uMaxPt, uRs, uRoute;
 uniform vec2 uMouse; uniform vec3 uInk;
-// le tre tinte, e quella del capitolo in corso
-uniform vec3 uPal[3]; uniform vec3 uAcc;
+// le due tinte delle scintille (del sito, o del progetto davanti), le due del sito e quella del momento
+uniform vec3 uPal[2]; uniform vec3 uSite[2]; uniform vec3 uAcc;
 uniform float uTW[${MAX_WEIGHTS}];
 uniform float uTL[${MAX_STATIONS}];
 // impulsi: xyz è il punto di partenza sulla sfera, w l'età in secondi (negativa: posto vuoto)
@@ -44,10 +44,10 @@ float pulse(vec3 d, out vec3 pc){
   pc /= max(s, 1e-4);
   return s;
 }
-// una scintilla ogni trenta punti circa: prende una delle tre tinte e pulsa piano, come una stella lontana
+// una scintilla ogni quaranta punti circa: prende una delle due tinte e pulsa piano, come una stella lontana
 float spark(float r, out vec3 c){
-  c = uPal[int(fract(r * 13.7) * 2.999)];
-  return fract(r * 97.13) < .035 ? .55 + .45 * sin(uTime * (.6 + r * 1.4) + r * 40.) : 0.;
+  c = uPal[int(fract(r * 13.7) * 1.999)];
+  return fract(r * 97.13) < .025 ? .55 + .45 * sin(uTime * (.6 + r * 1.4) + r * 40.) : 0.;
 }
 vec3 drift(float r, float a){ return vec3(sin(uTime*.31 + r*61.), cos(uTime*.27 + r*47.), sin(uTime*.23 + r*73.)) * a; }
 // campo di flusso: somma di onde sfasate, la polvere scivola in correnti invece di tremare
@@ -72,7 +72,7 @@ void main(){
     if (aGroup > .5) {                                 // la tappa: si accende all'arrivo e tiene la tinta del suo capitolo
       alpha = smoothstep(-.12, 0., ahead) * (1.4 + 1.6 * exp(-ahead * ahead * 30.)) * (1. + 1.5 * pl);
       wsize = .008 * aSize;
-      tint = uPal[int(aB.x + .5)]; tk = .9;
+      tint = uSite[int(aB.x + .5)]; tk = .9;
     } else {                                           // la linea, con la testa più luminosa e colorata
       float head = exp(-ahead * ahead * 260.);
       alpha = smoothstep(-.012, 0., ahead) * (1.2 + 3. * head) * (1. + pl);

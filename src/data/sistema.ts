@@ -63,11 +63,11 @@ export interface WorkEntry {
   image: string | null;
 }
 
-/** "Il tuo progetto" chiude sempre il tamburo: è l'invito, non un caso studio. */
+/** "Il tuo progetto qui" chiude sempre il tamburo: è un posto libero fra i lavori, e l'invito a prenderlo. */
 export const YOUR_PROJECT: WorkEntry = {
-  title: 'Il tuo progetto',
+  title: 'Il tuo progetto qui',
   kind: 'Posto libero',
-  brief: '',
+  brief: 'Vuoi che anche il tuo progetto finisca tra questi lavori? Scrivimi e ne parliamo.',
   facts: [],
   image: null,
 };

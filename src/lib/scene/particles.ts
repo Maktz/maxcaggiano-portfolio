@@ -4,7 +4,7 @@
 //
 // Formato di un punto, 13 float: A(3) B(3) colore(3) misura gruppo casuale titolo
 
-import { ROUTE_R, RS, dirAt, local, orbitLat, type Frame } from './journey';
+import { ROUTE_R, RS, coverH, dirAt, local, orbitLat, type CoverBox, type Frame } from './journey';
 import { madd, makeRandom, norm3, scale3, type Vec3 } from './math';
 
 export const ATTRIBUTES: [string, number][] = [
@@ -105,7 +105,7 @@ export interface CoverSource {
 export const buildCovers = (
   covers: CoverSource[],
   frame: Frame,
-  img: { x: number; y: number; z: number; h: number },
+  img: CoverBox,
   firstWeight: number,
   small: boolean,
 ): Float32Array => {
@@ -135,7 +135,8 @@ export const buildCovers = (
         // immagine senza permesso CORS: il canvas è "sporco" e non si può leggere. Resta la foto, senza polvere
         return;
       }
-      const Wd = H0 * cov.aspect;
+      const Hc = coverH(img, cov.aspect);
+      const Wd = Hc * cov.aspect;
       for (let k = 0; k < perCover; k++) {
         const u = r.rnd();
         const v = r.rnd();
@@ -143,7 +144,7 @@ export const buildCovers = (
         const py = Math.min(ch - 1, (v * ch) | 0);
         const o = (py * cw + px) * 4;
         out.push(
-          ...at((u - 0.5) * Wd, -(v - 0.5) * H0, (r.rnd() - 0.5) * 0.03),
+          ...at((u - 0.5) * Wd, -(v - 0.5) * Hc, (r.rnd() - 0.5) * 0.03),
           ...surfacePoint(r, frame, 0.3),
           d[o] / 255, d[o + 1] / 255, d[o + 2] / 255,
           0.8 + r.rnd() * 0.5, COVER_GROUP, r.rnd(), tid,
