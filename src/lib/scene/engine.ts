@@ -5,7 +5,7 @@
 // L'interfaccia HTML (menu, testi brevi, modulo) resta a React: il motore la informa
 // a ogni fotogramma tramite `onFrame`, senza passare per lo stato di React.
 
-import { clamp, lookAt, mod, perspective, ss, type Mat4, type Vec3 } from './math';
+import { clamp, lookAt, mod, multiply, perspective, screenRect, ss, type Mat4, type ScreenRect, type Vec3 } from './math';
 import { cameraAt, chapterAt, makeLayout, makeTimeline, navTargets, weightsAt, type Layout, type Timeline, type Weights } from './journey';
 import { ATTRIBUTES, STRIDE, buildCore, buildCovers, buildDust, buildScribes, type CoverSource, type PlacedTitle } from './particles';
 import { BG, COPY_FS, FEEDBACK_FS, FLARE_FS, FULL_VS, MAX_WEIGHTS, PLANE_FS, PLANE_VS, POINT_FS, POINT_VS } from './shaders';
@@ -39,6 +39,8 @@ export interface FrameInfo {
   /** indice del lavoro davanti alla camera */
   work: number;
   progress: number;
+  /** dove sono sullo schermo la copertina e il titolo del lavoro davanti: lì l'interfaccia mette i pulsanti */
+  hit: { cover: ScreenRect | null; title: ScreenRect | null };
 }
 
 export type NavTarget = keyof ReturnType<typeof navTargets>;
@@ -95,6 +97,7 @@ export class Scene {
   private DPR = 1;
   private raf = 0;
   private resizeTimer = 0;
+  private hit: FrameInfo['hit'] = { cover: null, title: null };
   private s = {
     mx: 0, my: 0, tmx: 0, tmy: 0, on: false, px: 0, py: 0, rx: 0, ry: 0, cx: 0, cy: 0,
     roll: 0, sur: 0, surUntil: 0, hold: 0, holdT: 0, fov: 34, fl: 0, last: performance.now(),
@@ -379,7 +382,8 @@ export class Scene {
 
   private onDown = (e: PointerEvent): void => {
     const el = e.target as Element | null;
-    if (el?.closest?.('a,button,input,textarea,label,form')) return;
+    // sui comandi e dentro la scheda di un progetto la presa non parte
+    if (el?.closest?.('a,button,input,textarea,label,form,[data-nohold]')) return;
     this.s.holding = true;
     this.s.holdT = 1;
     document.body.classList.add('holding');
@@ -425,6 +429,7 @@ export class Scene {
       chapter: chapterAt(T, this.tl),
       work: mod(Math.round(w.cur), M),
       progress: clamp(scrollY / (this.tl.total * this.H)),
+      hit: this.hit,
     });
 
     if (this.ready && this.lay && this.fb) this.render(T, t, dt, w, M);
@@ -473,6 +478,18 @@ export class Scene {
     let read = w.work;
     for (let i = 0; i < firstWork; i++) read = Math.max(read, tw[i]);
     read = Math.min(1, read);
+
+    // zone cliccabili del lavoro davanti alla camera, solo quando la stazione dei lavori è a fuoco
+    this.hit = { cover: null, title: null };
+    if (w.work > 0.6) {
+      const vp = multiply(proj, view);
+      const fi = mod(Math.round(w.cur), M);
+      const im = this.images[fi];
+      const h = lay.img.h;
+      this.hit.cover = screenRect(vp, [lay.img.x, lay.img.y, lay.img.z], [h * (im ? im.aspect : 0.8), h], this.W, this.H);
+      const ts = this.tstate[firstWork + fi];
+      if (ts) this.hit.title = screenRect(vp, ts.pos, [ts.size[0], ts.size[1] * 0.6], this.W, this.H);
+    }
 
     // 1. particelle, in un fotogramma a parte
     gl.bindFramebuffer(gl.FRAMEBUFFER, fb.cur.fb);

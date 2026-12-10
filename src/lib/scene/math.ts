@@ -53,3 +53,33 @@ export const lookAt = (e: Vec3, c: Vec3, up: Vec3): Mat4 => {
     1,
   ];
 };
+
+/** Prodotto di matrici 4×4 in colonne, come le vuole WebGL. */
+export const multiply = (a: Mat4, b: Mat4): Mat4 => {
+  const o = new Array<number>(16);
+  for (let c = 0; c < 4; c++)
+    for (let r = 0; r < 4; r++)
+      o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3];
+  return o;
+};
+
+export interface ScreenRect { x: number; y: number; w: number; h: number }
+
+/**
+ * Rettangolo sullo schermo, in pixel CSS, che contiene un piano della scena.
+ * Serve a mettere un pulsante HTML vero sopra una copertina o un titolo disegnati in WebGL.
+ */
+export const screenRect = (vp: Mat4, center: Vec3, size: [number, number], W: number, H: number): ScreenRect | null => {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const [sx, sy] of [[-0.5, -0.5], [0.5, -0.5], [-0.5, 0.5], [0.5, 0.5]]) {
+    const p: Vec3 = [center[0] + sx * size[0], center[1] + sy * size[1], center[2]];
+    const cw = vp[3] * p[0] + vp[7] * p[1] + vp[11] * p[2] + vp[15];
+    if (cw <= 0) return null; // dietro la camera
+    const cx = (vp[0] * p[0] + vp[4] * p[1] + vp[8] * p[2] + vp[12]) / cw;
+    const cy = (vp[1] * p[0] + vp[5] * p[1] + vp[9] * p[2] + vp[13]) / cw;
+    const X = ((cx + 1) / 2) * W;
+    const Y = ((1 - cy) / 2) * H;
+    x0 = Math.min(x0, X); y0 = Math.min(y0, Y); x1 = Math.max(x1, X); y1 = Math.max(y1, Y);
+  }
+  return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+};

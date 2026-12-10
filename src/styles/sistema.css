@@ -97,3 +97,51 @@ body.holding{user-select:none}
  .o-hero,.o-work,.o-step,.o-about,.o-contact{bottom:36px}
 }
 @media (prefers-reduced-motion:reduce){.grain{animation:none}}
+
+/* ============ lavori cliccabili ============ */
+.t-display{font-family:var(--display-family),sans-serif;font-weight:var(--display-weight);line-height:var(--display-leading);letter-spacing:calc(var(--display-tracking) * 1em)}
+.hit{position:fixed;left:0;top:0;display:none;z-index:9;padding:0;border:0;background:transparent;cursor:pointer}
+.hit:focus-visible{outline:1px solid var(--ink);outline-offset:6px}
+.o-open{margin-top:10px;color:var(--ink);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.ring.open{width:72px;height:72px;margin:-36px 0 0 -36px}
+.ring::after{content:"Apri";position:absolute;inset:0;display:grid;place-items:center;font:var(--ui);color:#fff;opacity:0;transition:opacity .25s}
+.ring.open::after{opacity:1}
+
+/* ============ scheda progetto ============
+   la scena resta viva dietro un vetro sfocato; a sinistra i dati fermi, a destra la galleria che scorre */
+.dossier{position:fixed;inset:0;z-index:20;animation:d-in .45s ease both}
+.d-back{position:absolute;inset:0;background:rgba(15,15,17,.72);backdrop-filter:blur(44px) saturate(.8);-webkit-backdrop-filter:blur(44px) saturate(.8)}
+/* con la scheda aperta l'interfaccia della scena si ritira: resta solo il vetro */
+.hud,.bar,.ov.ov-on{transition:opacity .35s}
+/* la scena dietro si sfoca e si abbassa anche dove il vetro non è supportato */
+.gl{transition:filter .5s}
+.has-dossier .gl{filter:blur(14px) brightness(.45)}
+.has-dossier .hud,.has-dossier .bar,.has-dossier .ov,.has-dossier .hit{opacity:0!important;visibility:hidden!important}
+.d-sheet{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;pointer-events:none}
+.d-sheet>*{pointer-events:auto}
+.d-bar{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 24px;background:linear-gradient(rgba(15,15,17,.85),rgba(15,15,17,0))}
+.d-actions{display:flex;gap:24px}
+.d-actions button{font:inherit;letter-spacing:inherit;color:var(--sec);background:none;border:0;padding:6px 0;cursor:pointer;transition:color .25s}
+.d-actions button:hover,.d-actions button:focus-visible{color:var(--ink)}
+.d-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,72px);padding:24px max(4vw,24px) 96px;animation:d-up .55s cubic-bezier(.2,.7,.2,1) both}
+.d-info{position:sticky;top:72px;align-self:start;display:grid;gap:24px}
+.d-title{margin:0;font-size:clamp(40px,calc(var(--display-size) * 72svh),88px)}
+.d-info .t-lead{margin:0}
+.d-info .t-body{margin:0}
+.d-metrics{list-style:none;margin:0;padding:0;display:grid}
+.d-metrics li{padding:12px 0;border-top:1px solid var(--ln);display:grid;gap:2px}
+.d-metrics li:last-child{border-bottom:1px solid var(--ln)}
+.d-link{justify-self:start;color:var(--ink);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.d-gallery{display:grid;gap:16px}
+.d-story{display:grid;gap:8px;max-width:62ch;margin-bottom:24px}
+.d-story p{margin:0}
+.d-gallery img,.d-gallery video{display:block;width:100%;height:auto;background:#17171a}
+@keyframes d-in{from{opacity:0}to{opacity:1}}
+@keyframes d-up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@media (max-width:900px){
+ .d-grid{grid-template-columns:1fr;padding:8px 16px 64px}
+ .d-info{position:static}
+ .d-bar{padding:14px 16px}
+ .d-actions{gap:16px}
+}
+@media (prefers-reduced-motion:reduce){.dossier,.d-grid{animation:none}}

@@ -1,7 +1,9 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent, type MouseEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type MouseEvent } from 'react';
 import { Scene, type FrameInfo, type NavTarget } from '@/lib/scene/engine';
 import { ABOUT_FACTS, METHOD_COPY, STATIONS, toWorkEntries } from '@/data/sistema';
 import { useProjects } from '@/hooks/useProjects';
+import type { ScreenRect } from '@/lib/scene/math';
+import ProjectDossier from './ProjectDossier';
 
 const NAV: { label: string; target: NavTarget; chapter: number }[] = [
   { label: 'Lavori', target: 'works', chapter: 2 },
@@ -29,11 +31,14 @@ export default function Experience() {
   const roRef = useRef<HTMLDivElement>(null);
   const barRef = useRef<HTMLElement>(null);
   const sceneRef = useRef<Scene | null>(null);
+  const coverHitRef = useRef<HTMLButtonElement>(null);
+  const titleHitRef = useRef<HTMLButtonElement>(null);
 
   const [chapter, setChapter] = useState(0);
   const [work, setWork] = useState(0);
   const [clock, setClock] = useState(romeTime);
   const [noGL, setNoGL] = useState(false);
+  const [open, setOpen] = useState<number | null>(null);
   const [note, setNote] = useState('Il modulo non è ancora attivo.');
 
   useEffect(() => {
@@ -42,6 +47,19 @@ export default function Experience() {
     const root = rootRef.current;
     if (!canvas || !track || !root) return undefined;
     const overlays = Array.from(root.querySelectorAll<HTMLElement>('[data-w]'));
+    // un pulsante HTML vero sopra la copertina e il titolo disegnati nella scena
+    const place = (el: HTMLElement | null, r: ScreenRect | null) => {
+      if (!el) return;
+      if (!r || r.w < 8 || r.h < 8) {
+        if (el.style.display !== 'none') ringRef.current?.classList.remove('open');
+        el.style.display = 'none';
+        return;
+      }
+      el.style.display = 'block';
+      el.style.transform = `translate(${r.x}px,${r.y}px)`;
+      el.style.width = `${r.w}px`;
+      el.style.height = `${r.h}px`;
+    };
     let lastChapter = -1;
     let lastWork = -1;
     const onFrame = (f: FrameInfo) => {
@@ -53,6 +71,8 @@ export default function Experience() {
         if (!el.classList.contains('o-man')) el.style.transform = `translateY(${(1 - v) * 14}px)`;
       }
       if (barRef.current) barRef.current.style.width = `${f.progress * 100}%`;
+      place(coverHitRef.current, f.hit.cover);
+      place(titleHitRef.current, f.hit.title);
       if (f.chapter !== lastChapter) setChapter((lastChapter = f.chapter));
       if (f.work !== lastWork) setWork((lastWork = f.work));
     };
@@ -95,9 +115,18 @@ export default function Experience() {
   };
 
   const current = works[work] ?? works[0];
+  const isProject = work < projects.length;
+  // il lavoro davanti: un progetto apre la sua scheda, "Il tuo progetto" porta ai contatti
+  const activate = (e: MouseEvent) => {
+    if (isProject) { e.preventDefault(); setOpen(work); return; }
+    go('contact')(e);
+  };
+  const step = useCallback((d: number) => setOpen((i) => (i === null ? i : (i + d + projects.length) % projects.length)), [projects.length]);
+  const close = useCallback(() => setOpen(null), []);
+  const hover = (on: boolean) => () => ringRef.current?.classList.toggle('open', on);
 
   return (
-    <div ref={rootRef}>
+    <div ref={rootRef} className={open !== null ? 'has-dossier' : undefined}>
       <canvas ref={canvasRef} className="gl" aria-hidden="true" />
       <div className="vig" aria-hidden="true" />
       <div className="grain" aria-hidden="true" />
@@ -134,7 +163,12 @@ export default function Experience() {
       <div className="ov o-work t-ui" data-w="work">
         <span>{current.meta[0]}</span>
         <span className="dim">{current.meta[1]}</span>
+        <a href="#" className="o-open" onClick={activate}>
+          {isProject ? 'Apri il progetto →' : 'Scrivimi →'}
+        </a>
       </div>
+      <button ref={coverHitRef} type="button" className="hit" aria-label={isProject ? `Apri ${current.title}` : 'Vai ai contatti'} onClick={activate} onMouseEnter={hover(true)} onMouseLeave={hover(false)} />
+      <button ref={titleHitRef} type="button" className="hit" tabIndex={-1} aria-hidden="true" onClick={activate} onMouseEnter={hover(true)} onMouseLeave={hover(false)} />
       {METHOD_COPY.map((text, j) => (
         <div key={j} className="ov o-step t-body" data-w={`s${j}`}>
           {text}
@@ -186,6 +220,7 @@ export default function Experience() {
         <h2 className="sr">Chi sono: due metà, un solo flusso.</h2>
         <h2 className="sr">Avvia un progetto.</h2>
       </main>
+      {open !== null && <ProjectDossier projects={projects} index={open} onClose={close} onStep={step} />}
       <div ref={curRef} className="cur" aria-hidden="true" />
       <div ref={ringRef} className="ring" aria-hidden="true" />
     </div>
