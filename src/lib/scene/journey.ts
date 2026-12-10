@@ -19,10 +19,10 @@ export const SIDE_STATIONS = ['work', 'about', 'contact'];
 /** Le tappe della rotta, nell'ordine del viaggio: parte dalla polvere e arriva ai contatti. */
 export const ROUTE = ['man', 'work', 's0', 's1', 's2', 's3', 'about', 'contact'];
 /**
- * Alle stazioni alte la superficie che si vede sotto il titolo sta a circa 63° dalla normale,
- * verso l'alto locale: lì passa la rotta, nel quinto basso dell'inquadratura.
+ * La rotta è un parallelo della sfera, a questa latitudine: alle stazioni è la superficie
+ * che si vede sotto il titolo, nel quinto basso dell'inquadratura. Da lontano è un anello attorno alla sfera.
  */
-const GROUND = 63;
+export const ROUTE_LAT = 63;
 
 /** Distanza della camera dal centro a metà di un trasferimento: da lì la sfera si vede tutta. */
 const ORBIT = 26;
@@ -35,19 +35,20 @@ const RISE = 8;
 
 /**
  * Dove sta ogni sezione sulla sfera: longitudine e latitudine in gradi.
- * Le quattro fasi del metodo sono vicine: la camera ci scivola sopra senza allontanarsi.
+ * Tutte sull'equatore: la camera gira attorno alla sfera su un solo piano, e a ogni stazione
+ * l'orizzonte cade nello stesso punto. Le quattro fasi del metodo sono vicine: la camera ci scivola sopra.
  */
 export const STOPS: Record<string, [number, number]> = {
   hero: [0, 0],
   // la polvere e i lavori sono vicini: la polvere vista qui è la stessa che poi sale a formare le copertine
-  man: [62, 4],
-  work: [86, -4],
-  s0: [132, 10],
-  s1: [150, 4],
-  s2: [168, -2],
-  s3: [186, -8],
-  about: [236, 10],
-  contact: [292, -3],
+  man: [62, 0],
+  work: [86, 0],
+  s0: [132, 0],
+  s1: [150, 0],
+  s2: [168, 0],
+  s3: [186, 0],
+  about: [236, 0],
+  contact: [292, 0],
 };
 
 export interface Timeline {
@@ -157,12 +158,7 @@ const frameAt = ([lon, lat]: [number, number], radius: number, rise = 0): Frame 
  * gli impulsi e lì passa la rotta. All'apertura e alla polvere la camera guarda la superficie
  * di fronte, quindi è il centro dell'inquadratura; altrove è la superficie sotto il titolo.
  */
-export const nodeOf = (id: string): Vec3 => {
-  const n = dirAt(...STOPS[id]);
-  if (id === 'hero' || id === 'man') return n;
-  const a = (GROUND * Math.PI) / 180;
-  return norm3(madd(scale3(n, Math.cos(a)), axesAt(n).u, Math.sin(a)));
-};
+export const nodeOf = (id: string): Vec3 => (id === 'hero' || id === 'man' ? dirAt(...STOPS[id]) : dirAt(STOPS[id][0], ROUTE_LAT));
 
 /**
  * Fin dove è disegnata la rotta, in tappe: 0 sulla prima, 1 sulla seconda, e così via.
@@ -260,20 +256,20 @@ export const makeLayout = (asp: number, aspSide: number, tl: Timeline, displaySi
     const hero = id === 'hero';
     const low = hero || id === 'man';
     const lr = hero ? heroLift : surf;
-    // in alto il diaframma resta chiuso: l'orizzonte della sfera deve leggersi come una linea.
-    // Alla polvere si apre: la superficie dietro il titolo diventa un campo di punti morbidi
-    keys.push({ T, lon, lat, lr, r: lr + dist, dl, up: low ? 0 : RISE, f: dist, ap: low ? 0.012 : 0.0035 });
+    // il diaframma resta quasi chiuso: la sfera si legge come punti netti, mai come una nebbia luminosa.
+    // Alla polvere si apre appena, quanto basta a staccare il titolo dalla superficie
+    keys.push({ T, lon, lat, lr, r: lr + dist, dl, up: low ? 0 : RISE, f: dist, ap: id === 'man' ? 0.005 : hero ? 0.003 : 0.0035 });
   };
   const away = (T: number, a: string, b: string, r = ORBIT) => {
     const lon = (STOPS[a][0] + STOPS[b][0]) / 2;
     const lat = (STOPS[a][1] + STOPS[b][1]) / 2;
-    keys.push({ T, lon, lat, lr: 0, r, dl: 0, up: 0, f: r - RS + 0.6, ap: 0.016 });
+    keys.push({ T, lon, lat, lr: 0, r, dl: 0, up: 0, f: r - RS + 0.6, ap: 0.004 });
   };
   // due punti vicini: la camera scivola sulla superficie senza allontanarsi
   const glide = (T: number, a: string, b: string, up = RISE) => {
     const lon = (STOPS[a][0] + STOPS[b][0]) / 2;
     const lat = (STOPS[a][1] + STOPS[b][1]) / 2;
-    keys.push({ T, lon, lat, lr: surf, r: surf + D + 2.4, dl: 0, up, f: D + 1.4, ap: 0.014 });
+    keys.push({ T, lon, lat, lr: surf, r: surf + D + 2.4, dl: 0, up, f: D + 1.4, ap: 0.004 });
   };
 
   at(0, 'hero', heroDist);

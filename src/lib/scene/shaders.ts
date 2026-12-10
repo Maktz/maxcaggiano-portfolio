@@ -1,5 +1,6 @@
 // Shader della scena. Tutto è luce calda su fondo grafite: la polvere e i titoli si sommano,
-// solo le foto dei lavori coprono ciò che hanno dietro.
+// solo le foto dei lavori coprono ciò che hanno dietro. Niente scie e niente bagliori a schermo intero:
+// la luce sta nei punti, e la sfocatura resta grana.
 
 /** Massimo di pesi per titoli e copertine: 8 stazioni + 13 lavori + 13 copertine, con margine. */
 export const MAX_WEIGHTS = 48;
@@ -161,41 +162,4 @@ void main(){
     + (textureLod(uTex, vUv + vec2(px.x, 0.), lod) + textureLod(uTex, vUv - vec2(px.x, 0.), lod)
      + textureLod(uTex, vUv + vec2(0., px.y), lod) + textureLod(uTex, vUv - vec2(0., px.y), lod)) * .15;
   o = vec4(uInk, c.a * uOp);
-}`;
-
-// passate a schermo intero
-export const FULL_VS = `#version 300 es
-in vec2 aQ; out vec2 vP;
-void main(){ vP = aQ * 2.; gl_Position = vec4(aQ * 2., 0., 1.); }`;
-
-// feedback alla TouchDesigner: il massimo fra il fotogramma nuovo e quello vecchio che si spegne verso il fondo.
-// Il massimo e non la somma: la polvere ferma non si accende da sola, quella che si muove lascia una scia
-export const FEEDBACK_FS = `#version 300 es
-precision mediump float;
-in vec2 vP; uniform sampler2D uCur, uHist; uniform float uDecay; out vec4 o;
-void main(){ vec2 uv = vP * .5 + .5; vec3 bg = vec3(${BG.join(', ')});
-  vec3 c = texture(uCur, uv).rgb, h = texture(uHist, uv).rgb;
-  o = vec4(max(c, bg + (h - bg) * uDecay), 1.); }`;
-
-export const COPY_FS = `#version 300 es
-precision mediump float;
-in vec2 vP; uniform sampler2D uTex; out vec4 o;
-void main(){ o = vec4(texture(uTex, vP * .5 + .5).rgb, 1.); }`;
-
-// flare: un punto caldo sul cursore e quattro riflessi piccoli
-// sulla retta che va dal cursore al centro dell'obiettivo
-export const FLARE_FS = `#version 300 es
-precision mediump float;
-in vec2 vP; uniform vec2 uM; uniform float uAsp, uOn; out vec4 o;
-void main(){
-  vec2 ax = vec2(uAsp, 1.), p = vP * ax, m = uM * ax, d = p - m;
-  float r2 = dot(d, d);
-  vec3 c = vec3(1., .96, .9) * (exp(-r2 * 2600.) * .5 + exp(-r2 * 70.) * .05);
-  float K[4] = float[4](-.32, -.66, -1.12, .46), R[4] = float[4](.05, .12, .034, .075);
-  vec3 TI[4] = vec3[4](vec3(1., .9, .78), vec3(.78, .88, 1.), vec3(1., .82, .86), vec3(.86, 1., .9));
-  for (int i = 0; i < 4; i++) {
-    float dl = length(p - m * K[i]), rad = R[i];
-    c += TI[i] * (smoothstep(rad, rad * .72, dl) * .022 + exp(-pow((dl - rad) / (rad * .07), 2.)) * .028);
-  }
-  o = vec4(c * uOn, 1.);
 }`;

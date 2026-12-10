@@ -1,6 +1,6 @@
 // Il motore della scena: un unico spazio WebGL2 in cui la sfera di polvere, i titoli e le copertine
 // dei lavori condividono la stessa camera e la stessa profondità di campo. Lo scroll fa girare
-// la camera attorno alla sfera; il cursore la sposta di poco, scosta la polvere e accende un flare.
+// la camera attorno alla sfera; il cursore la sposta di poco, scosta e accende la polvere che sfiora.
 // Ogni azione ha una risposta di luce: arrivare su una stazione, cliccare, aprire un progetto,
 // scrivere nel modulo mandano un impulso che corre sulla sfera; la rotta si disegna con il viaggio.
 //
@@ -8,10 +8,10 @@
 // a ogni fotogramma tramite `onFrame`, senza passare per lo stato di React.
 
 import { clamp, cross3, dot3, lookAt, madd, mod, multiply, norm3, perspective, scale3, screenRect, ss, type Mat4, type ScreenRect, type Vec3 } from './math';
-import { ROUTE, RS, STATION_IDS, cameraAt, chapterAt, local, makeLayout, makeTimeline, navTargets, nodeOf, routeAt, weightsAt, type Frame, type Layout, type Timeline, type Weights } from './journey';
+import { ROUTE, ROUTE_LAT, RS, STATION_IDS, STOPS, cameraAt, chapterAt, local, makeLayout, makeTimeline, navTargets, nodeOf, routeAt, weightsAt, type Frame, type Layout, type Timeline, type Weights } from './journey';
 import { ATTRIBUTES, STRIDE, buildCovers, buildDust, buildRoute, buildScribes, buildSphere, type CoverSource, type PlacedTitle } from './particles';
 import { Pulses } from './pulses';
-import { BG, COPY_FS, FEEDBACK_FS, FLARE_FS, FULL_VS, MAX_STATIONS, MAX_WEIGHTS, PLANE_FS, PLANE_VS, POINT_FS, POINT_VS } from './shaders';
+import { BG, MAX_STATIONS, MAX_WEIGHTS, PLANE_FS, PLANE_VS, POINT_FS, POINT_VS } from './shaders';
 import { FPX, PAD, breakLines, drawTitle, makeTitle, readDisplayTokens, readInk, type DisplayTokens, type Title } from './titles';
 
 export interface StationTitle {
@@ -58,7 +58,6 @@ const NAV_STATION: Record<NavTarget, string> = { works: 'work', method: 's0', ab
 interface CameraView { eye: Vec3; x: Vec3; y: Vec3; z: Vec3; tanH: number; shift: number }
 
 interface GPUSet { vao: WebGLVertexArrayObject; buf: WebGLBuffer; n: number }
-interface Target { tex: WebGLTexture; fb: WebGLFramebuffer }
 interface LoadedImage { el: HTMLImageElement; tex: WebGLTexture; aspect: number; width: number }
 interface TitleState { tex: WebGLTexture | null; pos: Vec3; size: [number, number]; frame: Frame; upp: number; dec: number; shown: boolean }
 
@@ -67,7 +66,6 @@ const MAX_WORKS = 13;
 const POINT_UNIFORMS = ['uView', 'uProj', 'uRead', 'uTime', 'uFocus', 'uAperture', 'uPx', 'uSurprise', 'uHold', 'uSet', 'uAspect', 'uMouseOn', 'uMaxPt', 'uRs', 'uMouse', 'uInk', 'uTW', 'uTL', 'uRoute', 'uPulse', 'uPulseK'];
 const PLANE_UNIFORMS = ['uView', 'uProj', 'uPos', 'uSize', 'uRight', 'uUp', 'uTex', 'uOp', 'uFocus', 'uAperture', 'uPx', 'uTexPerUnit', 'uBias', 'uImg', 'uInk'];
 const UP: Vec3 = [0, 1, 0];
-const FULL_UNIFORMS = ['uCur', 'uHist', 'uDecay', 'uTex', 'uM', 'uAsp', 'uOn'];
 
 type Uniforms = Record<string, WebGLUniformLocation | null>;
 
@@ -96,14 +94,10 @@ export class Scene {
 
   private pointProg: WebGLProgram | null = null;
   private planeProg: WebGLProgram | null = null;
-  private full: Record<'feedback' | 'copy' | 'flare', WebGLProgram> | null = null;
   private PU: Uniforms = {};
   private QU: Uniforms = {};
-  private FU: Record<string, Uniforms> = {};
-  private fsVAO: WebGLVertexArrayObject | null = null;
   private quadVAO: WebGLVertexArrayObject | null = null;
   private sets: Partial<Record<'sphere' | 'scribe' | 'cover' | 'dust' | 'route', GPUSet>> = {};
-  private fb: { cur: Target; hist: [Target, Target]; i: number } | null = null;
   private garbage: { buffers: WebGLBuffer[]; textures: WebGLTexture[]; vaos: WebGLVertexArrayObject[] } = { buffers: [], textures: [], vaos: [] };
 
   private W = 1;
@@ -124,7 +118,7 @@ export class Scene {
   private nodes: Record<string, Vec3> = Object.fromEntries(STATION_IDS.map((id) => [id, nodeOf(id)]));
   private s = {
     mx: 0, my: 0, tmx: 0, tmy: 0, on: false, px: 0, py: 0, rx: 0, ry: 0, cx: 0, cy: 0,
-    roll: 0, sur: 0, surUntil: 0, hold: 0, holdT: 0, fov: 34, fl: 0, last: performance.now(),
+    roll: 0, sur: 0, surUntil: 0, hold: 0, holdT: 0, fov: 34, last: performance.now(),
     sy: 0, t0: performance.now(), holding: false,
   };
 
@@ -195,10 +189,9 @@ export class Scene {
     for (const s of Object.values(this.sets)) if (s) { gl.deleteVertexArray(s.vao); gl.deleteBuffer(s.buf); }
     for (const t of this.tstate) if (t.tex) gl.deleteTexture(t.tex);
     for (const im of this.images) if (im) gl.deleteTexture(im.tex);
-    this.deleteTargets();
     for (const b of this.garbage.buffers) gl.deleteBuffer(b);
     for (const v of this.garbage.vaos) gl.deleteVertexArray(v);
-    for (const p of [this.pointProg, this.planeProg, ...(this.full ? Object.values(this.full) : [])]) if (p) gl.deleteProgram(p);
+    for (const p of [this.pointProg, this.planeProg]) if (p) gl.deleteProgram(p);
   }
 
   /* ---------------------------------------------------------------- GL */
@@ -252,11 +245,8 @@ export class Scene {
     try {
       this.pointProg = this.program(POINT_VS, POINT_FS);
       this.planeProg = this.program(PLANE_VS, PLANE_FS);
-      this.full = { feedback: this.program(FULL_VS, FEEDBACK_FS), copy: this.program(FULL_VS, COPY_FS), flare: this.program(FULL_VS, FLARE_FS) };
       this.PU = this.uniforms(this.pointProg, POINT_UNIFORMS);
       this.QU = this.uniforms(this.planeProg, PLANE_UNIFORMS);
-      for (const [k, p] of Object.entries(this.full)) this.FU[k] = this.uniforms(p, FULL_UNIFORMS);
-      this.fsVAO = this.quad(Object.values(this.full));
       this.quadVAO = this.quad([this.planeProg]);
       return true;
     } catch (err) {
@@ -294,31 +284,6 @@ export class Scene {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     return t;
-  }
-
-  private target(w: number, h: number): Target {
-    const gl = this.gl!;
-    const tex = gl.createTexture()!;
-    gl.bindTexture(gl.TEXTURE_2D, tex);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    const fb = gl.createFramebuffer()!;
-    gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
-    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
-    gl.clearColor(BG[0], BG[1], BG[2], 1);
-    gl.clear(gl.COLOR_BUFFER_BIT);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-    return { tex, fb };
-  }
-
-  private deleteTargets(): void {
-    const gl = this.gl;
-    if (!gl || !this.fb) return;
-    for (const t of [this.fb.cur, ...this.fb.hist]) { gl.deleteTexture(t.tex); gl.deleteFramebuffer(t.fb); }
-    this.fb = null;
   }
 
   /* ---------------------------------------------------------------- contenuti */
@@ -379,7 +344,7 @@ export class Scene {
     this.sets.scribe = this.upload(buildScribes(placed, small), this.sets.scribe);
     this.sets.cover = this.upload(buildCovers(covers, lay.st.work.frame, lay.img, this.titles.length, small), this.sets.cover);
     this.sets.dust = this.sets.dust ?? this.upload(buildDust(small));
-    this.sets.route = this.sets.route ?? this.upload(buildRoute(ROUTE.map((id) => this.nodes[id]), small));
+    this.sets.route = this.sets.route ?? this.upload(buildRoute(ROUTE.map((id) => STOPS[id][0]), ROUTE_LAT, small));
     this.ready = true;
   }
 
@@ -396,8 +361,6 @@ export class Scene {
     this.els.track.style.height = `${(this.tl.total + 1) * this.H}px`;
     if (!this.gl || !this.ok) return;
     this.gl.viewport(0, 0, c.width, c.height);
-    this.deleteTargets();
-    this.fb = { cur: this.target(c.width, c.height), hist: [this.target(c.width, c.height), this.target(c.width, c.height)], i: 0 };
   }
 
   private onResize = (): void => {
@@ -489,7 +452,7 @@ export class Scene {
       anchors: this.anchors,
     });
 
-    if (this.ready && this.lay && this.fb) this.render(T, t, dt, w, M);
+    if (this.ready && this.lay) this.render(T, t, dt, w, M);
     this.cursorFrame();
   };
 
@@ -522,7 +485,6 @@ export class Scene {
     const s = this.s;
     const RM = this.reduced;
     const lay = this.lay!;
-    const fb = this.fb!;
     const asp = this.W / this.H;
     const cv = this.els.canvas;
 
@@ -605,8 +567,8 @@ export class Scene {
     }
     this.anchors = anchors;
 
-    // 1. particelle, in un fotogramma a parte
-    gl.bindFramebuffer(gl.FRAMEBUFFER, fb.cur.fb);
+    // 1. particelle: luce che si somma, senza scie né aloni
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.clearColor(BG[0], BG[1], BG[2], 1);
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.enable(gl.BLEND);
@@ -622,7 +584,8 @@ export class Scene {
     gl.uniform1f(PU.uHold, RM ? 0 : s.hold);
     gl.uniform1f(PU.uAspect, asp);
     gl.uniform1f(PU.uMouseOn, this.fine && !RM && s.on ? 1 : 0);
-    gl.uniform1f(PU.uMaxPt, 64 * this.DPR);
+    // un disco fuori fuoco non supera pochi pixel: la sfocatura resta grana, non diventa un alone
+    gl.uniform1f(PU.uMaxPt, 12 * this.DPR);
     gl.uniform2f(PU.uMouse, s.mx, s.my);
     gl.uniform1f(PU.uRs, RS);
     gl.uniform3f(PU.uInk, ...this.ink);
@@ -646,32 +609,7 @@ export class Scene {
     draw(this.sets.sphere, 0);
     draw(this.sets.route, 3);
 
-    // 2. feedback: solo la polvere lascia la scia; titoli e foto si disegnano dopo, sempre nitidi
-    gl.disable(gl.BLEND);
-    const hp = fb.hist[fb.i];
-    const hn = fb.hist[1 - fb.i];
-    fb.i = 1 - fb.i;
-    const F = this.full!;
-    gl.bindFramebuffer(gl.FRAMEBUFFER, hn.fb);
-    gl.useProgram(F.feedback);
-    gl.bindVertexArray(this.fsVAO);
-    gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_2D, fb.cur.tex);
-    gl.uniform1i(this.FU.feedback.uCur, 0);
-    gl.activeTexture(gl.TEXTURE1);
-    gl.bindTexture(gl.TEXTURE_2D, hp.tex);
-    gl.uniform1i(this.FU.feedback.uHist, 1);
-    gl.uniform1f(this.FU.feedback.uDecay, RM ? 0 : Math.exp(-dt * 13));
-    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-    gl.useProgram(F.copy);
-    gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_2D, hn.tex);
-    gl.uniform1i(this.FU.copy.uTex, 0);
-    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-    gl.enable(gl.BLEND);
-
-    // 3. piani: foto e titoli, nello stesso spazio e con lo stesso fuoco
+    // 2. piani: foto e titoli, nello stesso spazio e con lo stesso fuoco
     const QU = this.QU;
     gl.useProgram(this.planeProg);
     gl.bindVertexArray(this.quadVAO);
@@ -741,17 +679,6 @@ export class Scene {
         if (!lay.wide) op *= 1 - 0.92 * ss(0.2, 0.75, -d);
         plane(st.tex, pos, st.size, wf.r, tilt, op, 1 / st.upp, ad * 1.7, false);
       }
-    }
-    // 4. flare: segue il cursore, sopra a tutto
-    s.fl += ((this.fine && s.on && !RM ? 1 - 0.5 * s.hold : 0) - s.fl) * (1 - Math.exp(-dt * 4));
-    if (s.fl > 0.01) {
-      gl.blendFunc(gl.ONE, gl.ONE);
-      gl.useProgram(F.flare);
-      gl.bindVertexArray(this.fsVAO);
-      gl.uniform2f(this.FU.flare.uM, s.mx, s.my);
-      gl.uniform1f(this.FU.flare.uAsp, asp);
-      gl.uniform1f(this.FU.flare.uOn, s.fl);
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }
   }
 

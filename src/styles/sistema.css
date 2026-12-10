@@ -10,8 +10,9 @@
 /* ============ colore ============
    Il testo è un bianco sporco con un filo di giallo, come carta vecchia sotto una luce calda.
    La scena legge --ink: polvere e titoli 3D prendono lo stesso colore della pagina.
-   --side-w è la larghezza della colonna laterale quando è aperta: zero finché lo schermo è stretto */
-:root{color-scheme:dark;--bg:#0F0F11;--ink:#ECE4CF;--sec:#8E897C;--ln:rgba(236,228,207,.16);--side-w:0px}
+   --side-w è la larghezza della colonna laterale quando è aperta: zero finché lo schermo è stretto.
+   Il secondario resta sopra 7:1 sul fondo: si legge anche piccolo e sopra la polvere */
+:root{color-scheme:dark;--bg:#0F0F11;--ink:#ECE4CF;--sec:#A39D8F;--ln:rgba(236,228,207,.2);--side-w:0px}
 @media (min-width:1024px){:root{--side-w:clamp(300px,26vw,380px)}}
 
 /* ============ tipografia: un ruolo per funzione, una sola fonte di verità ============
@@ -21,7 +22,7 @@
    lead     la frase che accompagna un titolo. Standard Medium 22
    body     testi da leggere e campi del modulo. Standard Regular 16
    ui       strumenti: navigazione, orario, coordinate, dati dei lavori, etichette.
-            Slim Regular 13, in tondo e minuscolo come una frase, cifre tabellari
+            Slim Regular 14, in tondo e minuscolo come una frase, cifre tabellari
    La gerarchia la fa il peso, sulla stessa larghezza: Bold, Medium, Regular. Slim solo per gli strumenti.
    Regole: niente corsivi, niente maiuscolo spaziato, niente parole di un altro stile dentro una riga */
 :root{
@@ -29,7 +30,7 @@
  --display-size:.105;--display-size-narrow:.056;
  --lead:500 22px/1.35 "MC Text",sans-serif;--lead-tracking:-.01em;
  --body:400 16px/1.55 "MC Text",sans-serif;
- --ui:400 13px/1.4 "MC UI",sans-serif;--ui-tracking:.01em;
+ --ui:400 14px/1.4 "MC UI",sans-serif;--ui-tracking:.015em;
  --action:500 16px/1 "MC Text",sans-serif}
 .t-lead{font:var(--lead);letter-spacing:var(--lead-tracking)}
 .t-body{font:var(--body)}
@@ -53,7 +54,7 @@ a{color:inherit;text-decoration:none}
 .hud-tl{top:22px;left:24px}
 .hud-tr{top:22px;right:24px;text-align:right}
 .hud-nav{top:22px;left:50%;transform:translateX(-50%);display:flex;gap:34px}
-.hud-nav a{color:var(--sec);transition:color .3s}
+.hud-nav a{color:var(--sec);transition:color .3s;padding:8px 2px;margin:-8px -2px}
 .hud-nav a:hover,.hud-nav a.on{color:var(--ink)}
 .bar{position:fixed;left:24px;right:24px;bottom:0;height:1px;background:var(--ln);z-index:10}
 .bar i{display:block;height:1px;background:var(--ink);width:0}
@@ -81,10 +82,10 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 .facts div:last-child{border-bottom:1px solid var(--ln)}
 .facts dt{color:var(--sec)}
 .facts dd{margin:0}
-/* le parole si accendono in sequenza quando la stazione arriva a fuoco */
-.wd{opacity:.2}
-.on .wd{animation:wd .6s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i) * 24ms)}
-@keyframes wd{from{opacity:.2}to{opacity:1}}
+/* le parole si accendono in sequenza quando la stazione arriva a fuoco; anche prima restano leggibili */
+.wd{opacity:.45}
+.on .wd{animation:wd .5s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i) * 18ms)}
+@keyframes wd{from{opacity:.45}to{opacity:1}}
 .sb-contact .cl{margin-bottom:6px}
 .sb-contact form{display:grid;gap:18px}
 .sb-contact label{display:grid;gap:4px;color:var(--sec)}
