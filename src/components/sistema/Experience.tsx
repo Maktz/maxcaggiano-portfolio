@@ -28,7 +28,6 @@ export default function Experience() {
   const rootRef = useRef<HTMLDivElement>(null);
   const curRef = useRef<HTMLDivElement>(null);
   const ringRef = useRef<HTMLDivElement>(null);
-  const roRef = useRef<HTMLDivElement>(null);
   const barRef = useRef<HTMLElement>(null);
   const sceneRef = useRef<Scene | null>(null);
   const coverHitRef = useRef<HTMLButtonElement>(null);
@@ -76,7 +75,7 @@ export default function Experience() {
       if (f.chapter !== lastChapter) setChapter((lastChapter = f.chapter));
       if (f.work !== lastWork) setWork((lastWork = f.work));
     };
-    const scene = new Scene({ canvas, track, cursor: curRef.current, ring: ringRef.current, readout: roRef.current }, STATIONS, onFrame);
+    const scene = new Scene({ canvas, track, cursor: curRef.current, ring: ringRef.current }, STATIONS, onFrame);
     if (!scene.ok) setNoGL(true);
     sceneRef.current = scene;
     return () => {
@@ -130,7 +129,6 @@ export default function Experience() {
       <canvas ref={canvasRef} className="gl" aria-hidden="true" />
       <div className="vig" aria-hidden="true" />
       <div className="grain" aria-hidden="true" />
-      <div ref={roRef} className="ro t-ui" aria-hidden="true" />
 
       <div className="hud hud-tl t-ui">
         <a href="#" onClick={go('top')}>Max Caggiano</a>

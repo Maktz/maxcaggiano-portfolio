@@ -25,7 +25,7 @@ void main(){
   vec3 p; vec3 col = aCol; float alpha = 1.; float wsize = .0085; float keep = 0.;
   if (uSet > 1.5) {                                   // polvere lontana
     p = aA + flow(aA) * .3 + drift(aRand, .05);
-    alpha = .5 * aSize; wsize = .012;
+    alpha = .3 * aSize; wsize = .011;
   } else if (uSet > .5) {                             // particelle che scrivono i titoli e formano le copertine
     float w = uTW[int(aTid + .5)];
     float e = ease(w * 1.45 - aRand * .45);
@@ -37,7 +37,7 @@ void main(){
       wsize = mix(.009, .0052, e) * aSize;
     } else {
       col = vec3(.93, .92, .89) * (.7 + .3 * aRand);
-      alpha = mix(.55, .85, e); wsize = mix(.009, .0062, e) * aSize;
+      alpha = mix(.32, .8, e); wsize = mix(.0075, .0058, e) * aSize;
     }
   } else {                                            // il nucleo: una nube di polvere che respira
     float tt = uTime * .28, r = length(aA);
@@ -53,7 +53,7 @@ void main(){
     vec3 s = aB; s.z -= uZone * 54.; s += flow(s) * .24 * e;
     p = mix(h, s, e) + drift(aRand, .03 * e + .004);
     col = mix(aCol * (.5 + .35 * core), vec3(.9, .88, .85) * (.55 + .6 * aRand), e);
-    alpha = mix(.2 + .26 * core, .55, e) * mix(1., uSwitch, e);
+    alpha = mix(.2 + .26 * core, .34, e) * mix(1., uSwitch, e);
     wsize = mix(.0068 * aSize * clamp(uCoreS, .6, 1.6), .0095 * aSize, e);
   }
   vec4 mv = uView * vec4(p, 1.);
@@ -78,7 +78,8 @@ void main(){
   float lum = dot(col, vec3(.333));
   vec3 dust = vec3(.79, .76, .71) * lum;
   float dim = (uSet > .5 && uSet < 1.5) ? mix(1. - .55 * uRead, 1., step(1.5, aGroup)) : 1. - .42 * uRead;
-  vCol = vec4(mix(dust, col, keep), alpha * energy * fog * near * .62 * dim);
+  // la polvere accompagna, non deve mai essere la prima cosa che si nota: resta sotto i testi e le copertine
+  vCol = vec4(mix(dust, col, keep), alpha * energy * fog * near * .5 * dim);
   gl_PointSize = s2;
 }`;
 
@@ -145,7 +146,7 @@ precision mediump float;
 in vec2 vP; uniform sampler2D uTex; out vec4 o;
 void main(){ o = vec4(texture(uTex, vP * .5 + .5).rgb, 1.); }`;
 
-// flare: un punto caldo sul cursore, una striscia anamorfica orizzontale e quattro riflessi
+// flare: un punto caldo sul cursore e quattro riflessi piccoli
 // sulla retta che va dal cursore al centro dell'obiettivo
 export const FLARE_FS = `#version 300 es
 precision mediump float;
@@ -154,7 +155,6 @@ void main(){
   vec2 ax = vec2(uAsp, 1.), p = vP * ax, m = uM * ax, d = p - m;
   float r2 = dot(d, d);
   vec3 c = vec3(1., .96, .9) * (exp(-r2 * 2600.) * .5 + exp(-r2 * 70.) * .05);
-  c += vec3(.82, .87, 1.) * exp(-abs(d.y) * 340.) * exp(-abs(d.x) * 1.5) * .15;
   float K[4] = float[4](-.32, -.66, -1.12, .46), R[4] = float[4](.05, .12, .034, .075);
   vec3 TI[4] = vec3[4](vec3(1., .9, .78), vec3(.78, .88, 1.), vec3(1., .82, .86), vec3(.86, 1., .9));
   for (int i = 0; i < 4; i++) {

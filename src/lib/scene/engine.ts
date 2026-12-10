@@ -29,7 +29,6 @@ export interface SceneElements {
   track: HTMLElement;
   cursor?: HTMLElement | null;
   ring?: HTMLElement | null;
-  readout?: HTMLElement | null;
 }
 
 export interface FrameInfo {
@@ -101,7 +100,7 @@ export class Scene {
   private s = {
     mx: 0, my: 0, tmx: 0, tmy: 0, on: false, px: 0, py: 0, rx: 0, ry: 0, cx: 0, cy: 0,
     roll: 0, sur: 0, surUntil: 0, hold: 0, holdT: 0, fov: 34, fl: 0, last: performance.now(),
-    sy: 0, t0: performance.now(), roTick: -1, holding: false,
+    sy: 0, t0: performance.now(), holding: false,
   };
 
   constructor(els: SceneElements, stations: StationTitle[], onFrame: (f: FrameInfo) => void) {
@@ -433,7 +432,7 @@ export class Scene {
     });
 
     if (this.ready && this.lay && this.fb) this.render(T, t, dt, w, M);
-    this.cursorFrame(now);
+    this.cursorFrame();
   };
 
   private render(T: number, t: number, dt: number, w: Weights, M: number): void {
@@ -634,22 +633,12 @@ export class Scene {
     }
   }
 
-  /** Cursore, anello e valori accanto al puntatore, come un nodo che stampa i suoi dati. */
-  private cursorFrame(now: number): void {
+  /** Cursore e anello che lo segue con un po' di ritardo. */
+  private cursorFrame(): void {
     if (!this.fine) return;
     const s = this.s;
     s.rx += (s.px - s.rx) * 0.2;
     s.ry += (s.py - s.ry) * 0.2;
     if (this.els.ring) this.els.ring.style.transform = `translate(${s.rx}px,${s.ry}px)`;
-    const ro = this.els.readout;
-    if (!ro) return;
-    ro.style.opacity = s.on ? '1' : '0';
-    ro.style.transform = `translate(${s.rx + 26}px,${s.ry + 14}px)`;
-    const tick = (now / 80) | 0;
-    if (tick !== s.roTick) {
-      s.roTick = tick;
-      const f = (v: number) => `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(3)}`;
-      ro.textContent = `X ${f(s.mx)}\nY ${f(s.my)}\nZ ${((-s.sy / this.H) * 4.6).toFixed(2)}`;
-    }
   }
 }

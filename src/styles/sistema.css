@@ -80,8 +80,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 .cur{position:fixed;left:0;top:0;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#fff;z-index:30;pointer-events:none;mix-blend-mode:difference}
 .ring{position:fixed;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:1px solid rgba(255,255,255,.7);z-index:30;pointer-events:none;mix-blend-mode:difference;transition:width .35s,height .35s,margin .35s}
 .ring.hold{width:78px;height:78px;margin:-39px 0 0 -39px}
-.ro{position:fixed;left:0;top:0;z-index:30;pointer-events:none;color:var(--sec);white-space:pre;opacity:0;transition:opacity .4s}
-@media (hover:none),(pointer:coarse){.cur,.ring,.ro{display:none}}
+@media (hover:none),(pointer:coarse){.cur,.ring{display:none}}
 body.holding{user-select:none}
 
 /* senza WebGL i titoli tornano testo normale, in colonna */
