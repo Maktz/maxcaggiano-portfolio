@@ -12,7 +12,7 @@ export const STATIONS: StationTitle[] = [
   { id: 's1', wide: ['Fisso la rotta'], narrow: ['Fisso', 'la rotta'], align: 'left' },
   { id: 's2', wide: ['Costruisco', 'poi aggiustiamo'], narrow: ['Costruisco', 'poi', 'aggiustiamo'], align: 'left' },
   { id: 's3', wide: ['Atterriamo', 'e misuriamo'], narrow: ['Atterriamo', 'e misuriamo'], align: 'left' },
-  { id: 'about', wide: ['Due metà', 'un solo flusso'], narrow: ['Due metà', 'un solo', 'flusso'], align: 'left' },
+  { id: 'about', wide: ['Disegno identità', 'dal 2017'], narrow: ['Disegno', 'identità', 'dal 2017'], align: 'left' },
   { id: 'contact', wide: ['Avvia un', 'progetto'], narrow: ['Avvia un', 'progetto'], align: 'left' },
 ];
 
@@ -25,24 +25,31 @@ export const CAPTIONS: Record<string, string> = {
   man: 'Il mio lavoro è darle una forma.',
 };
 
-/** Colonna laterale: si apre solo dove c'è da leggere, cioè lavori, chi sono e contatti. */
+/**
+ * Colonna laterale: si apre solo dove c'è da leggere, cioè lavori, chi sono e contatti.
+ * I fatti su di me vengono dal profilo LinkedIn. L'audio non sta qui: va raccontato
+ * con BASIC Records, quando entrerà fra i lavori.
+ */
 export const SIDE = {
   about: {
-    body: "Vengo dall'audio. A Potenza faccio parte di ADA.lab: sala di registrazione, sala prove, studio di mix e mastering. Lì ho imparato che un'identità si sente prima ancora di vedersi.",
+    body: "Nel 2024 ho fondato, con altri, LIFE Design Festival: il primo festival della Basilicata dedicato al design della comunicazione. L'edizione 2026 ha portato a Potenza più di 350 partecipanti e 25 speaker. Il resto dell'anno lo passo su identità e sistemi visivi per aziende, istituzioni ed eventi, da Dido ADV al Potenza Basilicata Pride.",
   },
-  contact: { lead: 'Raccontami cosa vuoi costruire: un marchio nuovo, un rilancio, una campagna.' },
+  contact: { lead: 'Raccontami cosa vuoi costruire: un marchio nuovo, un rilancio, un evento.' },
 };
 
 export const METHOD_COPY: string[] = [
   "Studio settore, concorrenti e pubblico prima di toccare un pixel. Capire dove si trova il tuo brand e dove c'è spazio libero.",
-  'Definiamo cosa deve ottenere il progetto e in quali punti il brand incontra le persone: sito, social, packaging, suono.',
+  'Definiamo cosa deve ottenere il progetto e in quali punti il brand incontra le persone: sito, social, packaging, allestimenti.',
   'Disegno, animo, scrivo. Presento, ascolto, rifinisco. Le revisioni fanno parte del viaggio, non sono un imprevisto.',
   'Il progetto va online, poi leggiamo i numeri insieme: cosa funziona, cosa migliorare, dove andare dopo.',
 ];
 
 export const ABOUT_FACTS: [string, string][] = [
-  ['Discipline', 'Identity, motion, audio'],
-  ['Studio', 'ADA.lab'],
+  ['Ruolo', 'Creative director, art director'],
+  ['ADCI', 'Delegato per la Basilicata'],
+  ['Stampa', 'LIFE tra i 10 festival di design più influenti in Italia, per Grafica Magazine'],
+  ['Formazione', 'Accademia di Belle Arti di Napoli'],
+  ['Base', 'Milano / Potenza'],
 ];
 
 /** Un elemento del tamburo dei lavori: titolo, copertina e il testo della colonna laterale. */

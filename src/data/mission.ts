@@ -18,8 +18,8 @@ export const MISSION_LABEL = '[IDENTIFICATIVO PILOTA]';
 export const MISSION_HEADLINE = 'Progetto universi tra pixel e inchiostro';
 
 export const MISSION_PARAGRAPHS = [
-  "Sono Max, creative director e brand designer. Prendo un marchio e gli costruisco attorno un mondo: identità, motion, suono. Tutto coerente, tutto riconoscibile.",
-  "Vengo dall'audio. A Potenza faccio parte di ADA.lab: sala di registrazione, sala prove, studio di mix & mastering. Lì ho imparato che un'identità si sente prima ancora di vedersi: ritmo, calore, dettagli analogici che restano addosso. Oggi unisco le due metà in un unico flusso, con un solo interlocutore.",
+  "Sono Max, creative director e brand designer. Prendo un marchio e gli costruisco attorno un mondo: identità, sistemi visivi, strategia. Tutto coerente, tutto riconoscibile.",
+  "Nel 2024 ho fondato, con altri, LIFE Design Festival: il primo festival della Basilicata dedicato al design della comunicazione. Sono delegato ADCI per la Basilicata.",
 ] as const;
 
 /** L'etichetta in alto alla scheda: una sola scheda, quindi un solo numero. */
@@ -30,7 +30,7 @@ export const MISSION_ROWS: MissionRow[] = [
   { key: 'BASE', value: 'Milano / Potenza' },
   {
     key: 'DISCIPLINE',
-    value: 'Brand identity · Motion design · Audio production · Mix & mastering',
+    value: 'Brand identity · Sistemi visivi · Direzione artistica',
   },
 ];
 
