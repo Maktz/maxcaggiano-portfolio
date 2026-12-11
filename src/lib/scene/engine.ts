@@ -131,6 +131,9 @@ export class Scene {
   private QU: Uniforms = {};
   private quadVAO: WebGLVertexArrayObject | null = null;
   private sets: Partial<Record<'sphere' | 'scribe' | 'dust' | 'route' | 'moons' | 'passing', GPUSet>> = {};
+  // buffer delle lune riusati a ogni fotogramma: niente allocazioni, niente pause del garbage collector
+  private moonBuf = new Float32Array(MAX_MOONS * 4);
+  private moonCBuf = new Float32Array(MAX_MOONS * 6);
   /** quanto si è formata la luna del posto libero: cresce mentre si scrive nel modulo */
   private form = 0;
   private formT = 0;
@@ -155,7 +158,7 @@ export class Scene {
   private nodes: Record<string, Vec3> = Object.fromEntries(STATION_IDS.map((id) => [id, nodeOf(id)]));
   private s = {
     mx: 0, my: 0, tmx: 0, tmy: 0, on: false, px: 0, py: 0, rx: 0, ry: 0, cx: 0, cy: 0,
-    sur: 0, surUntil: 0, hold: 0, holdT: 0, fov: 34, last: performance.now(),
+    sv: 0, sur: 0, surUntil: 0, hold: 0, holdT: 0, fov: 34, last: performance.now(),
     sy: 0, t0: performance.now(), holding: false,
   };
 
@@ -491,8 +494,16 @@ export class Scene {
     const dt = Math.min(0.05, (now - s.last) / 1000);
     s.last = now;
     const t = now / 1000;
-    // scroll morbido: la camera non salta mai
-    s.sy += (scrollY - s.sy) * (RM ? 1 : 1 - Math.exp(-dt * 6.5));
+    // scroll morbido: una molla smorzata al punto critico, non un semplice inseguimento. L'inseguimento
+    // parte a piena velocità a ogni scatto della rotella; la molla accelera e frena, e non oscilla mai
+    if (RM) { s.sy = scrollY; s.sv = 0; }
+    else {
+      const W0 = 7.5;
+      for (let h = dt / 2, k = 0; k < 2; k++) {
+        s.sv += (W0 * W0 * (scrollY - s.sy) - 2 * W0 * s.sv) * h;
+        s.sy += s.sv * h;
+      }
+    }
     const T = s.sy / this.H;
     const intro = RM ? 1 : ss(0.3, 2.4, (now - s.t0) / 1000);
     const w = weightsAt(T, this.tl, intro);
@@ -707,8 +718,8 @@ export class Scene {
     // lascia l'orbita e vola davanti alla sfera, dove si apre nella copertina; il posto libero, ai contatti,
     // si ferma accanto alla sfera e si addensa mentre scrivi
     this.form += (this.formT - this.form) * (1 - Math.exp(-dt * 2));
-    const moons = new Float32Array(MAX_MOONS * 4);
-    const moonC = new Float32Array(MAX_MOONS * 6);
+    const moons = this.moonBuf;
+    const moonC = this.moonCBuf;
     for (let i = 0; i < Math.min(M, MAX_MOONS); i++) {
       let p = moonAt(30 + (i * 360) / M + (RM ? 0 : t * 2.4));
       let k = 1;

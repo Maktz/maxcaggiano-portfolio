@@ -1,5 +1,8 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import Lenis from 'lenis';
 import type { Project } from '@/data/projects';
+import { reducedMotion } from '@/lib/motionPreference';
+import MediaSphere from './MediaSphere';
 
 interface Props {
   projects: Project[];
@@ -22,13 +25,20 @@ const facts = (p: Project): [string, string][] =>
 /**
  * La scheda di un progetto. Si apre sopra la scena, che resta viva e sfocata dietro un vetro:
  * il visitatore non lascia lo spazio, lo guarda attraverso.
- * A sinistra i dati, fermi; a destra la galleria, che scorre.
+ * A sinistra il racconto, in una colonna che scorre morbida; a destra gli output del progetto
+ * disposti su una sfera, come la polvere della scena. Un elemento si apre in grande, contenuto
+ * nello schermo: mai immagini a tutta pagina da scorrere.
  */
 export default function ProjectDossier({ projects, index, onClose, onStep }: Props) {
   const p = projects[index];
   const closeRef = useRef<HTMLButtonElement>(null);
   const sheetRef = useRef<HTMLDivElement>(null);
+  const textRef = useRef<HTMLDivElement>(null);
   const many = projects.length > 1;
+  // l'elemento della sfera aperto in grande
+  const [view, setView] = useState<number | null>(null);
+  const viewRef = useRef<number | null>(null);
+  viewRef.current = view;
 
   // fuoco sul pulsante di chiusura, scroll della pagina bloccato, fuoco restituito alla chiusura
   useEffect(() => {
@@ -43,19 +53,47 @@ export default function ProjectDossier({ projects, index, onClose, onStep }: Pro
     };
   }, []);
 
-  // cambiando progetto la galleria riparte dall'alto
+  // scroll morbido dentro la scheda: su desktop scorre la colonna del testo
+  const lenisRef = useRef<Lenis | null>(null);
   useEffect(() => {
+    // su telefono si scorre col dito, già morbido di suo: Lenis serve solo alla rotella
+    if (reducedMotion || !matchMedia('(min-width: 901px)').matches) return;
+    const wrapper = textRef.current;
+    const content = wrapper?.firstElementChild as HTMLElement | null;
+    if (!wrapper || !content) return;
+    const lenis = new Lenis({ wrapper, content, lerp: 0.09, wheelMultiplier: 0.9, autoRaf: true });
+    lenisRef.current = lenis;
+    return () => {
+      lenis.destroy();
+      lenisRef.current = null;
+    };
+  }, []);
+
+  // cambiando progetto il racconto riparte dall'alto e la vista in grande si chiude
+  useEffect(() => {
+    setView(null);
+    lenisRef.current?.scrollTo(0, { immediate: true });
+    textRef.current?.scrollTo({ top: 0 });
     sheetRef.current?.scrollTo({ top: 0 });
   }, [index]);
 
+  const count = p?.galleryImages.length ?? 0;
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      const v = viewRef.current;
+      // con un elemento aperto, Esc e le frecce agiscono su quello, non sulla scheda
+      if (v !== null) {
+        if (e.key === 'Escape') setView(null);
+        else if (e.key === 'ArrowRight') setView((v + 1) % count);
+        else if (e.key === 'ArrowLeft') setView((v - 1 + count) % count);
+        return;
+      }
       if (e.key === 'Escape') onClose();
       else if (many && e.key === 'ArrowRight') onStep(1);
       else if (many && e.key === 'ArrowLeft') onStep(-1);
       else if (e.key === 'Tab' && sheetRef.current) {
         // il fuoco resta dentro la scheda
-        const f = sheetRef.current.querySelectorAll<HTMLElement>('a[href],button,video[controls]');
+        const f = sheetRef.current.querySelectorAll<HTMLElement>('a[href],button:not([tabindex="-1"]),video[controls]');
         if (!f.length) return;
         const first = f[0];
         const last = f[f.length - 1];
@@ -65,7 +103,7 @@ export default function ProjectDossier({ projects, index, onClose, onStep }: Pro
     };
     addEventListener('keydown', onKey);
     return () => removeEventListener('keydown', onKey);
-  }, [many, onClose, onStep]);
+  }, [many, onClose, onStep, count]);
 
   if (!p) return null;
   const gallery = p.galleryImages;
@@ -90,59 +128,67 @@ export default function ProjectDossier({ projects, index, onClose, onStep }: Pro
         </header>
 
         <div className="d-grid" key={index}>
-          <aside className="d-info">
-            <h2 id="dossier-title" className="t-display d-title">{p.title}</h2>
-            {p.brief && <p className="t-lead">{p.brief}</p>}
-            <dl className="facts t-body">
-              {facts(p).map(([k, v]) => (
-                <div key={k}>
-                  <dt>{k}</dt>
-                  <dd>{v}</dd>
-                </div>
-              ))}
-            </dl>
-            {p.metrics.length > 0 && (
-              <ul className="d-metrics t-lead">
-                {p.metrics.map((m, i) => (
-                  <li key={i}>
-                    {m.label && <span className="t-body">{m.label}</span>}
-                    {m.value}
-                  </li>
+          <div className="d-text" ref={textRef}>
+            <div className="d-info">
+              <h2 id="dossier-title" className="t-display d-title">{p.title}</h2>
+              {p.brief && <p className="t-lead">{p.brief}</p>}
+              <dl className="facts t-body">
+                {facts(p).map(([k, v]) => (
+                  <div key={k}>
+                    <dt>{k}</dt>
+                    <dd>{v}</dd>
+                  </div>
                 ))}
-              </ul>
-            )}
-            {p.liveUrl && (
-              <a className="d-link t-action" href={p.liveUrl} target="_blank" rel="noreferrer">
-                Visita il sito ↗
-              </a>
-            )}
-          </aside>
-
-          <div className="d-gallery">
-            {/* il racconto lungo apre la colonna delle immagini: la colonna dei dati resta corta e può stare ferma */}
-            {p.strategy && p.strategy !== p.brief && (
-              <div className="d-story">
-                {p.statementLabel && <p className="t-lead">{p.statementLabel}</p>}
-                <p className="t-body">{p.strategy}</p>
-              </div>
-            )}
-            {gallery.map((g, i) =>
-              g.tipo === 'video' ? (
-                <video key={g.url} src={g.url} controls muted loop playsInline preload="metadata" />
-              ) : (
-                <img
-                  key={g.url}
-                  src={g.url}
-                  alt={i === 0 ? `${p.title}, immagine principale` : `${p.title}, immagine ${i + 1}`}
-                  loading={i < 2 ? 'eager' : 'lazy'}
-                  decoding="async"
-                  style={g.ratio ? { aspectRatio: String(g.ratio) } : undefined}
-                />
-              ),
-            )}
-            {!gallery.length && <p className="t-body">Le immagini di questo progetto arrivano presto.</p>}
+              </dl>
+              {p.strategy && p.strategy !== p.brief && (
+                <div className="d-story">
+                  {p.statementLabel && <p className="t-lead">{p.statementLabel}</p>}
+                  <p className="t-body">{p.strategy}</p>
+                </div>
+              )}
+              {p.metrics.length > 0 && (
+                <ul className="d-metrics t-lead">
+                  {p.metrics.map((m, i) => (
+                    <li key={i}>
+                      {m.label && <span className="t-body">{m.label}</span>}
+                      {m.value}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {p.liveUrl && (
+                <a className="d-link t-action" href={p.liveUrl} target="_blank" rel="noreferrer">
+                  Visita il sito ↗
+                </a>
+              )}
+            </div>
           </div>
+
+          <MediaSphere items={gallery} title={p.title} onOpen={setView} focus={view} />
         </div>
+
+        {view !== null && gallery[view] && (
+          <div className="d-view" role="group" aria-label={`Elemento ${view + 1} di ${gallery.length}`}>
+            <div className="d-view-back" onClick={() => setView(null)} aria-hidden="true" />
+            <figure className="d-view-media" key={gallery[view].url}>
+              {gallery[view].tipo === 'video' ? (
+                <video src={gallery[view].url} controls autoPlay muted loop playsInline />
+              ) : (
+                <img src={gallery[view].url} alt={`${p.title}, immagine ${view + 1}`} />
+              )}
+            </figure>
+            <div className="d-view-bar t-ui">
+              <span>
+                {view + 1}/{gallery.length}
+              </span>
+              <div className="d-actions">
+                <button type="button" onClick={() => setView((view - 1 + gallery.length) % gallery.length)}>Precedente</button>
+                <button type="button" onClick={() => setView((view + 1) % gallery.length)}>Successivo</button>
+                <button type="button" autoFocus onClick={() => setView(null)}>Torna alla sfera</button>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

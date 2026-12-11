@@ -1,0 +1,216 @@
+import { useEffect, useMemo, useRef } from 'react';
+import type { GalleryItem } from '@/data/projects';
+import { reducedMotion } from '@/lib/motionPreference';
+import { PITCH_MAX, facing, fibonacciDirs, rotate, stepSpring, thumbOf, type Spring } from '@/lib/mediaSphere';
+
+interface Props {
+  items: GalleryItem[];
+  title: string;
+  onOpen: (i: number) => void;
+  /** elemento da portare davanti (per esempio quello aperto in grande): la sfera ci gira sopra */
+  focus: number | null;
+}
+
+/**
+ * Gli output di un progetto disposti su una sfera. Gli elementi guardano sempre chi legge:
+ * la sfera si legge dalla profondità, con quelli dietro più piccoli e più spenti.
+ * La rotella e il trascinamento la fanno girare; da sola ruota piano. Un clic apre l'elemento.
+ * Solo i video davanti si muovono: tutti insieme sarebbero rumore, e peso per il telefono.
+ */
+export default function MediaSphere({ items, title, onOpen, focus }: Props) {
+  const stageRef = useRef<HTMLDivElement>(null);
+  const cardRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const dirs = useMemo(() => fibonacciDirs(items.length), [items.length]);
+  // rotazione: valore attuale (molla) e bersaglio
+  const yaw = useRef<Spring>({ x: 0.4, v: 0 });
+  const pitch = useRef<Spring>({ x: -0.12, v: 0 });
+  const target = useRef({ yaw: 0.4, pitch: -0.12, idleAt: 0 });
+  // formato misurato al caricamento, per i video e le immagini di cui il CMS non lo dice
+  const ratios = useRef<(number | undefined)[]>([]);
+  const measureRef = useRef<() => void>(() => {});
+  const measured = (i: number, w: number, h: number) => {
+    if (!w || !h) return;
+    ratios.current[i] = w / h;
+    measureRef.current();
+  };
+
+  // porta davanti l'elemento richiesto
+  useEffect(() => {
+    if (focus === null || !dirs[focus]) return;
+    const f = facing(dirs[focus], target.current.yaw);
+    target.current.yaw = f.yaw;
+    target.current.pitch = f.pitch;
+    target.current.idleAt = performance.now() + 6000;
+  }, [focus, dirs]);
+
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage) return;
+    const tg = target.current;
+    let raf = 0;
+    let last = performance.now();
+    let W = 0, H = 0, R = 0, P = 0;
+    let lastPlay = 0;
+
+    const measure = () => {
+      W = stage.clientWidth;
+      H = stage.clientHeight;
+      R = Math.min(W, H) * 0.4;
+      P = R * 3.2;
+      // misura base delle schede: la larghezza dipende dal formato, l'area resta simile.
+      // Piccole rispetto alla sfera, con aria fra l'una e l'altra: si deve leggere la forma, non un collage
+      const base = Math.min(W, H) * (items.length > 12 ? 0.12 : 0.16);
+      cardRefs.current.forEach((el, i) => {
+        if (!el) return;
+        const ratio = items[i]?.ratio ?? ratios.current[i] ?? (items[i]?.tipo === 'video' ? 9 / 16 : 0.8);
+        const k = Math.sqrt(ratio);
+        el.style.width = `${base * k}px`;
+        el.style.height = `${base / k}px`;
+      });
+    };
+    measure();
+    measureRef.current = measure;
+    const ro = new ResizeObserver(measure);
+    ro.observe(stage);
+
+    const frame = (now: number) => {
+      raf = requestAnimationFrame(frame);
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      // da sola la sfera gira piano, ma solo quando nessuno la sta toccando
+      if (!reducedMotion && now > tg.idleAt) tg.yaw += dt * 0.07;
+      if (reducedMotion) {
+        yaw.current.x = tg.yaw;
+        pitch.current.x = tg.pitch;
+      } else {
+        stepSpring(yaw.current, tg.yaw, 5, dt);
+        stepSpring(pitch.current, tg.pitch, 5, dt);
+      }
+      const order: { i: number; z: number }[] = [];
+      dirs.forEach((d, i) => {
+        const el = cardRefs.current[i];
+        if (!el) return;
+        const v = rotate(d, yaw.current.x, pitch.current.x);
+        const z = v[2] * R;
+        const s = P / (P - z);
+        const x = W / 2 + v[0] * R * s;
+        const y = H / 2 - v[1] * R * s;
+        // profondità 0 (dietro) → 1 (davanti)
+        const t = (v[2] + 1) / 2;
+        el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%) scale(${(s * 0.92).toFixed(3)})`;
+        el.style.opacity = (0.12 + 0.88 * t ** 1.6).toFixed(3);
+        el.style.zIndex = String(Math.round(t * 1000));
+        // dietro la sfera le schede non si cliccano: si clicca quello che si vede
+        el.style.pointerEvents = t > 0.42 ? 'auto' : 'none';
+        el.tabIndex = t > 0.42 ? 0 : -1;
+        order.push({ i, z: v[2] });
+      });
+      // i video partono solo davanti, al massimo tre; gli altri restano sul primo fotogramma
+      if (now - lastPlay > 350) {
+        lastPlay = now;
+        order.sort((a, b) => b.z - a.z);
+        const live = new Set(order.filter((o) => o.z > 0.35).slice(0, 3).map((o) => o.i));
+        cardRefs.current.forEach((el, i) => {
+          const v = el?.querySelector('video');
+          if (!v) return;
+          if (live.has(i) && !reducedMotion) { if (v.paused) void v.play().catch(() => {}); }
+          else if (!v.paused) v.pause();
+        });
+      }
+    };
+    raf = requestAnimationFrame(frame);
+
+    // la rotella fa girare la sfera; il trascinamento la fa girare in tutte e due le direzioni
+    const hold = () => { tg.idleAt = performance.now() + 4000; };
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      tg.yaw += Math.max(-120, Math.min(120, d)) * 0.0032;
+      hold();
+    };
+    let drag: { x: number; y: number; id: number; moved: number } | null = null;
+    const onDown = (e: PointerEvent) => {
+      drag = { x: e.clientX, y: e.clientY, id: e.pointerId, moved: 0 };
+      hold();
+    };
+    const onMove = (e: PointerEvent) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const dx = e.clientX - drag.x;
+      const dy = e.clientY - drag.y;
+      drag.x = e.clientX;
+      drag.y = e.clientY;
+      drag.moved += Math.abs(dx) + Math.abs(dy);
+      tg.yaw += dx * 0.006;
+      if (e.pointerType !== 'touch') tg.pitch = Math.max(-PITCH_MAX, Math.min(PITCH_MAX, tg.pitch + dy * 0.004));
+      hold();
+    };
+    const onUp = () => {
+      // un trascinamento non è un clic: si blocca il clic che lo segue
+      if (drag && drag.moved > 8) {
+        const stop = (ev: Event) => { ev.stopPropagation(); ev.preventDefault(); };
+        stage.addEventListener('click', stop, { capture: true, once: true });
+        setTimeout(() => stage.removeEventListener('click', stop, { capture: true }), 0);
+      }
+      drag = null;
+    };
+    stage.addEventListener('wheel', onWheel, { passive: false });
+    stage.addEventListener('pointerdown', onDown);
+    addEventListener('pointermove', onMove);
+    addEventListener('pointerup', onUp);
+    addEventListener('pointercancel', onUp);
+    return () => {
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+      stage.removeEventListener('wheel', onWheel);
+      stage.removeEventListener('pointerdown', onDown);
+      removeEventListener('pointermove', onMove);
+      removeEventListener('pointerup', onUp);
+      removeEventListener('pointercancel', onUp);
+    };
+  }, [dirs, items]);
+
+  if (!items.length) return <div className="ms-stage ms-empty t-body">Le immagini di questo progetto arrivano presto.</div>;
+
+  return (
+    <div className="ms-stage" ref={stageRef} role="group" aria-label={`Lavori di ${title}: ${items.length} elementi`}>
+      {items.map((g, i) => (
+        <button
+          key={g.url}
+          type="button"
+          className="ms-card"
+          ref={(el) => { cardRefs.current[i] = el; }}
+          onClick={() => onOpen(i)}
+          // col tasto Tab la sfera gira sull'elemento che prende il fuoco
+          onFocus={() => {
+            const f = facing(dirs[i], target.current.yaw);
+            target.current.yaw = f.yaw;
+            target.current.pitch = f.pitch;
+            target.current.idleAt = performance.now() + 6000;
+          }}
+          aria-label={`Apri ${g.tipo === 'video' ? 'il video' : "l'immagine"} ${i + 1} di ${items.length}`}
+        >
+          {g.tipo === 'video' ? (
+            <video
+              src={`${g.url}#t=0.1`}
+              muted
+              loop
+              playsInline
+              preload="metadata"
+              aria-hidden="true"
+              onLoadedMetadata={(e) => measured(i, e.currentTarget.videoWidth, e.currentTarget.videoHeight)}
+            />
+          ) : (
+            <img
+              src={thumbOf(g.url, 560)}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              draggable={false}
+              onLoad={(e) => g.ratio || measured(i, e.currentTarget.naturalWidth, e.currentTarget.naturalHeight)}
+            />
+          )}
+        </button>
+      ))}
+    </div>
+  );
+}

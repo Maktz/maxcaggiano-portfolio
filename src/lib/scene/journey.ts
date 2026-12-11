@@ -378,9 +378,11 @@ export const makeLayout = (asp: number, W: number, tl: Timeline, displaySize: nu
       ap: 0.0036,
     });
   };
+  // le due chiavi lontane dividono l'arco in parti proporzionali ai loro tempi (.15, .30, .15 di .6):
+  // così la camera gira a velocità costante nel mezzo, senza rallentare fra un tratto e l'altro
   const transfer = (T0: number, a: string, b: string) => {
-    away(T0 + FAR_IN, a, b, 0.3);
-    away(T0 + FAR_OUT, a, b, 0.7);
+    away(T0 + FAR_IN, a, b, FAR_IN / TRANSFER);
+    away(T0 + FAR_OUT, a, b, FAR_OUT / TRANSFER);
   };
 
   const [heroEnd, manEnd, workEnd, methodEnd, aboutEnd] = tl.transfers;
@@ -419,21 +421,61 @@ export interface CameraState {
   sy: number;
 }
 
+const CHANNELS = ['lon', 'lat', 'R', 'F', 'ap', 'sx', 'sy'] as const;
+type Channel = (typeof CHANNELS)[number];
+const slopeCache = new WeakMap<Key[], Record<Channel, number[]>>();
+
+/**
+ * Pendenze di una curva cubica monotona (Fritsch–Carlson) che passa per tutte le chiavi.
+ * Prima ogni tratto aveva la sua curva a S, che parte e arriva da ferma: fra una sezione e l'altra
+ * la camera si fermava a ogni chiave intermedia e procedeva a scatti. Con una curva unica la velocità
+ * è continua: la camera parte, gira e atterra in un solo gesto. Dove la curva piega o resta piatta
+ * (le stazioni) la pendenza è zero, quindi la camera si ferma sempre dolcemente e non va mai oltre.
+ */
+const slopesOf = (K: Key[]): Record<Channel, number[]> => {
+  const hit = slopeCache.get(K);
+  if (hit) return hit;
+  const out = {} as Record<Channel, number[]>;
+  for (const ch of CHANNELS) {
+    const n = K.length;
+    const d: number[] = [];
+    for (let k = 0; k < n - 1; k++) d.push((K[k + 1][ch] - K[k][ch]) / Math.max(1e-6, K[k + 1].T - K[k].T));
+    const m = new Array<number>(n).fill(0);
+    for (let k = 1; k < n - 1; k++) {
+      const d0 = d[k - 1];
+      const d1 = d[k];
+      if (d0 * d1 <= 0) continue;
+      const h0 = K[k].T - K[k - 1].T;
+      const h1 = K[k + 1].T - K[k].T;
+      m[k] = (3 * (h0 + h1)) / ((2 * h1 + h0) / d0 + (h1 + 2 * h0) / d1);
+    }
+    out[ch] = m;
+  }
+  slopeCache.set(K, out);
+  return out;
+};
+
 export const cameraAt = (lay: Layout, T: number): CameraState => {
   const K = lay.keys;
+  const M = slopesOf(K);
   let i = 0;
   while (i < K.length - 2 && T > K[i + 1].T) i++;
   const a = K[i];
   const b = K[i + 1];
-  const u = ss(a.T, b.T, T);
-  const m = (p: number, q: number) => lerp(p, q, u);
+  const h = Math.max(1e-6, b.T - a.T);
+  const u = clamp((T - a.T) / h);
+  const u2 = u * u;
+  const u3 = u2 * u;
+  // base di Hermite: valori e pendenze ai due estremi del tratto
+  const m = (ch: Channel) =>
+    (2 * u3 - 3 * u2 + 1) * a[ch] + (u3 - 2 * u2 + u) * h * M[ch][i] + (-2 * u3 + 3 * u2) * b[ch] + (u3 - u2) * h * M[ch][i + 1];
   // si interpolano gli angoli, non le posizioni: la camera gira attorno alla sfera, non la attraversa
   return {
-    e: scale3(dirAt(m(a.lon, b.lon), m(a.lat, b.lat)), m(a.R, b.R)),
+    e: scale3(dirAt(m('lon'), m('lat')), m('R')),
     l: [0, 0, 0],
-    f: m(a.F, b.F),
-    ap: m(a.ap, b.ap),
-    sx: m(a.sx, b.sx),
-    sy: m(a.sy, b.sy),
+    f: m('F'),
+    ap: m('ap'),
+    sx: m('sx'),
+    sy: m('sy'),
   };
 };

@@ -1,0 +1,76 @@
+// La sfera dei lavori nella scheda di un progetto: immagini e video disposti su una sfera,
+// come la polvere della scena ma fatta di output. Qui solo la geometria, senza DOM:
+// dove sta ogni elemento, come ruota la sfera e come si porta un elemento davanti.
+
+export type Dir = [number, number, number];
+
+/**
+ * Punti distribuiti in modo uniforme sulla sfera (spirale di Fibonacci).
+ * Con pochi elementi la spirale lascia buchi ai poli: si comprime l'altezza, così gli
+ * elementi restano attorno all'equatore, dove la sfera si legge meglio e nessuno finisce di taglio.
+ */
+export const fibonacciDirs = (n: number): Dir[] => {
+  const out: Dir[] = [];
+  const golden = Math.PI * (3 - Math.sqrt(5));
+  for (let i = 0; i < n; i++) {
+    const y = n === 1 ? 0 : (1 - (2 * (i + 0.5)) / n) * 0.82;
+    const r = Math.sqrt(1 - y * y);
+    const a = i * golden;
+    out.push([Math.sin(a) * r, y, Math.cos(a) * r]);
+  }
+  return out;
+};
+
+/** Ruota una direzione: prima attorno all'asse verticale (yaw), poi a quello orizzontale (pitch). */
+export const rotate = (d: Dir, yaw: number, pitch: number): Dir => {
+  const cy = Math.cos(yaw), sy = Math.sin(yaw);
+  const x1 = d[0] * cy + d[2] * sy;
+  const z1 = -d[0] * sy + d[2] * cy;
+  const cp = Math.cos(pitch), sp = Math.sin(pitch);
+  return [x1, d[1] * cp - z1 * sp, d[1] * sp + z1 * cp];
+};
+
+export const PITCH_MAX = 0.9;
+
+/**
+ * La rotazione che porta una direzione davanti a chi guarda. Lo yaw si sceglie fra i giri
+ * equivalenti quello più vicino all'attuale: la sfera fa sempre la strada più corta.
+ */
+export const facing = (d: Dir, yawNow: number): { yaw: number; pitch: number } => {
+  let yaw = Math.atan2(-d[0], d[2]);
+  const twoPi = Math.PI * 2;
+  yaw += Math.round((yawNow - yaw) / twoPi) * twoPi;
+  const zx = Math.hypot(d[0], d[2]);
+  const pitch = Math.max(-PITCH_MAX, Math.min(PITCH_MAX, Math.atan2(d[1], zx)));
+  return { yaw, pitch };
+};
+
+/**
+ * Molla smorzata al punto critico: arriva al valore senza oscillare e senza scatti,
+ * anche quando il bersaglio salta (un colpo di rotella, un clic su un elemento lontano).
+ */
+export interface Spring {
+  x: number;
+  v: number;
+}
+
+export const stepSpring = (s: Spring, target: number, w: number, dt: number): void => {
+  // due mezzi passi: stabile anche con fotogrammi lenti
+  for (let h = dt / 2, k = 0; k < 2; k++) {
+    s.v += (w * w * (target - s.x) - 2 * w * s.v) * h;
+    s.x += s.v * h;
+  }
+};
+
+/** Miniatura di un'immagine Sanity: la sfera non ha bisogno di file da 1400 px. */
+export const thumbOf = (url: string, w: number): string => {
+  if (!url.includes('cdn.sanity.io')) return url;
+  try {
+    const u = new URL(url);
+    u.searchParams.set('w', String(w));
+    u.searchParams.set('auto', 'format');
+    return u.toString();
+  } catch {
+    return url;
+  }
+};
