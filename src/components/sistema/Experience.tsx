@@ -288,7 +288,7 @@ export default function Experience() {
         <h2 className="sr">Un'idea all'inizio è polvere</h2>
         <h2 className="sr">Lavori: {works.map((w) => w.title).join(', ')}</h2>
         <h2 className="sr">Metodo: mappo il territorio, fisso la rotta, costruisco e poi aggiustiamo, atterriamo e misuriamo</h2>
-        <h2 className="sr">Chi sono: disegno identità dal 2017</h2>
+        <h2 className="sr">Chi sono: progetto brand dal 2017</h2>
         <h2 className="sr">Avvia un progetto</h2>
       </main>
       {open !== null && <ProjectDossier projects={projects} index={open} onClose={close} onStep={step} />}
