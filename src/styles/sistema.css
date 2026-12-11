@@ -10,10 +10,8 @@
 /* ============ colore ============
    Il testo è un bianco sporco con un filo di giallo, come carta vecchia sotto una luce calda.
    La scena legge --ink: polvere e titoli 3D prendono lo stesso colore della pagina.
-   --side-w è la larghezza della colonna laterale quando è aperta: zero finché lo schermo è stretto.
    Un colore solo per tutto il testo: la gerarchia la fanno misura e posizione, mai il grigio */
-:root{color-scheme:dark;--bg:#0F0F11;--ink:#ECE4CF;--ln:rgba(236,228,207,.22);--side-w:0px}
-@media (min-width:1024px){:root{--side-w:clamp(300px,26vw,380px)}}
+:root{color-scheme:dark;--bg:#0F0F11;--ink:#ECE4CF;--ln:rgba(236,228,207,.22)}
 
 /* ============ colore ============
    Due tinte, vermiglio e oltremare, che vivono nella scena: onde che attraversano la sfera.
@@ -78,13 +76,12 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 .cap p{margin:0}
 .cap-c{text-align:center;max-width:min(86vw,34ch)}
 
-/* ============ colonna laterale ============
-   Si apre solo dove c'è da leggere: lavori, chi sono, contatti. Altrove la scena ha tutto lo schermo.
-   Da 1024px è una colonna a destra che entra scivolando, e la scena si sposta di lato con lei;
-   sotto scende in basso a sinistra, come una didascalia. Stessa soglia di SIDE_MQ in Experience.tsx.
-   La scena regola l'opacità della colonna e di ogni blocco a ogni fotogramma */
-.side{position:fixed;z-index:8;pointer-events:none;opacity:0;visibility:hidden}
-.sb{position:absolute;display:grid;gap:20px;align-content:end;opacity:0;visibility:hidden;pointer-events:auto;will-change:opacity,transform}
+/* ============ blocchi di testo ============
+   Nessuna colonna: ogni sezione ha il suo blocco, agganciato a un punto della scena nello spazio
+   che la sfera lascia libero. La scena dà posizione, larghezza e opacità a ogni fotogramma,
+   quindi il testo si sposta insieme alla camera e cambia posto da una sezione all'altra */
+.blocks{position:fixed;inset:0;z-index:8;pointer-events:none}
+.sb{position:absolute;left:0;top:0;display:grid;gap:20px;align-content:start;opacity:0;visibility:hidden;pointer-events:auto;will-change:opacity,transform}
 .sb p{margin:0}
 .sb-in{display:grid;gap:18px}
 /* fatti in righe: niente etichette, una linea sottile fra l'uno e l'altro */
@@ -108,17 +105,6 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 .send:hover{transform:translateY(-2px)}
 .note{margin:0;max-width:34ch}
 
-@media (min-width:1024px){
- .side{top:0;right:0;bottom:0;width:var(--side-w);border-left:1px solid var(--ln);background:rgba(15,15,17,.38);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);transform:translateX(var(--slide,0px))}
- .sb{left:36px;right:36px;bottom:64px}
-}
-@media (max-width:1023px){
- .side{inset:0}
- /* velatura dal basso: il testo resta leggibile anche quando l'orizzonte della sfera gli passa dietro */
- .side::before{content:"";position:absolute;left:0;right:0;bottom:0;height:40vh;background:linear-gradient(rgba(15,15,17,0),rgba(15,15,17,.72))}
- .sb{left:max(4vw,24px);bottom:44px;width:min(88vw,430px)}
-}
-
 /* cursore */
 .cur{position:fixed;left:0;top:0;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#fff;z-index:30;pointer-events:none;mix-blend-mode:difference}
 .ring{position:fixed;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:1px solid rgba(255,255,255,.7);z-index:30;pointer-events:none;mix-blend-mode:difference;transition:width .35s,height .35s,margin .35s}
@@ -130,14 +116,14 @@ body.holding{user-select:none}
 .no-gl .gl{display:none}
 .no-gl .track{z-index:1;height:auto!important;padding:96px max(5vw,16px)}
 .no-gl .sr{position:static;width:auto;height:auto;clip:auto;white-space:normal;font:700 clamp(34px,6vw,72px)/1 "MC Display",sans-serif;letter-spacing:-.03em;margin:0 0 48px}
-.no-gl .side{position:static;width:auto;border:0;background:none;backdrop-filter:none;opacity:1;visibility:visible;transform:none}
+.no-gl .blocks{position:static}
 .no-gl .cap{position:static;opacity:1;visibility:visible;transform:none!important;margin:0 max(5vw,16px) 32px;max-width:60ch;text-align:left}
-.no-gl .sb{position:static;opacity:1;visibility:visible;transform:none;margin:0 max(5vw,16px) 48px;width:auto}
+.no-gl .sb{position:static;opacity:1;visibility:visible;transform:none!important;margin:0 max(5vw,16px) 48px;width:auto!important}
 .no-gl .wd{opacity:1}
 
 @media (max-width:900px){
  .hud-nav{display:none}
- .sb{bottom:36px;gap:14px}
+ .sb{gap:14px}
  .cap .t-lead{font-size:18px}
  .t-lead{font-size:19px}
  /* sul telefono resta l'essenziale: il testo lungo è nella scheda del progetto */
@@ -165,7 +151,7 @@ body.holding{user-select:none}
 /* la scena dietro si sfoca e si abbassa anche dove il vetro non è supportato */
 .gl{transition:filter .5s}
 .has-dossier .gl{filter:blur(14px) brightness(.45)}
-.has-dossier .hud,.has-dossier .bar,.has-dossier .side,.has-dossier .cap,.has-dossier .hit{opacity:0!important;visibility:hidden!important}
+.has-dossier .hud,.has-dossier .bar,.has-dossier .blocks,.has-dossier .cap,.has-dossier .hit{opacity:0!important;visibility:hidden!important}
 .d-sheet{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;pointer-events:none}
 .d-sheet>*{pointer-events:auto}
 .d-bar{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 24px;background:linear-gradient(rgba(15,15,17,.85),rgba(15,15,17,0))}

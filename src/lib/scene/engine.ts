@@ -35,7 +35,6 @@ export interface SceneElements {
   cursor?: HTMLElement | null;
   ring?: HTMLElement | null;
   /** larghezza in pixel della colonna laterale a destra: la scena si centra nello spazio che resta */
-  inset?: () => number;
 }
 
 export interface FrameInfo {
@@ -49,6 +48,10 @@ export interface FrameInfo {
   hit: { cover: ScreenRect | null; title: ScreenRect | null };
   /** dove sta sullo schermo il testo di ogni titolo visibile: le didascalie si appoggiano sotto */
   anchors: Record<string, ScreenRect>;
+  /** come è allineato ogni titolo: la didascalia lo segue */
+  aligns: Record<string, 'left' | 'center'>;
+  /** dove sta sullo schermo il blocco di testo di ogni sezione visibile, in pixel */
+  blocks: Record<string, ScreenBlock>;
   /** la tinta del momento, in esadecimale: quella del capitolo o, ai lavori, quella del progetto davanti */
   accent: string;
   /** le due tinte di ogni lavoro, prese dalla copertina; null per chi non ne ha */
@@ -56,6 +59,9 @@ export interface FrameInfo {
 }
 
 export type NavTarget = keyof ReturnType<typeof navTargets>;
+
+/** Un blocco di testo sullo schermo: il punto a cui si aggancia, la sua larghezza e da che lato si allinea. */
+export interface ScreenBlock { x: number; y: number; w: number; align: 'left' | 'right' | 'center' }
 
 /** La stazione a cui porta ogni voce del menu: l'impulso parte da lì appena si clicca. */
 const NAV_STATION: Record<NavTarget, string> = { works: 'work', method: 's0', about: 'about', contact: 'contact' };
@@ -128,7 +134,6 @@ export class Scene {
   private W = 1;
   private H = 1;
   /** colonna laterale, in pixel */
-  private side = 0;
   private pulses = new Pulses();
   /** l'ultima stazione su cui la camera è arrivata, e il lavoro davanti: un impulso a ogni cambio */
   private arrived = '';
@@ -136,6 +141,8 @@ export class Scene {
   private beat = 0;
   private cam: CameraView | null = null;
   private anchors: Record<string, ScreenRect> = {};
+  private blocks: Record<string, ScreenBlock> = {};
+  private aligns: Record<string, 'left' | 'center'> = {};
   private DPR = 1;
   private raf = 0;
   private resizeTimer = 0;
@@ -349,7 +356,8 @@ export class Scene {
     this.workHex = this.workPal.map((p) => (p ? [toHex(p[0]), toHex(p[1])] : null));
 
     // le stazioni con la colonna laterale si dispongono nello spazio che resta accanto
-    const lay = makeLayout(this.W / this.H, (this.W - this.side) / this.H, this.W, this.tl, this.tok.size, this.tok.sizeNarrow);
+    const lay = makeLayout(this.W / this.H, this.W, this.tl, this.tok.size, this.tok.sizeNarrow);
+    this.aligns = Object.fromEntries(Object.entries(lay.st).map(([id, s]) => [id, s.left !== undefined ? 'left' : 'center']));
     this.lay = lay;
     const small = this.W < 700;
 
@@ -400,7 +408,6 @@ export class Scene {
     this.DPR = Math.min(1.75, devicePixelRatio || 1);
     this.W = innerWidth;
     this.H = innerHeight;
-    this.side = this.els.inset?.() ?? 0;
     const c = this.els.canvas;
     c.width = Math.round(this.W * this.DPR);
     c.height = Math.round(this.H * this.DPR);
@@ -515,6 +522,8 @@ export class Scene {
       progress: clamp(scrollY / (this.tl.total * this.H)),
       hit: this.hit,
       anchors: this.anchors,
+      aligns: this.aligns,
+      blocks: this.blocks,
       accent: toHex(target),
       palettes: this.workHex,
     });
@@ -570,9 +579,8 @@ export class Scene {
     s.fov += (34 - s.hold * 9 - s.fov) * (1 - Math.exp(-dt * 3));
     const view: Mat4 = lookAt(eye, c.l, madd(scale3(UP, Math.cos(s.roll)), right, Math.sin(s.roll)));
     const proj: Mat4 = perspective((s.fov * Math.PI) / 180, asp, 0.05, 120);
-    // spostamento ottico: la composizione della sezione mette la sfera dove deve stare sullo schermo,
-    // e quando la colonna è aperta tutto scivola nello spazio che resta, insieme a lei
-    const shift = (this.side / this.W) * (w.side ?? 0) - c.sx;
+    // spostamento ottico: la composizione della sezione mette la sfera dove deve stare sullo schermo
+    const shift = -c.sx;
     proj[8] = shift;
     proj[9] = -c.sy;
     this.cam = {
@@ -636,6 +644,14 @@ export class Scene {
       if (r) anchors[tt.id] = r;
     }
     this.anchors = anchors;
+    // i blocchi di testo sono agganciati a un punto della scena: seguono la camera come i titoli
+    const blocks: Record<string, ScreenBlock> = {};
+    for (const [id, st] of Object.entries(lay.st)) {
+      if (!st.block || (w[id] ?? 0) < 0.01) continue;
+      const r = screenRect(vp, local(st.frame, st.block.x, st.block.y), [0, 0], this.W, this.H, st.frame.r, st.frame.u);
+      if (r) blocks[id] = { x: r.x, y: r.y, w: st.block.w * this.W, align: st.block.align };
+    }
+    this.blocks = blocks;
 
     // 1. particelle: luce che si somma, senza scie né aloni
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);

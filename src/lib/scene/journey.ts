@@ -1,9 +1,10 @@
 // Il viaggio della camera attorno a una sfera di polvere. Il racconto è uno solo:
 // la sfera è l'universo di un brand, la polvere sono le idee, i lavori sono polvere che ha preso forma,
 // la rotta è un'orbita che la camera traccia attorno alla sfera passando da un punto all'altro.
-// La sfera si vede sempre intera: la camera le gira attorno e ogni sezione è una composizione diversa
-// della stessa inquadratura, con la sfera da una parte e il titolo dall'altra. A ogni cambio di sezione
-// la camera si allontana appena, ruota sulla sfera mentre la rotta allunga di un tratto, poi si ferma.
+// La sfera si vede sempre intera e si sposta nell'inquadratura: al centro, a destra, a sinistra.
+// Titolo e testi la seguono e occupano lo spazio che lascia, ogni sezione con un taglio diverso.
+// A ogni cambio di sezione la camera si allontana appena, ruota sulla sfera mentre la rotta
+// allunga di un tratto e la sfera scivola nella sua nuova posizione.
 // T si misura in schermate di scroll; tutti i tempi dopo i lavori slittano con il numero di progetti.
 
 import { clamp, cross3, lerp, norm3, scale3, ss, madd, type Vec3 } from './math';
@@ -12,12 +13,6 @@ import { clamp, cross3, lerp, norm3, scale3, ss, madd, type Vec3 } from './math'
 export const TAN = Math.tan((17 * Math.PI) / 180);
 /** Raggio della sfera. */
 export const RS = 7;
-/**
- * Le stazioni con testo da leggere: qui si apre la colonna laterale. Dopo l'apertura e la polvere
- * il testo sta sempre lì, metodo compreso; prima c'è solo una frase sotto il titolo.
- */
-export const SIDE_STATIONS = ['work', 's0', 's1', 's2', 's3', 'about', 'contact'];
-
 /** Le tappe della rotta, una per sezione: parte dall'apertura e arriva ai contatti. */
 export const ROUTE = ['hero', 'man', 'work', 's0', 'about', 'contact'];
 
@@ -151,8 +146,6 @@ export const weightsAt = (T: number, tl: Timeline, intro: number): Weights => {
     w[`out_${id}`] = ss(x.b0, x.b1, T);
   }
   w.hero *= intro;
-  // la colonna laterale: aperta quando una stazione con testo da leggere è davanti
-  w.side = Math.max(w.method, ...SIDE_STATIONS.map((id) => w[id]));
   const steps = Math.max(1, tl.works - 1);
   const c = clamp((T - tl.workStart) / (tl.workEnd - tl.workStart)) * steps;
   const f = Math.floor(c);
@@ -190,6 +183,16 @@ export const routeAt = (T: number, tl: Timeline): number =>
 /** Un punto in coordinate locali di una stazione: x verso destra, y verso l'alto, z verso l'esterno. */
 export const local = (f: Frame, x: number, y: number, z = 0): Vec3 => madd(madd(madd(f.o, f.r, x), f.u, y), f.n, z);
 
+/** Dove sta il blocco di testo di una sezione: un punto sul piano dei titoli e una larghezza in frazione dello schermo. */
+export interface Block {
+  x: number;
+  y: number;
+  /** larghezza in frazione della larghezza dello schermo */
+  w: number;
+  /** a che lato del punto si allinea il blocco: a sinistra il punto è il bordo sinistro, a destra quello destro */
+  align: 'left' | 'right' | 'center';
+}
+
 export interface Station {
   frame: Frame;
   cx?: number;
@@ -197,6 +200,7 @@ export interface Station {
   y: number;
   maxW: number;
   lineH: number;
+  block?: Block;
 }
 
 interface Key {
@@ -221,8 +225,6 @@ export const coverH = (box: CoverBox, aspect: number): number => Math.min(box.h,
 
 export interface Layout {
   wide: boolean;
-  /** i lavori stanno accanto alla colonna: se lo spazio che resta è verticale, la copertina va sopra il tamburo */
-  workWide: boolean;
   st: Record<string, Station>;
   /** copertina dei lavori, in coordinate locali della stazione dei lavori */
   img: CoverBox;
@@ -233,18 +235,24 @@ export interface Layout {
 
 /**
  * La composizione di una sezione, in coordinate normalizzate dello schermo (−1…1, y verso l'alto).
- * Le x si misurano nello spazio che resta accanto alla colonna, quando la sezione la apre.
+ * La sfera cambia posto da una sezione all'altra; titolo e testo si dispongono nello spazio che lascia,
+ * sfalsati fra loro, mai incolonnati: il testo non comincia dove comincia il titolo.
  */
 interface Comp {
   /** centro della sfera e suo raggio apparente, in frazioni di mezza altezza */
   cx: number;
   cy: number;
   rho: number;
-  /** il titolo: x del suo bordo (a sinistra) o del suo centro, y del suo centro, larghezza massima in frazione dello spazio */
+  /** il titolo: x del suo bordo (a sinistra) o del suo centro, y del suo centro, larghezza massima in frazione dello schermo */
   tx: number;
   ty: number;
   tw: number;
   align: 'left' | 'center';
+  /** il blocco di testo: x del bordo indicato da `ba`, y del suo bordo alto, larghezza in frazione dello schermo */
+  bx?: number;
+  by?: number;
+  bw?: number;
+  ba?: Block['align'];
 }
 
 /** A che distanza deve stare la camera perché la sfera abbia raggio apparente `rho`. */
@@ -252,78 +260,76 @@ const distFor = (rho: number) => RS / Math.sin(Math.atan(rho * TAN));
 
 /**
  * Tutto si misura sullo schermo: le sezioni hanno la stessa composizione su ogni monitor.
- * `asp` è il rapporto dello schermo; `aspSide` quello dello spazio che resta accanto alla colonna.
  * La sfera resta sempre intera nello spazio che ha: se non entra, si rimpicciolisce.
+ * Il percorso della sfera nell'inquadratura: centro, destra, sinistra, centro, sinistra, destra.
+ * Sul telefono si alterna in verticale: sopra, sotto, e di lato quando si fa piccola.
  */
-export const makeLayout = (asp: number, aspSide: number, W: number, tl: Timeline, displaySize: number, displaySizeNarrow: number): Layout => {
+export const makeLayout = (asp: number, W: number, tl: Timeline, displaySize: number, displaySizeNarrow: number): Layout => {
   const wide = asp > 1;
-  const workWide = aspSide > 1;
-  const sideK = clamp(aspSide / asp, 0.4, 1);
   const DS = wide ? displaySize : displaySizeNarrow;
-  // margine del titolo dal bordo, in coordinate normalizzate
-  const margin = (2 * (wide ? 56 : 24)) / W;
+  // margine dal bordo, in coordinate normalizzate: −1 + m è il bordo sinistro del testo, 1 − m il destro
+  const m = (2 * (wide ? 56 : 24)) / W;
+  const L = -1 + m;
+  const R = 1 - m;
 
   const C = (c: Comp): Comp => c;
   const comps: Record<string, Comp> = wide
     ? {
         hero: C({ cx: 0, cy: 0, rho: 0.78, tx: 0, ty: 0.03, tw: 0.78, align: 'center' }),
-        man: C({ cx: 0, cy: 0, rho: 0.9, tx: 0, ty: 0.05, tw: 0.72, align: 'center' }),
-        work: C({ cx: 0.4, cy: -0.02, rho: 0.66, tx: -1, ty: 0, tw: 0.4, align: 'left' }),
-        method: C({ cx: 0.38, cy: -0.04, rho: 0.7, tx: -1, ty: 0.14, tw: 0.8, align: 'left' }),
-        about: C({ cx: 0.38, cy: -0.04, rho: 0.66, tx: -1, ty: 0.14, tw: 0.8, align: 'left' }),
-        contact: C({ cx: 0.42, cy: 0.04, rho: 0.5, tx: -1, ty: 0.16, tw: 0.8, align: 'left' }),
+        man: C({ cx: 0.4, cy: -0.02, rho: 0.84, tx: L, ty: 0.12, tw: 0.5, align: 'left' }),
+        work: C({ cx: -0.36, cy: 0, rho: 0.74, tx: 0.12, ty: 0.16, tw: 0.36, align: 'left', bx: R, by: -0.5, bw: 0.22, ba: 'right' }),
+        method: C({ cx: 0.02, cy: -0.06, rho: 0.6, tx: L, ty: 0.56, tw: 0.42, align: 'left', bx: R, by: -0.22, bw: 0.24, ba: 'right' }),
+        about: C({ cx: -0.42, cy: 0, rho: 0.74, tx: 0.08, ty: 0.5, tw: 0.46, align: 'left', bx: 0.3, by: 0.18, bw: 0.28, ba: 'left' }),
+        contact: C({ cx: 0.46, cy: 0.06, rho: 0.56, tx: L, ty: 0.52, tw: 0.46, align: 'left', bx: -0.62, by: 0.2, bw: 0.28, ba: 'left' }),
       }
     : {
         hero: C({ cx: 0, cy: 0.06, rho: 0.44, tx: 0, ty: 0.02, tw: 0.92, align: 'center' }),
-        man: C({ cx: 0, cy: 0.06, rho: 0.44, tx: 0, ty: 0.06, tw: 0.92, align: 'center' }),
-        work: C({ cx: 0, cy: 0.38, rho: 0.42, tx: 0, ty: -0.3, tw: 0.92, align: 'center' }),
-        method: C({ cx: 0, cy: 0.42, rho: 0.38, tx: -1, ty: -0.08, tw: 0.92, align: 'left' }),
-        about: C({ cx: 0, cy: 0.42, rho: 0.38, tx: -1, ty: -0.08, tw: 0.92, align: 'left' }),
-        contact: C({ cx: 0, cy: 0.58, rho: 0.26, tx: -1, ty: 0.2, tw: 0.92, align: 'left' }),
+        man: C({ cx: 0, cy: -0.42, rho: 0.42, tx: 0, ty: 0.42, tw: 0.92, align: 'center' }),
+        work: C({ cx: 0, cy: 0.38, rho: 0.42, tx: 0, ty: -0.3, tw: 0.92, align: 'center', bx: L, by: -0.76, bw: 0.9, ba: 'left' }),
+        method: C({ cx: 0, cy: 0.44, rho: 0.38, tx: L, ty: -0.04, tw: 0.92, align: 'left', bx: L + 0.16, by: -0.36, bw: 0.82, ba: 'left' }),
+        about: C({ cx: 0.36, cy: 0.62, rho: 0.24, tx: L, ty: 0.24, tw: 0.92, align: 'left', bx: L + 0.16, by: 0.02, bw: 0.82, ba: 'left' }),
+        contact: C({ cx: -0.34, cy: 0.66, rho: 0.22, tx: L, ty: 0.22, tw: 0.92, align: 'left', bx: L, by: -0.02, bw: 0.9, ba: 'left' }),
       };
-  const sided = (id: string) => SIDE_STATIONS.includes(id);
   const compOf = (id: string) => comps[id.startsWith('s') && id.length === 2 ? 'method' : id];
 
   const st: Record<string, Station> = {};
   const view: Record<string, { R: number; F: number; sx: number; sy: number }> = {};
   for (const id of STATION_IDS) {
     const c = compOf(id);
-    // le x della composizione vivono nello spazio accanto alla colonna: lo si stringe attorno al centro,
-    // poi lo spostamento ottico della colonna lo porta a sinistra
-    const k = sided(id) && wide ? sideK : 1;
-    const sx = c.cx * k;
-    // la sfera intera: dentro lo spazio in larghezza e sotto il menu in altezza
-    const rho = Math.min(c.rho, asp * (k * 0.97 - Math.abs(sx)), 0.94 - Math.abs(c.cy));
-    const R = distFor(rho);
+    const sx = c.cx;
+    // la sfera intera: dentro lo schermo in larghezza e sotto il menu in altezza
+    const rho = Math.min(c.rho, asp * (0.97 - Math.abs(sx)), 0.94 - Math.abs(c.cy));
+    const Rd = distFor(rho);
     // il piano dei titoli sta davanti alla sfera: a fuoco il testo, la sfera appena morbida dietro
-    const F = R - RS - 1.6;
-    view[id] = { R, F, sx, sy: c.cy };
+    const F = Rd - RS - 1.6;
+    view[id] = { R: Rd, F, sx, sy: c.cy };
     const n = dirAt(...STOPS[id]);
     const { r, u } = axesAt(n);
-    const frame: Frame = { o: scale3(n, R - F), r, u, n };
+    const frame: Frame = { o: scale3(n, Rd - F), r, u, n };
     // da coordinate dello schermo a unità della scena sul piano dei titoli
     const wx = (v: number) => v * F * TAN * asp;
     const wy = (v: number) => v * F * TAN;
-    const left = c.tx * k + margin;
-    const tx = c.align === 'left' ? left : c.tx * k;
     st[id] = {
       frame,
-      ...(c.align === 'left' ? { left: wx(tx - sx) } : { cx: wx(tx - sx) }),
+      ...(c.align === 'left' ? { left: wx(c.tx - sx) } : { cx: wx(c.tx - sx) }),
       y: wy(c.ty - c.cy),
-      maxW: wx(c.tw * 2 * k),
+      maxW: wx(c.tw * 2),
       lineH: DS * 2 * F * TAN,
+      ...(c.bx !== undefined && c.by !== undefined
+        ? { block: { x: wx(c.bx - sx), y: wy(c.by - c.cy), w: c.bw ?? 0.3, align: c.ba ?? 'left' } }
+        : {}),
     };
   }
 
   // la copertina sta al centro della sfera, davanti: la polvere che la forma viene da lì intorno
   const wv = view.work;
-  const kW = wide ? sideK : 1;
-  const img: CoverBox = workWide
-    ? { x: 0, y: 0, z: -0.2, h: 0.56 * 2 * wv.F * TAN, w: 0.42 * 2 * kW * wv.F * TAN * asp }
+  const img: CoverBox = wide
+    ? { x: 0, y: 0, z: -0.2, h: 0.6 * 2 * wv.F * TAN, w: 0.4 * 2 * wv.F * TAN * asp }
     : { x: 0, y: 0, z: -0.2, h: 0.34 * 2 * wv.F * TAN, w: 0.86 * 2 * wv.F * TAN * asp };
 
   // chiavi della camera. Alla stazione: ferma sulla sua composizione.
-  // Nel trasferimento: un po' più lontana, ruota verso la stazione successiva e mette a fuoco la sfera
+  // Nel trasferimento: un po' più lontana, ruota verso la stazione successiva e mette a fuoco la sfera,
+  // che intanto scivola verso il suo nuovo posto nell'inquadratura
   const keys: Key[] = [];
   const at = (T: number, id: string, pull = 1) => {
     const v = view[id];
@@ -332,13 +338,13 @@ export const makeLayout = (asp: number, aspSide: number, W: number, tl: Timeline
   const away = (T: number, a: string, b: string, frac: number) => {
     const va = view[a];
     const vb = view[b];
-    const R = Math.max(va.R, vb.R) * 1.14;
+    const Rd = Math.max(va.R, vb.R) * 1.14;
     keys.push({
       T,
       lon: lerp(STOPS[a][0], STOPS[b][0], frac),
       lat: lerp(STOPS[a][1], STOPS[b][1], frac),
-      R,
-      F: R - RS * 0.6,
+      R: Rd,
+      F: Rd - RS * 0.6,
       sx: lerp(va.sx, vb.sx, frac),
       sy: lerp(va.sy, vb.sy, frac),
       ap: 0.0036,
@@ -371,7 +377,7 @@ export const makeLayout = (asp: number, aspSide: number, W: number, tl: Timeline
   at(tl.contactStart, 'contact');
   at(tl.total + 1, 'contact', 0.97);
 
-  return { wide, workWide, st, img, drumR: 2.6 * (wv.F / 4.6), keys };
+  return { wide, st, img, drumR: 2.6 * (wv.F / 4.6), keys };
 };
 
 export interface CameraState {

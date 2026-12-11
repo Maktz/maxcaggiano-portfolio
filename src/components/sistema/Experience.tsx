@@ -14,18 +14,14 @@ const NAV: { label: string; target: NavTarget; chapter: number }[] = [
 
 const romeTime = () => new Date().toLocaleTimeString('it-IT', { timeZone: 'Europe/Rome', hour: '2-digit', minute: '2-digit' });
 
-/** Da questa larghezza il testo sta in una colonna a destra; sotto scende in basso. Stesso valore in sistema.css */
-const SIDE_MQ = '(min-width: 1024px)';
-
 /**
- * Le didascalie sotto i titoli: solo l'apertura e la polvere, al centro.
- * Da lì in poi il testo sta sempre nella colonna laterale, metodo compreso.
+ * Le didascalie sotto i titoli: solo l'apertura e la polvere. Da lì in poi ogni sezione ha un blocco
+ * di testo suo, agganciato alla scena nello spazio che la sfera lascia libero.
  */
 const CAPS: { id: string; text: string; lead: boolean }[] = [
   { id: 'hero', text: CAPTIONS.hero, lead: true },
   { id: 'man', text: CAPTIONS.man, lead: true },
 ];
-const CENTERED = new Set(STATIONS.filter((s) => s.align === 'center').map((s) => s.id));
 
 /** Un testo che si accende parola per parola quando la sua stazione arriva a fuoco. */
 function Words({ text, className }: { text: string; className: string }) {
@@ -68,7 +64,6 @@ export default function Experience() {
   const barRef = useRef<HTMLElement>(null);
   const sceneRef = useRef<Scene | null>(null);
   const coverHitRef = useRef<HTMLButtonElement>(null);
-  const sideRef = useRef<HTMLElement>(null);
   const typedRef = useRef(0);
   const titleHitRef = useRef<HTMLButtonElement>(null);
 
@@ -110,19 +105,19 @@ export default function Experience() {
     let lastWork = -1;
     let lastAccent = '';
     const onFrame = (f: FrameInfo) => {
-      // la colonna esce solo dove c'è da leggere, e scivola dentro insieme alla scena
-      const side = sideRef.current;
-      if (side) {
-        const v = f.weights.side ?? 0;
-        side.style.opacity = v.toFixed(3);
-        side.style.visibility = v > 0.01 ? 'visible' : 'hidden';
-        side.style.setProperty('--slide', `${((1 - v) * 28).toFixed(1)}px`);
-      }
+      // ogni blocco di testo sta dove la sua sezione lo aggancia, e si sposta con la camera:
+      // la sfera cambia posto da una sezione all'altra e il testo la segue nello spazio libero
       for (const el of overlays) {
-        const v = f.weights[el.dataset.w ?? ''] ?? 0;
+        const id = el.dataset.w ?? '';
+        const b = f.blocks[id];
+        const v = b ? f.weights[id] ?? 0 : 0;
         show(el, v);
         el.inert = v < 0.5;
-        el.style.transform = `translateY(${(1 - v) * 14}px)`;
+        if (!b) continue;
+        const wpx = `${Math.round(b.w)}px`;
+        if (el.style.width !== wpx) el.style.width = wpx;
+        const x = b.align === 'right' ? b.x - b.w : b.align === 'center' ? b.x - b.w / 2 : b.x;
+        el.style.transform = `translate(${x.toFixed(1)}px,${(b.y + (1 - v) * 18).toFixed(1)}px)`;
       }
       // le didascalie stanno sotto il loro titolo, ovunque la scena lo porti
       for (const el of caps) {
@@ -131,8 +126,10 @@ export default function Experience() {
         const v = r ? f.weights[id] ?? 0 : 0;
         show(el, v);
         if (!r) continue;
-        const x = CENTERED.has(id) ? r.x + r.w / 2 : r.x;
-        el.style.transform = `translate(${x.toFixed(1)}px,${(r.y + r.h + 22 + (1 - v) * 10).toFixed(1)}px)${CENTERED.has(id) ? ' translateX(-50%)' : ''}`;
+        const centered = f.aligns[id] === 'center';
+        if (centered !== el.classList.contains('cap-c')) el.classList.toggle('cap-c', centered);
+        const x = centered ? r.x + r.w / 2 : r.x;
+        el.style.transform = `translate(${x.toFixed(1)}px,${(r.y + r.h + 22 + (1 - v) * 10).toFixed(1)}px)${centered ? ' translateX(-50%)' : ''}`;
       }
       if (barRef.current) barRef.current.style.width = `${f.progress * 100}%`;
       place(coverHitRef.current, f.hit.cover);
@@ -142,8 +139,7 @@ export default function Experience() {
       // la tinta del momento sale sulla radice: serve al bordo del fuoco e alla selezione del testo
       if (f.accent !== lastAccent) document.documentElement.style.setProperty('--acc', (lastAccent = f.accent));
     };
-    const inset = () => (matchMedia(SIDE_MQ).matches ? sideRef.current?.offsetWidth ?? 0 : 0);
-    const scene = new Scene({ canvas, track, cursor: curRef.current, ring: ringRef.current, inset }, STATIONS, onFrame);
+    const scene = new Scene({ canvas, track, cursor: curRef.current, ring: ringRef.current }, STATIONS, onFrame);
     if (!scene.ok) setNoGL(true);
     sceneRef.current = scene;
     return () => {
@@ -229,15 +225,15 @@ export default function Experience() {
       <button ref={coverHitRef} type="button" className="hit" aria-label={isProject ? `Apri ${current.title}` : 'Vai ai contatti'} onClick={activate} onMouseEnter={hover(true)} onMouseLeave={hover(false)} />
       <button ref={titleHitRef} type="button" className="hit" tabIndex={-1} aria-hidden="true" onClick={activate} onMouseEnter={hover(true)} onMouseLeave={hover(false)} />
 
-      {/* Didascalie: una frase sotto il titolo, dove la colonna resta chiusa */}
+      {/* Didascalie: una frase sotto il titolo, nell'apertura e nella polvere */}
       {CAPS.map((c) => (
-        <div key={c.id} className={`cap${CENTERED.has(c.id) ? ' cap-c' : ''}`} data-w={c.id}>
+        <div key={c.id} className="cap" data-w={c.id}>
           <Words className={c.lead ? 't-lead' : 't-body'} text={c.text} />
         </div>
       ))}
 
-      {/* La colonna laterale: si apre solo su lavori, chi sono e contatti */}
-      <aside ref={sideRef} className="side" aria-label="Testo della sezione">
+      {/* I testi delle sezioni: blocchi sciolti, ognuno agganciato alla scena */}
+      <section className="blocks" aria-label="Testo della sezione">
         <div className="sb sb-work" data-w="work">
           <div key={work} className="sb-in">
             {current.brief && <Words className={isProject ? 't-body' : 't-lead invite'} text={current.brief} />}
@@ -279,7 +275,7 @@ export default function Experience() {
             </p>
           </form>
         </div>
-      </aside>
+      </section>
 
       <main ref={trackRef} className="track">
         <h1 className="sr">Ogni brand merita il suo universo</h1>
