@@ -13,20 +13,19 @@ import { clamp, cross3, lerp, norm3, scale3, ss, madd, type Vec3 } from './math'
 export const TAN = Math.tan((17 * Math.PI) / 180);
 /** Raggio della sfera. */
 export const RS = 7;
-/** Le tappe della rotta, una per sezione: parte dall'apertura e arriva ai contatti. */
-export const ROUTE = ['hero', 'man', 'work', 's0', 'about', 'contact'];
-
 /** Tutte le stazioni in ordine di viaggio, fasi del metodo comprese. */
 export const STATION_IDS = ['hero', 'man', 'work', 's0', 's1', 's2', 's3', 'about', 'contact'];
+
+/** Le tappe della rotta: una per ogni stazione, perché ogni cambio è lo stesso movimento e allunga la rotta. */
+export const ROUTE = STATION_IDS;
 
 /** Un cambio di sezione, in schermate: la camera si allontana, ruota mentre la rotta si allunga, si ferma. */
 const TRANSFER = 0.6;
 /** Dentro il trasferimento: quando la camera è più lontana e la rotta si disegna. */
 const FAR_IN = 0.15;
 const FAR_OUT = 0.45;
-/** Una fase del metodo, e il tratto fino alla successiva: la camera ruota di poco, senza allontanarsi. */
+/** Quanto resta ferma la camera su una fase del metodo, prima di spostarsi sulla successiva. */
 const STEP = 0.45;
-const GLIDE = 0.3;
 /**
  * La rotta è un'orbita: un cerchio massimo inclinato che gira attorno a tutta la sfera, appena fuori
  * dalla polvere, come la traccia di un satellite. Si vede sempre, e a ogni cambio di sezione si allunga.
@@ -41,19 +40,20 @@ export const orbitLat = (lon: number): number =>
 
 /**
  * Da dove la camera guarda la sfera a ogni sezione: longitudine e latitudine in gradi.
- * Le latitudini cambiano di poco, quanto basta perché ogni sezione abbia la sua vista dell'orbita.
- * Le quattro fasi del metodo sono vicine: fra l'una e l'altra la sfera ruota appena.
+ * Ogni cambio è lo stesso gesto: un ottavo di giro attorno alla sfera, salendo o scendendo
+ * di latitudine, così l'orbita si inclina in modo diverso a ogni arrivo. Dall'apertura ai contatti
+ * la camera fa un giro intero e la rotta si chiude su sé stessa.
  */
 export const STOPS: Record<string, [number, number]> = {
   hero: [0, 10],
-  man: [42, -4],
-  work: [86, 8],
-  s0: [134, 14],
-  s1: [148, 14],
-  s2: [162, 14],
-  s3: [176, 14],
-  about: [230, -6],
-  contact: [292, 6],
+  man: [45, -8],
+  work: [90, 10],
+  s0: [135, 16],
+  s1: [180, -10],
+  s2: [225, 12],
+  s3: [270, -4],
+  about: [315, -14],
+  contact: [360, 8],
 };
 
 export interface Timeline {
@@ -65,8 +65,10 @@ export interface Timeline {
   method: (j: number) => number;
   aboutStart: number;
   contactStart: number;
-  /** dove comincia ogni cambio di sezione: apertura→polvere, polvere→lavori, lavori→metodo, metodo→chi sono, chi sono→contatti */
+  /** dove comincia ogni cambio di capitolo: apertura→polvere, polvere→lavori, lavori→metodo, metodo→chi sono, chi sono→contatti */
   transfers: number[];
+  /** dove comincia ogni spostamento della camera, fasi del metodo comprese: uno per tratto di rotta */
+  moves: number[];
   total: number;
 }
 
@@ -79,7 +81,8 @@ export const makeTimeline = (works: number): Timeline => {
   // ogni progetto ha tre quarti di schermata: abbastanza per vedere la polvere che prende forma
   const workEnd = workStart + Math.max(1.4, steps * 0.75);
   const methodStart = workEnd + TRANSFER;
-  const method = (j: number) => methodStart + j * (STEP + GLIDE);
+  // ogni fase del metodo è una stazione piena: fra l'una e l'altra la camera fa lo stesso movimento dei capitoli
+  const method = (j: number) => methodStart + j * (STEP + TRANSFER);
   const methodEnd = method(3) + STEP;
   const aboutStart = methodEnd + TRANSFER;
   const aboutEnd = aboutStart + 0.85;
@@ -92,6 +95,7 @@ export const makeTimeline = (works: number): Timeline => {
     aboutStart,
     contactStart,
     transfers: [heroEnd, manEnd, workEnd, methodEnd, aboutEnd],
+    moves: [heroEnd, manEnd, workEnd, method(0) + STEP, method(1) + STEP, method(2) + STEP, methodEnd, aboutEnd],
     total: contactStart + 0.5,
   };
 };
@@ -117,7 +121,7 @@ interface Win { a0: number; a1: number; b0: number; b1: number }
 
 /** Finestre delle stazioni, in schermate: la stazione arriva fra a0 e a1 e se ne va fra b0 e b1. */
 const windows = (tl: Timeline): Record<string, Win> => {
-  const [heroEnd, manEnd, workEnd, methodEnd, aboutEnd] = tl.transfers;
+  const [heroEnd, manEnd, workEnd, , aboutEnd] = tl.transfers;
   const stay = (start: number, end: number): Win => ({ a0: start - 0.2, a1: start, b0: end, b1: end + 0.2 });
   const W: Record<string, Win> = {
     hero: { a0: -2, a1: -1, b0: heroEnd - 0.1, b1: heroEnd + 0.15 },
@@ -126,12 +130,7 @@ const windows = (tl: Timeline): Record<string, Win> => {
     about: stay(tl.aboutStart, aboutEnd),
     contact: { a0: tl.contactStart - 0.2, a1: tl.contactStart, b0: 1e6, b1: 1e6 + 1 },
   };
-  for (let j = 0; j < 4; j++) {
-    const Tj = tl.method(j);
-    W[`s${j}`] = { a0: Tj - 0.2, a1: Tj, b0: Tj + STEP, b1: Tj + STEP + 0.15 };
-  }
-  // la colonna resta aperta per tutto il metodo: fra una fase e l'altra cambia solo il testo
-  W.method = { a0: W.s0.a0, a1: W.s0.a1, b0: methodEnd, b1: methodEnd + 0.2 };
+  for (let j = 0; j < 4; j++) W[`s${j}`] = stay(tl.method(j), tl.method(j) + STEP);
   return W;
 };
 
@@ -173,12 +172,12 @@ export const nodeOf = (id: string): Vec3 => dirAt(...STOPS[id]);
 
 /**
  * Fin dove è disegnata la rotta, in tappe: 0 sulla prima, 1 sulla seconda, e così via.
- * Avanza solo nei cambi di sezione, mentre la camera si allontana e ruota:
+ * Avanza solo negli spostamenti della camera, mentre si allontana e ruota:
  * ogni volta un tratto, sempre nello stesso modo. Sotto zero non è ancora partita.
  */
 export const routeAt = (T: number, tl: Timeline): number =>
-  // il punto di partenza compare mentre la camera lascia l'apertura, poi ogni cambio aggiunge un tratto
-  tl.transfers.reduce((p, t0) => p + ss(t0 + FAR_IN, t0 + FAR_OUT, T), ss(tl.transfers[0] - 0.1, tl.transfers[0] + FAR_IN, T) - 1);
+  // il punto di partenza compare mentre la camera lascia l'apertura, poi ogni spostamento aggiunge un tratto
+  tl.moves.reduce((p, t0) => p + ss(t0 + FAR_IN, t0 + FAR_OUT, T), ss(tl.moves[0] - 0.1, tl.moves[0] + FAR_IN, T) - 1);
 
 /** Un punto in coordinate locali di una stazione: x verso destra, y verso l'alto, z verso l'esterno. */
 export const local = (f: Frame, x: number, y: number, z = 0): Vec3 => madd(madd(madd(f.o, f.r, x), f.u, y), f.n, z);
@@ -261,7 +260,8 @@ const distFor = (rho: number) => RS / Math.sin(Math.atan(rho * TAN));
 /**
  * Tutto si misura sullo schermo: le sezioni hanno la stessa composizione su ogni monitor.
  * La sfera resta sempre intera nello spazio che ha: se non entra, si rimpicciolisce.
- * Il percorso della sfera nell'inquadratura: centro, destra, sinistra, centro, sinistra, destra.
+ * Il percorso della sfera nell'inquadratura: centro, destra, sinistra, poi le quattro fasi del metodo
+ * (centro, destra, sinistra, centro), infine sinistra e destra.
  * Sul telefono si alterna in verticale: sopra, sotto, e di lato quando si fa piccola.
  */
 export const makeLayout = (asp: number, W: number, tl: Timeline, displaySize: number, displaySizeNarrow: number): Layout => {
@@ -278,7 +278,10 @@ export const makeLayout = (asp: number, W: number, tl: Timeline, displaySize: nu
         hero: C({ cx: 0, cy: 0, rho: 0.78, tx: 0, ty: 0.03, tw: 0.78, align: 'center' }),
         man: C({ cx: 0.4, cy: -0.02, rho: 0.84, tx: L, ty: 0.12, tw: 0.5, align: 'left' }),
         work: C({ cx: -0.36, cy: 0, rho: 0.74, tx: 0.12, ty: 0.16, tw: 0.36, align: 'left', bx: R, by: -0.5, bw: 0.22, ba: 'right' }),
-        method: C({ cx: 0.02, cy: -0.06, rho: 0.6, tx: L, ty: 0.56, tw: 0.42, align: 'left', bx: R, by: -0.22, bw: 0.24, ba: 'right' }),
+        s0: C({ cx: 0.02, cy: -0.06, rho: 0.6, tx: L, ty: 0.56, tw: 0.42, align: 'left', bx: R, by: -0.22, bw: 0.24, ba: 'right' }),
+        s1: C({ cx: 0.42, cy: 0.02, rho: 0.74, tx: L, ty: 0.24, tw: 0.44, align: 'left', bx: L + 0.2, by: -0.14, bw: 0.26, ba: 'left' }),
+        s2: C({ cx: -0.4, cy: -0.02, rho: 0.74, tx: 0.1, ty: 0.32, tw: 0.44, align: 'left', bx: 0.34, by: -0.04, bw: 0.26, ba: 'left' }),
+        s3: C({ cx: 0.02, cy: -0.06, rho: 0.6, tx: L, ty: 0.56, tw: 0.42, align: 'left', bx: R, by: -0.22, bw: 0.24, ba: 'right' }),
         about: C({ cx: -0.42, cy: 0, rho: 0.74, tx: 0.08, ty: 0.5, tw: 0.46, align: 'left', bx: 0.3, by: 0.18, bw: 0.28, ba: 'left' }),
         contact: C({ cx: 0.46, cy: 0.06, rho: 0.56, tx: L, ty: 0.52, tw: 0.46, align: 'left', bx: -0.62, by: 0.2, bw: 0.28, ba: 'left' }),
       }
@@ -286,11 +289,14 @@ export const makeLayout = (asp: number, W: number, tl: Timeline, displaySize: nu
         hero: C({ cx: 0, cy: 0.06, rho: 0.44, tx: 0, ty: 0.02, tw: 0.92, align: 'center' }),
         man: C({ cx: 0, cy: -0.42, rho: 0.42, tx: 0, ty: 0.42, tw: 0.92, align: 'center' }),
         work: C({ cx: 0, cy: 0.38, rho: 0.42, tx: 0, ty: -0.3, tw: 0.92, align: 'center', bx: L, by: -0.76, bw: 0.9, ba: 'left' }),
-        method: C({ cx: 0, cy: 0.44, rho: 0.38, tx: L, ty: -0.04, tw: 0.92, align: 'left', bx: L + 0.16, by: -0.36, bw: 0.82, ba: 'left' }),
+        s0: C({ cx: 0, cy: 0.44, rho: 0.38, tx: L, ty: -0.04, tw: 0.92, align: 'left', bx: L + 0.16, by: -0.36, bw: 0.82, ba: 'left' }),
+        s1: C({ cx: 0, cy: -0.46, rho: 0.38, tx: L, ty: 0.52, tw: 0.92, align: 'left', bx: L + 0.16, by: 0.22, bw: 0.82, ba: 'left' }),
+        s2: C({ cx: -0.3, cy: 0.64, rho: 0.24, tx: L, ty: 0.2, tw: 0.92, align: 'left', bx: L + 0.16, by: -0.12, bw: 0.82, ba: 'left' }),
+        s3: C({ cx: 0, cy: 0.44, rho: 0.38, tx: L, ty: -0.04, tw: 0.92, align: 'left', bx: L + 0.16, by: -0.36, bw: 0.82, ba: 'left' }),
         about: C({ cx: 0.36, cy: 0.62, rho: 0.24, tx: L, ty: 0.24, tw: 0.92, align: 'left', bx: L + 0.16, by: 0.02, bw: 0.82, ba: 'left' }),
         contact: C({ cx: -0.34, cy: 0.66, rho: 0.22, tx: L, ty: 0.22, tw: 0.92, align: 'left', bx: L, by: -0.02, bw: 0.9, ba: 'left' }),
       };
-  const compOf = (id: string) => comps[id.startsWith('s') && id.length === 2 ? 'method' : id];
+  const compOf = (id: string) => comps[id];
 
   const st: Record<string, Station> = {};
   const view: Record<string, { R: number; F: number; sx: number; sy: number }> = {};
@@ -369,6 +375,7 @@ export const makeLayout = (asp: number, W: number, tl: Timeline, displaySize: nu
     const Tj = tl.method(j);
     at(Tj, `s${j}`);
     at(Tj + STEP, `s${j}`, 0.985);
+    if (j < 3) transfer(Tj + STEP, `s${j}`, `s${j + 1}`);
   }
   transfer(methodEnd, 's3', 'about');
   at(tl.aboutStart, 'about');
