@@ -154,7 +154,8 @@ export default function Experience() {
   // Finché Sanity è in volo la scena aspetta, così non si vedono progetti di esempio.
   useEffect(() => {
     if (status === 'loading') return;
-    sceneRef.current?.setWorks(works.map((w) => ({ title: w.title, image: w.image })));
+    // l'ultimo elemento è sempre il posto libero: la sua luna nasce ancora in formazione
+    sceneRef.current?.setWorks(works.map((w, i) => ({ title: w.title, image: w.image, open: i === works.length - 1 })));
   }, [works, status]);
 
   useEffect(() => {
@@ -176,12 +177,17 @@ export default function Experience() {
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
+    sceneRef.current?.setForm(1);
     sceneRef.current?.surprise(500);
     sceneRef.current?.pulseFrom('contact', 1.4);
     setNote('Il modulo non è ancora collegato: il messaggio non è partito.');
   };
-  // ogni tasto nel modulo è un piccolo segnale che parte dal punto dei contatti
-  const typed = () => {
+  // ogni tasto nel modulo è un piccolo segnale che parte dal punto dei contatti, e la luna
+  // del posto libero si addensa con quello che hai scritto: a 160 caratteri è formata
+  const typed = (e: FormEvent<HTMLFormElement>) => {
+    const f = e.currentTarget;
+    const n = Array.from(f.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input, textarea')).reduce((s, el) => s + el.value.length, 0);
+    sceneRef.current?.setForm(n / 160);
     const now = performance.now();
     if (now - typedRef.current < 110) return;
     typedRef.current = now;

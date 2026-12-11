@@ -11,6 +11,9 @@ export const BG: [number, number, number] = [0.059, 0.059, 0.067];
 /** Quante stazioni hanno un titolo che si scioglie in polvere. */
 export const MAX_STATIONS = 16;
 
+/** Quante lune al massimo: una per lavoro, posto libero compreso. */
+export const MAX_MOONS = 16;
+
 /** Stesso valore di MAX_PULSES in pulses.ts. */
 const PULSES = 6;
 
@@ -26,6 +29,13 @@ uniform vec3 uWaveC[2]; uniform vec3 uAcc;
 uniform float uWave, uWaveK;
 // misura dei punti quando formano una copertina: resta la stessa a ogni distanza della camera
 uniform float uCoverW;
+// le lune: centro e scala di ognuna (calcolati a ogni fotogramma), le sue due tinte, il raggio,
+// l'indice del primo peso delle copertine e quanto si è formato il posto libero
+uniform vec4 uMoon[${MAX_MOONS}];
+uniform vec3 uMoonC[${MAX_MOONS * 2}];
+uniform float uMoonR, uCoverBase, uForm;
+// quanto la camera è in viaggio: accende la polvere di passaggio
+uniform float uPass;
 uniform float uTW[${MAX_WEIGHTS}];
 uniform float uTL[${MAX_STATIONS}];
 // impulsi: xyz è il punto di partenza sulla sfera, w l'età in secondi (negativa: posto vuoto)
@@ -66,10 +76,16 @@ void main(){
   vec3 p; vec3 col = aCol; float alpha = 1.; float wsize = .0085; float keep = 0.; float cover = 0.;
   // tint e tk: la tinta che il punto prende e quanto. Il colore arriva solo dalle onde e dalle azioni
   vec3 tint = uAcc; float tk = 0.; vec3 pc;
-  if (uSet > 1.5 && uSet < 2.5) {                    // polvere di fondo, rada e neutra
+  // 0 sfera, 1 titoli che si sciolgono, 2 polvere di fondo, 3 rotta, 4 lune, 5 polvere di passaggio
+  int S = int(uSet + .5);
+  if (S == 2) {                                       // polvere di fondo, rada e neutra
     p = aA + flow(aA * .4) * .35 + drift(aRand, .05);
     alpha = .2 * aSize; wsize = .011;
-  } else if (uSet > 2.5) {                            // la rotta: disegnata fin dove è arrivata la camera
+  } else if (S == 5) {                                // polvere di passaggio: si vede solo mentre la camera si sposta
+    p = aA + flow(aA * .15) * .5 + drift(aRand, .15);
+    // granelli un po' più grandi della polvere: fuori fuoco restano dischi morbidi e non spariscono
+    alpha = uPass * 1.2 * aSize; wsize = .03 * aSize;
+  } else if (S == 3) {                                // la rotta: disegnata fin dove è arrivata la camera
     p = aA + drift(aRand, .003);
     float ahead = uRoute - aTid;
     float pl = pulse(normalize(aA), pc);
@@ -82,13 +98,34 @@ void main(){
       wsize = .0075 * aSize;
       tk = .8 * head;
     }
-  } else if (uSet > .5) {                             // titolo che se ne va: parte dalle lettere e ricade sulla sfera
+  } else if (S == 1) {                                // titolo che se ne va: parte dalle lettere e ricade sulla sfera
     vec3 s = aB + flow(aB) * .12 + drift(aRand, .03);
     float L = uTL[int(aTid + .5)];
     float e = 1. - ease(L * 1.4 - aRand * .4);
     p = mix(s, aA + drift(aRand, .006), e);
     alpha = .8 * smoothstep(0., .06, L) * (1. - smoothstep(.45, 1., L));
     wsize = mix(.008, .006, e) * aSize;
+  } else if (S == 4) {                                // una luna: palla di polvere in orbita che si apre nella copertina
+    int mi = int(aTid - uCoverBase + .5);
+    vec4 m = uMoon[mi];
+    float w = uTW[int(aTid + .5)];
+    cover = ease(w * 1.45 - aRand * .45);
+    // ogni luna ruota su sé stessa con il suo passo; il posto libero è un disco ancora largo e rado
+    float sp = uTime * (.3 + .07 * float(mi)), cs = cos(sp), sn = sin(sp);
+    vec3 o = vec3(aA.x * cs + aA.z * sn, aA.y, -aA.x * sn + aA.z * cs);
+    float open = step(.5, aGroup);
+    vec3 rest = m.xyz + o * uMoonR * m.w * mix(1., mix(1.8, 1., uForm), open) + drift(aRand, .015);
+    p = mix(rest, aB + drift(aRand, .006), cover);
+    keep = cover;
+    // a riposo la luna porta le due tinte del suo progetto; nella copertina prende quelle dei pixel
+    tint = aRand < .5 ? uMoonC[mi * 2] : uMoonC[mi * 2 + 1];
+    tk = .7 * (1. - cover);
+    // a riposo si vede solo una parte dei punti: la luna è polvere rada, non una palla piena.
+    // Gli altri compaiono mentre si apre nella copertina; il posto libero si accende un punto dopo l'altro mentre scrivi
+    float rest0 = mix(.22, mix(.08, .5, uForm), open);
+    float shown = smoothstep(aRand - .06, aRand, mix(rest0, 1., cover));
+    alpha = mix(mix(.38, .75, open), .95 * (1. - .92 * smoothstep(.86, 1., w)), cover) * shown;
+    wsize = mix(.0085 * aSize, uCoverW * aSize, cover);
   } else {                                            // la sfera: un guscio di polvere che respira e gira piano
     float tt = uTime * .22;
     vec3 q = aA * (1. - .18 * uHold) * (1. + .1 * uSurprise);
@@ -101,19 +138,10 @@ void main(){
     float wv = aGroup > .5 ? 0. : wave(dn, tint);
     tk = wv;
     tint = mix(tint, pc, clamp(pl * 1.5, 0., 1.)); tk = max(tk, clamp(pl * 1.1, 0., .85));
-    vec3 sp = q * uRs * (1. + .02 * pl) + drift(aRand, .02);
+    p = q * uRs * (1. + .02 * pl) + drift(aRand, .02);
     // nella banda la polvere si fa più densa di luce: i punti sono minuscoli, senza questo il colore non si legge
-    float sa = (aGroup > .5 ? .2 : .9) * (1. + 2.6 * pl) * (1. + 1.8 * wv);
-    float sw = .011 * aSize * (1. + .45 * min(pl, 1.));
-    if (aTid > -.5) {                                 // un punto prestato a una copertina: sale, prende forma e colore, poi torna
-      float w = uTW[int(aTid + .5)];
-      cover = ease(w * 1.45 - aRand * .45);
-      p = mix(sp, aB + drift(aRand, .006), cover);
-      keep = cover; tk *= 1. - cover;
-      // quando arriva la foto la polvere si ritira: resta solo l'immagine
-      alpha = mix(sa, .95 * (1. - .92 * smoothstep(.86, 1., w)), cover);
-      wsize = mix(sw, uCoverW * aSize, cover);
-    } else { p = sp; alpha = sa; wsize = sw; }
+    alpha = (aGroup > .5 ? .2 : .9) * (1. + 2.6 * pl) * (1. + 1.8 * wv);
+    wsize = .011 * aSize * (1. + .45 * min(pl, 1.));
   }
   vec4 mv = uView * vec4(p, 1.);
   float z = -mv.z;
@@ -124,7 +152,7 @@ void main(){
     float nm = smoothstep(.22, 0., L);
     ndc += (d / max(L, 1e-4)) * nm * .05 / vec2(uAspect, 1.);
     clip.xy = ndc * clip.w;
-    lit = uSet > .5 && uSet < 1.5 ? 0. : nm * (1. - cover);
+    lit = S == 1 ? 0. : nm * (1. - cover);
     tint = mix(tint, uAcc, lit); tk = max(tk, lit * .7);
   }
   gl_Position = clip;
@@ -138,12 +166,12 @@ void main(){
   float near = smoothstep(.3, 1.3, z);
   // la nebbia parte da dove guarda la camera: l'emisfero lontano della sfera è più scuro, si legge la profondità
   float fog = exp(-max(z - uFocus - 3., 0.) * .05);
-  // la polvere prende il bianco caldo del testo, un gradino sotto; i punti prestati alle copertine
-  // a riposo hanno il tono della sfera, non quello del loro pixel
-  float lum = uSet < .5 && aTid > -.5 ? .9 : dot(col, vec3(.333));
+  // la polvere prende il bianco caldo del testo, un gradino sotto; le lune a riposo hanno il tono
+  // della sfera, non quello dei pixel della loro copertina
+  float lum = S == 4 ? .9 : dot(col, vec3(.333));
   vec3 dust = uInk * .84 * lum;
-  // quando c'è da leggere la sfera si abbassa; la copertina che prende forma no
-  float dim = (uSet > .5 && uSet < 1.5) || uSet > 2.5 ? 1. : mix(1. - (uSet < .5 ? .25 : .45) * uRead, 1., cover);
+  // quando c'è da leggere sfera, polvere e lune si abbassano; la copertina che prende forma no
+  float dim = S == 1 || S == 3 || S == 5 ? 1. : mix(1. - (S == 2 ? .45 : .25) * uRead, 1., cover);
   vCol = vec4(mix(mix(dust, col, keep), tint, tk), alpha * energy * fog * near * .5 * dim * (1. + 1.2 * lit) * (1. + .4 * tk));
   gl_PointSize = s2;
 }`;

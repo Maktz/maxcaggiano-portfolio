@@ -1,7 +1,7 @@
 // Le particelle sono una sola materia: lo stesso tipo di punto forma la sfera, i titoli
-// che si sciolgono e le copertine. Ogni punto ha due posizioni, A (dove vive) e B (dove si raduna),
-// e la scena decide quanto stare fra le due. Le copertine non hanno punti propri: li prendono
-// in prestito dalla sfera, che si dirada mentre l'immagine prende forma.
+// che si sciolgono, le lune dei progetti e la polvere. Ogni punto ha due posizioni, A (dove vive)
+// e B (dove si raduna), e la scena decide quanto stare fra le due. Ogni progetto è una luna
+// che gira attorno alla sfera: quando lo raggiungi, la luna si apre nella sua copertina.
 //
 // Formato di un punto, 13 float: A(3) B(3) colore(3) misura gruppo casuale titolo
 
@@ -21,24 +21,14 @@ const surfacePoint = (r: Rand, f: Frame, spread: number): Vec3 => {
   return scale3(d, RS * (0.96 + r.rnd() * 0.08));
 };
 
-/** I punti che formano le copertine: dove vanno, di che colore, a quale peso rispondono. */
-export interface CoverTargets {
-  pos: number[];
-  col: number[];
-  tid: number[];
-}
-
 /**
  * La sfera: un guscio sottile con zone più fitte e più rade, come filamenti, e poca nebbia dentro.
  * Le posizioni sono sulla sfera di raggio 1: la scala la dà lo shader, che la fa respirare.
- * Una parte dei punti del guscio forma anche le copertine: in B c'è il punto dell'immagine,
- * nel colore il suo pixel, nel titolo il peso della copertina. A riposo sono polvere come le altre.
  */
-export const buildSphere = (small: boolean, targets: CoverTargets): Float32Array => {
+export const buildSphere = (small: boolean): Float32Array => {
   const r = makeRandom(21);
   const n = small ? 8000 : 14000;
   const out = new Float32Array(n * STRIDE);
-  const shell: number[] = [];
   let got = 0;
   while (got < n) {
     const u = r.rnd() * 2 - 1;
@@ -51,7 +41,6 @@ export const buildSphere = (small: boolean, targets: CoverTargets): Float32Array
     const inner = r.rnd() < 0.12;
     const rad = inner ? Math.pow(r.rnd(), 0.6) * 0.9 : 1 + r.gauss() * 0.03;
     const tone = 0.78 + r.rnd() * 0.22;
-    if (!inner) shell.push(got);
     out.set([
       x * rad, y * rad, z * rad,
       0, 0, 0,
@@ -60,23 +49,8 @@ export const buildSphere = (small: boolean, targets: CoverTargets): Float32Array
     ], got * STRIDE);
     got++;
   }
-  // i punti delle copertine si prendono a caso dal guscio: ogni immagine dirada la sfera in modo uniforme
-  for (let i = shell.length - 1; i > 0; i--) {
-    const j = (r.rnd() * (i + 1)) | 0;
-    [shell[i], shell[j]] = [shell[j], shell[i]];
-  }
-  const m = Math.min(shell.length, targets.tid.length);
-  for (let k = 0; k < m; k++) {
-    const o = shell[k] * STRIDE;
-    out.set(targets.pos.slice(k * 3, k * 3 + 3), o + 3);
-    out.set(targets.col.slice(k * 3, k * 3 + 3), o + 6);
-    out[o + 12] = targets.tid[k];
-  }
   return out;
 };
-
-/** Quanti punti del guscio possono prestarsi alle copertine, al massimo. */
-export const coverBudget = (small: boolean): number => (small ? 4600 : 8000);
 
 export interface PlacedTitle {
   canvas: HTMLCanvasElement;
@@ -116,26 +90,37 @@ export const buildScribes = (titles: PlacedTitle[], small: boolean): Float32Arra
 };
 
 export interface CoverSource {
-  /** immagine già caricata, o null per "Il tuo progetto" */
+  /** immagine già caricata, o null se il progetto non ne ha */
   image: HTMLImageElement | null;
   aspect: number;
+  /** il posto libero, "Il tuo progetto qui": una luna ancora in formazione */
+  open: boolean;
 }
 
 /**
- * Copertine: dove devono andare i punti presi in prestito dalla sfera. All'arrivo su un progetto
- * si sollevano, si condensano nell'immagine e ne prendono i colori; poi tornano polvere.
- * Un lavoro senza immagine diventa una cornice vuota con un segno + al centro.
- * Una copertina sola usa al massimo metà dei punti disponibili: la sfera non si svuota mai.
+ * Le lune: una per progetto, nell'ordine in cui arrivano da Sanity. Un progetto nuovo è una luna in più,
+ * e spostarlo nell'ordine sposta la sua luna sull'orbita. A riposo ogni luna è una piccola palla
+ * di polvere (A, in coordinate della luna: la posizione nello spazio la dà la scena a ogni fotogramma).
+ * Quando il progetto è davanti, la luna vola davanti alla sfera e i suoi punti si dispongono
+ * nella copertina (B) prendendone i colori. Un progetto senza immagine diventa una cornice vuota.
+ * Il posto libero a riposo è un disco rado, che si addensa ai contatti mentre scrivi.
  */
-export const buildCovers = (covers: CoverSource[], frame: Frame, img: CoverBox, firstWeight: number, small: boolean): CoverTargets => {
+export const buildMoons = (covers: CoverSource[], frame: Frame, img: CoverBox, firstWeight: number, small: boolean): Float32Array => {
   const r = makeRandom(77);
-  const out: CoverTargets = { pos: [], col: [], tid: [] };
+  const out: number[] = [];
   // un punto della copertina, in coordinate locali della stazione dei lavori
   const at = (x: number, y: number, dz = 0): Vec3 => local(frame, img.x + x, img.y + y, img.z + 0.05 + dz);
-  const push = (p: Vec3, c: Vec3, tid: number) => { out.pos.push(...p); out.col.push(...c); out.tid.push(tid); };
+  // un punto della luna: una palla dal bordo morbido, o un disco schiacciato per il posto libero
+  const body = (open: boolean): Vec3 => {
+    const d = norm3([r.gauss(), r.gauss(), r.gauss()]);
+    const rad = open ? 0.55 + 0.45 * Math.sqrt(r.rnd()) : Math.cbrt(r.rnd()) * (0.85 + r.gauss() * 0.08);
+    return [d[0] * rad, d[1] * rad * (open ? 0.18 : 1), d[2] * rad];
+  };
+  const push = (a: Vec3, b: Vec3, c: Vec3, open: boolean, tid: number) =>
+    out.push(...a, ...b, ...c, (0.7 + r.rnd() * 0.6) * (small ? 1.2 : 1), open ? 1 : 0, r.rnd(), tid);
   const withImage = covers.filter((c) => c.image).length || 1;
-  const frameN = small ? 700 : 1200;
-  const perCover = Math.round(Math.min(coverBudget(small) / 2, (coverBudget(small) - frameN) / withImage));
+  const perCover = Math.round(Math.min(small ? 2600 : 4200, (small ? 6000 : 11000) / withImage));
+  const frameN = small ? 900 : 1500;
   const sampler = document.createElement('canvas');
   const sg = sampler.getContext('2d', { willReadFrequently: true });
 
@@ -146,13 +131,12 @@ export const buildCovers = (covers: CoverSource[], frame: Frame, img: CoverBox, 
       const ch = Math.max(1, Math.round(cw / cov.aspect));
       sampler.width = cw;
       sampler.height = ch;
-      let d: Uint8ClampedArray;
+      let d: Uint8ClampedArray | null = null;
       try {
         sg.drawImage(cov.image, 0, 0, cw, ch);
         d = sg.getImageData(0, 0, cw, ch).data;
       } catch {
-        // immagine senza permesso CORS: il canvas è "sporco" e non si può leggere. Resta la foto, senza polvere
-        return;
+        // immagine senza permesso CORS: il canvas è "sporco" e non si può leggere. La luna resta, senza copertina di polvere
       }
       const Hc = coverH(img, cov.aspect);
       const Wd = Hc * cov.aspect;
@@ -162,11 +146,12 @@ export const buildCovers = (covers: CoverSource[], frame: Frame, img: CoverBox, 
         const px = Math.min(cw - 1, (u * cw) | 0);
         const py = Math.min(ch - 1, (v * ch) | 0);
         const o = (py * cw + px) * 4;
-        push(at((u - 0.5) * Wd, -(v - 0.5) * Hc, (r.rnd() - 0.5) * 0.03), [d[o] / 255, d[o + 1] / 255, d[o + 2] / 255], tid);
+        const c: Vec3 = d ? [d[o] / 255, d[o + 1] / 255, d[o + 2] / 255] : [0.9, 0.9, 0.9];
+        push(body(false), at((u - 0.5) * Wd, -(v - 0.5) * Hc, (r.rnd() - 0.5) * 0.03), c, cov.open, tid);
       }
       return;
     }
-    // il tuo progetto: una cornice che aspetta
+    // senza immagine: una cornice che aspetta, con un segno + al centro
     const H0 = coverH(img, 0.8);
     const Wd = H0 * 0.8;
     for (let k = 0; k < frameN; k++) {
@@ -183,9 +168,28 @@ export const buildCovers = (covers: CoverSource[], frame: Frame, img: CoverBox, 
         if (r.rnd() < 0.5) { x = a; y = 0; } else { x = 0; y = a; }
       }
       const tone = 0.86 + r.rnd() * 0.1;
-      push(at(x, y), [tone, tone, tone], tid);
+      push(body(cov.open), at(x, y), [tone, tone, tone], cov.open, tid);
     }
   });
+  return new Float32Array(out);
+};
+
+/**
+ * Polvere di passaggio: pochi granelli sparsi nello spazio che la camera attraversa fra una sezione
+ * e l'altra. Si vedono solo mentre la camera si sposta, quasi tutti fuori fuoco: danno la velocità
+ * senza scie. Qualche granello è più grande, la maggior parte è appena un punto.
+ */
+export const buildPassing = (small: boolean): Float32Array => {
+  const r = makeRandom(13);
+  const n = small ? 140 : 240;
+  const out = new Float32Array(n * STRIDE);
+  for (let k = 0; k < n; k++) {
+    const d = norm3([r.gauss(), r.gauss() * 0.6, r.gauss()]);
+    // attorno alla distanza a cui viaggia la camera: è lì che i granelli le passano accanto
+    const rad = 20 + r.rnd() * 30;
+    const tone = 0.85 + r.rnd() * 0.15;
+    out.set([...scale3(d, rad), 0, 0, 0, tone, tone, tone, 0.35 + Math.pow(r.rnd(), 3) * 1.6, 0, r.rnd(), 0], k * STRIDE);
+  }
   return out;
 };
 

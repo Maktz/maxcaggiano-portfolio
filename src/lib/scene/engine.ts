@@ -8,12 +8,12 @@
 // a ogni fotogramma tramite `onFrame`, senza passare per lo stato di React.
 
 import { clamp, cross3, dot3, lookAt, madd, mod, multiply, norm3, perspective, scale3, screenRect, ss, type Mat4, type ScreenRect, type Vec3 } from './math';
-import { ROUTE, RS, STATION_IDS, STOPS, cameraAt, coverH, chapterAt, local, makeLayout, makeTimeline, navTargets, nodeOf, routeAt, weightsAt, type Frame, type Layout, type Timeline, type Weights } from './journey';
-import { ATTRIBUTES, STRIDE, buildCovers, buildDust, buildRoute, buildScribes, buildSphere, type CoverSource, type PlacedTitle } from './particles';
+import { ROUTE, RS, STATION_IDS, STOPS, cameraAt, coverH, chapterAt, local, makeLayout, makeTimeline, moonAt, moveAt, navTargets, nodeOf, routeAt, weightsAt, type Frame, type Layout, type Timeline, type Weights } from './journey';
+import { ATTRIBUTES, STRIDE, buildDust, buildMoons, buildPassing, buildRoute, buildScribes, buildSphere, type CoverSource, type PlacedTitle } from './particles';
 import { Pulses } from './pulses';
 import { CHAPTER_ACCENT, STATION_ACCENT, readAccents } from './accents';
 import { coverColors, toHex } from './coverColors';
-import { BG, MAX_STATIONS, MAX_WEIGHTS, PLANE_FS, PLANE_VS, POINT_FS, POINT_VS } from './shaders';
+import { BG, MAX_MOONS, MAX_STATIONS, MAX_WEIGHTS, PLANE_FS, PLANE_VS, POINT_FS, POINT_VS } from './shaders';
 import { FPX, PAD, drawTitle, fitLines, makeTitle, readDisplayTokens, readInk, type DisplayTokens, type Title } from './titles';
 
 export interface StationTitle {
@@ -27,6 +27,8 @@ export interface SceneWork {
   title: string;
   /** URL dell'immagine di copertina, o null per "Il tuo progetto" */
   image: string | null;
+  /** il posto libero, "Il tuo progetto qui": la sua luna è ancora in formazione */
+  open?: boolean;
 }
 
 export interface SceneElements {
@@ -81,7 +83,7 @@ interface TitleState { tex: WebGLTexture | null; pos: Vec3; size: [number, numbe
 
 const MAX_WORKS = 13;
 
-const POINT_UNIFORMS = ['uView', 'uProj', 'uRead', 'uTime', 'uFocus', 'uAperture', 'uPx', 'uSurprise', 'uHold', 'uSet', 'uAspect', 'uMouseOn', 'uMaxPt', 'uRs', 'uMouse', 'uInk', 'uTW', 'uTL', 'uRoute', 'uPulse', 'uPulseK', 'uPulseC', 'uWaveC', 'uWave', 'uWaveK', 'uCoverW', 'uAcc'];
+const POINT_UNIFORMS = ['uView', 'uProj', 'uRead', 'uTime', 'uFocus', 'uAperture', 'uPx', 'uSurprise', 'uHold', 'uSet', 'uAspect', 'uMouseOn', 'uMaxPt', 'uRs', 'uMouse', 'uInk', 'uTW', 'uTL', 'uRoute', 'uPulse', 'uPulseK', 'uPulseC', 'uWaveC', 'uWave', 'uWaveK', 'uCoverW', 'uAcc', 'uMoon', 'uMoonC', 'uMoonR', 'uCoverBase', 'uForm', 'uPass'];
 const PLANE_UNIFORMS = ['uView', 'uProj', 'uPos', 'uSize', 'uRight', 'uUp', 'uTex', 'uOp', 'uFocus', 'uAperture', 'uPx', 'uTexPerUnit', 'uBias', 'uImg', 'uInk'];
 const UP: Vec3 = [0, 1, 0];
 
@@ -128,7 +130,10 @@ export class Scene {
   private PU: Uniforms = {};
   private QU: Uniforms = {};
   private quadVAO: WebGLVertexArrayObject | null = null;
-  private sets: Partial<Record<'sphere' | 'scribe' | 'dust' | 'route', GPUSet>> = {};
+  private sets: Partial<Record<'sphere' | 'scribe' | 'dust' | 'route' | 'moons' | 'passing', GPUSet>> = {};
+  /** quanto si è formata la luna del posto libero: cresce mentre si scrive nel modulo */
+  private form = 0;
+  private formT = 0;
   private garbage: { buffers: WebGLBuffer[]; textures: WebGLTexture[]; vaos: WebGLVertexArrayObject[] } = { buffers: [], textures: [], vaos: [] };
 
   private W = 1;
@@ -150,7 +155,7 @@ export class Scene {
   private nodes: Record<string, Vec3> = Object.fromEntries(STATION_IDS.map((id) => [id, nodeOf(id)]));
   private s = {
     mx: 0, my: 0, tmx: 0, tmy: 0, on: false, px: 0, py: 0, rx: 0, ry: 0, cx: 0, cy: 0,
-    roll: 0, sur: 0, surUntil: 0, hold: 0, holdT: 0, fov: 34, last: performance.now(),
+    sur: 0, surUntil: 0, hold: 0, holdT: 0, fov: 34, last: performance.now(),
     sy: 0, t0: performance.now(), holding: false,
   };
 
@@ -189,6 +194,11 @@ export class Scene {
   /** Posizione di scroll, in pixel, di una voce del menu. */
   scrollTop(target: NavTarget): number {
     return navTargets(this.tl)[target] * this.H;
+  }
+
+  /** Quanto è stato scritto nel modulo, da 0 a 1: la luna del posto libero si addensa di conseguenza. */
+  setForm(v: number): void {
+    this.formT = clamp(v);
   }
 
   surprise(ms = 500): void {
@@ -393,9 +403,11 @@ export class Scene {
       return { tex: this.texture(c), pos, size, frame: st.frame, upp, focus: 1, shown: false };
     });
 
-    // le copertine prendono i loro punti dalla sfera: a ogni composizione nuova la sfera si ricostruisce
-    const covers: CoverSource[] = this.images.map((im) => ({ image: im?.el ?? null, aspect: im?.aspect ?? 0.8 }));
-    this.sets.sphere = this.upload(buildSphere(small, buildCovers(covers, lay.st.work.frame, lay.img, this.titles.length, small)), this.sets.sphere);
+    // una luna per lavoro, nell'ordine di Sanity: a ogni elenco nuovo le lune si ricostruiscono
+    const covers: CoverSource[] = this.images.map((im, i) => ({ image: im?.el ?? null, aspect: im?.aspect ?? 0.8, open: !!this.works[i]?.open }));
+    this.sets.sphere = this.sets.sphere ?? this.upload(buildSphere(small));
+    this.sets.moons = this.upload(buildMoons(covers, lay.st.work.frame, lay.img, this.titles.length, small), this.sets.moons);
+    this.sets.passing = this.sets.passing ?? this.upload(buildPassing(small));
     this.sets.scribe = this.upload(buildScribes(placed, small), this.sets.scribe);
     this.sets.dust = this.sets.dust ?? this.upload(buildDust(small));
     this.sets.route = this.sets.route ?? this.upload(buildRoute(ROUTE.map((id) => STOPS[id][0]), small));
@@ -487,7 +499,6 @@ export class Scene {
     const k = 1 - Math.exp(-dt * 6);
     s.mx += (s.tmx - s.mx) * k;
     s.my += (s.tmy - s.my) * k;
-    s.roll += ((RM ? 0 : clamp(-(s.tmx - s.mx) * 0.14, -0.07, 0.07)) - s.roll) * (1 - Math.exp(-dt * 3));
     const sur = now < s.surUntil ? 1 : 0;
     s.sur += (sur - s.sur) * (1 - Math.exp(-dt * (sur ? 16 : 5)));
     s.hold += (s.holdT - s.hold) * (1 - Math.exp(-dt * (s.holdT ? 1.4 : 6)));
@@ -564,8 +575,8 @@ export class Scene {
     const asp = this.W / this.H;
     const cv = this.els.canvas;
 
-    // camera: l'orbita dello scroll, più il cursore con inerzia e un'inclinazione leggera.
-    // Lo spostamento del cursore si misura nel piano della camera e cresce con la distanza
+    // camera: l'orbita dello scroll, più il cursore con inerzia.
+    // Lo spostamento del cursore si misura nel piano della camera
     const c = cameraAt(lay, T);
     const fwd = norm3(madd(c.l, c.e, -1));
     const right = norm3(cross3(fwd, UP));
@@ -577,7 +588,9 @@ export class Scene {
     const drift = RM ? 0 : Math.sin(t * 0.13) * 0.07;
     const eye = madd(madd(c.e, right, s.cx + drift), up, s.cy);
     s.fov += (34 - s.hold * 9 - s.fov) * (1 - Math.exp(-dt * 3));
-    const view: Mat4 = lookAt(eye, c.l, madd(scale3(UP, Math.cos(s.roll)), right, Math.sin(s.roll)));
+    // l'orizzonte resta sempre dritto: il cursore sposta la camera ma non la inclina mai,
+    // altrimenti titoli e testi oscillano come su una barca
+    const view: Mat4 = lookAt(eye, c.l, UP);
     const proj: Mat4 = perspective((s.fov * Math.PI) / 180, asp, 0.05, 120);
     // spostamento ottico: la composizione della sezione mette la sfera dove deve stare sullo schermo
     const shift = -c.sx;
@@ -690,6 +703,32 @@ export class Scene {
     // i punti di una copertina hanno sempre la stessa misura a schermo, qualunque sia la distanza
     const zc = Math.max(0.5, Math.hypot(imgPos[0] - eye[0], imgPos[1] - eye[1], imgPos[2] - eye[2]));
     gl.uniform1f(PU.uCoverW, (1.6 * this.DPR * zc) / (px * clamp(zc / 8, 1, 3)));
+    // le lune girano sull'orbita della rotta, distanziate in parti uguali. Quella del progetto davanti
+    // lascia l'orbita e vola davanti alla sfera, dove si apre nella copertina; il posto libero, ai contatti,
+    // si ferma accanto alla sfera e si addensa mentre scrivi
+    this.form += (this.formT - this.form) * (1 - Math.exp(-dt * 2));
+    const moons = new Float32Array(MAX_MOONS * 4);
+    const moonC = new Float32Array(MAX_MOONS * 6);
+    for (let i = 0; i < Math.min(M, MAX_MOONS); i++) {
+      let p = moonAt(30 + (i * 360) / M + (RM ? 0 : t * 2.4));
+      let k = 1;
+      const fly = ss(0, 0.6, tw[nT + i]);
+      p = madd(scale3(p, 1 - fly), imgPos, fly);
+      if (this.works[i]?.open) {
+        const at = ss(0.3, 1, w.contact ?? 0);
+        p = madd(scale3(p, 1 - at), lay.berth, at);
+        k = 1 + at * 1.6;
+      }
+      moons.set([...p, k], i * 4);
+      const pal = this.works[i]?.open ? null : this.workPal[i];
+      moonC.set([...(pal ? pal[0] : this.pal[0]), ...(pal ? pal[1] : this.pal[1])], i * 6);
+    }
+    gl.uniform4fv(PU.uMoon, moons);
+    gl.uniform3fv(PU.uMoonC, moonC);
+    gl.uniform1f(PU.uMoonR, 0.5);
+    gl.uniform1f(PU.uCoverBase, nT);
+    gl.uniform1f(PU.uForm, RM ? this.formT : this.form);
+    gl.uniform1f(PU.uPass, RM ? 0 : moveAt(T, this.tl));
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
     const draw = (set: GPUSet | undefined, kind: number) => {
       if (!set || !set.n) return;
@@ -698,8 +737,10 @@ export class Scene {
       gl.drawArrays(gl.POINTS, 0, set.n);
     };
     draw(this.sets.dust, 2);
+    draw(this.sets.passing, 5);
     draw(this.sets.scribe, 1);
     draw(this.sets.sphere, 0);
+    draw(this.sets.moons, 4);
     draw(this.sets.route, 3);
 
     // 2. piani: foto e titoli, nello stesso spazio e con lo stesso fuoco

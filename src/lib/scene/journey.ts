@@ -179,6 +179,20 @@ export const routeAt = (T: number, tl: Timeline): number =>
   // il punto di partenza compare mentre la camera lascia l'apertura, poi ogni spostamento aggiunge un tratto
   tl.moves.reduce((p, t0) => p + ss(t0 + FAR_IN, t0 + FAR_OUT, T), ss(tl.moves[0] - 0.1, tl.moves[0] + FAR_IN, T) - 1);
 
+/**
+ * Quanto la camera è in viaggio: 0 ferma su una stazione, 1 a metà di uno spostamento.
+ * Guida la polvere di passaggio, che si vede solo mentre ci si muove.
+ */
+export const moveAt = (T: number, tl: Timeline): number =>
+  tl.moves.reduce((m, t0) => Math.max(m, ss(t0, t0 + FAR_IN, T) * (1 - ss(t0 + FAR_OUT, t0 + TRANSFER, T))), 0);
+
+/**
+ * Le lune dei progetti girano sulla stessa orbita inclinata della rotta, un po' più in alto:
+ * sfiorano la sfera come satelliti bassi. `deg` è la loro longitudine.
+ */
+export const MOON_ORBIT = RS * 1.24;
+export const moonAt = (deg: number): Vec3 => scale3(dirAt(deg, orbitLat(deg)), MOON_ORBIT);
+
 /** Un punto in coordinate locali di una stazione: x verso destra, y verso l'alto, z verso l'esterno. */
 export const local = (f: Frame, x: number, y: number, z = 0): Vec3 => madd(madd(madd(f.o, f.r, x), f.u, y), f.n, z);
 
@@ -229,6 +243,8 @@ export interface Layout {
   img: CoverBox;
   /** raggio del tamburo dei titoli dei lavori, in unità della scena */
   drumR: number;
+  /** dove si ferma la luna del posto libero ai contatti: accanto alla sfera, verso il centro dello schermo */
+  berth: Vec3;
   keys: Key[];
 }
 
@@ -299,6 +315,7 @@ export const makeLayout = (asp: number, W: number, tl: Timeline, displaySize: nu
   const compOf = (id: string) => comps[id];
 
   const st: Record<string, Station> = {};
+  let berth: Vec3 = [0, 0, 0];
   const view: Record<string, { R: number; F: number; sx: number; sy: number }> = {};
   for (const id of STATION_IDS) {
     const c = compOf(id);
@@ -315,6 +332,11 @@ export const makeLayout = (asp: number, W: number, tl: Timeline, displaySize: nu
     // da coordinate dello schermo a unità della scena sul piano dei titoli
     const wx = (v: number) => v * F * TAN * asp;
     const wy = (v: number) => v * F * TAN;
+    if (id === 'contact') {
+      // fuori dal disco della sfera, dal lato del centro dello schermo, dove c'è spazio libero
+      const rw = wy(rho);
+      berth = local(frame, -Math.sign(sx || 1) * (rw + 2.2), rw * 0.35);
+    }
     st[id] = {
       frame,
       ...(c.align === 'left' ? { left: wx(c.tx - sx) } : { cx: wx(c.tx - sx) }),
@@ -384,7 +406,7 @@ export const makeLayout = (asp: number, W: number, tl: Timeline, displaySize: nu
   at(tl.contactStart, 'contact');
   at(tl.total + 1, 'contact', 0.97);
 
-  return { wide, st, img, drumR: 2.6 * (wv.F / 4.6), keys };
+  return { wide, st, img, drumR: 2.6 * (wv.F / 4.6), berth, keys };
 };
 
 export interface CameraState {
