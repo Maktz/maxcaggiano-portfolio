@@ -23,9 +23,9 @@ export const STATIONS: StationTitle[] = [
 export const CAPTIONS: Record<string, string> = {
   // il filo del sito, detto una volta e poi ripreso: un brand è un universo con le sue regole,
   // il world building è progettarle. Stesse parole ovunque, per non far cambiare significato
-  hero: 'Sono Max Caggiano, creative director tra Milano e Potenza. Progetto brand come universi, ognuno con le sue regole.',
-  // la polvere sono le idee del cliente; il world building è ciò che le tiene insieme. Torna nei contatti
-  man: 'Un nome, due appunti, una scadenza. Il world building è dare a quella polvere le sue regole.',
+  hero: 'Creative direction e world building per brand, festival e istituzioni, tra Milano e Potenza.',
+  // la polvere sono le idee del cliente: gli si parla direttamente, senza spiegare la metafora. Torna nei contatti
+  man: 'Il tuo, probabilmente, è un nome, due appunti e una scadenza. Per cominciare basta.',
 };
 
 /**
