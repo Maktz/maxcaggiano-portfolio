@@ -121,7 +121,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 .letter input{font:inherit;letter-spacing:inherit;color:var(--ink);background:transparent;border:0;border-bottom:1px solid var(--ln);padding:0 0 2px;margin:0 2px;outline:0;max-width:100%;text-align:inherit}
 .letter input::placeholder{color:var(--ink);opacity:.45}
 .letter input:focus{border-bottom-color:var(--acc)}
-@media (min-aspect-ratio:1/1){.sb-contact,.sb-contact form{text-align:center;justify-items:center}.sb-contact .send{justify-self:center}}
+
 .send{justify-self:start;height:48px;padding:0 26px;background:var(--ink);color:var(--bg);border:0;cursor:pointer;margin-top:6px;transition:transform .3s cubic-bezier(.2,.7,.2,1)}
 .send:hover{transform:translateY(-2px)}
 .note{margin:0;max-width:34ch}

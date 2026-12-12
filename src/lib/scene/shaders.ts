@@ -179,7 +179,8 @@ void main(){
     // Gli altri compaiono mentre si apre nella copertina; il posto libero si accende un punto dopo l'altro mentre scrivi
     float rest0 = mix(.22, mix(.08, .5, uForm), open);
     float shown = smoothstep(aRand - .06, aRand, mix(rest0, 1., cover));
-    alpha = .95 * (1. - .92 * smoothstep(.86, 1., w)) * smoothstep(0., .25, cover) * shown;
+    // la polvere lascia il posto alla foto vera; il posto libero non ha foto, quindi la sua cornice resta accesa
+    alpha = .95 * (1. - .92 * smoothstep(.86, 1., w) * (1. - open)) * (1. + .6 * open) * smoothstep(0., .25, cover) * shown;
     wsize = mix(.0085 * aSize, uCoverW * aSize, cover);
   } else {                                            // la sfera: un guscio di polvere che respira e gira piano
     float tt = uTime * .22;
@@ -191,7 +192,7 @@ void main(){
     float lo = atan(d0.z, d0.x) + 3.1416, la = asin(clamp(d0.y, -1., 1.));
     vec3 q = aA * max(0., 1. - ws)
            // nei lavori la nube si allarga fino a riempire tutta la pagina, attorno alle copertine
-           + shapeCloud(d0, aRand) * (1. + uSpread * (1.3 + 1.6 * fract(aRand * 7.31))) * uShape[0] + shapeTorus(lo, la) * uShape[1]
+           + shapeCloud(d0, aRand) * (1. + uSpread * (.45 + .75 * fract(aRand * 7.31))) * uShape[0] + shapeTorus(lo, la) * uShape[1]
            + shapeSpiral(lo, la, aRand) * uShape[2] + shapeCube(d0) * uShape[3]
            + shapeKnot(lo, la) * uShape[4] + shapeRings(lo, la) * uShape[5];
     // ai contatti la sfera torna quella dell'inizio e respira: si gonfia e si sgonfia piano
@@ -213,7 +214,7 @@ void main(){
       p = mix(far, p, g);
     }
     // nella banda la polvere si fa più densa di luce: i punti sono minuscoli, senza questo il colore non si legge
-    alpha = (aGroup > .5 ? .2 : .9) * (1. + 2.6 * pl) * (1. + 1.8 * wv) * (1. + .35 * max(uBreath, 0.)) * (1. + 1.1 * uSpread);   // allargata, la nube si dirada: la luce compensa
+    alpha = (aGroup > .5 ? .2 : .9) * (1. + 2.6 * pl) * (1. + 1.8 * wv) * (1. + .35 * max(uBreath, 0.)) * (1. + .45 * uSpread);   // allargata, la nube si dirada: la luce compensa
     if (uGather < 1.) alpha *= mix(.65, 1., ease(uGather * 1.7 - aRand * .7));
     wsize = .011 * aSize * (1. + .45 * min(pl, 1.));
   }

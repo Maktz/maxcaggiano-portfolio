@@ -331,9 +331,9 @@ export const makeLayout = (asp: number, W: number, tl: Timeline, displaySize: nu
         s2: C({ cx: -0.4, cy: -0.02, rho: 0.74, tx: 0.1, ty: 0.32, tw: 0.44, align: 'left', bx: 0.34, by: -0.04, bw: 0.26, ba: 'left' }),
         s3: C({ cx: 0.02, cy: -0.06, rho: 0.6, tx: L, ty: 0.56, tw: 0.42, align: 'left', bx: R, by: -0.22, bw: 0.24, ba: 'right' }),
         about: C({ cx: -0.44, cy: 0, rho: 0.66, tx: 0.08, ty: 1 - m * asp, tw: 0.4, align: 'left', bx: 0.08, by: 0, bw: 0.3, ba: 'left' }),
-        // contatti: una composizione sull'asse. La sfera dell'inizio al centro, che respira; il titolo sopra,
-        // la lettera sotto. È l'unica sezione simmetrica come l'apertura: il racconto torna dove era partito
-        contact: C({ cx: 0, cy: 0.02, rho: 0.5, tx: 0, ty: 1 - m * asp, tw: 0.6, align: 'center', bx: 0, by: -0.3, bw: 0.46, ba: 'center' }),
+        // contatti: il testo tutto a sinistra, su un solo bordo, la sfera che respira a destra, lontana dal cursore
+        // mentre si scrive. Titolo in alto, la lettera sotto con lo stacco della regola
+        contact: C({ cx: 0.5, cy: -0.04, rho: 0.62, tx: L, ty: 1 - m * asp, tw: 0.5, align: 'left', bx: L, by: 0, bw: 0.4, ba: 'left' }),
       }
     : {
         hero: C({ cx: 0, cy: 0.06, rho: 0.44, tx: 0, ty: 0.02, tw: 0.92, align: 'center' }),

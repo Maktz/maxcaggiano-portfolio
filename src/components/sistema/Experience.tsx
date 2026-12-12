@@ -74,6 +74,7 @@ export default function Experience() {
   const rootRef = useRef<HTMLDivElement>(null);
   const curRef = useRef<HTMLDivElement>(null);
   const ringRef = useRef<HTMLDivElement>(null);
+  const isProjectRef = useRef(true);
   const bridgeRef = useRef<HTMLParagraphElement>(null);
   const barRef = useRef<HTMLElement>(null);
   const sceneRef = useRef<Scene | null>(null);
@@ -175,7 +176,8 @@ export default function Experience() {
         const b = f.blocks[id];
         let v = b ? f.weights[id] ?? 0 : 0;
         // su schermi larghi le info del lavoro compaiono solo quando il cursore è sul suo nome
-        if (id === 'work' && fineRef.current) v *= revealV;
+        // il posto libero non ha nulla da nascondere: il suo invito resta sempre visibile
+        if (id === 'work' && fineRef.current && isProjectRef.current) v *= revealV;
         show(el, v);
         el.inert = v < 0.5;
         if (!b) continue;
@@ -293,6 +295,7 @@ export default function Experience() {
 
   const current = works[work] ?? works[0];
   const isProject = work < projects.length;
+  isProjectRef.current = isProject;
   // il lavoro davanti: un progetto apre la sua scheda, "Il tuo progetto" porta ai contatti
   const activate = (e: MouseEvent) => {
     if (isProject) { e.preventDefault(); sceneRef.current?.pulseFrom('work', 0.9); setOpen(work); return; }
