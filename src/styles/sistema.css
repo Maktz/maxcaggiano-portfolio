@@ -51,6 +51,16 @@ a{color:inherit;text-decoration:none}
 
 .gl{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block}
 .track{position:relative;z-index:-1}
+/* preloader: il numero sta nell'angolo, la polvere intanto si raccoglie nella sfera.
+   All'uscita si sfoca come un titolo che perde il fuoco */
+.is-loading,.is-loading body{overflow:hidden}
+.pre{position:fixed;inset:0;z-index:9;pointer-events:none;display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding:0 var(--edge) 34px}
+.pre-n{font:var(--display-weight) clamp(72px,17vh,180px)/.8 var(--display-family),sans-serif;letter-spacing:calc(var(--display-tracking) * 1em);font-feature-settings:"tnum";color:var(--ink);min-width:2.2ch}
+.pre-l{color:var(--ink);padding-bottom:6px}
+.pre.out{opacity:0;filter:blur(14px);transform:translateY(-12px);transition:opacity .9s cubic-bezier(.6,0,.2,1),filter .9s,transform .9s}
+.hud-nav,.hud-tr{transition:opacity .8s .4s}
+.pre-load .hud-nav,.pre-load .hud-tr{opacity:0;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.pre.out{transition:opacity .2s;filter:none;transform:none}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .grain{position:fixed;inset:-50%;z-index:5;pointer-events:none;opacity:.06;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:grain 1s steps(6) infinite}
 @keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-4%)}60%{transform:translate(-4%,-1%)}80%{transform:translate(3%,3%)}}

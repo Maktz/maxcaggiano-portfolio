@@ -56,6 +56,12 @@ function Lines({ rows }: { rows: string[] }) {
  */
 export default function Experience() {
   const { projects, status } = useProjects();
+  // il preloader: carica (la polvere si raccoglie), esce (la sfera si chiude e il titolo entra), finito
+  const [pre, setPre] = useState<'load' | 'out' | 'done'>('load');
+  const preRef = useRef<'load' | 'out' | 'done'>('load');
+  const statusRef = useRef(status);
+  statusRef.current = status;
+  const countRef = useRef<HTMLSpanElement>(null);
   const works = useMemo(() => toWorkEntries(projects), [projects]);
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -119,8 +125,11 @@ export default function Experience() {
       return [Math.min(Math.max(x, m), Math.max(m, W - m - w)), Math.min(Math.max(y, top), Math.max(top, H - bottom - h))];
     };
     let revealV = 0;
+    let loadV = 0;
+    const born = performance.now();
     const RM_ = matchMedia('(prefers-reduced-motion: reduce)').matches;
     let lastT = performance.now();
+    let lastT2 = lastT;
     let lastRing = false;
     let lastChapter = -1;
     let lastWork = -1;
@@ -131,6 +140,25 @@ export default function Experience() {
       lastT = now;
       revealV = RM_ ? revealRef.current : revealV + (revealRef.current - revealV) * k;
       workWRef.current = f.weights.work ?? 0;
+      // il preloader segue il caricamento vero: font, progetti da Sanity, copertine. Il numero non torna mai
+      // indietro e non corre più veloce di così, perché la polvere abbia il tempo di raccogliersi
+      const sc = sceneRef.current;
+      if (preRef.current === 'load' && sc) {
+        const ls = sc.loadState();
+        const live = statusRef.current !== 'loading';
+        const done = (ls.ready && live) || now - born > 8000;
+        const target = done ? 1 : Math.min(0.96, 0.08 + (ls.fonts ? 0.22 : 0) + (live ? 0.2 + 0.5 * ls.images : 0));
+        loadV = Math.max(loadV, Math.min(target, loadV + Math.min(0.1, (now - lastT2) / 1000) * (RM_ ? 4 : 0.75)));
+        sc.setLoad(loadV);
+        if (countRef.current) countRef.current.textContent = String(Math.round(loadV * 100));
+        if (loadV >= 1) {
+          preRef.current = 'out';
+          sc.release();
+          setPre('out');
+          window.setTimeout(() => { preRef.current = 'done'; setPre('done'); }, RM_ ? 200 : 1300);
+        }
+      }
+      lastT2 = now;
       // nei lavori un clic ovunque apre la scheda: il cursore lo dice in ogni punto, non solo sopra il nome
       const ring = fineRef.current && workWRef.current > 0.9 && !openRef.current;
       if (ring !== lastRing) ringRef.current?.classList.toggle('open', (lastRing = ring));
@@ -184,7 +212,11 @@ export default function Experience() {
       if (f.accent !== lastAccent) document.documentElement.style.setProperty('--acc', (lastAccent = f.accent));
     };
     const scene = new Scene({ canvas, track, cursor: curRef.current, ring: ringRef.current }, STATIONS, onFrame);
-    if (!scene.ok) setNoGL(true);
+    if (!scene.ok) {
+      setNoGL(true);
+      preRef.current = 'done';
+      setPre('done');
+    }
     sceneRef.current = scene;
     return () => {
       scene.dispose();
@@ -279,11 +311,28 @@ export default function Experience() {
       removeEventListener('click', onClick);
     };
   }, []);
+  // durante il caricamento la pagina sta ferma in cima: si parte sempre dall'apertura
+  useEffect(() => {
+    const el = document.documentElement;
+    if (pre === 'load') {
+      if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+      window.scrollTo(0, 0);
+    }
+    el.classList.toggle('is-loading', pre === 'load');
+    return () => el.classList.remove('is-loading');
+  }, [pre]);
   const step = useCallback((d: number) => setOpen((i) => (i === null ? i : (i + d + projects.length) % projects.length)), [projects.length]);
   const close = useCallback(() => setOpen(null), []);
 
   return (
-    <div ref={rootRef} className={open !== null ? 'has-dossier' : undefined}>
+    <div ref={rootRef} className={[open !== null ? 'has-dossier' : '', pre === 'load' ? 'pre-load' : ''].join(' ').trim() || undefined}>
+      {pre !== 'done' && (
+        <div className={pre === 'out' ? 'pre out' : 'pre'} aria-hidden="true">
+          <span ref={countRef} className="pre-n">0</span>
+          <span className="pre-l t-ui">Raccolgo la polvere</span>
+        </div>
+      )}
+      <p className="sr" role="status">{pre === 'load' ? 'Caricamento del sito' : ''}</p>
       <canvas ref={canvasRef} className="gl" aria-hidden="true" />
       <div className="vig" aria-hidden="true" />
       <div className="grain" aria-hidden="true" />

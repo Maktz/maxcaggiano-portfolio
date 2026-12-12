@@ -36,6 +36,8 @@ uniform vec3 uMoonC[${MAX_MOONS * 2}];
 uniform float uMoonR, uCoverBase, uForm;
 // quanto la camera è in viaggio: accende la polvere di passaggio
 uniform float uPass;
+// il preloader: quanto la polvere si è raccolta nella sfera (0 sparsa nello spazio, 1 sfera intera)
+uniform float uGather;
 uniform float uTW[${MAX_WEIGHTS}];
 uniform float uTL[${MAX_STATIONS}];
 // impulsi: xyz è il punto di partenza sulla sfera, w l'età in secondi (negativa: posto vuoto)
@@ -139,10 +141,20 @@ void main(){
     tk = wv;
     tint = mix(tint, pc, clamp(pl * 1.5, 0., 1.)); tk = max(tk, clamp(pl * 1.1, 0., .85));
     p = q * uRs * (1. + .02 * pl) + drift(aRand, .02);
+    // prima che il sito sia pronto la polvere è sparsa lontano e arriva un granello dopo l'altro:
+    // la sfera si forma mentre carica, ed è lei la barra di avanzamento
+    float g = ease(uGather * 1.7 - aRand * .7);
+    if (g < 1.) {
+      vec3 far = dn * uRs * (1.45 + 2.1 * fract(aRand * 7.31)) + flow(aA * 2.) * .7;
+      p = mix(far, p, g);
+    }
     // nella banda la polvere si fa più densa di luce: i punti sono minuscoli, senza questo il colore non si legge
     alpha = (aGroup > .5 ? .2 : .9) * (1. + 2.6 * pl) * (1. + 1.8 * wv);
+    if (uGather < 1.) alpha *= mix(.65, 1., ease(uGather * 1.7 - aRand * .7));
     wsize = .011 * aSize * (1. + .45 * min(pl, 1.));
   }
+  // rotta e lune arrivano a sfera fatta
+  if (S == 3 || S == 4) alpha *= smoothstep(.85, 1., uGather);
   vec4 mv = uView * vec4(p, 1.);
   float z = -mv.z;
   vec4 clip = uProj * mv;

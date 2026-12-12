@@ -84,7 +84,7 @@ interface TitleState { tex: WebGLTexture | null; pos: Vec3; size: [number, numbe
 
 const MAX_WORKS = 13;
 
-const POINT_UNIFORMS = ['uView', 'uProj', 'uRead', 'uTime', 'uFocus', 'uAperture', 'uPx', 'uSurprise', 'uHold', 'uSet', 'uAspect', 'uMouseOn', 'uMaxPt', 'uRs', 'uMouse', 'uInk', 'uTW', 'uTL', 'uRoute', 'uPulse', 'uPulseK', 'uPulseC', 'uWaveC', 'uWave', 'uWaveK', 'uCoverW', 'uAcc', 'uMoon', 'uMoonC', 'uMoonR', 'uCoverBase', 'uForm', 'uPass'];
+const POINT_UNIFORMS = ['uView', 'uProj', 'uRead', 'uTime', 'uFocus', 'uAperture', 'uPx', 'uSurprise', 'uHold', 'uSet', 'uAspect', 'uMouseOn', 'uMaxPt', 'uRs', 'uMouse', 'uInk', 'uTW', 'uTL', 'uRoute', 'uPulse', 'uPulseK', 'uPulseC', 'uWaveC', 'uWave', 'uWaveK', 'uCoverW', 'uAcc', 'uMoon', 'uMoonC', 'uMoonR', 'uCoverBase', 'uForm', 'uPass', 'uGather'];
 const PLANE_UNIFORMS = ['uView', 'uProj', 'uPos', 'uSize', 'uRight', 'uUp', 'uTex', 'uOp', 'uFocus', 'uAperture', 'uPx', 'uTexPerUnit', 'uBias', 'uImg', 'uInk'];
 const UP: Vec3 = [0, 1, 0];
 
@@ -123,6 +123,13 @@ export class Scene {
   private ready = false;
   private fontsReady = false;
   private buildToken = 0;
+  // il preloader: la build completa più recente, copertine caricate e attese, raccolta della polvere
+  private doneToken = 0;
+  private imgLoaded = 0;
+  private imgTotal = 0;
+  private gather = 0;
+  private gatherT = 0;
+  private released = false;
   /** righe del titolo più lungo fra i lavori: decide la distanza fra le righe del tamburo */
   private drumLines = 1;
 
@@ -229,6 +236,28 @@ export class Scene {
   }
 
   /** Clic su una voce del menu: l'onda parte dalla destinazione mentre la camera ci vola. */
+  /** Quanto è pronto il sito: font, copertine dell'ultima build e se quella build è finita. */
+  loadState(): { fonts: boolean; images: number; ready: boolean } {
+    return {
+      fonts: this.fontsReady,
+      images: this.imgTotal ? this.imgLoaded / this.imgTotal : this.doneToken === this.buildToken ? 1 : 0,
+      ready: this.fontsReady && this.buildToken > 0 && this.doneToken === this.buildToken,
+    };
+  }
+
+  /** Il preloader avanza: la polvere si raccoglie, ma la sfera si chiude solo all'ingresso. */
+  setLoad(p: number): void {
+    if (!this.released) this.gatherT = clamp(p) * 0.82;
+  }
+
+  /** Fine del caricamento: la sfera si chiude e parte l'ingresso del titolo. */
+  release(): void {
+    if (this.released) return;
+    this.released = true;
+    this.gatherT = 1;
+    this.s.t0 = performance.now();
+  }
+
   pulseTo(target: NavTarget): void {
     this.pulseFrom(NAV_STATION[target], 0.9);
   }
@@ -363,7 +392,18 @@ export class Scene {
     if (!this.ok || !this.fontsReady || !this.works.length) return;
     const token = ++this.buildToken;
     const gl = this.gl!;
-    const els = await Promise.all(this.works.map((w) => (w.image ? this.loadImage(w.image) : Promise.resolve(null))));
+    this.imgLoaded = 0;
+    this.imgTotal = this.works.filter((w) => w.image).length;
+    const els = await Promise.all(
+      this.works.map((w) =>
+        w.image
+          ? this.loadImage(w.image).then((im) => {
+              if (token === this.buildToken) this.imgLoaded++;
+              return im;
+            })
+          : Promise.resolve(null),
+      ),
+    );
     if (token !== this.buildToken) return; // nel frattempo sono arrivati altri dati o la scena è stata smontata
     for (const im of this.images) if (im) gl.deleteTexture(im.tex);
     this.images = els.map((el) => (el ? { el, tex: this.texture(el), aspect: el.naturalWidth / el.naturalHeight, width: el.naturalWidth } : null));
@@ -423,6 +463,7 @@ export class Scene {
     this.sets.dust = this.sets.dust ?? this.upload(buildDust(small));
     this.sets.route = this.sets.route ?? this.upload(buildRoute(ROUTE.map((id) => STOPS[id][0]), small));
     this.ready = true;
+    this.doneToken = token;
   }
 
   /* ---------------------------------------------------------------- input */
@@ -518,7 +559,9 @@ export class Scene {
       }
     }
     const T = s.sy / this.H;
-    const intro = RM ? 1 : ss(0.3, 2.4, (now - s.t0) / 1000);
+    // finché il preloader non ha finito il titolo d'apertura aspetta
+    const intro = !this.released ? 0 : RM ? 1 : ss(0.3, 2.4, (now - s.t0) / 1000);
+    this.gather = RM ? this.gatherT : this.gather + (this.gatherT - this.gather) * (1 - Math.exp(-dt * (this.released ? 1.6 : 2.4)));
     const w = weightsAt(T, this.tl, intro);
     const k = 1 - Math.exp(-dt * 6);
     s.mx += (s.tmx - s.mx) * k;
@@ -759,6 +802,7 @@ export class Scene {
     gl.uniform1f(PU.uMoonR, 0.5);
     gl.uniform1f(PU.uCoverBase, nT);
     gl.uniform1f(PU.uForm, RM ? this.formT : this.form);
+    gl.uniform1f(PU.uGather, this.gather);
     gl.uniform1f(PU.uPass, RM ? 0 : moveAt(T, this.tl));
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
     const draw = (set: GPUSet | undefined, kind: number) => {
