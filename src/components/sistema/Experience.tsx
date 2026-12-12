@@ -3,6 +3,8 @@ import { Scene, type FrameInfo, type NavTarget } from '@/lib/scene/engine';
 import { ABOUT_FACTS, CAPTIONS, METHOD_COPY, SIDE, STATIONS, toWorkEntries } from '@/data/sistema';
 import { useProjects } from '@/hooks/useProjects';
 import type { ScreenRect } from '@/lib/scene/math';
+import { edgeMargin } from '@/lib/scene/journey';
+import { viewportSize } from '@/lib/viewport';
 import ProjectDossier from './ProjectDossier';
 
 const NAV: { label: string; target: NavTarget; chapter: number }[] = [
@@ -101,6 +103,14 @@ export default function Experience() {
       el.style.width = `${r.w}px`;
       el.style.height = `${r.h}px`;
     };
+    // dentro i margini: in alto sotto il menu, in basso sopra la linea di avanzamento
+    const inside = (x: number, y: number, w: number, h: number): [number, number] => {
+      const [W, H] = viewportSize();
+      const m = edgeMargin(W, W > H);
+      const top = 72;
+      const bottom = W > H ? 40 : 28;
+      return [Math.min(Math.max(x, m), Math.max(m, W - m - w)), Math.min(Math.max(y, top), Math.max(top, H - bottom - h))];
+    };
     let lastChapter = -1;
     let lastWork = -1;
     let lastAccent = '';
@@ -114,10 +124,15 @@ export default function Experience() {
         show(el, v);
         el.inert = v < 0.5;
         if (!b) continue;
-        const wpx = `${Math.round(b.w)}px`;
+        // mai più largo dello spazio fra i margini
+        const [vw, vh] = viewportSize();
+        const bw = Math.min(b.w, vw - 2 * edgeMargin(vw, vw > vh));
+        const wpx = `${Math.round(bw)}px`;
         if (el.style.width !== wpx) el.style.width = wpx;
         const x = b.align === 'right' ? b.x - b.w : b.align === 'center' ? b.x - b.w / 2 : b.x;
-        el.style.transform = `translate(${x.toFixed(1)}px,${(b.y + (1 - v) * 18).toFixed(1)}px)`;
+        // il testo resta sempre intero dentro lo schermo: la scena propone il punto, i margini decidono
+        const [cx, cy] = inside(x, b.y, bw, el.offsetHeight);
+        el.style.transform = `translate(${cx.toFixed(1)}px,${(cy + (1 - v) * 18).toFixed(1)}px)`;
       }
       // le didascalie stanno sotto il loro titolo, ovunque la scena lo porti
       for (const el of caps) {
@@ -128,8 +143,9 @@ export default function Experience() {
         if (!r) continue;
         const centered = f.aligns[id] === 'center';
         if (centered !== el.classList.contains('cap-c')) el.classList.toggle('cap-c', centered);
-        const x = centered ? r.x + r.w / 2 : r.x;
-        el.style.transform = `translate(${x.toFixed(1)}px,${(r.y + r.h + 22 + (1 - v) * 10).toFixed(1)}px)${centered ? ' translateX(-50%)' : ''}`;
+        const cw = el.offsetWidth;
+        const [cx, cy] = inside(centered ? r.x + r.w / 2 - cw / 2 : r.x, r.y + r.h + 22, cw, el.offsetHeight);
+        el.style.transform = `translate(${cx.toFixed(1)}px,${(cy + (1 - v) * 10).toFixed(1)}px)`;
       }
       if (barRef.current) barRef.current.style.width = `${f.progress * 100}%`;
       place(coverHitRef.current, f.hit.cover);

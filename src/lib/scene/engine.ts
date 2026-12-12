@@ -13,6 +13,7 @@ import { ATTRIBUTES, STRIDE, buildDust, buildMoons, buildPassing, buildRoute, bu
 import { Pulses } from './pulses';
 import { CHAPTER_ACCENT, STATION_ACCENT, readAccents } from './accents';
 import { coverColors, toHex } from './coverColors';
+import { viewportSize } from '@/lib/viewport';
 import { BG, MAX_MOONS, MAX_STATIONS, MAX_WEIGHTS, PLANE_FS, PLANE_VS, POINT_FS, POINT_VS } from './shaders';
 import { FPX, PAD, drawTitle, fitLines, makeTitle, readDisplayTokens, readInk, type DisplayTokens, type Title } from './titles';
 
@@ -421,9 +422,10 @@ export class Scene {
 
   private resize(): void {
     this.DPR = Math.min(1.75, devicePixelRatio || 1);
-    this.W = innerWidth;
-    this.H = innerHeight;
+    [this.W, this.H] = viewportSize();
     const c = this.els.canvas;
+    // il canvas è alto esattamente quanto la scena che disegna: niente stiramenti quando le barre del browser si muovono
+    c.style.height = `${this.H}px`;
     c.width = Math.round(this.W * this.DPR);
     c.height = Math.round(this.H * this.DPR);
     this.els.track.style.height = `${(this.tl.total + 1) * this.H}px`;
@@ -432,6 +434,10 @@ export class Scene {
   }
 
   private onResize = (): void => {
+    // sul telefono la barra degli indirizzi che compare e sparisce manda resize a ogni scroll:
+    // se la misura della scena non cambia, non c'è niente da ricostruire
+    const [w, h] = viewportSize();
+    if (w === this.W && h === this.H) return;
     this.resize();
     clearTimeout(this.resizeTimer);
     this.resizeTimer = window.setTimeout(() => void this.build(), 200);

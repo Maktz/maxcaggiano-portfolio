@@ -280,11 +280,18 @@ const distFor = (rho: number) => RS / Math.sin(Math.atan(rho * TAN));
  * (centro, destra, sinistra, centro), infine sinistra e destra.
  * Sul telefono si alterna in verticale: sopra, sotto, e di lato quando si fa piccola.
  */
+/**
+ * Margine dal bordo dello schermo, in pixel. Su desktop cresce con la larghezza: a 1440 px sono circa 120,
+ * perché testi attaccati al bordo leggono come un errore, non come una scelta. Lo usa anche il DOM.
+ */
+export const edgeMargin = (W: number, wide: boolean): number =>
+  wide ? Math.round(Math.min(180, Math.max(72, W * 0.083))) : 24;
+
 export const makeLayout = (asp: number, W: number, tl: Timeline, displaySize: number, displaySizeNarrow: number): Layout => {
   const wide = asp > 1;
   const DS = wide ? displaySize : displaySizeNarrow;
   // margine dal bordo, in coordinate normalizzate: −1 + m è il bordo sinistro del testo, 1 − m il destro
-  const m = (2 * (wide ? 56 : 24)) / W;
+  const m = (2 * edgeMargin(W, wide)) / W;
   const L = -1 + m;
   const R = 1 - m;
 
@@ -298,7 +305,7 @@ export const makeLayout = (asp: number, W: number, tl: Timeline, displaySize: nu
         s1: C({ cx: 0.42, cy: 0.02, rho: 0.74, tx: L, ty: 0.24, tw: 0.44, align: 'left', bx: L + 0.2, by: -0.14, bw: 0.26, ba: 'left' }),
         s2: C({ cx: -0.4, cy: -0.02, rho: 0.74, tx: 0.1, ty: 0.32, tw: 0.44, align: 'left', bx: 0.34, by: -0.04, bw: 0.26, ba: 'left' }),
         s3: C({ cx: 0.02, cy: -0.06, rho: 0.6, tx: L, ty: 0.56, tw: 0.42, align: 'left', bx: R, by: -0.22, bw: 0.24, ba: 'right' }),
-        about: C({ cx: -0.42, cy: 0, rho: 0.74, tx: 0.08, ty: 0.5, tw: 0.46, align: 'left', bx: 0.3, by: 0.18, bw: 0.28, ba: 'left' }),
+        about: C({ cx: -0.42, cy: 0, rho: 0.7, tx: 0.08, ty: 0.62, tw: 0.4, align: 'left', bx: 0.24, by: 0.34, bw: 0.3, ba: 'left' }),
         contact: C({ cx: 0.46, cy: 0.06, rho: 0.56, tx: L, ty: 0.52, tw: 0.46, align: 'left', bx: -0.62, by: 0.2, bw: 0.28, ba: 'left' }),
       }
     : {

@@ -57,15 +57,18 @@ a{color:inherit;text-decoration:none}
 .vig{position:fixed;inset:0;z-index:4;pointer-events:none;background:radial-gradient(125% 95% at 50% 45%,transparent 55%,rgba(0,0,0,.6))}
 
 /* interfaccia ai bordi */
+/* lo stesso margine dei testi della scena (edgeMargin in lib/scene/journey.ts): menu e testi su un'unica griglia */
+:root{--edge:clamp(72px,8.3vw,180px)}
+@media (max-aspect-ratio:1/1){:root{--edge:24px}}
 .hud{position:fixed;z-index:10}
-.hud-tl{top:22px;left:24px}
-.hud-tr{top:22px;right:24px;text-align:right}
+.hud-tl{top:22px;left:var(--edge)}
+.hud-tr{top:22px;right:var(--edge);text-align:right}
 .hud-nav{top:22px;left:50%;transform:translateX(-50%);display:flex;gap:34px}
 /* la voce attiva è sottolineata: una linea che entra da sinistra, nello stesso colore del testo */
 .hud-nav a{position:relative;padding:8px 2px;margin:-8px -2px}
 .hud-nav a::after{content:"";position:absolute;left:2px;right:2px;bottom:4px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:right;transition:transform .45s cubic-bezier(.6,0,.2,1)}
 .hud-nav a:hover::after,.hud-nav a.on::after{transform:scaleX(1);transform-origin:left}
-.bar{position:fixed;left:24px;right:24px;bottom:0;height:1px;background:var(--ln);z-index:10}
+.bar{position:fixed;left:var(--edge);right:var(--edge);bottom:0;height:1px;background:var(--ln);z-index:10}
 .bar i{display:block;height:1px;background:var(--ink);width:0}
 a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:4px}
 
