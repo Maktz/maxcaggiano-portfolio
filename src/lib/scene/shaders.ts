@@ -43,6 +43,7 @@ uniform float uGather;
 // forme della nebulosa per sezione: nube, anello, spirale, disco, nucleo. Il resto del peso è la sfera
 uniform float uShape[6];
 uniform float uBreath;
+uniform float uSpread;
 uniform vec3 uCamR, uCamU, uCamN, uGatherP;
 uniform float uTW[${MAX_WEIGHTS}];
 uniform float uTL[${MAX_STATIONS}];
@@ -85,7 +86,7 @@ vec3 flow(vec3 p){ float t = uTime;
 // Sono tutte volumi pieni, costruiti negli assi della camera della sezione, così si leggono sempre di fronte
 vec3 inCam(vec3 v){ return uCamR * v.x + uCamU * v.y + uCamN * v.z; }
 vec3 shapeCloud(vec3 d, float r){ return d * (1.05 + .7 * fract(r * 13.7)) + flow(d * 1.3) * .16; }
-// metodo, un climax: dalla sfera all'anello (si gira intorno, si esplora), all'ottaedro (compaiono punte, una direzione),
+// metodo, un climax: dalla sfera all'anello (si gira intorno, si esplora), alla spirale (tutto converge in un punto),
 // al cubo (si costruisce), al nodo a trifoglio (le fasi si intrecciano in una cosa sola)
 vec3 shapeTorus(float lo, float la){
   float b = la * 2., R = .82, tr = .3;
@@ -93,11 +94,14 @@ vec3 shapeTorus(float lo, float la){
   float k = 1.05;                                       // inclinato verso la camera: si legge come anello, non come una riga
   return inCam(vec3(p.x, p.y * cos(k) - p.z * sin(k), p.y * sin(k) + p.z * cos(k)));
 }
-vec3 shapeOcta(vec3 d){
-  vec3 o = d / (abs(d.x) + abs(d.y) + abs(d.z)) * 1.12;
-  float a = .5;
-  o = vec3(o.x * cos(a) + o.z * sin(a), o.y * 1.15, -o.x * sin(a) + o.z * cos(a));
-  return inCam(o);
+vec3 shapeSpiral(float lo, float la, float r){
+  // fisso la rotta: una spirale a due bracci che si stringe verso il centro, inclinata verso la camera.
+  // Tutte le strade possibili girano intorno e finiscono in un punto solo
+  float u = la / 3.1416 + .5, arm = lo < 3.1416 ? 0. : 3.1416, sp = mod(lo, 3.1416) / 3.1416;
+  float a = u * 6.2832 * 1.3 + arm + (sp - .5) * .7, R = .1 + u * 1.15;
+  vec3 p = vec3(cos(a) * R, (r - .5) * .14 * (1.2 - u), sin(a) * R);
+  float k = 1.0;
+  return inCam(vec3(p.x, p.y * cos(k) - p.z * sin(k), p.y * sin(k) + p.z * cos(k)));
 }
 vec3 shapeCube(vec3 d){                               // la sfera proiettata sul cubo, girato perché si legga in tre dimensioni
   vec3 c = d / max(max(abs(d.x), abs(d.y)), abs(d.z)) * .78;
@@ -113,14 +117,13 @@ vec3 shapeKnot(float lo, float la){
   vec3 n = normalize(vec3(-T.y, T.x, 0.) + 1e-4), bb = cross(T, n);
   return inCam(c + tr * (cos(b) * n + sin(b) * bb));
 }
-// chi sono: un nastro di Möbius, una sola superficie che torna su sé stessa. Le regole di un brand
-// valgono dentro e fuori, senza un rovescio
-vec3 shapeMobius(float lo, float la){
-  float v = sin(la) * .32, R = .95 + v * cos(lo * .5);
-  vec3 p = vec3(R * cos(lo), v * sin(lo * .5), R * sin(lo));
-  float b = .5;
-  p = vec3(p.x, p.y * cos(b) - p.z * sin(b), p.y * sin(b) + p.z * cos(b));
-  return inCam(p);
+// chi sono: due anelli incatenati. Io e chi mi affida il suo brand: due sistemi che si tengono
+vec3 shapeRings(float lo, float la){
+  float k = lo < 3.1416 ? 0. : 1., a = mod(lo * 2., 6.2832), b = la * 2., R = .62, tr = .1;
+  float x = cos(a) * (R + tr * cos(b)), y = sin(a) * (R + tr * cos(b)), z = tr * sin(b);
+  vec3 p = k < .5 ? vec3(x - .34, y, z) : vec3(x + .34, z, y);
+  float c = .5;                                        // girati di tre quarti: si vede che passano uno dentro l'altro
+  return inCam(vec3(p.x * cos(c) + p.z * sin(c), p.y, -p.x * sin(c) + p.z * cos(c)));
 }
 void main(){
   vec3 p; vec3 col = aCol; float alpha = 1.; float wsize = .0085; float keep = 0.; float cover = 0.;
@@ -187,9 +190,10 @@ void main(){
     for (int i = 0; i < 6; i++) ws += uShape[i];
     float lo = atan(d0.z, d0.x) + 3.1416, la = asin(clamp(d0.y, -1., 1.));
     vec3 q = aA * max(0., 1. - ws)
-           + shapeCloud(d0, aRand) * uShape[0] + shapeTorus(lo, la) * uShape[1]
-           + shapeOcta(d0) * uShape[2] + shapeCube(d0) * uShape[3]
-           + shapeKnot(lo, la) * uShape[4] + shapeMobius(lo, la) * uShape[5];
+           // nei lavori la nube si allarga fino a riempire tutta la pagina, attorno alle copertine
+           + shapeCloud(d0, aRand) * (1. + uSpread * (1.3 + 1.6 * fract(aRand * 7.31))) * uShape[0] + shapeTorus(lo, la) * uShape[1]
+           + shapeSpiral(lo, la, aRand) * uShape[2] + shapeCube(d0) * uShape[3]
+           + shapeKnot(lo, la) * uShape[4] + shapeRings(lo, la) * uShape[5];
     // ai contatti la sfera torna quella dell'inizio e respira: si gonfia e si sgonfia piano
     q *= 1. + .055 * uBreath;
     q *= (1. - .18 * uHold) * (1. + .1 * uSurprise);
@@ -209,7 +213,7 @@ void main(){
       p = mix(far, p, g);
     }
     // nella banda la polvere si fa più densa di luce: i punti sono minuscoli, senza questo il colore non si legge
-    alpha = (aGroup > .5 ? .2 : .9) * (1. + 2.6 * pl) * (1. + 1.8 * wv) * (1. + .35 * max(uBreath, 0.));
+    alpha = (aGroup > .5 ? .2 : .9) * (1. + 2.6 * pl) * (1. + 1.8 * wv) * (1. + .35 * max(uBreath, 0.)) * (1. + 1.1 * uSpread);   // allargata, la nube si dirada: la luce compensa
     if (uGather < 1.) alpha *= mix(.65, 1., ease(uGather * 1.7 - aRand * .7));
     wsize = .011 * aSize * (1. + .45 * min(pl, 1.));
   }

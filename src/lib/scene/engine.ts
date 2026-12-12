@@ -73,7 +73,8 @@ const NAV_STATION: Record<NavTarget, string> = { works: 'work', method: 's0', ab
  * I titoli dei lavori sono più piccoli di quelli delle stazioni: sul tamburo ne stanno tre,
  * e un nome lungo deve andare al massimo su due righe senza cambiare misura.
  */
-const DRUM_SCALE = 0.74;
+// display-s: 48 px sul desktop (display 80), 32 sul telefono (display 48)
+const drumScale = (wide: boolean) => (wide ? 0.6 : 2 / 3);
 
 /** La vista della camera nell'ultimo fotogramma: serve a trovare il punto della sfera sotto un clic. */
 interface CameraView { eye: Vec3; x: Vec3; y: Vec3; z: Vec3; tanH: number; shift: number; shiftY: number }
@@ -84,7 +85,7 @@ interface TitleState { tex: WebGLTexture | null; pos: Vec3; size: [number, numbe
 
 const MAX_WORKS = 13;
 
-const POINT_UNIFORMS = ['uView', 'uProj', 'uRead', 'uTime', 'uFocus', 'uAperture', 'uPx', 'uSurprise', 'uHold', 'uSet', 'uAspect', 'uMouseOn', 'uMaxPt', 'uRs', 'uMouse', 'uInk', 'uTW', 'uTL', 'uRoute', 'uPulse', 'uPulseK', 'uPulseC', 'uWaveC', 'uWave', 'uWaveK', 'uCoverW', 'uAcc', 'uMoon', 'uMoonC', 'uMoonR', 'uCoverBase', 'uForm', 'uPass', 'uGather', 'uShape', 'uBreath', 'uCamR', 'uCamU', 'uCamN', 'uGatherP'];
+const POINT_UNIFORMS = ['uView', 'uProj', 'uRead', 'uTime', 'uFocus', 'uAperture', 'uPx', 'uSurprise', 'uHold', 'uSet', 'uAspect', 'uMouseOn', 'uMaxPt', 'uRs', 'uMouse', 'uInk', 'uTW', 'uTL', 'uRoute', 'uPulse', 'uPulseK', 'uPulseC', 'uWaveC', 'uWave', 'uWaveK', 'uCoverW', 'uAcc', 'uMoon', 'uMoonC', 'uMoonR', 'uCoverBase', 'uForm', 'uPass', 'uGather', 'uShape', 'uBreath', 'uSpread', 'uCamR', 'uCamU', 'uCamN', 'uGatherP'];
 const PLANE_UNIFORMS = ['uView', 'uProj', 'uPos', 'uSize', 'uRight', 'uUp', 'uTex', 'uOp', 'uFocus', 'uAperture', 'uPx', 'uTexPerUnit', 'uBias', 'uImg', 'uInk'];
 const UP: Vec3 = [0, 1, 0];
 
@@ -442,7 +443,7 @@ export class Scene {
     this.workHex = this.workPal.map((p) => (p ? [toHex(p[0]), toHex(p[1])] : null));
 
     // le stazioni con la colonna laterale si dispongono nello spazio che resta accanto
-    const lay = makeLayout(this.W / this.H, this.W, this.tl, this.tok.size, this.tok.sizeNarrow);
+    const lay = makeLayout(this.W / this.H, this.W, this.tl, this.tok.size / this.H, this.tok.sizeNarrow / this.H);
     this.aligns = Object.fromEntries(Object.entries(lay.st).map(([id, s]) => [id, s.left !== undefined ? 'left' : 'center']));
     this.lay = lay;
     const small = this.W < 700;
@@ -450,7 +451,7 @@ export class Scene {
     // titoli: prima le stazioni, poi un titolo per lavoro. I lavori hanno tutti la stessa misura:
     // la riga più lunga che entra nello spazio del tamburo decide dove andare a capo, non quanto rimpicciolire
     for (const t of this.tstate) if (t.tex) gl.deleteTexture(t.tex);
-    const drumH = lay.st.work.lineH * DRUM_SCALE;
+    const drumH = lay.st.work.lineH * drumScale(lay.wide);
     const wmax = (lay.st.work.maxW / drumH) * FPX * this.tok.leading;
     // il tamburo segue la composizione dei lavori: allineato a sinistra accanto alla sfera, al centro sotto
     const drumAlign = lay.st.work.left !== undefined ? 'left' : 'center';
@@ -877,6 +878,7 @@ export class Scene {
     gl.uniform2f(PU.uMouse, s.mx, s.my);
     gl.uniform1f(PU.uRs, RS * (1 + 0.22 * this.idle));
     gl.uniform1fv(PU.uShape, this.shape);
+    gl.uniform1f(PU.uSpread, ss(0, 1, w.work ?? 0));
     gl.uniform1f(PU.uBreath, RM ? 0 : (w.contact ?? 0) * Math.sin(t * 1.1));
     gl.uniform3f(PU.uCamR, ...this.camB[0]);
     gl.uniform3f(PU.uCamU, ...this.camB[1]);
@@ -992,7 +994,7 @@ export class Scene {
     if (w.work > 0.01) {
       const R = lay.drumR;
       const base = Math.floor(w.cur);
-      const gap = (lay.st.work.lineH * DRUM_SCALE * (this.drumLines + 0.5)) / R;
+      const gap = (lay.st.work.lineH * drumScale(lay.wide) * (this.drumLines + 0.5)) / R;
       for (let j = -3; j <= 3; j++) {
         const kk = base + j;
         const d = kk - w.cur;

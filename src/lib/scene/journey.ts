@@ -26,6 +26,7 @@ const FAR_IN = 0.15;
 const FAR_OUT = 0.45;
 /** Quanto resta ferma la camera su una fase del metodo, prima di spostarsi sulla successiva. */
 const STEP = 0.45;
+const WORK_HOLD = 0.3;
 /**
  * La rotta è un'orbita: un cerchio massimo inclinato che gira attorno a tutta la sfera, appena fuori
  * dalla polvere, come la traccia di un satellite. Si vede sempre, e a ogni cambio di sezione si allunga.
@@ -79,7 +80,8 @@ export const makeTimeline = (works: number): Timeline => {
   const manEnd = manStart + 0.55;
   const workStart = manEnd + TRANSFER;
   // ogni progetto ha tre quarti di schermata: abbastanza per vedere la polvere che prende forma
-  const workEnd = workStart + Math.max(1.4, steps * 0.75);
+  // in fondo un tratto fermo: l'ultimo elemento (il tuo progetto) resta intero prima che la camera riparta
+  const workEnd = workStart + Math.max(1.4, steps * 0.75) + WORK_HOLD;
   const methodStart = workEnd + TRANSFER;
   // ogni fase del metodo è una stazione piena: fra l'una e l'altra la camera fa lo stesso movimento dei capitoli
   const method = (j: number) => methodStart + j * (STEP + TRANSFER);
@@ -147,7 +149,7 @@ export const weightsAt = (T: number, tl: Timeline, intro: number): Weights => {
   w.hero *= intro;
   const steps = Math.max(1, tl.works - 1);
   const ws = tl.workStart;
-  const c = clamp((T - ws) / (tl.workEnd - ws)) * steps;
+  const c = clamp((T - ws) / (tl.workEnd - WORK_HOLD - ws)) * steps;
   const f = Math.floor(c);
   w.cur = f + ss(0.2, 0.8, c - f);
   return w;
@@ -303,7 +305,8 @@ export const snapStops = (tl: Timeline): number[] => {
   const [heroEnd] = tl.transfers;
   const steps = Math.max(1, tl.works - 1);
   const out = [0, heroEnd + TRANSFER];
-  for (let k = 0; k <= steps; k++) out.push(tl.workStart + (k * (tl.workEnd - tl.workStart)) / steps);
+  const span = tl.workEnd - WORK_HOLD - tl.workStart;
+  for (let k = 0; k <= steps; k++) out.push(tl.workStart + (k * span) / steps + (k === steps ? WORK_HOLD / 2 : 0));
   for (let j = 0; j < 4; j++) out.push(tl.method(j));
   out.push(tl.aboutStart, tl.total);
   return out;
@@ -328,8 +331,9 @@ export const makeLayout = (asp: number, W: number, tl: Timeline, displaySize: nu
         s2: C({ cx: -0.4, cy: -0.02, rho: 0.74, tx: 0.1, ty: 0.32, tw: 0.44, align: 'left', bx: 0.34, by: -0.04, bw: 0.26, ba: 'left' }),
         s3: C({ cx: 0.02, cy: -0.06, rho: 0.6, tx: L, ty: 0.56, tw: 0.42, align: 'left', bx: R, by: -0.22, bw: 0.24, ba: 'right' }),
         about: C({ cx: -0.44, cy: 0, rho: 0.66, tx: 0.08, ty: 1 - m * asp, tw: 0.4, align: 'left', bx: 0.08, by: 0, bw: 0.3, ba: 'left' }),
-        // contatti: titolo in alto a sinistra con la sfera che respira sotto, il modulo nella colonna di destra
-        contact: C({ cx: -0.5, cy: -0.36, rho: 0.44, tx: L, ty: 1 - m * asp, tw: 0.46, align: 'left', bx: 0.12, by: 1 - m * asp, bw: 0.3, ba: 'left' }),
+        // contatti: una composizione sull'asse. La sfera dell'inizio al centro, che respira; il titolo sopra,
+        // la lettera sotto. È l'unica sezione simmetrica come l'apertura: il racconto torna dove era partito
+        contact: C({ cx: 0, cy: 0.02, rho: 0.5, tx: 0, ty: 1 - m * asp, tw: 0.6, align: 'center', bx: 0, by: -0.3, bw: 0.46, ba: 'center' }),
       }
     : {
         hero: C({ cx: 0, cy: 0.06, rho: 0.44, tx: 0, ty: 0.02, tw: 0.92, align: 'center' }),

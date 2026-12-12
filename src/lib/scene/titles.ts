@@ -19,8 +19,9 @@ export const readDisplayTokens = (): DisplayTokens => {
     weight: v('weight') || '400',
     tracking: Number(v('tracking')) || 0,
     leading: Number(v('leading')) || 1,
-    size: Number(v('size')) || 0.1,
-    sizeNarrow: Number(v('size-narrow')) || 0.06,
+    // in pixel: la scena li divide per l'altezza dello schermo
+    size: Number(v('size')) || 80,
+    sizeNarrow: Number(v('size-narrow')) || 48,
   };
 };
 

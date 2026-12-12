@@ -412,20 +412,14 @@ export default function Experience() {
           <Lines rows={ABOUT_FACTS} />
         </div>
         <div className="sb sb-contact" data-w="contact">
-          <Words className="t-lead cl" text={SIDE.contact.lead} />
+          {/* il modulo è una lettera da completare: tre spazi bianchi dentro una frase, invece di tre caselle */}
           <form onSubmit={submit} onInput={typed}>
-            <label className="t-body" htmlFor="f-n">
-              Nome
-              <input id="f-n" autoComplete="name" />
-            </label>
-            <label className="t-body" htmlFor="f-e">
-              Email
-              <input id="f-e" type="email" autoComplete="email" />
-            </label>
-            <label className="t-body" htmlFor="f-p">
-              Il progetto
-              <textarea id="f-p" rows={2} />
-            </label>
+            <p className="t-lead letter">
+              Ciao Max, sono{' '}
+              <input id="f-n" aria-label="Nome" placeholder="nome e cognome" autoComplete="name" size={15} />. Ti scrivo per{' '}
+              <input id="f-p" aria-label="Il progetto" placeholder="il progetto, in due parole" size={24} />. Rispondimi a{' '}
+              <input id="f-e" aria-label="Email" placeholder="la tua email" type="email" autoComplete="email" size={18} />.
+            </p>
             <button className="send t-action" type="submit">
               Invia
             </button>
