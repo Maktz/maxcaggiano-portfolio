@@ -29,6 +29,13 @@ export interface SanityGalleryItem {
   height?: number | null;
 }
 
+/** Un blocco del Racconto, come lo restituisce la query: stile, eventuale elenco e pezzi di testo. */
+export interface SanityStoryBlock {
+  style?: string | null;
+  listItem?: string | null;
+  children?: { text?: string | null; marks?: string[] | null }[] | null;
+}
+
 export interface SanityProject {
   _id: string;
   _type?: string;
@@ -53,6 +60,7 @@ export interface SanityProject {
   statementLabel?: string | null;
   /** Opzionale: se assente, derivato da `statement` troncato. */
   brief?: string | null;
+  story?: SanityStoryBlock[] | null;
   mainImage?: SanityImageSource | null;
   gallery?: SanityGalleryItem[] | null;
   keyMetrics?: SanityKeyMetric[] | null;
@@ -88,6 +96,7 @@ export const PROJECTS_QUERY = /* groq */ `
     deliverables,
     "statement": coalesce(statement, rationale),
     statementLabel,
+    "story": story[_type == "block"]{ style, listItem, "children": children[]{ text, marks } },
     tags,
     liveUrl,
     kpi,
@@ -117,6 +126,7 @@ export const PROJECT_BY_ID_QUERY = /* groq */ `
     deliverables,
     "statement": coalesce(statement, rationale),
     statementLabel,
+    "story": story[_type == "block"]{ style, listItem, "children": children[]{ text, marks } },
     tags,
     liveUrl,
     kpi,

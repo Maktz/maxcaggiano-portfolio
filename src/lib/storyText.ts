@@ -4,6 +4,20 @@
  * chi si ferma legge il resto. Nessun campo nuovo da compilare nello Studio.
  */
 
+import type { StoryBlock } from '@/data/projects';
+import type { SanityStoryBlock } from '@/sanity/queries';
+
+/** Dal Portable Text dello Studio ai blocchi della scheda: si tiene solo ciò che la scheda sa mostrare. */
+export const toStory = (raw: SanityStoryBlock[] | null | undefined): StoryBlock[] =>
+  (raw ?? [])
+    .map((b): StoryBlock => ({
+      kind: b.listItem ? 'li' : b.style === 'h3' ? 'h' : b.style === 'blockquote' ? 'quote' : 'p',
+      spans: (b.children ?? [])
+        .map((c) => ({ text: (c.text ?? '').replace(/\s+/g, ' '), strong: !!c.marks?.includes('strong') }))
+        .filter((s) => s.text),
+    }))
+    .filter((b) => b.spans.some((s) => s.text.trim()));
+
 /** Spazi normalizzati dentro ogni paragrafo, paragrafi separati da una riga vuota. */
 export const keepParagraphs = (value: string): string =>
   value

@@ -191,6 +191,12 @@ body.holding{user-select:none}
 .d-par .d-lead{display:block;margin-bottom:12px;text-wrap:balance}
 .d-par .t-body{display:block;text-wrap:pretty}
 .d-label{color:var(--ink)}
+/* il Racconto dallo Studio: titoletti nel font dei titoli, citazioni grandi e rientrate, elenchi asciutti */
+.d-sub{margin:12px 0 -16px;font:var(--display-weight) clamp(22px,2vw,28px)/1.1 var(--display-family),sans-serif;letter-spacing:calc(var(--display-tracking) * 1em);text-wrap:balance}
+.d-quote{margin:0 0 0 1.2em;font:var(--display-weight) clamp(22px,2.2vw,30px)/1.15 var(--display-family),sans-serif;letter-spacing:calc(var(--display-tracking) * 1em);text-wrap:balance}
+.d-list{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.d-list li{padding-top:10px;border-top:1px solid var(--ln)}
+.d-story strong{font-weight:inherit;color:var(--ink);background:linear-gradient(transparent 62%,color-mix(in srgb,var(--acc) 45%,transparent) 62%)}
 /* la sfera dei lavori */
 .ms-stage{position:relative;min-height:0;overflow:hidden;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .ms-stage:active{cursor:grabbing}

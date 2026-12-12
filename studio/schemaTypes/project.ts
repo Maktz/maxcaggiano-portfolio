@@ -63,6 +63,25 @@ export const project = defineType({
       description: 'Dichiarazione d’art direction, mostrata nel modal.',
     }),
     defineField({
+      name: 'story',
+      title: 'Racconto',
+      type: 'array',
+      description:
+        'Facoltativo. Il racconto del progetto con titoletti, citazioni ed elenchi: se lo compili, la scheda usa questo al posto dello Statement. Nella scheda ogni paragrafo apre con la sua prima frase in grande, quindi scrivi la prima frase perché si capisca da sola.',
+      of: [
+        {
+          type: 'block',
+          styles: [
+            { title: 'Paragrafo', value: 'normal' },
+            { title: 'Titoletto', value: 'h3' },
+            { title: 'Citazione', value: 'blockquote' },
+          ],
+          lists: [{ title: 'Elenco', value: 'bullet' }],
+          marks: { decorators: [{ title: 'Grassetto', value: 'strong' }], annotations: [] },
+        },
+      ],
+    }),
+    defineField({
       name: 'rationale',
       title: 'Rationale (alias di Statement)',
       type: 'text',

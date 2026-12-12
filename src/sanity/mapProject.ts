@@ -1,6 +1,6 @@
 import type { GalleryItem, Project } from '@/data/projects';
 import { imageUrlBuilder } from './client';
-import { keepParagraphs } from '@/lib/storyText';
+import { keepParagraphs, toStory } from '@/lib/storyText';
 import type { SanityKeyMetric, SanityProject } from './queries';
 
 // NORMALIZZAZIONE: SANITY -> Project.
@@ -228,6 +228,7 @@ export const toProject = (source: SanityProject, fallbackCode: string): Project 
     // i paragrafi restano: la scheda li usa per la gerarchia di lettura
     strategy: keepParagraphs(source.statement ?? ''),
     statementLabel: text(source.statementLabel, ''),
+    story: toStory(source.story),
     galleryImages: toGallery(source),
     liveUrl: text(source.liveUrl),
     metrics: toMetrics(rawMetrics),

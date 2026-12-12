@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import Lenis from 'lenis';
-import type { Project } from '@/data/projects';
+import type { Project, StoryBlock } from '@/data/projects';
 import { reducedMotion } from '@/lib/motionPreference';
 import { isDerivedBrief, paragraphs, splitLead } from '@/lib/storyText';
 import MediaSphere from './MediaSphere';
@@ -10,6 +10,44 @@ interface Props {
   index: number;
   onClose: () => void;
   onStep: (delta: number) => void;
+}
+
+/** Un paragrafo: la prima frase in grande, il resto a misura di lettura. */
+function Par({ text }: { text: string }) {
+  const [lead, rest] = splitLead(text);
+  return (
+    <p className="d-par">
+      {lead && <span className="d-lead t-lead">{lead} </span>}
+      {rest && <span className="t-body">{rest}</span>}
+    </p>
+  );
+}
+
+/**
+ * Il Racconto dallo Studio. I paragrafi senza grassetti aprono con la loro prima frase in grande,
+ * come lo Statement; dove l'autore ha messo un grassetto decide lui cosa evidenziare.
+ * Le voci di elenco consecutive diventano un elenco solo.
+ */
+function Story({ blocks }: { blocks: StoryBlock[] }) {
+  const out: JSX.Element[] = [];
+  const spans = (b: StoryBlock) => b.spans.map((s, i) => (s.strong ? <strong key={i}>{s.text}</strong> : <span key={i}>{s.text}</span>));
+  for (let i = 0; i < blocks.length; i++) {
+    const b = blocks[i];
+    if (b.kind === 'li') {
+      const items: StoryBlock[] = [];
+      while (i < blocks.length && blocks[i].kind === 'li') items.push(blocks[i++]);
+      i--;
+      out.push(
+        <ul key={i} className="d-list t-body">
+          {items.map((it, j) => <li key={j}>{spans(it)}</li>)}
+        </ul>,
+      );
+    } else if (b.kind === 'h') out.push(<h3 key={i} className="d-sub">{spans(b)}</h3>);
+    else if (b.kind === 'quote') out.push(<blockquote key={i} className="d-quote">{spans(b)}</blockquote>);
+    else if (b.spans.some((s) => s.strong)) out.push(<p key={i} className="d-par t-body">{spans(b)}</p>);
+    else out.push(<Par key={i} text={b.spans.map((s) => s.text).join('')} />);
+  }
+  return <>{out}</>;
 }
 
 const facts = (p: Project): [string, string][] =>
@@ -141,20 +179,20 @@ export default function ProjectDossier({ projects, index, onClose, onStep }: Pro
                   </div>
                 ))}
               </dl>
-              {p.strategy && p.strategy !== p.brief && (
+              {p.story && p.story.length > 0 ? (
                 <div className="d-story">
                   {p.statementLabel && <p className="d-label t-ui">{p.statementLabel}</p>}
-                  {/* ogni paragrafo apre con una frase più grande: si può leggere il racconto solo da quelle */}
-                  {paragraphs(p.strategy).map((par, i) => {
-                    const [lead, rest] = splitLead(par);
-                    return (
-                      <p key={i} className="d-par">
-                        {lead && <span className="d-lead t-lead">{lead} </span>}
-                        {rest && <span className="t-body">{rest}</span>}
-                      </p>
-                    );
-                  })}
+                  <Story blocks={p.story} />
                 </div>
+              ) : (
+                p.strategy &&
+                p.strategy !== p.brief && (
+                  <div className="d-story">
+                    {p.statementLabel && <p className="d-label t-ui">{p.statementLabel}</p>}
+                    {/* ogni paragrafo apre con una frase più grande: si può leggere il racconto solo da quelle */}
+                    {paragraphs(p.strategy).map((par, i) => <Par key={i} text={par} />)}
+                  </div>
+                )
               )}
               {p.metrics.length > 0 && (
                 <ul className="d-metrics t-lead">

@@ -5,6 +5,12 @@ export interface GalleryItem {
   ratio?: number;
 }
 
+/** Un blocco del Racconto: paragrafo, titoletto, citazione o voce di elenco, con i pezzi in grassetto. */
+export interface StoryBlock {
+  kind: 'p' | 'h' | 'quote' | 'li';
+  spans: { text: string; strong: boolean }[];
+}
+
 export interface Project {
   code: string;
   year: string;
@@ -18,6 +24,8 @@ export interface Project {
   deliverables: string[];
   strategy: string;
   statementLabel?: string;
+  /** Il Racconto strutturato dallo Studio: se c'è, la scheda lo preferisce allo Statement. */
+  story?: StoryBlock[];
   galleryImages: GalleryItem[];
   liveUrl: string;
   metrics: { label: string; value: string }[];
