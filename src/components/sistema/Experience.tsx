@@ -129,9 +129,16 @@ export default function Experience() {
         const bw = Math.min(b.w, vw - 2 * edgeMargin(vw, vw > vh));
         const wpx = `${Math.round(bw)}px`;
         if (el.style.width !== wpx) el.style.width = wpx;
-        const x = b.align === 'right' ? b.x - b.w : b.align === 'center' ? b.x - b.w / 2 : b.x;
+        let x = b.align === 'right' ? b.x - b.w : b.align === 'center' ? b.x - b.w / 2 : b.x;
+        let y = b.y;
+        // il testo del lavoro sta sotto il suo titolo, allineato al suo bordo: titolo e testo sono un blocco solo
+        const tr = id === 'work' && vw > vh ? f.hit.ink : null;
+        if (tr && tr.h > 8) {
+          x = tr.x;
+          y = tr.y + tr.h + 28;
+        }
         // il testo resta sempre intero dentro lo schermo: la scena propone il punto, i margini decidono
-        const [cx, cy] = inside(x, b.y, bw, el.offsetHeight);
+        const [cx, cy] = inside(x, y, bw, el.offsetHeight);
         el.style.transform = `translate(${cx.toFixed(1)}px,${(cy + (1 - v) * 18).toFixed(1)}px)`;
       }
       // le didascalie stanno sotto il loro titolo, ovunque la scena lo porti

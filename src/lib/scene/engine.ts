@@ -48,7 +48,7 @@ export interface FrameInfo {
   work: number;
   progress: number;
   /** dove sono sullo schermo la copertina e il titolo del lavoro davanti: lì l'interfaccia mette i pulsanti */
-  hit: { cover: ScreenRect | null; title: ScreenRect | null };
+  hit: { cover: ScreenRect | null; title: ScreenRect | null; ink?: ScreenRect | null };
   /** dove sta sullo schermo il testo di ogni titolo visibile: le didascalie si appoggiano sotto */
   anchors: Record<string, ScreenRect>;
   /** come è allineato ogni titolo: la didascalia lo segue */
@@ -659,7 +659,13 @@ export class Scene {
       const h = coverH(lay.img, im ? im.aspect : 0.8);
       this.hit.cover = screenRect(vp, imgPos, [h * (im ? im.aspect : 0.8), h], this.W, this.H, wf.r, wf.u);
       const ts = this.tstate[firstWork + fi];
-      if (ts) this.hit.title = screenRect(vp, ts.pos, [ts.size[0], ts.size[1] * 0.6], this.W, this.H, wf.r, wf.u);
+      if (ts) {
+        this.hit.title = screenRect(vp, ts.pos, [ts.size[0], ts.size[1] * 0.6], this.W, this.H, wf.r, wf.u);
+        // dove stanno davvero le lettere, senza il margine della texture: il testo del lavoro si allinea lì
+        const tt = this.titles[firstWork + fi];
+        const ink: [number, number] = [ts.size[0] - 2 * PAD * ts.upp, tt.lines.length * FPX * this.tok.leading * ts.upp];
+        this.hit.ink = screenRect(vp, madd(ts.pos, wf.u, 0.06 * FPX * ts.upp), ink, this.W, this.H, wf.r, wf.u);
+      }
     }
 
     // dove sta il testo di ogni titolo visibile: le didascalie HTML si appoggiano sotto
@@ -828,6 +834,9 @@ export class Scene {
         let op = w.work * Math.max(0, 1 - ad * 0.24) * (1 - ss(2.4, 3.2, ad)) * (1 - ss(M / 2 - 0.5, M / 2, ad)) * focusOp;
         // su schermi stretti la copertina sta sopra il cilindro: i titoli che salgono le lasciano spazio
         if (!lay.wide) op *= 1 - 0.92 * ss(0.2, 0.75, -d);
+        // su schermi larghi sotto il titolo attivo c'è il suo testo: il prossimo lavoro arriva da lì,
+        // invisibile finché non ha superato il testo, e il precedente sale e si spegne
+        else op *= 1 - ss(0.15, 0.6, d);
         plane(st.tex, pos, st.size, wf.r, tilt, op, 1 / st.upp, ad * 1.7, false);
       }
     }
