@@ -49,10 +49,11 @@ export const STOPS: Record<string, [number, number]> = {
   hero: [0, 10],
   man: [45, -8],
   work: [90, 10],
-  s0: [135, 16],
-  s1: [180, -10],
-  s2: [225, 12],
-  s3: [270, -4],
+  // il metodo è una stazione sola: la camera resta ferma sulle quattro fasi e cambia solo la forma
+  s0: [202, 8],
+  s1: [202, 8],
+  s2: [202, 8],
+  s3: [202, 8],
   about: [315, -14],
   contact: [360, 8],
 };
@@ -97,7 +98,8 @@ export const makeTimeline = (works: number): Timeline => {
     aboutStart,
     contactStart,
     transfers: [heroEnd, manEnd, workEnd, methodEnd, aboutEnd],
-    moves: [heroEnd, manEnd, workEnd, method(0) + STEP, method(1) + STEP, method(2) + STEP, methodEnd, aboutEnd],
+    // la camera si muove solo fra una sezione e l'altra, mai dentro la stessa
+    moves: [heroEnd, manEnd, workEnd, methodEnd, aboutEnd],
     total: contactStart + 0.5,
   };
 };
@@ -327,21 +329,21 @@ export const makeLayout = (asp: number, W: number, tl: Timeline, displaySize: nu
         man: C({ cx: 0.4, cy: -0.02, rho: 0.84, tx: L, ty: 0.12, tw: 0.5, align: 'left' }),
         work: C({ cx: -0.36, cy: 0, rho: 0.74, tx: 0.12, ty: 0.2, tw: 0.36, align: 'left', bx: 0.12, by: 0, bw: 0.26, ba: 'left' }),
         s0: C({ cx: 0.02, cy: -0.06, rho: 0.6, tx: L, ty: 0.36, tw: 0.42, align: 'left', bx: R, by: -0.22, bw: 0.24, ba: 'right' }),
-        s1: C({ cx: 0.42, cy: 0.02, rho: 0.74, tx: L, ty: 0.24, tw: 0.44, align: 'left', bx: L + 0.2, by: -0.14, bw: 0.26, ba: 'left' }),
-        s2: C({ cx: -0.4, cy: -0.02, rho: 0.74, tx: 0.1, ty: 0.32, tw: 0.44, align: 'left', bx: 0.34, by: -0.04, bw: 0.26, ba: 'left' }),
+        s1: C({ cx: 0.02, cy: -0.06, rho: 0.6, tx: L, ty: 0.36, tw: 0.42, align: 'left', bx: R, by: -0.22, bw: 0.24, ba: 'right' }),
+        s2: C({ cx: 0.02, cy: -0.06, rho: 0.6, tx: L, ty: 0.36, tw: 0.42, align: 'left', bx: R, by: -0.22, bw: 0.24, ba: 'right' }),
         s3: C({ cx: 0.02, cy: -0.06, rho: 0.6, tx: L, ty: 0.36, tw: 0.42, align: 'left', bx: R, by: -0.22, bw: 0.24, ba: 'right' }),
-        about: C({ cx: -0.44, cy: 0, rho: 0.66, tx: 0.08, ty: 1 - m * asp, tw: 0.4, align: 'left', bx: 0.08, by: 0, bw: 0.3, ba: 'left' }),
+        about: C({ cx: -0.44, cy: 0, rho: 0.66, tx: 0.08, ty: 0.36, tw: 0.4, align: 'left', bx: 0.08, by: 0, bw: 0.3, ba: 'left' }),
         // contatti: il testo tutto a sinistra, su un solo bordo, la sfera che respira a destra, lontana dal cursore
         // mentre si scrive. Titolo in alto, la lettera sotto con lo stacco della regola
-        contact: C({ cx: 0.5, cy: -0.04, rho: 0.62, tx: L, ty: 1 - m * asp, tw: 0.5, align: 'left', bx: L, by: 0, bw: 0.4, ba: 'left' }),
+        contact: C({ cx: 0.5, cy: -0.04, rho: 0.62, tx: L, ty: 0.36, tw: 0.5, align: 'left', bx: L, by: 0, bw: 0.4, ba: 'left' }),
       }
     : {
         hero: C({ cx: 0, cy: 0.06, rho: 0.44, tx: 0, ty: 0.02, tw: 0.92, align: 'center' }),
         man: C({ cx: 0, cy: -0.42, rho: 0.42, tx: 0, ty: 0.42, tw: 0.92, align: 'center' }),
         work: C({ cx: 0, cy: 0.38, rho: 0.42, tx: 0, ty: -0.3, tw: 0.92, align: 'center', bx: L, by: -0.76, bw: 0.9, ba: 'left' }),
         s0: C({ cx: 0, cy: 0.44, rho: 0.38, tx: L, ty: -0.04, tw: 0.92, align: 'left', bx: L + 0.16, by: -0.36, bw: 0.82, ba: 'left' }),
-        s1: C({ cx: 0, cy: -0.46, rho: 0.38, tx: L, ty: 0.52, tw: 0.92, align: 'left', bx: L + 0.16, by: 0.22, bw: 0.82, ba: 'left' }),
-        s2: C({ cx: -0.3, cy: 0.64, rho: 0.24, tx: L, ty: 0.2, tw: 0.92, align: 'left', bx: L + 0.16, by: -0.12, bw: 0.82, ba: 'left' }),
+        s1: C({ cx: 0, cy: 0.44, rho: 0.38, tx: L, ty: -0.04, tw: 0.92, align: 'left', bx: L + 0.16, by: -0.36, bw: 0.82, ba: 'left' }),
+        s2: C({ cx: 0, cy: 0.44, rho: 0.38, tx: L, ty: -0.04, tw: 0.92, align: 'left', bx: L + 0.16, by: -0.36, bw: 0.82, ba: 'left' }),
         s3: C({ cx: 0, cy: 0.44, rho: 0.38, tx: L, ty: -0.04, tw: 0.92, align: 'left', bx: L + 0.16, by: -0.36, bw: 0.82, ba: 'left' }),
         about: C({ cx: 0.36, cy: 0.62, rho: 0.24, tx: L, ty: 0.24, tw: 0.92, align: 'left', bx: L + 0.16, by: 0.02, bw: 0.82, ba: 'left' }),
         contact: C({ cx: -0.34, cy: 0.66, rho: 0.22, tx: L, ty: 0.22, tw: 0.92, align: 'left', bx: L, by: -0.02, bw: 0.9, ba: 'left' }),
@@ -432,8 +434,7 @@ export const makeLayout = (asp: number, W: number, tl: Timeline, displaySize: nu
   for (let j = 0; j < 4; j++) {
     const Tj = tl.method(j);
     at(Tj, `s${j}`);
-    at(Tj + STEP, `s${j}`, 0.985);
-    if (j < 3) transfer(Tj + STEP, `s${j}`, `s${j + 1}`);
+    at(Tj + STEP, `s${j}`);
   }
   transfer(methodEnd, 's3', 'about');
   at(tl.aboutStart, 'about');
