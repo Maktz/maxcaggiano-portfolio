@@ -131,7 +131,7 @@ export class Scene {
   private gatherT = 0;
   private released = false;
   // la forma della nebulosa: pesi di nube, anello, spirale, disco e nucleo, ammorbiditi
-  private shape = [0, 0, 0, 0, 0, 0, 0, 0];
+  private shape = [0, 0, 0, 0, 0, 0];
   private camB: [Vec3, Vec3, Vec3] = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
   // idle: quando nessuno tocca niente per un po' la camera si stacca e gira attorno a tutto il sistema
   private lastInput = 0;
@@ -587,8 +587,10 @@ export class Scene {
     this.doss = RM ? this.dossT : this.doss + (this.dossT - this.doss) * (1 - Math.exp(-dt * 3));
     const w = weightsAt(T, this.tl, intro);
     // forma della nebulosa: ogni sezione ha la sua, fra una e l'altra torna sfera mentre la camera si stacca
-    const shT = [w.man ?? 0, w.work ?? 0, w.s0 ?? 0, w.s1 ?? 0, w.s2 ?? 0, w.s3 ?? 0, w.about ?? 0, w.contact ?? 0];
-    for (let i = 0; i < 8; i++) this.shape[i] = RM ? shT[i] : this.shape[i] + (shT[i] - this.shape[i]) * (1 - Math.exp(-dt * 2.2));
+    // nei lavori prima il cono, poi dal secondo progetto la clessidra; il metodo è un nodo solo per le quattro fasi
+    const wkS = w.work ?? 0, openS = ss(0.15, 0.95, w.cur);
+    const shT = [w.man ?? 0, wkS * (1 - openS), wkS * openS, (w.s0 ?? 0) + (w.s1 ?? 0) + (w.s2 ?? 0) + (w.s3 ?? 0), w.about ?? 0, w.contact ?? 0];
+    for (let i = 0; i < 6; i++) this.shape[i] = RM ? shT[i] : this.shape[i] + (shT[i] - this.shape[i]) * (1 - Math.exp(-dt * 2.2));
     // idle: dopo sette secondi di quiete. Mai con una scheda aperta, durante il caricamento o mentre si scrive
     const ae = document.activeElement;
     const typing = !!ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA');

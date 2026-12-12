@@ -39,7 +39,7 @@ uniform float uPass;
 // il preloader: quanto la polvere si è raccolta nella sfera (0 sparsa nello spazio, 1 sfera intera)
 uniform float uGather;
 // forme della nebulosa per sezione: nube, anello, spirale, disco, nucleo. Il resto del peso è la sfera
-uniform float uShape[8];
+uniform float uShape[6];
 uniform vec3 uCamR, uCamU, uCamN, uGatherP;
 uniform float uTW[${MAX_WEIGHTS}];
 uniform float uTL[${MAX_STATIONS}];
@@ -77,45 +77,42 @@ vec3 flow(vec3 p){ float t = uTime;
   return vec3(sin(p.y * .9 + t * .35) + sin(p.z * .43 - t * .21),
               sin(p.z * .8 + t * .29) + sin(p.x * .51 + t * .17),
               sin(p.x * .7 - t * .33) + sin(p.y * .37 + t * .23)); }
-// ogni punto della sfera ha una direzione e un caso: da questi due si ricavano tutte le forme,
-// così il passaggio da una all'altra è la stessa polvere che si riordina e non polvere nuova.
-// Le forme seguono il testo della sezione e si costruiscono negli assi della camera, così si leggono sempre di fronte
+// ogni punto della sfera ha una direzione e un caso. Le forme sono funzioni della sua longitudine e latitudine,
+// così punti vicini sulla sfera restano vicini in ogni forma: nel passaggio si vede la stessa polvere che si deforma.
+// Sono tutte volumi pieni, costruiti negli assi della camera della sezione, così si leggono sempre di fronte
+vec3 inCam(vec3 v){ return uCamR * v.x + uCamU * v.y + uCamN * v.z; }
 vec3 shapeCloud(vec3 d, float r){ return d * (1.05 + .7 * fract(r * 13.7)) + flow(d * 1.3) * .16; }
-vec3 shapeGather(vec3 d, float r){                    // lavori: la polvere corre a prendere forma nel progetto
-  float s = pow(fract(r * 3.7), .7);
-  vec3 sw = normalize(cross(d, uCamN) + 1e-4) * .14 * sin(s * 6.2832 + r * 20.);
-  return mix(d * 1.15, uGatherP + d * .1, s * .9) + sw * (1. - s);
+// lavori: prima un cono, la polvere converge verso il progetto; poi una clessidra orizzontale,
+// le idee passano per un punto ed escono dall'altra parte come progetto
+float towardCover(){ return dot(uGatherP, uCamR) < 0. ? -1. : 1.; }
+vec3 shapeCone(float lo, float la, float r){
+  float t = la / 3.1416 + .5, R = t * .95 + (r - .5) * .05;
+  return inCam(vec3(towardCover() * (1.1 - t * 2.2), cos(lo) * R, sin(lo) * R));
 }
-vec3 shapeTerrain(vec3 d, float r){                   // mappo il territorio: una carta con le sue curve di livello
-  float u = fract(r * 13.1) * 2. - 1., v = fract(r * 7.3) * 2. - 1.;
-  vec3 F = normalize(-uCamN * .75 + uCamU * .66), H = normalize(cross(uCamR, F));
-  float h = .16 * sin(u * 3.7 + v * 2.3) * cos(v * 4.1 - u * 1.3);
-  h = floor(h * 30. + .5) / 30.;                      // a gradini, come le isoipse
-  return uCamR * u * 1.45 + F * v * 1.05 + H * h;
+vec3 shapeHourglass(float lo, float la, float r){
+  float s = sin(la), R = abs(s) * .9 + (r - .5) * .04;
+  return inCam(vec3(-towardCover() * s * 1.2, cos(lo) * R, sin(lo) * R));
 }
-vec3 shapeLine(vec3 d, float r){                      // fisso la rotta: tutta la polvere si mette in fila su una linea
-  float s = fract(r * 3.3);
-  return uCamR * (s - .5) * 2.7 + uCamU * .32 * sin(s * 3.6 - .5) + uCamN * .25 * cos(s * 2.9) + d * .035;
+// metodo: un nodo a trifoglio, un unico filo che si intreccia. Le quattro fasi si toccano
+vec3 shapeKnot(float lo, float la){
+  float t = lo, b = la * 2., k = .36, tr = .14;
+  vec3 c = vec3(sin(t) + 2. * sin(2. * t), cos(t) - 2. * cos(2. * t), -sin(3. * t)) * k;
+  vec3 T = normalize(vec3(cos(t) + 4. * cos(2. * t), -sin(t) + 4. * sin(2. * t), -3. * cos(3. * t)));
+  vec3 n = normalize(vec3(-T.y, T.x, 0.) + 1e-4), bb = cross(T, n);
+  return inCam(c + tr * (cos(b) * n + sin(b) * bb));
 }
-vec3 shapeLattice(vec3 d, float r){                   // costruisco, poi aggiustiamo: una struttura, ancora un po' storta
-  vec3 g = floor(vec3(fract(r * 5.7), fract(r * 11.3), fract(r * 17.9)) * 5.) - 2.;
-  vec3 off = vec3(sin(g.x * 12.9 + g.y * 7.1), sin(g.y * 9.7 + g.z * 3.3), sin(g.z * 5.3 + g.x * 2.7)) * .06;
-  vec3 q = (g + off) * .3;
-  return uCamR * q.x + uCamU * q.y + uCamN * q.z + d * .03;
+// chi sono: una sfera armillare, il modello dell'universo fatto di regole. Tre anelli attorno a un centro
+vec3 shapeArmillary(vec3 d, float lo, float la, float r){
+  if (r < .08) return d * .18;
+  float k = floor(lo / 6.2832 * 3.), a = mod(lo * 3., 6.2832), b = la * 2., R = .9, tr = .05;
+  vec3 p = vec3(cos(a) * (R + tr * cos(b)), tr * sin(b), sin(a) * (R + tr * cos(b)));
+  float rx = k > .5 ? 1.2 : 0., rz = k > 1.5 ? 2.1 : 0.;
+  p = vec3(p.x, p.y * cos(rx) - p.z * sin(rx), p.y * sin(rx) + p.z * cos(rx));
+  p = vec3(p.x * cos(rz) - p.y * sin(rz), p.x * sin(rz) + p.y * cos(rz), p.z);
+  return inCam(p);
 }
-vec3 shapeBars(vec3 d, float r){                      // atterriamo e misuriamo: la polvere si posa in un grafico a barre
-  float b = floor(fract(r * 9.1) * 7.), hb = .35 + .95 * fract(b * .618 + .23);
-  float x = (b - 3.) * .34 + (fract(r * 23.3) - .5) * .16;
-  return uCamR * x + uCamU * (-.7 + fract(r * 5.3) * hb) + uCamN * (fract(r * 31.1) - .5) * .16;
-}
-vec3 shapeDisc(vec3 d, float r){                      // un sistema con le sue regole: due bracci attorno a un centro
-  vec3 A = uCamR, B = normalize(uCamU * .42 + uCamN * .9), Nn = normalize(cross(A, B));
-  float q = pow(fract(r * 5.3), .65) * 1.25, a = q * 3.4 + step(.5, fract(r * 2.9)) * 3.1416 + (fract(r * 7.7) - .5) * .7;
-  return A * cos(a) * q + B * sin(a) * q + Nn * (fract(r * 11.3) - .5) * .06 * (1.3 - q);
-}
-vec3 shapeCore(vec3 d, float r){                      // avvia un progetto: un seme che si stringe mentre scrivi
-  return d * (.22 + .28 * fract(r * 9.1)) * (1. - .4 * uForm);
-}
+// avvia un progetto: un nucleo, il seme del prossimo universo, che si stringe mentre scrivi
+vec3 shapeCore(vec3 d, float r){ return d * (.14 + .26 * pow(r, 2.5)) * (1. - .35 * uForm); }
 void main(){
   vec3 p; vec3 col = aCol; float alpha = 1.; float wsize = .0085; float keep = 0.; float cover = 0.;
   // tint e tk: la tinta che il punto prende e quanto. Il colore arriva solo dalle onde e dalle azioni
@@ -178,12 +175,12 @@ void main(){
     // Quando gira, gira tutto, perché è la camera a muoversi
     vec3 d0 = normalize(aA);
     float ws = 0.;
-    for (int i = 0; i < 8; i++) ws += uShape[i];
+    for (int i = 0; i < 6; i++) ws += uShape[i];
+    float lo = atan(d0.z, d0.x) + 3.1416, la = asin(clamp(d0.y, -1., 1.));
     vec3 q = aA * max(0., 1. - ws)
-           + shapeCloud(d0, aRand) * uShape[0] + shapeGather(d0, aRand) * uShape[1]
-           + shapeTerrain(d0, aRand) * uShape[2] + shapeLine(d0, aRand) * uShape[3]
-           + shapeLattice(d0, aRand) * uShape[4] + shapeBars(d0, aRand) * uShape[5]
-           + shapeDisc(d0, aRand) * uShape[6] + shapeCore(d0, aRand) * uShape[7];
+           + shapeCloud(d0, aRand) * uShape[0] + shapeCone(lo, la, aRand) * uShape[1]
+           + shapeHourglass(lo, la, aRand) * uShape[2] + shapeKnot(lo, la) * uShape[3]
+           + shapeArmillary(d0, lo, la, aRand) * uShape[4] + shapeCore(d0, aRand) * uShape[5];
     q *= (1. - .18 * uHold) * (1. + .1 * uSurprise);
     q += vec3(sin(q.y * 3.1 + tt), sin(q.z * 2.7 + tt * 1.2), sin(q.x * 2.9 + tt * .8)) * .022;
     vec3 dn = normalize(q + d0 * 1e-3);
