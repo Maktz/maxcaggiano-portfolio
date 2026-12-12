@@ -8,7 +8,7 @@
 // a ogni fotogramma tramite `onFrame`, senza passare per lo stato di React.
 
 import { clamp, cross3, dot3, lookAt, madd, mod, multiply, norm3, perspective, scale3, screenRect, ss, type Mat4, type ScreenRect, type Vec3 } from './math';
-import { ROUTE, RS, STATION_IDS, STOPS, cameraAt, margins, coverH, chapterAt, local, makeLayout, makeTimeline, moonAt, moveAt, navTargets, nodeOf, routeAt, weightsAt, type Frame, type Layout, type Timeline, type Weights } from './journey';
+import { ROUTE, RS, STATION_IDS, STOPS, cameraAt, margins, snapStops, coverH, chapterAt, local, makeLayout, makeTimeline, moonAt, moveAt, navTargets, nodeOf, routeAt, weightsAt, type Frame, type Layout, type Timeline, type Weights } from './journey';
 import { ATTRIBUTES, STRIDE, buildDust, buildMoons, buildPassing, buildRoute, buildScribes, buildSphere, type CoverSource, type PlacedTitle } from './particles';
 import { Pulses } from './pulses';
 import { CHAPTER_ACCENT, STATION_ACCENT, readAccents } from './accents';
@@ -197,6 +197,9 @@ export class Scene {
     addEventListener('pointerup', this.onUp);
     document.addEventListener('mouseleave', this.onLeave);
     for (const ev of ['wheel', 'keydown', 'touchstart', 'scroll', 'pointerdown'] as const) addEventListener(ev, this.onAny, { passive: true });
+    addEventListener('scroll', this.onSnapScroll, { passive: true });
+    for (const ev of ['wheel', 'touchstart'] as const) addEventListener(ev, this.onSnapInput, { passive: true });
+    addEventListener('touchend', this.onSnapTouchEnd, { passive: true });
     this.lastInput = performance.now();
     // il titolo si misura con il font vero: aspettarlo evita un primo disegno con il font di riserva
     document.fonts.load(`${this.tok.weight} 100px ${this.tok.family}`).finally(() => {
@@ -287,6 +290,10 @@ export class Scene {
     removeEventListener('pointerup', this.onUp);
     document.removeEventListener('mouseleave', this.onLeave);
     for (const ev of ['wheel', 'keydown', 'touchstart', 'scroll', 'pointerdown'] as const) removeEventListener(ev, this.onAny);
+    removeEventListener('scroll', this.onSnapScroll);
+    for (const ev of ['wheel', 'touchstart'] as const) removeEventListener(ev, this.onSnapInput);
+    removeEventListener('touchend', this.onSnapTouchEnd);
+    clearTimeout(this.snapTimer);
     document.body.classList.remove('holding');
     document.documentElement.classList.remove('is-idle');
     this.buildToken++;
@@ -510,6 +517,51 @@ export class Scene {
   };
 
   private onAny = (): void => { this.lastInput = performance.now(); };
+
+  // scroll magnetico: la forma della nebulosa è fluida e a metà di un passaggio non dice niente.
+  // Quando lo scroll si ferma, la pagina si posa sulla stazione: avanti se il gesto è stato deciso, indietro se no
+  private snapTimer = 0;
+  private snapFrom = 0;
+  private snapTo = -1;
+  private touching = false;
+  private onSnapInput = (e: Event): void => {
+    if (e.type === 'touchstart') this.touching = true;
+    if (this.snapTo >= 0) { this.snapTo = -1; this.snapFrom = scrollY; }
+  };
+  private onSnapTouchEnd = (): void => {
+    this.touching = false;
+    this.armSnap();
+  };
+  private onSnapScroll = (): void => {
+    if (this.snapTo >= 0) {
+      if (Math.abs(scrollY - this.snapTo) < 2) { this.snapFrom = this.snapTo; this.snapTo = -1; }
+      return;
+    }
+    this.armSnap();
+  };
+  private armSnap(): void {
+    clearTimeout(this.snapTimer);
+    this.snapTimer = window.setTimeout(this.snap, 160);
+  }
+  private snap = (): void => {
+    if (this.touching || this.dossT > 0 || !this.released) return;
+    const stops = snapStops(this.tl).map((s) => Math.round(s * this.H));
+    const from = this.snapFrom, cur = scrollY;
+    const moved = cur - from;
+    const near = (list: number[]) => list.reduce((a, b) => (Math.abs(b - cur) < Math.abs(a - cur) ? b : a), list[0]);
+    let target: number;
+    if (Math.abs(moved) < this.H * 0.12) target = stops.reduce((a, s) => (Math.abs(s - from) < Math.abs(a - from) ? s : a), stops[0]);
+    else {
+      const ahead = stops.filter((s) => (moved > 0 ? s > from + 2 : s < from - 2));
+      target = ahead.length ? near(ahead) : near(stops);
+    }
+    target = Math.min(target, document.documentElement.scrollHeight - this.H);
+    if (Math.abs(target - cur) < 2) { this.snapFrom = cur; return; }
+    this.snapTo = target;
+    window.scrollTo({ top: target, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    // se il browser interrompe l'animazione, non restare in attesa per sempre
+    window.setTimeout(() => { if (this.snapTo === target) { this.snapTo = -1; this.snapFrom = scrollY; } }, 1600);
+  };
 
   private onMove = (e: PointerEvent): void => {
     this.lastInput = performance.now();
@@ -801,8 +853,10 @@ export class Scene {
 
     // 1. particelle: luce che si somma, senza scie né aloni
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-    // lo sfondo si scurisce nei lavori: la sezione diventa una sala più buia, dove le copertine si accendono
-    const dk = ss(0.05, 0.9, w.work ?? 0);
+    // lo sfondo si scurisce lungo tutto il passaggio dalla polvere ai lavori, al ritmo dello scroll:
+    // si spengono le luci mentre la nube resta la stessa, e nel buio si accende la prima copertina
+    const [, manEnd, workEnd] = this.tl.transfers;
+    const dk = ss(manEnd, this.tl.workStart, T) * (1 - ss(workEnd, workEnd + 0.6, T));
     gl.clearColor(BG[0] + (BG_WORK[0] - BG[0]) * dk, BG[1] + (BG_WORK[1] - BG[1]) * dk, BG[2] + (BG_WORK[2] - BG[2]) * dk, 1);
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.enable(gl.BLEND);

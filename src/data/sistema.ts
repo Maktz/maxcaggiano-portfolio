@@ -26,6 +26,8 @@ export const CAPTIONS: Record<string, string> = {
   hero: 'Creative direction e world building per brand, festival e istituzioni, tra Milano e Potenza.',
   // la polvere sono le idee del cliente: gli si parla direttamente, senza spiegare la metafora. Torna nei contatti
   man: 'La tua, probabilmente, è un nome, due appunti e una scadenza. Per cominciare basta.',
+  // il ponte verso i lavori: riprende la frase della polvere, così i progetti sono il seguito del racconto
+  work: "Anche questi, all'inizio, erano un nome e una scadenza.",
 };
 
 /**
@@ -35,7 +37,7 @@ export const CAPTIONS: Record<string, string> = {
  */
 export const SIDE = {
   about: {
-    body: "Per me un brand è un universo con le sue regole: che segni usa, come parla, dove lo incontri, cosa provi quando ci entri. Progettare quelle regole è world building, e lo faccio dal 2017. L'universo più grande finora è LIFE Design Festival, che ho fondato con altri a Potenza nel 2024: il primo festival della Basilicata sul design della comunicazione, che nel 2026 ha portato più di 350 persone a pagare il biglietto per 25 speaker. Gli altri li ho progettati per Dido ADV, il Potenza Basilicata Pride, uno studio legale di Potenza e Magnolia Italian Hostings a Bologna.",
+    body: "Segni, voce, luoghi e le regole che li tengono insieme: è questo che progetto quando progetto un brand. L'ho fatto per Dido ADV, il Potenza Basilicata Pride, uno studio legale di Potenza, un ostello a Bologna. Il più grande finora è LIFE Design Festival, fondato con altri nel 2024: nel 2026, 350 persone e 25 speaker.",
   },
   contact: { lead: 'Scrivimi anche se per ora hai solo un nome e una scadenza.' },
 };

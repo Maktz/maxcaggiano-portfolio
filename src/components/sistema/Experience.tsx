@@ -54,6 +54,11 @@ function Lines({ rows }: { rows: string[] }) {
  * questo componente tiene l'interfaccia HTML ai bordi e i testi brevi di ogni stazione.
  * Le opacità dei testi seguono la scena fotogramma per fotogramma, senza passare per lo stato.
  */
+const ss01 = (a: number, b: number, x: number) => {
+  const k = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  return k * k * (3 - 2 * k);
+};
+
 export default function Experience() {
   const { projects, status } = useProjects();
   // il preloader: carica (la polvere si raccoglie), esce (la sfera si chiude e il titolo entra), finito
@@ -69,6 +74,7 @@ export default function Experience() {
   const rootRef = useRef<HTMLDivElement>(null);
   const curRef = useRef<HTMLDivElement>(null);
   const ringRef = useRef<HTMLDivElement>(null);
+  const bridgeRef = useRef<HTMLParagraphElement>(null);
   const barRef = useRef<HTMLElement>(null);
   const sceneRef = useRef<Scene | null>(null);
   const coverHitRef = useRef<HTMLButtonElement>(null);
@@ -117,10 +123,12 @@ export default function Experience() {
       el.style.height = `${r.h}px`;
     };
     // dentro i margini: in alto sotto il menu, in basso sopra la linea di avanzamento
-    const inside = (x: number, y: number, w: number, h: number): [number, number] => {
+    const inside = (x: number, y: number, w: number, h: number, minY = 0): [number, number] => {
       const [W, H] = viewportSize();
       const { x: m, top, bottom } = margins(W, H);
-      return [Math.min(Math.max(x, m), Math.max(m, W - m - w)), Math.min(Math.max(y, top), Math.max(top, H - bottom - h))];
+      // `minY` è la fine del titolo più lo stacco: il testo può scendere oltre il margine basso, mai salire sul titolo
+      const cy = Math.min(Math.max(y, top), Math.max(top, H - bottom - h));
+      return [Math.min(Math.max(x, m), Math.max(m, W - m - w)), Math.max(cy, minY)];
     };
     let revealV = 0;
     let loadV = 0;
@@ -178,23 +186,22 @@ export default function Experience() {
         if (el.style.width !== wpx) el.style.width = wpx;
         let x = b.align === 'right' ? b.x - b.w : b.align === 'center' ? b.x - b.w / 2 : b.x;
         let y = b.y;
-        // il testo del lavoro sta sotto il suo titolo, allineato al suo bordo: titolo e testo sono un blocco solo
+        // una regola sola per tutti: se il testo sta sotto il suo titolo, ne resta staccato di `gap`.
+        // Accanto al titolo, in un'altra colonna, può partire alla sua stessa altezza
+        const { gap } = margins(vw, vh);
+        let minY = 0;
         const tr = id === 'work' && vw > vh ? f.hit.ink : null;
         if (tr && tr.h > 8) {
           x = tr.x;
-          y = tr.y + tr.h + 28;
+          y = minY = tr.y + tr.h + gap;
         }
-        // su schermi verticali il testo parte sempre sotto il suo titolo: titolo e testo non si sovrappongono mai
-        const ar = vw <= vh ? f.anchors[id] : null;
-        if (ar && ar.h > 8) y = Math.max(y, ar.y + ar.h + 24);
-        // ai contatti il modulo sta in colonna con il titolo: stesso bordo sinistro, aria sotto le discendenti
-        const cr = id === 'contact' ? f.anchors.contact : null;
-        if (cr && cr.h > 8) {
-          x = cr.x;
-          y = Math.max(y, cr.y + cr.h + 40);
+        const ar = f.anchors[id];
+        if (ar && ar.h > 8 && x < ar.x + ar.w + gap && x + bw > ar.x - gap) {
+          minY = ar.y + ar.h + gap;
+          y = Math.max(y, minY);
         }
-        // il testo resta sempre intero dentro lo schermo: la scena propone il punto, i margini decidono
-        const [cx, cy] = inside(x, y, bw, el.offsetHeight);
+        // il testo resta dentro i margini: la scena propone il punto, i margini decidono, il titolo non si copre mai
+        const [cx, cy] = inside(x, y, bw, el.offsetHeight, minY);
         el.style.transform = `translate(${cx.toFixed(1)}px,${(cy + (1 - v) * 18).toFixed(1)}px)`;
       }
       // le didascalie stanno sotto il loro titolo, ovunque la scena lo porti
@@ -207,8 +214,15 @@ export default function Experience() {
         const centered = f.aligns[id] === 'center';
         if (centered !== el.classList.contains('cap-c')) el.classList.toggle('cap-c', centered);
         const cw = el.offsetWidth;
-        const [cx, cy] = inside(centered ? r.x + r.w / 2 - cw / 2 : r.x, r.y + r.h + 22, cw, el.offsetHeight);
+        const g = margins(...viewportSize()).gap;
+        const [cx, cy] = inside(centered ? r.x + r.w / 2 - cw / 2 : r.x, r.y + r.h + g, cw, el.offsetHeight, r.y + r.h + g);
         el.style.transform = `translate(${cx.toFixed(1)}px,${(cy + (1 - v) * 10).toFixed(1)}px)`;
+      }
+      if (bridgeRef.current) {
+        const w = f.weights;
+        const v = ss01(0.4, 1, w.work ?? 0) * (1 - ss01(0.2, 0.6, w.cur ?? 0));
+        bridgeRef.current.style.opacity = v.toFixed(3);
+        bridgeRef.current.style.visibility = v > 0.01 ? 'visible' : 'hidden';
       }
       if (barRef.current) barRef.current.style.width = `${f.progress * 100}%`;
       place(coverHitRef.current, f.hit.cover);
@@ -374,6 +388,9 @@ export default function Experience() {
         </div>
       ))}
 
+      {/* Il ponte fra la polvere e i lavori: c'è solo all'arrivo sul primo progetto */}
+      <p ref={bridgeRef} className="bridge t-lead">{CAPTIONS.work}</p>
+
       {/* I testi delle sezioni: blocchi sciolti, ognuno agganciato alla scena */}
       <section className="blocks" aria-label="Testo della sezione">
         <div className="sb sb-work" data-w="work" onMouseEnter={reveal(true)} onMouseLeave={reveal(false)}>
@@ -390,7 +407,7 @@ export default function Experience() {
             <Words className="t-lead" text={text} />
           </div>
         ))}
-        <div className="sb" data-w="about">
+        <div className="sb sb-about" data-w="about">
           <Words className="t-body" text={SIDE.about.body} />
           <Lines rows={ABOUT_FACTS} />
         </div>

@@ -285,17 +285,28 @@ const distFor = (rho: number) => RS / Math.sin(Math.atan(rho * TAN));
  * Margine dal bordo dello schermo, in pixel. Su desktop cresce con la larghezza: a 1440 px sono circa 120,
  * perché testi attaccati al bordo leggono come un errore, non come una scelta. Lo usa anche il DOM.
  */
-export const edgeMargin = (W: number, wide: boolean): number =>
-  wide ? Math.round(Math.min(128, Math.max(72, W * 0.083))) : 24;
+export const edgeMargin = (_W: number, wide: boolean): number => (wide ? 96 : 24);
 
 /**
- * La regola dei margini, uguale per titoli 3D e testi: sugli schermi larghi 72–128 px su tutti e quattro i lati.
- * Sul telefono 24 px ai lati (72 lascerebbero un testo largo meno di 300 px), 72 in alto per il menu e 48 in basso.
+ * La regola dei margini, uguale per titoli 3D e testi, tutta in multipli di 8.
+ * Schermi larghi: 96 px su tutti e quattro i lati, a metà fra 72 e 128: abbastanza aria a 1280, non troppa a 1920.
+ * Telefono: 24 ai lati, 72 in alto per il menu, 48 in basso.
+ * `gap` è la distanza minima fra un titolo e il testo che lo accompagna: mai attaccati.
  */
 export const margins = (W: number, H: number) => {
   const wide = W > H;
-  const v = Math.round(Math.min(128, Math.max(72, H * 0.1)));
-  return { x: edgeMargin(W, wide), top: wide ? v : 72, bottom: wide ? v : 48 };
+  return { x: edgeMargin(W, wide), top: wide ? 96 : 72, bottom: wide ? 96 : 48, gap: wide ? 48 : 32 };
+};
+
+/** I punti su cui lo scroll si ferma: ogni stazione, ogni progetto, ogni fase del metodo. In schermate. */
+export const snapStops = (tl: Timeline): number[] => {
+  const [heroEnd] = tl.transfers;
+  const steps = Math.max(1, tl.works - 1);
+  const out = [0, heroEnd + TRANSFER];
+  for (let k = 0; k <= steps; k++) out.push(tl.workStart + (k * (tl.workEnd - tl.workStart)) / steps);
+  for (let j = 0; j < 4; j++) out.push(tl.method(j));
+  out.push(tl.aboutStart, tl.total);
+  return out;
 };
 
 export const makeLayout = (asp: number, W: number, tl: Timeline, displaySize: number, displaySizeNarrow: number): Layout => {
@@ -316,8 +327,9 @@ export const makeLayout = (asp: number, W: number, tl: Timeline, displaySize: nu
         s1: C({ cx: 0.42, cy: 0.02, rho: 0.74, tx: L, ty: 0.24, tw: 0.44, align: 'left', bx: L + 0.2, by: -0.14, bw: 0.26, ba: 'left' }),
         s2: C({ cx: -0.4, cy: -0.02, rho: 0.74, tx: 0.1, ty: 0.32, tw: 0.44, align: 'left', bx: 0.34, by: -0.04, bw: 0.26, ba: 'left' }),
         s3: C({ cx: 0.02, cy: -0.06, rho: 0.6, tx: L, ty: 0.56, tw: 0.42, align: 'left', bx: R, by: -0.22, bw: 0.24, ba: 'right' }),
-        about: C({ cx: -0.42, cy: 0, rho: 0.7, tx: 0.08, ty: 0.62, tw: 0.4, align: 'left', bx: 0.24, by: 0.34, bw: 0.3, ba: 'left' }),
-        contact: C({ cx: 0.46, cy: 0.06, rho: 0.56, tx: L, ty: 0.52, tw: 0.46, align: 'left', bx: -0.62, by: 0.2, bw: 0.28, ba: 'left' }),
+        about: C({ cx: -0.44, cy: 0, rho: 0.66, tx: 0.08, ty: 1 - m * asp, tw: 0.4, align: 'left', bx: 0.08, by: 0, bw: 0.3, ba: 'left' }),
+        // contatti: titolo in alto a sinistra con la sfera che respira sotto, il modulo nella colonna di destra
+        contact: C({ cx: -0.5, cy: -0.36, rho: 0.44, tx: L, ty: 1 - m * asp, tw: 0.46, align: 'left', bx: 0.12, by: 1 - m * asp, bw: 0.3, ba: 'left' }),
       }
     : {
         hero: C({ cx: 0, cy: 0.06, rho: 0.44, tx: 0, ty: 0.02, tw: 0.92, align: 'center' }),

@@ -85,15 +85,19 @@ vec3 flow(vec3 p){ float t = uTime;
 // Sono tutte volumi pieni, costruiti negli assi della camera della sezione, così si leggono sempre di fronte
 vec3 inCam(vec3 v){ return uCamR * v.x + uCamU * v.y + uCamN * v.z; }
 vec3 shapeCloud(vec3 d, float r){ return d * (1.05 + .7 * fract(r * 13.7)) + flow(d * 1.3) * .16; }
-// metodo, un climax: dalla sfera al cono (nasce una direzione), alla clessidra orizzontale (tutto passa
-// per un punto e si riapre), al cubo (si costruisce), al nodo a trifoglio (le fasi si intrecciano in una cosa sola)
-vec3 shapeCone(float lo, float la, float r){
-  float t = la / 3.1416 + .5, R = t * .95 + (r - .5) * .05;
-  return inCam(vec3(1.1 - t * 2.2, cos(lo) * R, sin(lo) * R));
+// metodo, un climax: dalla sfera all'anello (si gira intorno, si esplora), all'ottaedro (compaiono punte, una direzione),
+// al cubo (si costruisce), al nodo a trifoglio (le fasi si intrecciano in una cosa sola)
+vec3 shapeTorus(float lo, float la){
+  float b = la * 2., R = .82, tr = .3;
+  vec3 p = vec3(cos(lo) * (R + tr * cos(b)), tr * sin(b), sin(lo) * (R + tr * cos(b)));
+  float k = 1.05;                                       // inclinato verso la camera: si legge come anello, non come una riga
+  return inCam(vec3(p.x, p.y * cos(k) - p.z * sin(k), p.y * sin(k) + p.z * cos(k)));
 }
-vec3 shapeHourglass(float lo, float la, float r){
-  float s = sin(la), R = abs(s) * .9 + (r - .5) * .04;
-  return inCam(vec3(s * 1.2, cos(lo) * R, sin(lo) * R));
+vec3 shapeOcta(vec3 d){
+  vec3 o = d / (abs(d.x) + abs(d.y) + abs(d.z)) * 1.12;
+  float a = .5;
+  o = vec3(o.x * cos(a) + o.z * sin(a), o.y * 1.15, -o.x * sin(a) + o.z * cos(a));
+  return inCam(o);
 }
 vec3 shapeCube(vec3 d){                               // la sfera proiettata sul cubo, girato perché si legga in tre dimensioni
   vec3 c = d / max(max(abs(d.x), abs(d.y)), abs(d.z)) * .78;
@@ -109,14 +113,13 @@ vec3 shapeKnot(float lo, float la){
   vec3 n = normalize(vec3(-T.y, T.x, 0.) + 1e-4), bb = cross(T, n);
   return inCam(c + tr * (cos(b) * n + sin(b) * bb));
 }
-// chi sono: una sfera armillare, il modello dell'universo fatto di regole. Tre anelli attorno a un centro
-vec3 shapeArmillary(vec3 d, float lo, float la, float r){
-  if (r < .08) return d * .18;
-  float k = floor(lo / 6.2832 * 3.), a = mod(lo * 3., 6.2832), b = la * 2., R = .9, tr = .05;
-  vec3 p = vec3(cos(a) * (R + tr * cos(b)), tr * sin(b), sin(a) * (R + tr * cos(b)));
-  float rx = k > .5 ? 1.2 : 0., rz = k > 1.5 ? 2.1 : 0.;
-  p = vec3(p.x, p.y * cos(rx) - p.z * sin(rx), p.y * sin(rx) + p.z * cos(rx));
-  p = vec3(p.x * cos(rz) - p.y * sin(rz), p.x * sin(rz) + p.y * cos(rz), p.z);
+// chi sono: un nastro di Möbius, una sola superficie che torna su sé stessa. Le regole di un brand
+// valgono dentro e fuori, senza un rovescio
+vec3 shapeMobius(float lo, float la){
+  float v = sin(la) * .32, R = .95 + v * cos(lo * .5);
+  vec3 p = vec3(R * cos(lo), v * sin(lo * .5), R * sin(lo));
+  float b = .5;
+  p = vec3(p.x, p.y * cos(b) - p.z * sin(b), p.y * sin(b) + p.z * cos(b));
   return inCam(p);
 }
 void main(){
@@ -184,9 +187,9 @@ void main(){
     for (int i = 0; i < 6; i++) ws += uShape[i];
     float lo = atan(d0.z, d0.x) + 3.1416, la = asin(clamp(d0.y, -1., 1.));
     vec3 q = aA * max(0., 1. - ws)
-           + shapeCloud(d0, aRand) * uShape[0] + shapeCone(lo, la, aRand) * uShape[1]
-           + shapeHourglass(lo, la, aRand) * uShape[2] + shapeCube(d0) * uShape[3]
-           + shapeKnot(lo, la) * uShape[4] + shapeArmillary(d0, lo, la, aRand) * uShape[5];
+           + shapeCloud(d0, aRand) * uShape[0] + shapeTorus(lo, la) * uShape[1]
+           + shapeOcta(d0) * uShape[2] + shapeCube(d0) * uShape[3]
+           + shapeKnot(lo, la) * uShape[4] + shapeMobius(lo, la) * uShape[5];
     // ai contatti la sfera torna quella dell'inizio e respira: si gonfia e si sgonfia piano
     q *= 1. + .055 * uBreath;
     q *= (1. - .18 * uHold) * (1. + .1 * uSurprise);

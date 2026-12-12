@@ -68,7 +68,7 @@ a{color:inherit;text-decoration:none}
 
 /* interfaccia ai bordi */
 /* lo stesso margine dei testi della scena (edgeMargin in lib/scene/journey.ts): menu e testi su un'unica griglia */
-:root{--edge:clamp(72px,8.3vw,128px)}
+:root{--edge:96px}
 @media (max-aspect-ratio:1/1){:root{--edge:24px}}
 .hud{position:fixed;z-index:10}
 .hud-tl{top:22px;left:var(--edge)}
@@ -108,7 +108,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 /* il testo del lavoro: tre righe al massimo, il racconto intero sta nella scheda */
 @media (min-aspect-ratio:1/1){.sb-work .t-body:not(.lines){display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}}
 /* su schermi bassi i dati del lavoro lasciano il posto: restano nella scheda */
-@media (min-aspect-ratio:1/1) and (max-height:760px){.sb-work .lines{display:none}}
+@media (min-aspect-ratio:1/1) and (max-height:760px){.sb-work .lines,.sb-about .lines{display:none}}
 /* le parole si accendono in sequenza quando la stazione arriva a fuoco; anche prima restano leggibili */
 .wd{opacity:.45}
 .on .wd{animation:wd .5s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i) * 18ms)}
@@ -233,3 +233,7 @@ body.holding{user-select:none}
 .cap,.blocks,.hud-tr{transition:filter 1.6s ease}
 .is-idle .cap,.is-idle .blocks,.is-idle .hud-tr{filter:opacity(.25);transition:filter 2.4s ease}
 
+
+/* il ponte verso i lavori: in basso a sinistra, sui margini, lontano dai titoli del tamburo */
+.bridge{position:fixed;left:var(--edge);bottom:96px;z-index:8;margin:0;max-width:28ch;pointer-events:none;opacity:0;visibility:hidden}
+@media (max-aspect-ratio:1/1){.bridge{top:72px;bottom:auto;max-width:none;right:var(--edge)}}
