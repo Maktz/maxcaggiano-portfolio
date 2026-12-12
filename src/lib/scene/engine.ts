@@ -14,7 +14,7 @@ import { Pulses } from './pulses';
 import { CHAPTER_ACCENT, STATION_ACCENT, readAccents } from './accents';
 import { coverColors, toHex } from './coverColors';
 import { viewportSize } from '@/lib/viewport';
-import { BG, BG_WORK, MAX_MOONS, MAX_STATIONS, MAX_WEIGHTS, PLANE_FS, PLANE_VS, POINT_FS, POINT_VS } from './shaders';
+import { BG, MAX_MOONS, MAX_STATIONS, MAX_WEIGHTS, PLANE_FS, PLANE_VS, POINT_FS, POINT_VS } from './shaders';
 import { FPX, PAD, drawTitle, fitLines, makeTitle, readDisplayTokens, readInk, type DisplayTokens, type Title } from './titles';
 
 export interface StationTitle {
@@ -73,8 +73,8 @@ const NAV_STATION: Record<NavTarget, string> = { works: 'work', method: 's0', ab
  * I titoli dei lavori sono più piccoli di quelli delle stazioni: sul tamburo ne stanno tre,
  * e un nome lungo deve andare al massimo su due righe senza cambiare misura.
  */
-// display-s: 48 px sul desktop (display 80), 32 sul telefono (display 48)
-const drumScale = (wide: boolean) => (wide ? 0.6 : 2 / 3);
+// display-s: 40 px sul desktop (display 64), 28 sul telefono (display 40)
+const drumScale = (wide: boolean) => (wide ? 40 / 64 : 28 / 40);
 
 /** La vista della camera nell'ultimo fotogramma: serve a trovare il punto della sfera sotto un clic. */
 interface CameraView { eye: Vec3; x: Vec3; y: Vec3; z: Vec3; tanH: number; shift: number; shiftY: number }
@@ -645,7 +645,10 @@ export class Scene {
     const inM = ss(m0 - 0.25, m0, T) * (1 - ss(m3 + 0.45, m3 + 0.7, T));
     const ph = clamp((T - m0) / (m3 - m0)) * 3;
     const mw = (j: number) => inM * clamp(1 - Math.abs(ph - j) * 1.15);
-    const shT = [Math.max(w.man ?? 0, w.work ?? 0), mw(0), mw(1), mw(2), mw(3), w.about ?? 0];
+    // dalla polvere ai lavori la nube resta nube: niente sfera di passaggio fra le due sezioni
+    const manE = this.tl.transfers[1];
+    const bridge = ss(manE - 0.2, manE, T) * (1 - ss(this.tl.workStart, this.tl.workStart + 0.2, T));
+    const shT = [Math.max(w.man ?? 0, w.work ?? 0, bridge), mw(0), mw(1), mw(2), mw(3), w.about ?? 0];
     for (let i = 0; i < 6; i++) this.shape[i] = RM ? shT[i] : this.shape[i] + (shT[i] - this.shape[i]) * (1 - Math.exp(-dt * 2.2));
     // idle: dopo sette secondi di quiete. Mai con una scheda aperta, durante il caricamento o mentre si scrive
     const ae = document.activeElement;
@@ -854,11 +857,8 @@ export class Scene {
 
     // 1. particelle: luce che si somma, senza scie né aloni
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-    // lo sfondo si scurisce lungo tutto il passaggio dalla polvere ai lavori, al ritmo dello scroll:
-    // si spengono le luci mentre la nube resta la stessa, e nel buio si accende la prima copertina
-    const [, manEnd, workEnd] = this.tl.transfers;
-    const dk = ss(manEnd, this.tl.workStart, T) * (1 - ss(workEnd, workEnd + 0.6, T));
-    gl.clearColor(BG[0] + (BG_WORK[0] - BG[0]) * dk, BG[1] + (BG_WORK[1] - BG[1]) * dk, BG[2] + (BG_WORK[2] - BG[2]) * dk, 1);
+    // un solo fondo per tutto il sito: i lavori non si scuriscono più
+    gl.clearColor(BG[0], BG[1], BG[2], 1);
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.enable(gl.BLEND);
     gl.useProgram(this.pointProg);

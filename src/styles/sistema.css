@@ -24,8 +24,8 @@
 
 /* ============ tipografia: un ruolo per funzione, una sola fonte di verità ============
    Una scala sola, in pixel, con le interlinee sulla griglia di 4. Desktop / telefono:
-   display    80 / 48   titoli delle stazioni, nella scena. Standard Bold, interlinea 1
-   display-s  48 / 32   nomi dei lavori sul tamburo e titolo della scheda (0,6 del display)
+   display    64 / 40   titoli delle stazioni, nella scena. Standard Bold, interlinea 1
+   display-s  40 / 28   nomi dei lavori sul tamburo e titolo della scheda (0,6 del display)
    h3         32 / 24   titoletti e citazioni dentro il racconto di un progetto
    lead       24 / 20   la frase che accompagna un titolo. Standard Medium, interlinea 32 / 28
    body       18 / 16   testi da leggere e campi del modulo. Standard Regular, interlinea 28 / 24
@@ -35,13 +35,13 @@
    Regole: niente corsivi, niente maiuscolo spaziato, niente parole di un altro stile dentro una riga */
 :root{
  --display-family:"MC Display";--display-weight:700;--display-tracking:-.03;--display-leading:1;
- --display-size:80;--display-size-narrow:48;
- --display-s:48px;--h3:32px;
+ --display-size:64;--display-size-narrow:40;
+ --display-s:40px;--h3:32px;
  --lead:500 24px/32px "MC Text",sans-serif;--lead-tracking:-.01em;
  --body:400 18px/28px "MC Text",sans-serif;
  --ui:400 14px/20px "MC UI",sans-serif;--ui-tracking:.015em;
  --action:500 18px/1 "MC Text",sans-serif}
-@media (max-width:900px){.pre-n{font-size:96px}:root{--display-s:32px;--h3:24px;--lead:500 20px/28px "MC Text",sans-serif;--body:400 16px/24px "MC Text",sans-serif;--action:500 16px/1 "MC Text",sans-serif}}
+@media (max-width:900px){.pre-n{font-size:96px}:root{--display-s:28px;--h3:24px;--lead:500 20px/28px "MC Text",sans-serif;--body:400 16px/24px "MC Text",sans-serif;--action:500 16px/1 "MC Text",sans-serif}}
 .t-lead{font:var(--lead);letter-spacing:var(--lead-tracking)}
 .t-body{font:var(--body)}
 .t-ui{font:var(--ui);letter-spacing:var(--ui-tracking);font-feature-settings:"tnum"}
@@ -237,5 +237,3 @@ body.holding{user-select:none}
 
 
 /* il ponte verso i lavori: in basso a sinistra, sui margini, lontano dai titoli del tamburo */
-.bridge{position:fixed;left:var(--edge);bottom:96px;z-index:8;margin:0;max-width:28ch;pointer-events:none;opacity:0;visibility:hidden}
-@media (max-aspect-ratio:1/1){.bridge{top:72px;bottom:auto;max-width:none;right:var(--edge)}}

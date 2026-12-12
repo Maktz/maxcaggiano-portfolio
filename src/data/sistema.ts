@@ -27,7 +27,6 @@ export const CAPTIONS: Record<string, string> = {
   // la polvere sono le idee del cliente: gli si parla direttamente, senza spiegare la metafora. Torna nei contatti
   man: 'La tua, probabilmente, è un nome, due appunti e una scadenza. Per cominciare basta.',
   // il ponte verso i lavori: riprende la frase della polvere, così i progetti sono il seguito del racconto
-  work: "Anche questi, all'inizio, erano un nome e una scadenza.",
 };
 
 /**

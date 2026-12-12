@@ -6,9 +6,8 @@
 /** Massimo di pesi per titoli e copertine: 8 stazioni + 13 lavori + 13 copertine, con margine. */
 export const MAX_WEIGHTS = 48;
 
-// grafite in tutto il sito, quasi nero nei lavori: la stessa coppia di --bg e del suo scuro in sistema.css
+// grafite in tutto il sito, la stessa di --bg in sistema.css
 export const BG: [number, number, number] = [0.094, 0.094, 0.106];
-export const BG_WORK: [number, number, number] = [0.035, 0.035, 0.04];
 
 /** Quante stazioni hanno un titolo che si scioglie in polvere. */
 export const MAX_STATIONS = 16;

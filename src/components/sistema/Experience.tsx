@@ -54,10 +54,6 @@ function Lines({ rows }: { rows: string[] }) {
  * questo componente tiene l'interfaccia HTML ai bordi e i testi brevi di ogni stazione.
  * Le opacità dei testi seguono la scena fotogramma per fotogramma, senza passare per lo stato.
  */
-const ss01 = (a: number, b: number, x: number) => {
-  const k = Math.min(1, Math.max(0, (x - a) / (b - a)));
-  return k * k * (3 - 2 * k);
-};
 
 export default function Experience() {
   const { projects, status } = useProjects();
@@ -75,7 +71,6 @@ export default function Experience() {
   const curRef = useRef<HTMLDivElement>(null);
   const ringRef = useRef<HTMLDivElement>(null);
   const isProjectRef = useRef(true);
-  const bridgeRef = useRef<HTMLParagraphElement>(null);
   const barRef = useRef<HTMLElement>(null);
   const sceneRef = useRef<Scene | null>(null);
   const coverHitRef = useRef<HTMLButtonElement>(null);
@@ -219,12 +214,6 @@ export default function Experience() {
         const g = margins(...viewportSize()).gap;
         const [cx, cy] = inside(centered ? r.x + r.w / 2 - cw / 2 : r.x, r.y + r.h + g, cw, el.offsetHeight, r.y + r.h + g);
         el.style.transform = `translate(${cx.toFixed(1)}px,${(cy + (1 - v) * 10).toFixed(1)}px)`;
-      }
-      if (bridgeRef.current) {
-        const w = f.weights;
-        const v = ss01(0.4, 1, w.work ?? 0) * (1 - ss01(0.2, 0.6, w.cur ?? 0));
-        bridgeRef.current.style.opacity = v.toFixed(3);
-        bridgeRef.current.style.visibility = v > 0.01 ? 'visible' : 'hidden';
       }
       if (barRef.current) barRef.current.style.width = `${f.progress * 100}%`;
       place(coverHitRef.current, f.hit.cover);
@@ -392,7 +381,6 @@ export default function Experience() {
       ))}
 
       {/* Il ponte fra la polvere e i lavori: c'è solo all'arrivo sul primo progetto */}
-      <p ref={bridgeRef} className="bridge t-lead">{CAPTIONS.work}</p>
 
       {/* I testi delle sezioni: blocchi sciolti, ognuno agganciato alla scena */}
       <section className="blocks" aria-label="Testo della sezione">

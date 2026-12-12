@@ -326,10 +326,10 @@ export const makeLayout = (asp: number, W: number, tl: Timeline, displaySize: nu
         hero: C({ cx: 0, cy: 0, rho: 0.78, tx: 0, ty: 0.03, tw: 0.78, align: 'center' }),
         man: C({ cx: 0.4, cy: -0.02, rho: 0.84, tx: L, ty: 0.12, tw: 0.5, align: 'left' }),
         work: C({ cx: -0.36, cy: 0, rho: 0.74, tx: 0.12, ty: 0.2, tw: 0.36, align: 'left', bx: 0.12, by: 0, bw: 0.26, ba: 'left' }),
-        s0: C({ cx: 0.02, cy: -0.06, rho: 0.6, tx: L, ty: 0.56, tw: 0.42, align: 'left', bx: R, by: -0.22, bw: 0.24, ba: 'right' }),
+        s0: C({ cx: 0.02, cy: -0.06, rho: 0.6, tx: L, ty: 0.36, tw: 0.42, align: 'left', bx: R, by: -0.22, bw: 0.24, ba: 'right' }),
         s1: C({ cx: 0.42, cy: 0.02, rho: 0.74, tx: L, ty: 0.24, tw: 0.44, align: 'left', bx: L + 0.2, by: -0.14, bw: 0.26, ba: 'left' }),
         s2: C({ cx: -0.4, cy: -0.02, rho: 0.74, tx: 0.1, ty: 0.32, tw: 0.44, align: 'left', bx: 0.34, by: -0.04, bw: 0.26, ba: 'left' }),
-        s3: C({ cx: 0.02, cy: -0.06, rho: 0.6, tx: L, ty: 0.56, tw: 0.42, align: 'left', bx: R, by: -0.22, bw: 0.24, ba: 'right' }),
+        s3: C({ cx: 0.02, cy: -0.06, rho: 0.6, tx: L, ty: 0.36, tw: 0.42, align: 'left', bx: R, by: -0.22, bw: 0.24, ba: 'right' }),
         about: C({ cx: -0.44, cy: 0, rho: 0.66, tx: 0.08, ty: 1 - m * asp, tw: 0.4, align: 'left', bx: 0.08, by: 0, bw: 0.3, ba: 'left' }),
         // contatti: il testo tutto a sinistra, su un solo bordo, la sfera che respira a destra, lontana dal cursore
         // mentre si scrive. Titolo in alto, la lettera sotto con lo stacco della regola
