@@ -3,7 +3,7 @@ import { Scene, type FrameInfo, type NavTarget } from '@/lib/scene/engine';
 import { ABOUT_FACTS, CAPTIONS, METHOD_COPY, SIDE, STATIONS, toWorkEntries } from '@/data/sistema';
 import { useProjects } from '@/hooks/useProjects';
 import type { ScreenRect } from '@/lib/scene/math';
-import { edgeMargin } from '@/lib/scene/journey';
+import { edgeMargin, margins } from '@/lib/scene/journey';
 import { viewportSize } from '@/lib/viewport';
 import ProjectDossier from './ProjectDossier';
 
@@ -63,19 +63,12 @@ export default function Experience() {
   statusRef.current = status;
   const countRef = useRef<HTMLSpanElement>(null);
   const works = useMemo(() => toWorkEntries(projects), [projects]);
-  // il conto dei lavori in lettere: riprende la didascalia della polvere, un nome e due appunti
-  const workIntro = useMemo(() => {
-    const n = projects.length;
-    const words = ['Nessun', 'Un', 'Due', 'Tre', 'Quattro', 'Cinque', 'Sei', 'Sette', 'Otto', 'Nove', 'Dieci'];
-    return n === 1 ? 'Un progetto, partito da un nome e due appunti.' : `${words[n] ?? n} progetti, ognuno partito da un nome e due appunti.`;
-  }, [projects.length]);
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const trackRef = useRef<HTMLElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const curRef = useRef<HTMLDivElement>(null);
   const ringRef = useRef<HTMLDivElement>(null);
-  const introRef = useRef<HTMLDivElement>(null);
   const barRef = useRef<HTMLElement>(null);
   const sceneRef = useRef<Scene | null>(null);
   const coverHitRef = useRef<HTMLButtonElement>(null);
@@ -126,9 +119,7 @@ export default function Experience() {
     // dentro i margini: in alto sotto il menu, in basso sopra la linea di avanzamento
     const inside = (x: number, y: number, w: number, h: number): [number, number] => {
       const [W, H] = viewportSize();
-      const m = edgeMargin(W, W > H);
-      const top = 72;
-      const bottom = W > H ? 40 : 28;
+      const { x: m, top, bottom } = margins(W, H);
       return [Math.min(Math.max(x, m), Math.max(m, W - m - w)), Math.min(Math.max(y, top), Math.max(top, H - bottom - h))];
     };
     let revealV = 0;
@@ -177,7 +168,6 @@ export default function Experience() {
         let v = b ? f.weights[id] ?? 0 : 0;
         // su schermi larghi le info del lavoro compaiono solo quando il cursore è sul suo nome
         if (id === 'work' && fineRef.current) v *= revealV;
-        if (id === 'work') v *= 1 - (f.weights.wintro ?? 0);
         show(el, v);
         el.inert = v < 0.5;
         if (!b) continue;
@@ -219,13 +209,6 @@ export default function Experience() {
         const cw = el.offsetWidth;
         const [cx, cy] = inside(centered ? r.x + r.w / 2 - cw / 2 : r.x, r.y + r.h + 22, cw, el.offsetHeight);
         el.style.transform = `translate(${cx.toFixed(1)}px,${(cy + (1 - v) * 10).toFixed(1)}px)`;
-      }
-      // l'ingresso nei lavori: un titolo che dice dove sei, poi lascia il posto al primo progetto
-      if (introRef.current) {
-        const v = f.weights.wintro ?? 0;
-        introRef.current.style.opacity = v.toFixed(3);
-        introRef.current.style.transform = `translateY(${((1 - v) * -24).toFixed(1)}px)`;
-        introRef.current.style.visibility = v > 0.01 ? 'visible' : 'hidden';
       }
       if (barRef.current) barRef.current.style.width = `${f.progress * 100}%`;
       place(coverHitRef.current, f.hit.cover);
@@ -390,12 +373,6 @@ export default function Experience() {
           <Words className={c.lead ? 't-lead' : 't-body'} text={c.text} />
         </div>
       ))}
-
-      {/* Ingresso nei lavori: dice dove sei prima che il primo progetto prenda forma */}
-      <div ref={introRef} className="w-intro" aria-hidden="true">
-        <p className="w-intro-t">Lavori</p>
-        <p className="t-lead">{workIntro}</p>
-      </div>
 
       {/* I testi delle sezioni: blocchi sciolti, ognuno agganciato alla scena */}
       <section className="blocks" aria-label="Testo della sezione">

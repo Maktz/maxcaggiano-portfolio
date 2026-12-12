@@ -8,13 +8,13 @@
 // a ogni fotogramma tramite `onFrame`, senza passare per lo stato di React.
 
 import { clamp, cross3, dot3, lookAt, madd, mod, multiply, norm3, perspective, scale3, screenRect, ss, type Mat4, type ScreenRect, type Vec3 } from './math';
-import { ROUTE, RS, STATION_IDS, STOPS, cameraAt, edgeMargin, coverH, chapterAt, local, makeLayout, makeTimeline, moonAt, moveAt, navTargets, nodeOf, routeAt, weightsAt, type Frame, type Layout, type Timeline, type Weights } from './journey';
+import { ROUTE, RS, STATION_IDS, STOPS, cameraAt, margins, coverH, chapterAt, local, makeLayout, makeTimeline, moonAt, moveAt, navTargets, nodeOf, routeAt, weightsAt, type Frame, type Layout, type Timeline, type Weights } from './journey';
 import { ATTRIBUTES, STRIDE, buildDust, buildMoons, buildPassing, buildRoute, buildScribes, buildSphere, type CoverSource, type PlacedTitle } from './particles';
 import { Pulses } from './pulses';
 import { CHAPTER_ACCENT, STATION_ACCENT, readAccents } from './accents';
 import { coverColors, toHex } from './coverColors';
 import { viewportSize } from '@/lib/viewport';
-import { BG, MAX_MOONS, MAX_STATIONS, MAX_WEIGHTS, PLANE_FS, PLANE_VS, POINT_FS, POINT_VS } from './shaders';
+import { BG, BG_WORK, MAX_MOONS, MAX_STATIONS, MAX_WEIGHTS, PLANE_FS, PLANE_VS, POINT_FS, POINT_VS } from './shaders';
 import { FPX, PAD, drawTitle, fitLines, makeTitle, readDisplayTokens, readInk, type DisplayTokens, type Title } from './titles';
 
 export interface StationTitle {
@@ -133,10 +133,9 @@ export class Scene {
   // la forma della nebulosa: pesi di nube, anello, spirale, disco e nucleo, ammorbiditi
   private shape = [0, 0, 0, 0, 0, 0];
   private camB: [Vec3, Vec3, Vec3] = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
-  // idle: quando nessuno tocca niente per un po' la camera si stacca e gira attorno a tutto il sistema
+  // idle: quando nessuno tocca niente per un po' la nebulosa si espande e i testi si abbassano
   private lastInput = 0;
   private idle = 0;
-  private idleYaw = 0;
   // con la scheda di un progetto aperta la copertina torna polvere: dietro il vetro resta la sfera
   // con le tinte del progetto, uguale per ogni formato di immagine
   private doss = 0;
@@ -599,8 +598,8 @@ export class Scene {
     const ae = document.activeElement;
     const typing = !!ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA');
     const idleT = this.released && this.dossT === 0 && !typing && now - this.lastInput > 7000 ? 1 : 0;
-    this.idle += (idleT - this.idle) * (1 - Math.exp(-dt * (idleT ? 0.9 : 7)));
-    if (!RM) this.idleYaw = idleT ? this.idleYaw + dt * 0.07 * this.idle : this.idleYaw * Math.exp(-dt * 2.5);
+    // entra e torna con la stessa calma: al primo scroll la nebulosa si richiude piano, senza scatti
+    this.idle += (idleT - this.idle) * (1 - Math.exp(-dt * (idleT ? 0.7 : 1.6)));
     document.documentElement.classList.toggle('is-idle', this.idle > 0.5);
     const k = 1 - Math.exp(-dt * 6);
     s.mx += (s.tmx - s.mx) * k;
@@ -684,20 +683,13 @@ export class Scene {
     // camera: l'orbita dello scroll, più il cursore con inerzia.
     // Lo spostamento del cursore si misura nel piano della camera
     const c0 = cameraAt(lay, T);
-    // in idle la camera arretra verso il centro del sistema e ci gira attorno: sfera, rotta e lune girano insieme
-    const id = this.idle;
-    const yaw = this.idleYaw, cyw = Math.cos(yaw), syw = Math.sin(yaw);
-    const rotY = (v: Vec3): Vec3 => [v[0] * cyw + v[2] * syw, v[1], -v[0] * syw + v[2] * cyw];
-    const look0 = scale3(c0.l, 1 - 0.7 * id);
-    const eye0 = madd(look0, madd(c0.e, c0.l, -1), 1 + 0.9 * id);
-    // le forme si costruiscono negli assi della camera della sezione, non di quella che gira in idle:
-    // così mentre la camera si stacca si vede la forma da altri lati
+    // in idle la camera resta dov'è: cambiano solo la nebulosa, che si espande, e i testi, che si abbassano
     {
       const f0 = norm3(madd(c0.l, c0.e, -1));
       const r0 = norm3(cross3(f0, UP));
       this.camB = [r0, cross3(r0, f0), scale3(f0, -1)];
     }
-    const c = { ...c0, e: rotY(eye0), l: rotY(look0), sx: c0.sx * (1 - id), sy: c0.sy * (1 - id), f: c0.f * (1 + 0.9 * id) };
+    const c = c0;
     const fwd = norm3(madd(c.l, c.e, -1));
     const right = norm3(cross3(fwd, UP));
     const up = cross3(right, fwd);
@@ -741,9 +733,9 @@ export class Scene {
     const firstWork = this.stations.length;
     for (let i = 0; i < M; i++) {
       const dmin = nearest(i);
-      tw[firstWork + i] = w.work * clamp(1 - dmin * 2.2) * (1 - (w.wintro ?? 0));
+      tw[firstWork + i] = w.work * clamp(1 - dmin * 2.2);
       // la condensazione delle copertine ha una finestra più ampia dei titoli: si vede la polvere che prende forma
-      tw[nT + i] = w.work * clamp(1 - dmin * 1.35) * (1 - this.doss) * (1 - (w.wintro ?? 0));
+      tw[nT + i] = w.work * clamp(1 - dmin * 1.35) * (1 - this.doss);
     }
     let read = w.work;
     for (let i = 0; i < firstWork; i++) read = Math.max(read, tw[i]);
@@ -775,8 +767,8 @@ export class Scene {
     // Il titolo resta sempre intero fra i margini: se la scena lo porta fuori, o un font più largo
     // lo allunga, si riduce e si sposta. La composizione propone, i margini decidono, come per i testi HTML
     const anchors: Record<string, ScreenRect> = {};
-    const em = edgeMargin(this.W, this.W > this.H);
-    const top = 64, bottom = this.H - 40;
+    const mg = margins(this.W, this.H);
+    const em = mg.x, top = mg.top, bottom = this.H - mg.bottom;
     for (let i = 0; i < firstWork; i++) {
       const st = this.tstate[i];
       st.dpos = st.pos; st.k = 1;
@@ -809,7 +801,9 @@ export class Scene {
 
     // 1. particelle: luce che si somma, senza scie né aloni
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-    gl.clearColor(BG[0], BG[1], BG[2], 1);
+    // lo sfondo si scurisce nei lavori: la sezione diventa una sala più buia, dove le copertine si accendono
+    const dk = ss(0.05, 0.9, w.work ?? 0);
+    gl.clearColor(BG[0] + (BG_WORK[0] - BG[0]) * dk, BG[1] + (BG_WORK[1] - BG[1]) * dk, BG[2] + (BG_WORK[2] - BG[2]) * dk, 1);
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.enable(gl.BLEND);
     gl.useProgram(this.pointProg);
@@ -846,7 +840,7 @@ export class Scene {
     gl.uniform3fv(PU.uPulseC, pl.color);
     gl.uniform3fv(PU.uWaveC, this.waveC.flat());
     gl.uniform1f(PU.uWave, this.wave);
-    gl.uniform1f(PU.uWaveK, (RM ? 0.7 : Math.min(1, this.waveK)) * (1 + 0.6 * this.idle));
+    gl.uniform1f(PU.uWaveK, RM ? 0.7 : Math.min(1, this.waveK));
     gl.uniform3f(PU.uAcc, ...this.acc);
     // i punti di una copertina hanno sempre la stessa misura a schermo, qualunque sia la distanza
     const zc = Math.max(0.5, Math.hypot(imgPos[0] - eye[0], imgPos[1] - eye[1], imgPos[2] - eye[2]));
@@ -959,7 +953,7 @@ export class Scene {
         const tilt = wf.u;
         const focusOp = ad < 0.5 ? ss(0.15, 0.7, tw[idx] / Math.max(w.work, 0.001)) * 0.85 + 0.15 : 0.55;
         // ogni lavoro compare una volta sola: con pochi progetti il tamburo non ripete i titoli
-        let op = w.work * (1 - (w.wintro ?? 0)) * Math.max(0, 1 - ad * 0.24) * (1 - ss(2.4, 3.2, ad)) * (1 - ss(M / 2 - 0.5, M / 2, ad)) * focusOp;
+        let op = w.work * Math.max(0, 1 - ad * 0.24) * (1 - ss(2.4, 3.2, ad)) * (1 - ss(M / 2 - 0.5, M / 2, ad)) * focusOp;
         // su schermi stretti la copertina sta sopra il cilindro: i titoli che salgono le lasciano spazio
         if (!lay.wide) op *= 1 - 0.92 * ss(0.2, 0.75, -d);
         // su schermi larghi le info del lavoro compaiono sotto il suo nome: intanto gli altri nomi si spengono

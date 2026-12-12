@@ -25,7 +25,7 @@ export const CAPTIONS: Record<string, string> = {
   // il world building è progettarle. Stesse parole ovunque, per non far cambiare significato
   hero: 'Creative direction e world building per brand, festival e istituzioni, tra Milano e Potenza.',
   // la polvere sono le idee del cliente: gli si parla direttamente, senza spiegare la metafora. Torna nei contatti
-  man: 'Il tuo, probabilmente, è un nome, due appunti e una scadenza. Per cominciare basta.',
+  man: 'La tua, probabilmente, è un nome, due appunti e una scadenza. Per cominciare basta.',
 };
 
 /**

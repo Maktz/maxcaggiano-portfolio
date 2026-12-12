@@ -26,8 +26,6 @@ const FAR_IN = 0.15;
 const FAR_OUT = 0.45;
 /** Quanto resta ferma la camera su una fase del metodo, prima di spostarsi sulla successiva. */
 const STEP = 0.45;
-/** All'inizio dei lavori: un momento solo per dire dove sei, prima che il primo progetto prenda forma. */
-export const WORK_INTRO = 0.55;
 /**
  * La rotta è un'orbita: un cerchio massimo inclinato che gira attorno a tutta la sfera, appena fuori
  * dalla polvere, come la traccia di un satellite. Si vede sempre, e a ogni cambio di sezione si allunga.
@@ -81,7 +79,7 @@ export const makeTimeline = (works: number): Timeline => {
   const manEnd = manStart + 0.55;
   const workStart = manEnd + TRANSFER;
   // ogni progetto ha tre quarti di schermata: abbastanza per vedere la polvere che prende forma
-  const workEnd = workStart + WORK_INTRO + Math.max(1.4, steps * 0.75);
+  const workEnd = workStart + Math.max(1.4, steps * 0.75);
   const methodStart = workEnd + TRANSFER;
   // ogni fase del metodo è una stazione piena: fra l'una e l'altra la camera fa lo stesso movimento dei capitoli
   const method = (j: number) => methodStart + j * (STEP + TRANSFER);
@@ -147,10 +145,8 @@ export const weightsAt = (T: number, tl: Timeline, intro: number): Weights => {
     w[`out_${id}`] = ss(x.b0, x.b1, T);
   }
   w.hero *= intro;
-  // l'introduzione dei lavori: c'è finché il primo progetto non comincia a formarsi
-  w.wintro = (w.work ?? 0) * (1 - ss(tl.workStart + WORK_INTRO * 0.5, tl.workStart + WORK_INTRO, T));
   const steps = Math.max(1, tl.works - 1);
-  const ws = tl.workStart + WORK_INTRO;
+  const ws = tl.workStart;
   const c = clamp((T - ws) / (tl.workEnd - ws)) * steps;
   const f = Math.floor(c);
   w.cur = f + ss(0.2, 0.8, c - f);
@@ -290,7 +286,17 @@ const distFor = (rho: number) => RS / Math.sin(Math.atan(rho * TAN));
  * perché testi attaccati al bordo leggono come un errore, non come una scelta. Lo usa anche il DOM.
  */
 export const edgeMargin = (W: number, wide: boolean): number =>
-  wide ? Math.round(Math.min(180, Math.max(72, W * 0.083))) : 24;
+  wide ? Math.round(Math.min(128, Math.max(72, W * 0.083))) : 24;
+
+/**
+ * La regola dei margini, uguale per titoli 3D e testi: sugli schermi larghi 72–128 px su tutti e quattro i lati.
+ * Sul telefono 24 px ai lati (72 lascerebbero un testo largo meno di 300 px), 72 in alto per il menu e 48 in basso.
+ */
+export const margins = (W: number, H: number) => {
+  const wide = W > H;
+  const v = Math.round(Math.min(128, Math.max(72, H * 0.1)));
+  return { x: edgeMargin(W, wide), top: wide ? v : 72, bottom: wide ? v : 48 };
+};
 
 export const makeLayout = (asp: number, W: number, tl: Timeline, displaySize: number, displaySizeNarrow: number): Layout => {
   const wide = asp > 1;

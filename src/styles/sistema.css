@@ -11,7 +11,7 @@
    Il testo è un bianco sporco con un filo di giallo, come carta vecchia sotto una luce calda.
    La scena legge --ink: polvere e titoli 3D prendono lo stesso colore della pagina.
    Un colore solo per tutto il testo: la gerarchia la fanno misura e posizione, mai il grigio */
-:root{color-scheme:dark;--bg:#0F0F11;--ink:#ECE4CF;--ln:rgba(236,228,207,.22)}
+:root{color-scheme:dark;--bg:#18181B;--ink:#ECE4CF;--ln:rgba(236,228,207,.22)}
 
 /* ============ colore ============
    Due tinte, vermiglio e oltremare, che vivono nella scena: onde che attraversano la sfera.
@@ -68,7 +68,7 @@ a{color:inherit;text-decoration:none}
 
 /* interfaccia ai bordi */
 /* lo stesso margine dei testi della scena (edgeMargin in lib/scene/journey.ts): menu e testi su un'unica griglia */
-:root{--edge:clamp(72px,8.3vw,180px)}
+:root{--edge:clamp(72px,8.3vw,128px)}
 @media (max-aspect-ratio:1/1){:root{--edge:24px}}
 .hud{position:fixed;z-index:10}
 .hud-tl{top:22px;left:var(--edge)}
@@ -230,10 +230,6 @@ body.holding{user-select:none}
    filter e non opacity, perché l'opacità di didascalie e blocchi la scrive la scena a ogni fotogramma.
    Al primo movimento torna subito; ci mette di più a ritirarsi, così non sembra un errore */
 .cap,.blocks,.hud-tr{transition:filter .35s ease}
-.is-idle .cap,.is-idle .blocks,.is-idle .hud-tr{filter:opacity(.25);transition:filter 1.2s ease}
+.cap,.blocks,.hud-tr{transition:filter 1.6s ease}
+.is-idle .cap,.is-idle .blocks,.is-idle .hud-tr{filter:opacity(.25);transition:filter 2.4s ease}
 
-/* ingresso nei lavori: il titolo nel ruolo display, a sinistra come le altre stazioni, sopra la nube che si apre */
-.w-intro{position:fixed;left:52vw;top:36vh;z-index:8;pointer-events:none;opacity:0;visibility:hidden;max-width:min(84vw,34rem)}
-.w-intro-t{margin:0 0 14px;font:var(--display-weight) clamp(56px,10.5vh,132px)/var(--display-leading) var(--display-family),sans-serif;letter-spacing:calc(var(--display-tracking) * 1em);color:var(--ink)}
-.w-intro .t-lead{margin:0;max-width:30ch}
-@media (max-aspect-ratio:1/1){.w-intro{left:var(--edge);top:auto;bottom:16vh}}
