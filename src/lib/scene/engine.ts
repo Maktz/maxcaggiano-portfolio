@@ -8,7 +8,7 @@
 // a ogni fotogramma tramite `onFrame`, senza passare per lo stato di React.
 
 import { clamp, cross3, dot3, lookAt, madd, mod, multiply, norm3, perspective, scale3, screenRect, ss, type Mat4, type ScreenRect, type Vec3 } from './math';
-import { ROUTE, RS, STATION_IDS, STOPS, cameraAt, dirAt, orbitLat, coverH, chapterAt, local, makeLayout, makeTimeline, moonAt, moveAt, navTargets, nodeOf, routeAt, weightsAt, type Frame, type Layout, type Timeline, type Weights } from './journey';
+import { ROUTE, RS, STATION_IDS, STOPS, cameraAt, edgeMargin, coverH, chapterAt, local, makeLayout, makeTimeline, moonAt, moveAt, navTargets, nodeOf, routeAt, weightsAt, type Frame, type Layout, type Timeline, type Weights } from './journey';
 import { ATTRIBUTES, STRIDE, buildDust, buildMoons, buildPassing, buildRoute, buildScribes, buildSphere, type CoverSource, type PlacedTitle } from './particles';
 import { Pulses } from './pulses';
 import { CHAPTER_ACCENT, STATION_ACCENT, readAccents } from './accents';
@@ -80,11 +80,11 @@ interface CameraView { eye: Vec3; x: Vec3; y: Vec3; z: Vec3; tanH: number; shift
 
 interface GPUSet { vao: WebGLVertexArrayObject; buf: WebGLBuffer; n: number }
 interface LoadedImage { el: HTMLImageElement; tex: WebGLTexture; aspect: number; width: number }
-interface TitleState { tex: WebGLTexture | null; pos: Vec3; size: [number, number]; frame: Frame; upp: number; focus: number; shown: boolean }
+interface TitleState { tex: WebGLTexture | null; pos: Vec3; size: [number, number]; frame: Frame; upp: number; focus: number; shown: boolean; dpos?: Vec3; k?: number }
 
 const MAX_WORKS = 13;
 
-const POINT_UNIFORMS = ['uView', 'uProj', 'uRead', 'uTime', 'uFocus', 'uAperture', 'uPx', 'uSurprise', 'uHold', 'uSet', 'uAspect', 'uMouseOn', 'uMaxPt', 'uRs', 'uMouse', 'uInk', 'uTW', 'uTL', 'uRoute', 'uPulse', 'uPulseK', 'uPulseC', 'uWaveC', 'uWave', 'uWaveK', 'uCoverW', 'uAcc', 'uMoon', 'uMoonC', 'uMoonR', 'uCoverBase', 'uForm', 'uPass', 'uGather', 'uShape', 'uRingU', 'uRingV', 'uRingN', 'uCoreT'];
+const POINT_UNIFORMS = ['uView', 'uProj', 'uRead', 'uTime', 'uFocus', 'uAperture', 'uPx', 'uSurprise', 'uHold', 'uSet', 'uAspect', 'uMouseOn', 'uMaxPt', 'uRs', 'uMouse', 'uInk', 'uTW', 'uTL', 'uRoute', 'uPulse', 'uPulseK', 'uPulseC', 'uWaveC', 'uWave', 'uWaveK', 'uCoverW', 'uAcc', 'uMoon', 'uMoonC', 'uMoonR', 'uCoverBase', 'uForm', 'uPass', 'uGather', 'uShape', 'uCamR', 'uCamU', 'uCamN', 'uGatherP'];
 const PLANE_UNIFORMS = ['uView', 'uProj', 'uPos', 'uSize', 'uRight', 'uUp', 'uTex', 'uOp', 'uFocus', 'uAperture', 'uPx', 'uTexPerUnit', 'uBias', 'uImg', 'uInk'];
 const UP: Vec3 = [0, 1, 0];
 
@@ -131,7 +131,8 @@ export class Scene {
   private gatherT = 0;
   private released = false;
   // la forma della nebulosa: pesi di nube, anello, spirale, disco e nucleo, ammorbiditi
-  private shape = [0, 0, 0, 0, 0];
+  private shape = [0, 0, 0, 0, 0, 0, 0, 0];
+  private camB: [Vec3, Vec3, Vec3] = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
   // idle: quando nessuno tocca niente per un po' la camera si stacca e gira attorno a tutto il sistema
   private lastInput = 0;
   private idle = 0;
@@ -586,8 +587,8 @@ export class Scene {
     this.doss = RM ? this.dossT : this.doss + (this.dossT - this.doss) * (1 - Math.exp(-dt * 3));
     const w = weightsAt(T, this.tl, intro);
     // forma della nebulosa: ogni sezione ha la sua, fra una e l'altra torna sfera mentre la camera si stacca
-    const shT = [w.man ?? 0, w.work ?? 0, (w.s0 ?? 0) + (w.s1 ?? 0) + (w.s2 ?? 0) + (w.s3 ?? 0), w.about ?? 0, w.contact ?? 0];
-    for (let i = 0; i < 5; i++) this.shape[i] = RM ? shT[i] : this.shape[i] + (shT[i] - this.shape[i]) * (1 - Math.exp(-dt * 2.2));
+    const shT = [w.man ?? 0, w.work ?? 0, w.s0 ?? 0, w.s1 ?? 0, w.s2 ?? 0, w.s3 ?? 0, w.about ?? 0, w.contact ?? 0];
+    for (let i = 0; i < 8; i++) this.shape[i] = RM ? shT[i] : this.shape[i] + (shT[i] - this.shape[i]) * (1 - Math.exp(-dt * 2.2));
     // idle: dopo sette secondi di quiete. Mai con una scheda aperta, durante il caricamento o mentre si scrive
     const ae = document.activeElement;
     const typing = !!ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA');
@@ -683,6 +684,13 @@ export class Scene {
     const rotY = (v: Vec3): Vec3 => [v[0] * cyw + v[2] * syw, v[1], -v[0] * syw + v[2] * cyw];
     const look0 = scale3(c0.l, 1 - 0.7 * id);
     const eye0 = madd(look0, madd(c0.e, c0.l, -1), 1 + 0.9 * id);
+    // le forme si costruiscono negli assi della camera della sezione, non di quella che gira in idle:
+    // così mentre la camera si stacca si vede la forma da altri lati
+    {
+      const f0 = norm3(madd(c0.l, c0.e, -1));
+      const r0 = norm3(cross3(f0, UP));
+      this.camB = [r0, cross3(r0, f0), scale3(f0, -1)];
+    }
     const c = { ...c0, e: rotY(eye0), l: rotY(look0), sx: c0.sx * (1 - id), sy: c0.sy * (1 - id), f: c0.f * (1 + 0.9 * id) };
     const fwd = norm3(madd(c.l, c.e, -1));
     const right = norm3(cross3(fwd, UP));
@@ -757,16 +765,31 @@ export class Scene {
       }
     }
 
-    // dove sta il testo di ogni titolo visibile: le didascalie HTML si appoggiano sotto
+    // dove sta il testo di ogni titolo visibile: le didascalie HTML si appoggiano sotto.
+    // Il titolo resta sempre intero fra i margini: se la scena lo porta fuori, o un font più largo
+    // lo allunga, si riduce e si sposta. La composizione propone, i margini decidono, come per i testi HTML
     const anchors: Record<string, ScreenRect> = {};
+    const em = edgeMargin(this.W, this.W > this.H);
+    const top = 64, bottom = this.H - 40;
     for (let i = 0; i < firstWork; i++) {
-      if (tw[i] < 0.01) continue;
       const st = this.tstate[i];
+      st.dpos = st.pos; st.k = 1;
+      if (tw[i] < 0.01) continue;
       const tt = this.titles[i];
       // il testo occupa il piano meno il margine; il canvas ha un filo di spazio in più sotto, per le discendenti
       const size: [number, number] = [st.size[0] - 2 * PAD * st.upp, tt.lines.length * FPX * this.tok.leading * st.upp];
-      const r = screenRect(vp, madd(st.pos, st.frame.u, 0.06 * FPX * st.upp), size, this.W, this.H, st.frame.r, st.frame.u);
-      if (r) anchors[tt.id] = r;
+      const inkC = madd(st.pos, st.frame.u, 0.06 * FPX * st.upp);
+      const r = screenRect(vp, inkC, size, this.W, this.H, st.frame.r, st.frame.u);
+      if (!r || r.w < 1) continue;
+      const k = Math.min(1, (this.W - 2 * em) / r.w, (bottom - top) / r.h);
+      const w0 = r.w * k, h0 = r.h * k;
+      const x0 = r.x + r.w / 2 - w0 / 2, y0 = r.y + r.h / 2 - h0 / 2;
+      const sx = x0 < em ? em - x0 : x0 + w0 > this.W - em ? this.W - em - (x0 + w0) : 0;
+      const sy = y0 < top ? top - y0 : y0 + h0 > bottom ? bottom - (y0 + h0) : 0;
+      const wpx = size[0] / r.w;
+      st.k = k;
+      st.dpos = madd(madd(madd(inkC, madd(st.pos, inkC, -1), k), st.frame.r, sx * wpx), st.frame.u, -sy * wpx);
+      anchors[tt.id] = { x: x0 + sx, y: y0 + sy, w: w0, h: h0 };
     }
     this.anchors = anchors;
     // i blocchi di testo sono agganciati a un punto della scena: seguono la camera come i titoli
@@ -800,14 +823,11 @@ export class Scene {
     gl.uniform2f(PU.uMouse, s.mx, s.my);
     gl.uniform1f(PU.uRs, RS * (1 + 0.22 * this.idle));
     gl.uniform1fv(PU.uShape, this.shape);
-    // l'anello e il disco stanno sul piano dell'orbita: le lune nascono dentro la polvere, non accanto
-    const ou = dirAt(0, orbitLat(0)), ov0 = dirAt(90, orbitLat(90));
-    const on = norm3(cross3(ou, ov0)), ov = cross3(on, ou);
-    gl.uniform3f(PU.uRingU, ...ou);
-    gl.uniform3f(PU.uRingV, ...ov);
-    gl.uniform3f(PU.uRingN, ...on);
-    const bl = Math.hypot(...lay.berth) / RS;
-    gl.uniform3f(PU.uCoreT, ...scale3(norm3(lay.berth), Math.min(1.3, bl)));
+    gl.uniform3f(PU.uCamR, ...this.camB[0]);
+    gl.uniform3f(PU.uCamU, ...this.camB[1]);
+    gl.uniform3f(PU.uCamN, ...this.camB[2]);
+    // nei lavori la polvere corre verso la copertina: il punto è nelle unità della sfera
+    gl.uniform3f(PU.uGatherP, ...scale3(imgPos, 1 / RS));
     gl.uniform3f(PU.uInk, ...this.ink);
     gl.uniform1fv(PU.uTW, tw);
     gl.uniform1fv(PU.uTL, out);
@@ -864,7 +884,7 @@ export class Scene {
     draw(this.sets.scribe, 1);
     draw(this.sets.sphere, 0);
     draw(this.sets.moons, 4);
-    draw(this.sets.route, 3);
+    // la rotta non si disegna più: a raccontare è solo la forma della nebulosa
 
     // 2. piani: foto e titoli, nello stesso spazio e con lo stesso fuoco
     const QU = this.QU;
@@ -911,7 +931,7 @@ export class Scene {
       if (v < 0.1) st.shown = false;
       if (st.focus < 1) st.focus = Math.min(1, st.focus + dt * 1.3);
       const blur = 3.4 * (1 - ss(0, 1, st.focus));
-      plane(st.tex, st.pos, st.size, st.frame.r, st.frame.u, op * (0.35 + 0.65 * ss(0, 0.6, st.focus)), 1 / st.upp, blur, false);
+      plane(st.tex, st.dpos ?? st.pos, [st.size[0] * (st.k ?? 1), st.size[1] * (st.k ?? 1)], st.frame.r, st.frame.u, op * (0.35 + 0.65 * ss(0, 0.6, st.focus)), 1 / (st.upp * (st.k ?? 1)), blur, false);
     }
     // il tamburo dei lavori: titoli su un cilindro, la messa a fuoco sceglie quello davanti
     if (w.work > 0.01) {

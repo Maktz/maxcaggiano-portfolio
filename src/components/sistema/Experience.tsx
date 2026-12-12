@@ -186,6 +186,9 @@ export default function Experience() {
           x = tr.x;
           y = tr.y + tr.h + 28;
         }
+        // su schermi verticali il testo parte sempre sotto il suo titolo: titolo e testo non si sovrappongono mai
+        const ar = vw <= vh ? f.anchors[id] : null;
+        if (ar && ar.h > 8) y = Math.max(y, ar.y + ar.h + 24);
         // il testo resta sempre intero dentro lo schermo: la scena propone il punto, i margini decidono
         const [cx, cy] = inside(x, y, bw, el.offsetHeight);
         el.style.transform = `translate(${cx.toFixed(1)}px,${(cy + (1 - v) * 18).toFixed(1)}px)`;
