@@ -137,6 +137,9 @@ export class Scene {
   private moonCBuf = new Float32Array(MAX_MOONS * 6);
   /** quanto si è formata la luna del posto libero: cresce mentre si scrive nel modulo */
   private form = 0;
+  // il nome sotto il cursore isola il suo lavoro: gli altri titoli del rotore si spengono
+  private iso = 0;
+  private isoT = 0;
   private formT = 0;
   private garbage: { buffers: WebGLBuffer[]; textures: WebGLTexture[]; vaos: WebGLVertexArrayObject[] } = { buffers: [], textures: [], vaos: [] };
 
@@ -201,6 +204,10 @@ export class Scene {
   }
 
   /** Quanto è stato scritto nel modulo, da 0 a 1: la luna del posto libero si addensa di conseguenza. */
+  setIsolate(on: boolean): void {
+    this.isoT = on ? 1 : 0;
+  }
+
   setForm(v: number): void {
     this.formT = clamp(v);
   }
@@ -730,6 +737,7 @@ export class Scene {
     // lascia l'orbita e vola davanti alla sfera, dove si apre nella copertina; il posto libero, ai contatti,
     // si ferma accanto alla sfera e si addensa mentre scrivi
     this.form += (this.formT - this.form) * (1 - Math.exp(-dt * 2));
+    this.iso = RM ? this.isoT : this.iso + (this.isoT - this.iso) * (1 - Math.exp(-dt * 9));
     const moons = this.moonBuf;
     const moonC = this.moonCBuf;
     for (let i = 0; i < Math.min(M, MAX_MOONS); i++) {
@@ -834,9 +842,8 @@ export class Scene {
         let op = w.work * Math.max(0, 1 - ad * 0.24) * (1 - ss(2.4, 3.2, ad)) * (1 - ss(M / 2 - 0.5, M / 2, ad)) * focusOp;
         // su schermi stretti la copertina sta sopra il cilindro: i titoli che salgono le lasciano spazio
         if (!lay.wide) op *= 1 - 0.92 * ss(0.2, 0.75, -d);
-        // su schermi larghi sotto il titolo attivo c'è il suo testo: il prossimo lavoro arriva da lì,
-        // invisibile finché non ha superato il testo, e il precedente sale e si spegne
-        else op *= 1 - ss(0.15, 0.6, d);
+        // su schermi larghi le info del lavoro compaiono sotto il suo nome: intanto gli altri nomi si spengono
+        else op *= 1 - this.iso * ss(0.3, 0.7, ad);
         plane(st.tex, pos, st.size, wf.r, tilt, op, 1 / st.upp, ad * 1.7, false);
       }
     }

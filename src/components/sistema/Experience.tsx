@@ -68,6 +68,13 @@ export default function Experience() {
   const coverHitRef = useRef<HTMLButtonElement>(null);
   const typedRef = useRef(0);
   const titleHitRef = useRef<HTMLButtonElement>(null);
+  const revealRef = useRef(0);
+  const hideRef = useRef(0);
+  const workWRef = useRef(0);
+  const openRef = useRef(false);
+  const activateRef = useRef<() => void>(() => {});
+  // le info all'hover hanno senso solo con un puntatore vero; sul telefono restano sempre visibili
+  const fineRef = useRef(typeof matchMedia !== 'undefined' && matchMedia('(hover: hover) and (pointer: fine)').matches);
 
   const [chapter, setChapter] = useState(0);
   const [work, setWork] = useState(0);
@@ -111,16 +118,30 @@ export default function Experience() {
       const bottom = W > H ? 40 : 28;
       return [Math.min(Math.max(x, m), Math.max(m, W - m - w)), Math.min(Math.max(y, top), Math.max(top, H - bottom - h))];
     };
+    let revealV = 0;
+    const RM_ = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let lastT = performance.now();
+    let lastRing = false;
     let lastChapter = -1;
     let lastWork = -1;
     let lastAccent = '';
     const onFrame = (f: FrameInfo) => {
+      const now = performance.now();
+      const k = 1 - Math.exp(-Math.min(0.1, (now - lastT) / 1000) * 9);
+      lastT = now;
+      revealV = RM_ ? revealRef.current : revealV + (revealRef.current - revealV) * k;
+      workWRef.current = f.weights.work ?? 0;
+      // nei lavori un clic ovunque apre la scheda: il cursore lo dice in ogni punto, non solo sopra il nome
+      const ring = fineRef.current && workWRef.current > 0.9 && !openRef.current;
+      if (ring !== lastRing) ringRef.current?.classList.toggle('open', (lastRing = ring));
       // ogni blocco di testo sta dove la sua sezione lo aggancia, e si sposta con la camera:
       // la sfera cambia posto da una sezione all'altra e il testo la segue nello spazio libero
       for (const el of overlays) {
         const id = el.dataset.w ?? '';
         const b = f.blocks[id];
-        const v = b ? f.weights[id] ?? 0 : 0;
+        let v = b ? f.weights[id] ?? 0 : 0;
+        // su schermi larghi le info del lavoro compaiono solo quando il cursore è sul suo nome
+        if (id === 'work' && fineRef.current) v *= revealV;
         show(el, v);
         el.inert = v < 0.5;
         if (!b) continue;
@@ -224,9 +245,42 @@ export default function Experience() {
     if (isProject) { e.preventDefault(); sceneRef.current?.pulseFrom('work', 0.9); setOpen(work); return; }
     go('contact')(e);
   };
+  activateRef.current = () => {
+    if (isProject) { sceneRef.current?.pulseFrom('work', 0.9); setOpen(work); }
+    else {
+      sceneRef.current?.pulseTo('contact');
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: sceneRef.current?.scrollTop('contact') ?? 0, behavior: reduced ? 'auto' : 'smooth' });
+    }
+  };
+  openRef.current = open !== null;
+  // un attimo di tolleranza: dal nome alle sue info il cursore passa nel vuoto fra i due
+  const reveal = (on: boolean) => () => {
+    clearTimeout(hideRef.current);
+    const set = (v: boolean) => { revealRef.current = v ? 1 : 0; sceneRef.current?.setIsolate(v); };
+    if (on) set(true);
+    else hideRef.current = window.setTimeout(() => set(false), 240);
+  };
+  // nei lavori un clic in qualunque punto apre il lavoro davanti; link, pulsanti e campi restano loro
+  useEffect(() => {
+    if (!fineRef.current) return;
+    // una pressione lunga è il gesto del respiro sulla sfera, non un clic: non apre niente
+    let down = 0;
+    const onDown = () => (down = performance.now());
+    const onClick = (e: globalThis.MouseEvent) => {
+      if (openRef.current || workWRef.current < 0.9 || performance.now() - down > 350) return;
+      if ((e.target as Element | null)?.closest('a,button,input,textarea,select,label,.hud')) return;
+      activateRef.current();
+    };
+    addEventListener('pointerdown', onDown);
+    addEventListener('click', onClick);
+    return () => {
+      removeEventListener('pointerdown', onDown);
+      removeEventListener('click', onClick);
+    };
+  }, []);
   const step = useCallback((d: number) => setOpen((i) => (i === null ? i : (i + d + projects.length) % projects.length)), [projects.length]);
   const close = useCallback(() => setOpen(null), []);
-  const hover = (on: boolean) => () => ringRef.current?.classList.toggle('open', on);
 
   return (
     <div ref={rootRef} className={open !== null ? 'has-dossier' : undefined}>
@@ -251,8 +305,8 @@ export default function Experience() {
         <i ref={barRef} />
       </div>
 
-      <button ref={coverHitRef} type="button" className="hit" aria-label={isProject ? `Apri ${current.title}` : 'Vai ai contatti'} onClick={activate} onMouseEnter={hover(true)} onMouseLeave={hover(false)} />
-      <button ref={titleHitRef} type="button" className="hit" tabIndex={-1} aria-hidden="true" onClick={activate} onMouseEnter={hover(true)} onMouseLeave={hover(false)} />
+      <button ref={coverHitRef} type="button" className="hit" aria-label={isProject ? `Apri ${current.title}` : 'Vai ai contatti'} onClick={activate} onFocus={reveal(true)} onBlur={reveal(false)} />
+      <button ref={titleHitRef} type="button" className="hit" tabIndex={-1} aria-hidden="true" onClick={activate} onMouseEnter={reveal(true)} onMouseLeave={reveal(false)} />
 
       {/* Didascalie: una frase sotto il titolo, nell'apertura e nella polvere */}
       {CAPS.map((c) => (
@@ -263,7 +317,7 @@ export default function Experience() {
 
       {/* I testi delle sezioni: blocchi sciolti, ognuno agganciato alla scena */}
       <section className="blocks" aria-label="Testo della sezione">
-        <div className="sb sb-work" data-w="work">
+        <div className="sb sb-work" data-w="work" onMouseEnter={reveal(true)} onMouseLeave={reveal(false)}>
           <div key={work} className="sb-in">
             {current.brief && <Words className={isProject ? 't-body' : 't-lead invite'} text={current.brief} />}
             {current.facts.length > 0 && <Lines rows={current.facts} />}
