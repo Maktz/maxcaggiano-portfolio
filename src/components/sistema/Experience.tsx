@@ -285,6 +285,11 @@ export default function Experience() {
   const current = works[work] ?? works[0];
   const isProject = work < projects.length;
   isProjectRef.current = isProject;
+  // il posto libero mostra sempre il suo invito: gli altri nomi del tamburo si spengono,
+  // come al passaggio del mouse sui progetti, così non gli passano sotto
+  useEffect(() => {
+    sceneRef.current?.setIsolate(!isProject || revealRef.current === 1);
+  }, [isProject]);
   // il lavoro davanti: un progetto apre la sua scheda, "Il tuo progetto" porta ai contatti
   const activate = (e: MouseEvent) => {
     if (isProject) { e.preventDefault(); sceneRef.current?.pulseFrom('work', 0.9); setOpen(work); return; }
@@ -305,7 +310,7 @@ export default function Experience() {
   // un attimo di tolleranza: dal nome alle sue info il cursore passa nel vuoto fra i due
   const reveal = (on: boolean) => () => {
     clearTimeout(hideRef.current);
-    const set = (v: boolean) => { revealRef.current = v ? 1 : 0; sceneRef.current?.setIsolate(v); };
+    const set = (v: boolean) => { revealRef.current = v ? 1 : 0; sceneRef.current?.setIsolate(v || !isProjectRef.current); };
     if (on) set(true);
     else hideRef.current = window.setTimeout(() => set(false), 240);
   };
