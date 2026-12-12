@@ -55,11 +55,12 @@ export default function MediaSphere({ items, title, onOpen, focus }: Props) {
     const measure = () => {
       W = stage.clientWidth;
       H = stage.clientHeight;
-      R = Math.min(W, H) * 0.4;
-      P = R * 3.2;
+      R = Math.min(W, H) * 0.38;
+      // prospettiva più forte: le schede davanti si avvicinano e si leggono, quelle dietro restano polvere
+      P = R * 2.3;
       // misura base delle schede: la larghezza dipende dal formato, l'area resta simile.
-      // Piccole rispetto alla sfera, con aria fra l'una e l'altra: si deve leggere la forma, non un collage
-      const base = Math.min(W, H) * (items.length > 12 ? 0.12 : 0.16);
+      // Abbastanza grandi da apprezzare il lavoro davanti; la profondità fa il resto
+      const base = Math.min(W, H) * (items.length > 12 ? 0.22 : 0.28);
       cardRefs.current.forEach((el, i) => {
         if (!el) return;
         const ratio = items[i]?.ratio ?? ratios.current[i] ?? (items[i]?.tipo === 'video' ? 9 / 16 : 0.8);
@@ -98,7 +99,8 @@ export default function MediaSphere({ items, title, onOpen, focus }: Props) {
         // profondità 0 (dietro) → 1 (davanti)
         const t = (v[2] + 1) / 2;
         el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%) scale(${(s * 0.92).toFixed(3)})`;
-        el.style.opacity = (0.12 + 0.88 * t ** 1.6).toFixed(3);
+        // dietro si spengono presto: grandi come sono, piene si sovrapporrebbero in un collage
+        el.style.opacity = (0.05 + 0.95 * t ** 2.4).toFixed(3);
         el.style.zIndex = String(Math.round(t * 1000));
         // dietro la sfera le schede non si cliccano: si clicca quello che si vede
         el.style.pointerEvents = t > 0.42 ? 'auto' : 'none';

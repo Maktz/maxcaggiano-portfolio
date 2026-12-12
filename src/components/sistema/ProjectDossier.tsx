@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import Lenis from 'lenis';
 import type { Project } from '@/data/projects';
 import { reducedMotion } from '@/lib/motionPreference';
+import { isDerivedBrief, paragraphs, splitLead } from '@/lib/storyText';
 import MediaSphere from './MediaSphere';
 
 interface Props {
@@ -131,7 +132,7 @@ export default function ProjectDossier({ projects, index, onClose, onStep }: Pro
           <div className="d-text" ref={textRef}>
             <div className="d-info">
               <h2 id="dossier-title" className="t-display d-title">{p.title}</h2>
-              {p.brief && <p className="t-lead">{p.brief}</p>}
+              {p.brief && !isDerivedBrief(p.brief, p.strategy) && <p className="t-lead">{p.brief}</p>}
               <dl className="facts t-body">
                 {facts(p).map(([k, v]) => (
                   <div key={k}>
@@ -142,8 +143,17 @@ export default function ProjectDossier({ projects, index, onClose, onStep }: Pro
               </dl>
               {p.strategy && p.strategy !== p.brief && (
                 <div className="d-story">
-                  {p.statementLabel && <p className="t-lead">{p.statementLabel}</p>}
-                  <p className="t-body">{p.strategy}</p>
+                  {p.statementLabel && <p className="d-label t-ui">{p.statementLabel}</p>}
+                  {/* ogni paragrafo apre con una frase più grande: si può leggere il racconto solo da quelle */}
+                  {paragraphs(p.strategy).map((par, i) => {
+                    const [lead, rest] = splitLead(par);
+                    return (
+                      <p key={i} className="d-par">
+                        {lead && <span className="d-lead t-lead">{lead} </span>}
+                        {rest && <span className="t-body">{rest}</span>}
+                      </p>
+                    );
+                  })}
                 </div>
               )}
               {p.metrics.length > 0 && (

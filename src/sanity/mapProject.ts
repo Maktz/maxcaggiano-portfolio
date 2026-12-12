@@ -1,5 +1,6 @@
 import type { GalleryItem, Project } from '@/data/projects';
 import { imageUrlBuilder } from './client';
+import { keepParagraphs } from '@/lib/storyText';
 import type { SanityKeyMetric, SanityProject } from './queries';
 
 // NORMALIZZAZIONE: SANITY -> Project.
@@ -224,7 +225,8 @@ export const toProject = (source: SanityProject, fallbackCode: string): Project 
     deliverables: stringList(source.deliverables),
     // `statement` e `rationale` sono lo stesso campo con due nomi: la query
     // GROQ li ha già uniti in `statement`.
-    strategy: squish(source.statement ?? ''),
+    // i paragrafi restano: la scheda li usa per la gerarchia di lettura
+    strategy: keepParagraphs(source.statement ?? ''),
     statementLabel: text(source.statementLabel, ''),
     galleryImages: toGallery(source),
     liveUrl: text(source.liveUrl),

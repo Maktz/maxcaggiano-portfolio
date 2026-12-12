@@ -185,8 +185,12 @@ body.holding{user-select:none}
 .d-metrics{list-style:none;margin:0;padding:0;display:grid}
 .d-metrics li{padding:12px 0;border-top:1px solid var(--ln);display:grid;gap:2px}
 .d-metrics li:last-child{border-bottom:1px solid var(--ln)}
-.d-story{display:grid;gap:8px}
+.d-story{display:grid;gap:36px;padding-top:12px}
 .d-story p{margin:0}
+/* la frase d'apertura sta da sola, più grande: chi scorre legge solo queste e capisce il progetto */
+.d-par .d-lead{display:block;margin-bottom:12px;text-wrap:balance}
+.d-par .t-body{display:block;text-wrap:pretty}
+.d-label{color:var(--ink)}
 /* la sfera dei lavori */
 .ms-stage{position:relative;min-height:0;overflow:hidden;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .ms-stage:active{cursor:grabbing}

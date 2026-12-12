@@ -130,6 +130,10 @@ export class Scene {
   private gather = 0;
   private gatherT = 0;
   private released = false;
+  // con la scheda di un progetto aperta la copertina torna polvere: dietro il vetro resta la sfera
+  // con le tinte del progetto, uguale per ogni formato di immagine
+  private doss = 0;
+  private dossT = 0;
   /** righe del titolo più lungo fra i lavori: decide la distanza fra le righe del tamburo */
   private drumLines = 1;
 
@@ -211,6 +215,10 @@ export class Scene {
   }
 
   /** Quanto è stato scritto nel modulo, da 0 a 1: la luna del posto libero si addensa di conseguenza. */
+  setDossier(on: boolean): void {
+    this.dossT = on ? 1 : 0;
+  }
+
   setIsolate(on: boolean): void {
     this.isoT = on ? 1 : 0;
   }
@@ -562,6 +570,7 @@ export class Scene {
     // finché il preloader non ha finito il titolo d'apertura aspetta
     const intro = !this.released ? 0 : RM ? 1 : ss(0.3, 2.4, (now - s.t0) / 1000);
     this.gather = RM ? this.gatherT : this.gather + (this.gatherT - this.gather) * (1 - Math.exp(-dt * (this.released ? 1.6 : 2.4)));
+    this.doss = RM ? this.dossT : this.doss + (this.dossT - this.doss) * (1 - Math.exp(-dt * 3));
     const w = weightsAt(T, this.tl, intro);
     const k = 1 - Math.exp(-dt * 6);
     s.mx += (s.tmx - s.mx) * k;
@@ -690,7 +699,7 @@ export class Scene {
       const dmin = nearest(i);
       tw[firstWork + i] = w.work * clamp(1 - dmin * 2.2);
       // la condensazione delle copertine ha una finestra più ampia dei titoli: si vede la polvere che prende forma
-      tw[nT + i] = w.work * clamp(1 - dmin * 1.35);
+      tw[nT + i] = w.work * clamp(1 - dmin * 1.35) * (1 - this.doss);
     }
     let read = w.work;
     for (let i = 0; i < firstWork; i++) read = Math.max(read, tw[i]);

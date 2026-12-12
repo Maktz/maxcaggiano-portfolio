@@ -286,6 +286,9 @@ export default function Experience() {
     }
   };
   openRef.current = open !== null;
+  useEffect(() => {
+    sceneRef.current?.setDossier(open !== null);
+  }, [open]);
   // un attimo di tolleranza: dal nome alle sue info il cursore passa nel vuoto fra i due
   const reveal = (on: boolean) => () => {
     clearTimeout(hideRef.current);
