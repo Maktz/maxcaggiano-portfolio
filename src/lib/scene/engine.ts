@@ -84,7 +84,7 @@ interface TitleState { tex: WebGLTexture | null; pos: Vec3; size: [number, numbe
 
 const MAX_WORKS = 13;
 
-const POINT_UNIFORMS = ['uView', 'uProj', 'uRead', 'uTime', 'uFocus', 'uAperture', 'uPx', 'uSurprise', 'uHold', 'uSet', 'uAspect', 'uMouseOn', 'uMaxPt', 'uRs', 'uMouse', 'uInk', 'uTW', 'uTL', 'uRoute', 'uPulse', 'uPulseK', 'uPulseC', 'uWaveC', 'uWave', 'uWaveK', 'uCoverW', 'uAcc', 'uMoon', 'uMoonC', 'uMoonR', 'uCoverBase', 'uForm', 'uPass', 'uGather', 'uShape', 'uCamR', 'uCamU', 'uCamN', 'uGatherP'];
+const POINT_UNIFORMS = ['uView', 'uProj', 'uRead', 'uTime', 'uFocus', 'uAperture', 'uPx', 'uSurprise', 'uHold', 'uSet', 'uAspect', 'uMouseOn', 'uMaxPt', 'uRs', 'uMouse', 'uInk', 'uTW', 'uTL', 'uRoute', 'uPulse', 'uPulseK', 'uPulseC', 'uWaveC', 'uWave', 'uWaveK', 'uCoverW', 'uAcc', 'uMoon', 'uMoonC', 'uMoonR', 'uCoverBase', 'uForm', 'uPass', 'uGather', 'uShape', 'uBreath', 'uCamR', 'uCamU', 'uCamN', 'uGatherP'];
 const PLANE_UNIFORMS = ['uView', 'uProj', 'uPos', 'uSize', 'uRight', 'uUp', 'uTex', 'uOp', 'uFocus', 'uAperture', 'uPx', 'uTexPerUnit', 'uBias', 'uImg', 'uInk'];
 const UP: Vec3 = [0, 1, 0];
 
@@ -587,9 +587,13 @@ export class Scene {
     this.doss = RM ? this.dossT : this.doss + (this.dossT - this.doss) * (1 - Math.exp(-dt * 3));
     const w = weightsAt(T, this.tl, intro);
     // forma della nebulosa: ogni sezione ha la sua, fra una e l'altra torna sfera mentre la camera si stacca
-    // nei lavori prima il cono, poi dal secondo progetto la clessidra; il metodo è un nodo solo per le quattro fasi
-    const wkS = w.work ?? 0, openS = ss(0.15, 0.95, w.cur);
-    const shT = [w.man ?? 0, wkS * (1 - openS), wkS * openS, (w.s0 ?? 0) + (w.s1 ?? 0) + (w.s2 ?? 0) + (w.s3 ?? 0), w.about ?? 0, w.contact ?? 0];
+    // polvere e lavori: nube diffusa, da cui di volta in volta si stacca la polvere di una copertina.
+    // Il metodo è un climax senza ritorni alla sfera fra una fase e l'altra: cono, clessidra, cubo, nodo
+    const m0 = this.tl.method(0), m3 = this.tl.method(3);
+    const inM = ss(m0 - 0.25, m0, T) * (1 - ss(m3 + 0.45, m3 + 0.7, T));
+    const ph = clamp((T - m0) / (m3 - m0)) * 3;
+    const mw = (j: number) => inM * clamp(1 - Math.abs(ph - j) * 1.15);
+    const shT = [Math.max(w.man ?? 0, w.work ?? 0), mw(0), mw(1), mw(2), mw(3), w.about ?? 0];
     for (let i = 0; i < 6; i++) this.shape[i] = RM ? shT[i] : this.shape[i] + (shT[i] - this.shape[i]) * (1 - Math.exp(-dt * 2.2));
     // idle: dopo sette secondi di quiete. Mai con una scheda aperta, durante il caricamento o mentre si scrive
     const ae = document.activeElement;
@@ -737,9 +741,9 @@ export class Scene {
     const firstWork = this.stations.length;
     for (let i = 0; i < M; i++) {
       const dmin = nearest(i);
-      tw[firstWork + i] = w.work * clamp(1 - dmin * 2.2);
+      tw[firstWork + i] = w.work * clamp(1 - dmin * 2.2) * (1 - (w.wintro ?? 0));
       // la condensazione delle copertine ha una finestra più ampia dei titoli: si vede la polvere che prende forma
-      tw[nT + i] = w.work * clamp(1 - dmin * 1.35) * (1 - this.doss);
+      tw[nT + i] = w.work * clamp(1 - dmin * 1.35) * (1 - this.doss) * (1 - (w.wintro ?? 0));
     }
     let read = w.work;
     for (let i = 0; i < firstWork; i++) read = Math.max(read, tw[i]);
@@ -825,6 +829,7 @@ export class Scene {
     gl.uniform2f(PU.uMouse, s.mx, s.my);
     gl.uniform1f(PU.uRs, RS * (1 + 0.22 * this.idle));
     gl.uniform1fv(PU.uShape, this.shape);
+    gl.uniform1f(PU.uBreath, RM ? 0 : (w.contact ?? 0) * Math.sin(t * 1.1));
     gl.uniform3f(PU.uCamR, ...this.camB[0]);
     gl.uniform3f(PU.uCamU, ...this.camB[1]);
     gl.uniform3f(PU.uCamN, ...this.camB[2]);
@@ -954,7 +959,7 @@ export class Scene {
         const tilt = wf.u;
         const focusOp = ad < 0.5 ? ss(0.15, 0.7, tw[idx] / Math.max(w.work, 0.001)) * 0.85 + 0.15 : 0.55;
         // ogni lavoro compare una volta sola: con pochi progetti il tamburo non ripete i titoli
-        let op = w.work * Math.max(0, 1 - ad * 0.24) * (1 - ss(2.4, 3.2, ad)) * (1 - ss(M / 2 - 0.5, M / 2, ad)) * focusOp;
+        let op = w.work * (1 - (w.wintro ?? 0)) * Math.max(0, 1 - ad * 0.24) * (1 - ss(2.4, 3.2, ad)) * (1 - ss(M / 2 - 0.5, M / 2, ad)) * focusOp;
         // su schermi stretti la copertina sta sopra il cilindro: i titoli che salgono le lasciano spazio
         if (!lay.wide) op *= 1 - 0.92 * ss(0.2, 0.75, -d);
         // su schermi larghi le info del lavoro compaiono sotto il suo nome: intanto gli altri nomi si spengono

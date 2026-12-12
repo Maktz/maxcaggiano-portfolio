@@ -26,6 +26,8 @@ const FAR_IN = 0.15;
 const FAR_OUT = 0.45;
 /** Quanto resta ferma la camera su una fase del metodo, prima di spostarsi sulla successiva. */
 const STEP = 0.45;
+/** All'inizio dei lavori: un momento solo per dire dove sei, prima che il primo progetto prenda forma. */
+export const WORK_INTRO = 0.55;
 /**
  * La rotta è un'orbita: un cerchio massimo inclinato che gira attorno a tutta la sfera, appena fuori
  * dalla polvere, come la traccia di un satellite. Si vede sempre, e a ogni cambio di sezione si allunga.
@@ -79,7 +81,7 @@ export const makeTimeline = (works: number): Timeline => {
   const manEnd = manStart + 0.55;
   const workStart = manEnd + TRANSFER;
   // ogni progetto ha tre quarti di schermata: abbastanza per vedere la polvere che prende forma
-  const workEnd = workStart + Math.max(1.4, steps * 0.75);
+  const workEnd = workStart + WORK_INTRO + Math.max(1.4, steps * 0.75);
   const methodStart = workEnd + TRANSFER;
   // ogni fase del metodo è una stazione piena: fra l'una e l'altra la camera fa lo stesso movimento dei capitoli
   const method = (j: number) => methodStart + j * (STEP + TRANSFER);
@@ -145,8 +147,11 @@ export const weightsAt = (T: number, tl: Timeline, intro: number): Weights => {
     w[`out_${id}`] = ss(x.b0, x.b1, T);
   }
   w.hero *= intro;
+  // l'introduzione dei lavori: c'è finché il primo progetto non comincia a formarsi
+  w.wintro = (w.work ?? 0) * (1 - ss(tl.workStart + WORK_INTRO * 0.5, tl.workStart + WORK_INTRO, T));
   const steps = Math.max(1, tl.works - 1);
-  const c = clamp((T - tl.workStart) / (tl.workEnd - tl.workStart)) * steps;
+  const ws = tl.workStart + WORK_INTRO;
+  const c = clamp((T - ws) / (tl.workEnd - ws)) * steps;
   const f = Math.floor(c);
   w.cur = f + ss(0.2, 0.8, c - f);
   return w;

@@ -40,6 +40,7 @@ uniform float uPass;
 uniform float uGather;
 // forme della nebulosa per sezione: nube, anello, spirale, disco, nucleo. Il resto del peso è la sfera
 uniform float uShape[6];
+uniform float uBreath;
 uniform vec3 uCamR, uCamU, uCamN, uGatherP;
 uniform float uTW[${MAX_WEIGHTS}];
 uniform float uTL[${MAX_STATIONS}];
@@ -82,18 +83,23 @@ vec3 flow(vec3 p){ float t = uTime;
 // Sono tutte volumi pieni, costruiti negli assi della camera della sezione, così si leggono sempre di fronte
 vec3 inCam(vec3 v){ return uCamR * v.x + uCamU * v.y + uCamN * v.z; }
 vec3 shapeCloud(vec3 d, float r){ return d * (1.05 + .7 * fract(r * 13.7)) + flow(d * 1.3) * .16; }
-// lavori: prima un cono, la polvere converge verso il progetto; poi una clessidra orizzontale,
-// le idee passano per un punto ed escono dall'altra parte come progetto
-float towardCover(){ return dot(uGatherP, uCamR) < 0. ? -1. : 1.; }
+// metodo, un climax: dalla sfera al cono (nasce una direzione), alla clessidra orizzontale (tutto passa
+// per un punto e si riapre), al cubo (si costruisce), al nodo a trifoglio (le fasi si intrecciano in una cosa sola)
 vec3 shapeCone(float lo, float la, float r){
   float t = la / 3.1416 + .5, R = t * .95 + (r - .5) * .05;
-  return inCam(vec3(towardCover() * (1.1 - t * 2.2), cos(lo) * R, sin(lo) * R));
+  return inCam(vec3(1.1 - t * 2.2, cos(lo) * R, sin(lo) * R));
 }
 vec3 shapeHourglass(float lo, float la, float r){
   float s = sin(la), R = abs(s) * .9 + (r - .5) * .04;
-  return inCam(vec3(-towardCover() * s * 1.2, cos(lo) * R, sin(lo) * R));
+  return inCam(vec3(s * 1.2, cos(lo) * R, sin(lo) * R));
 }
-// metodo: un nodo a trifoglio, un unico filo che si intreccia. Le quattro fasi si toccano
+vec3 shapeCube(vec3 d){                               // la sfera proiettata sul cubo, girato perché si legga in tre dimensioni
+  vec3 c = d / max(max(abs(d.x), abs(d.y)), abs(d.z)) * .78;
+  float a = .62, b = .42;
+  c = vec3(c.x * cos(a) + c.z * sin(a), c.y, -c.x * sin(a) + c.z * cos(a));
+  c = vec3(c.x, c.y * cos(b) - c.z * sin(b), c.y * sin(b) + c.z * cos(b));
+  return inCam(c);
+}
 vec3 shapeKnot(float lo, float la){
   float t = lo, b = la * 2., k = .36, tr = .14;
   vec3 c = vec3(sin(t) + 2. * sin(2. * t), cos(t) - 2. * cos(2. * t), -sin(3. * t)) * k;
@@ -111,8 +117,6 @@ vec3 shapeArmillary(vec3 d, float lo, float la, float r){
   p = vec3(p.x * cos(rz) - p.y * sin(rz), p.x * sin(rz) + p.y * cos(rz), p.z);
   return inCam(p);
 }
-// avvia un progetto: un nucleo, il seme del prossimo universo, che si stringe mentre scrivi
-vec3 shapeCore(vec3 d, float r){ return d * (.14 + .26 * pow(r, 2.5)) * (1. - .35 * uForm); }
 void main(){
   vec3 p; vec3 col = aCol; float alpha = 1.; float wsize = .0085; float keep = 0.; float cover = 0.;
   // tint e tk: la tinta che il punto prende e quanto. Il colore arriva solo dalle onde e dalle azioni
@@ -179,8 +183,10 @@ void main(){
     float lo = atan(d0.z, d0.x) + 3.1416, la = asin(clamp(d0.y, -1., 1.));
     vec3 q = aA * max(0., 1. - ws)
            + shapeCloud(d0, aRand) * uShape[0] + shapeCone(lo, la, aRand) * uShape[1]
-           + shapeHourglass(lo, la, aRand) * uShape[2] + shapeKnot(lo, la) * uShape[3]
-           + shapeArmillary(d0, lo, la, aRand) * uShape[4] + shapeCore(d0, aRand) * uShape[5];
+           + shapeHourglass(lo, la, aRand) * uShape[2] + shapeCube(d0) * uShape[3]
+           + shapeKnot(lo, la) * uShape[4] + shapeArmillary(d0, lo, la, aRand) * uShape[5];
+    // ai contatti la sfera torna quella dell'inizio e respira: si gonfia e si sgonfia piano
+    q *= 1. + .055 * uBreath;
     q *= (1. - .18 * uHold) * (1. + .1 * uSurprise);
     q += vec3(sin(q.y * 3.1 + tt), sin(q.z * 2.7 + tt * 1.2), sin(q.x * 2.9 + tt * .8)) * .022;
     vec3 dn = normalize(q + d0 * 1e-3);
@@ -198,7 +204,7 @@ void main(){
       p = mix(far, p, g);
     }
     // nella banda la polvere si fa più densa di luce: i punti sono minuscoli, senza questo il colore non si legge
-    alpha = (aGroup > .5 ? .2 : .9) * (1. + 2.6 * pl) * (1. + 1.8 * wv);
+    alpha = (aGroup > .5 ? .2 : .9) * (1. + 2.6 * pl) * (1. + 1.8 * wv) * (1. + .35 * max(uBreath, 0.));
     if (uGather < 1.) alpha *= mix(.65, 1., ease(uGather * 1.7 - aRand * .7));
     wsize = .011 * aSize * (1. + .45 * min(pl, 1.));
   }

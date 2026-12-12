@@ -231,3 +231,9 @@ body.holding{user-select:none}
    Al primo movimento torna subito; ci mette di più a ritirarsi, così non sembra un errore */
 .cap,.blocks,.hud-tr{transition:filter .35s ease}
 .is-idle .cap,.is-idle .blocks,.is-idle .hud-tr{filter:opacity(.25);transition:filter 1.2s ease}
+
+/* ingresso nei lavori: il titolo nel ruolo display, a sinistra come le altre stazioni, sopra la nube che si apre */
+.w-intro{position:fixed;left:52vw;top:36vh;z-index:8;pointer-events:none;opacity:0;visibility:hidden;max-width:min(84vw,34rem)}
+.w-intro-t{margin:0 0 14px;font:var(--display-weight) clamp(56px,10.5vh,132px)/var(--display-leading) var(--display-family),sans-serif;letter-spacing:calc(var(--display-tracking) * 1em);color:var(--ink)}
+.w-intro .t-lead{margin:0;max-width:30ch}
+@media (max-aspect-ratio:1/1){.w-intro{left:var(--edge);top:auto;bottom:16vh}}
