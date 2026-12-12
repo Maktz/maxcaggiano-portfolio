@@ -38,6 +38,9 @@ uniform float uMoonR, uCoverBase, uForm;
 uniform float uPass;
 // il preloader: quanto la polvere si è raccolta nella sfera (0 sparsa nello spazio, 1 sfera intera)
 uniform float uGather;
+// forme della nebulosa per sezione: nube, anello, spirale, disco, nucleo. Il resto del peso è la sfera
+uniform float uShape[5];
+uniform vec3 uRingU, uRingV, uRingN, uCoreT;
 uniform float uTW[${MAX_WEIGHTS}];
 uniform float uTL[${MAX_STATIONS}];
 // impulsi: xyz è il punto di partenza sulla sfera, w l'età in secondi (negativa: posto vuoto)
@@ -74,6 +77,26 @@ vec3 flow(vec3 p){ float t = uTime;
   return vec3(sin(p.y * .9 + t * .35) + sin(p.z * .43 - t * .21),
               sin(p.z * .8 + t * .29) + sin(p.x * .51 + t * .17),
               sin(p.x * .7 - t * .33) + sin(p.y * .37 + t * .23)); }
+// ogni punto della sfera ha una direzione e un caso: da questi due si ricavano tutte le forme,
+// così il passaggio da una all'altra è la stessa polvere che si riordina e non polvere nuova
+vec3 shapeCloud(vec3 d, float r){ return d * (1.05 + .7 * fract(r * 13.7)) + flow(d * 1.3) * .16; }
+vec3 shapeRing(vec3 d, float r){
+  float th = atan(dot(d, uRingV), dot(d, uRingU)), ph = fract(r * 17.3) * 6.2832, m = .13 + .1 * fract(r * 5.1);
+  float R = 1.08 + m * cos(ph);
+  return uRingU * cos(th) * R + uRingV * sin(th) * R + uRingN * m * .6 * sin(ph);
+}
+vec3 shapeHelix(vec3 d, float r){                     // quattro spire, una per fase del metodo
+  float s = fract(r * 3.17), a = s * 25.13 + 1.2, R = .82 + .07 * sin(r * 91.);
+  return vec3(cos(a) * R, (s - .5) * 1.7, sin(a) * R) + d * .07;
+}
+vec3 shapeDisc(vec3 d, float r){                      // due bracci attorno a un centro
+  float q = pow(fract(r * 5.3), .65) * 1.2, a = q * 3.4 + step(.5, fract(r * 2.9)) * 3.1416 + (fract(r * 7.7) - .5) * .7;
+  return uRingU * cos(a) * q + uRingV * sin(a) * q + uRingN * (fract(r * 11.3) - .5) * .06 * (1.3 - q);
+}
+vec3 shapeCore(vec3 d, float r){                      // la polvere si raccoglie; un filo corre verso il posto libero
+  float f = step(.84, r), s = fract(r * 31.7);
+  return mix(d * (.22 + .2 * fract(r * 9.1)), uCoreT * (.3 + 1.1 * s) + d * .03 * (1. - s), f);
+}
 void main(){
   vec3 p; vec3 col = aCol; float alpha = 1.; float wsize = .0085; float keep = 0.; float cover = 0.;
   // tint e tk: la tinta che il punto prende e quanto. Il colore arriva solo dalle onde e dalle azioni
@@ -130,11 +153,15 @@ void main(){
     wsize = mix(.0085 * aSize, uCoverW * aSize, cover);
   } else {                                            // la sfera: un guscio di polvere che respira e gira piano
     float tt = uTime * .22;
-    vec3 q = aA * (1. - .18 * uHold) * (1. + .1 * uSurprise);
+    // la sfera non gira più da sola sotto la rotta: sfera, rotta e lune sono un corpo unico.
+    // Quando gira, gira tutto, perché è la camera a muoversi
+    vec3 d0 = normalize(aA);
+    float ws = uShape[0] + uShape[1] + uShape[2] + uShape[3] + uShape[4];
+    vec3 q = aA * max(0., 1. - ws) + shapeCloud(d0, aRand) * uShape[0] + shapeRing(d0, aRand) * uShape[1]
+           + shapeHelix(d0, aRand) * uShape[2] + shapeDisc(d0, aRand) * uShape[3] + shapeCore(d0, aRand) * uShape[4];
+    q *= (1. - .18 * uHold) * (1. + .1 * uSurprise);
     q += vec3(sin(q.y * 3.1 + tt), sin(q.z * 2.7 + tt * 1.2), sin(q.x * 2.9 + tt * .8)) * .022;
-    float ay = uTime * .035, cy = cos(ay), sy = sin(ay);
-    q = vec3(q.x * cy + q.z * sy, q.y, -q.x * sy + q.z * cy);
-    vec3 dn = normalize(q);
+    vec3 dn = normalize(q + d0 * 1e-3);
     // le onde di colore passano sul guscio; dove passa un impulso la polvere si solleva, si accende e ne prende la tinta
     float pl = aGroup > .5 ? 0. : pulse(dn, pc);
     float wv = aGroup > .5 ? 0. : wave(dn, tint);

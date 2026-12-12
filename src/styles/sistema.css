@@ -225,3 +225,9 @@ body.holding{user-select:none}
  .d-actions{gap:16px}
 }
 @media (prefers-reduced-motion:reduce){.dossier,.d-grid{animation:none}}
+
+/* idle: quando nessuno tocca niente il testo si ritira e lascia la scena al sistema che gira.
+   filter e non opacity, perché l'opacità di didascalie e blocchi la scrive la scena a ogni fotogramma.
+   Al primo movimento torna subito; ci mette di più a ritirarsi, così non sembra un errore */
+.cap,.blocks,.hud-tr{transition:filter .35s ease}
+.is-idle .cap,.is-idle .blocks,.is-idle .hud-tr{filter:opacity(.25);transition:filter 1.2s ease}

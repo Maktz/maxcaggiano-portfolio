@@ -8,7 +8,7 @@
 // a ogni fotogramma tramite `onFrame`, senza passare per lo stato di React.
 
 import { clamp, cross3, dot3, lookAt, madd, mod, multiply, norm3, perspective, scale3, screenRect, ss, type Mat4, type ScreenRect, type Vec3 } from './math';
-import { ROUTE, RS, STATION_IDS, STOPS, cameraAt, coverH, chapterAt, local, makeLayout, makeTimeline, moonAt, moveAt, navTargets, nodeOf, routeAt, weightsAt, type Frame, type Layout, type Timeline, type Weights } from './journey';
+import { ROUTE, RS, STATION_IDS, STOPS, cameraAt, dirAt, orbitLat, coverH, chapterAt, local, makeLayout, makeTimeline, moonAt, moveAt, navTargets, nodeOf, routeAt, weightsAt, type Frame, type Layout, type Timeline, type Weights } from './journey';
 import { ATTRIBUTES, STRIDE, buildDust, buildMoons, buildPassing, buildRoute, buildScribes, buildSphere, type CoverSource, type PlacedTitle } from './particles';
 import { Pulses } from './pulses';
 import { CHAPTER_ACCENT, STATION_ACCENT, readAccents } from './accents';
@@ -84,7 +84,7 @@ interface TitleState { tex: WebGLTexture | null; pos: Vec3; size: [number, numbe
 
 const MAX_WORKS = 13;
 
-const POINT_UNIFORMS = ['uView', 'uProj', 'uRead', 'uTime', 'uFocus', 'uAperture', 'uPx', 'uSurprise', 'uHold', 'uSet', 'uAspect', 'uMouseOn', 'uMaxPt', 'uRs', 'uMouse', 'uInk', 'uTW', 'uTL', 'uRoute', 'uPulse', 'uPulseK', 'uPulseC', 'uWaveC', 'uWave', 'uWaveK', 'uCoverW', 'uAcc', 'uMoon', 'uMoonC', 'uMoonR', 'uCoverBase', 'uForm', 'uPass', 'uGather'];
+const POINT_UNIFORMS = ['uView', 'uProj', 'uRead', 'uTime', 'uFocus', 'uAperture', 'uPx', 'uSurprise', 'uHold', 'uSet', 'uAspect', 'uMouseOn', 'uMaxPt', 'uRs', 'uMouse', 'uInk', 'uTW', 'uTL', 'uRoute', 'uPulse', 'uPulseK', 'uPulseC', 'uWaveC', 'uWave', 'uWaveK', 'uCoverW', 'uAcc', 'uMoon', 'uMoonC', 'uMoonR', 'uCoverBase', 'uForm', 'uPass', 'uGather', 'uShape', 'uRingU', 'uRingV', 'uRingN', 'uCoreT'];
 const PLANE_UNIFORMS = ['uView', 'uProj', 'uPos', 'uSize', 'uRight', 'uUp', 'uTex', 'uOp', 'uFocus', 'uAperture', 'uPx', 'uTexPerUnit', 'uBias', 'uImg', 'uInk'];
 const UP: Vec3 = [0, 1, 0];
 
@@ -130,6 +130,12 @@ export class Scene {
   private gather = 0;
   private gatherT = 0;
   private released = false;
+  // la forma della nebulosa: pesi di nube, anello, spirale, disco e nucleo, ammorbiditi
+  private shape = [0, 0, 0, 0, 0];
+  // idle: quando nessuno tocca niente per un po' la camera si stacca e gira attorno a tutto il sistema
+  private lastInput = 0;
+  private idle = 0;
+  private idleYaw = 0;
   // con la scheda di un progetto aperta la copertina torna polvere: dietro il vetro resta la sfera
   // con le tinte del progetto, uguale per ogni formato di immagine
   private doss = 0;
@@ -190,6 +196,8 @@ export class Scene {
     addEventListener('pointerdown', this.onDown);
     addEventListener('pointerup', this.onUp);
     document.addEventListener('mouseleave', this.onLeave);
+    for (const ev of ['wheel', 'keydown', 'touchstart', 'scroll', 'pointerdown'] as const) addEventListener(ev, this.onAny, { passive: true });
+    this.lastInput = performance.now();
     // il titolo si misura con il font vero: aspettarlo evita un primo disegno con il font di riserva
     document.fonts.load(`${this.tok.weight} 100px ${this.tok.family}`).finally(() => {
       this.fontsReady = true;
@@ -278,7 +286,9 @@ export class Scene {
     removeEventListener('pointerdown', this.onDown);
     removeEventListener('pointerup', this.onUp);
     document.removeEventListener('mouseleave', this.onLeave);
+    for (const ev of ['wheel', 'keydown', 'touchstart', 'scroll', 'pointerdown'] as const) removeEventListener(ev, this.onAny);
     document.body.classList.remove('holding');
+    document.documentElement.classList.remove('is-idle');
     this.buildToken++;
     const gl = this.gl;
     if (!gl) return;
@@ -499,7 +509,10 @@ export class Scene {
     this.resizeTimer = window.setTimeout(() => void this.build(), 200);
   };
 
+  private onAny = (): void => { this.lastInput = performance.now(); };
+
   private onMove = (e: PointerEvent): void => {
+    this.lastInput = performance.now();
     this.s.tmx = (e.clientX / this.W) * 2 - 1;
     this.s.tmy = -((e.clientY / this.H) * 2 - 1);
     if (e.pointerType === 'mouse') {
@@ -572,6 +585,16 @@ export class Scene {
     this.gather = RM ? this.gatherT : this.gather + (this.gatherT - this.gather) * (1 - Math.exp(-dt * (this.released ? 1.6 : 2.4)));
     this.doss = RM ? this.dossT : this.doss + (this.dossT - this.doss) * (1 - Math.exp(-dt * 3));
     const w = weightsAt(T, this.tl, intro);
+    // forma della nebulosa: ogni sezione ha la sua, fra una e l'altra torna sfera mentre la camera si stacca
+    const shT = [w.man ?? 0, w.work ?? 0, (w.s0 ?? 0) + (w.s1 ?? 0) + (w.s2 ?? 0) + (w.s3 ?? 0), w.about ?? 0, w.contact ?? 0];
+    for (let i = 0; i < 5; i++) this.shape[i] = RM ? shT[i] : this.shape[i] + (shT[i] - this.shape[i]) * (1 - Math.exp(-dt * 2.2));
+    // idle: dopo sette secondi di quiete. Mai con una scheda aperta, durante il caricamento o mentre si scrive
+    const ae = document.activeElement;
+    const typing = !!ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA');
+    const idleT = this.released && this.dossT === 0 && !typing && now - this.lastInput > 7000 ? 1 : 0;
+    this.idle += (idleT - this.idle) * (1 - Math.exp(-dt * (idleT ? 0.9 : 7)));
+    if (!RM) this.idleYaw = idleT ? this.idleYaw + dt * 0.07 * this.idle : this.idleYaw * Math.exp(-dt * 2.5);
+    document.documentElement.classList.toggle('is-idle', this.idle > 0.5);
     const k = 1 - Math.exp(-dt * 6);
     s.mx += (s.tmx - s.mx) * k;
     s.my += (s.tmy - s.my) * k;
@@ -653,7 +676,14 @@ export class Scene {
 
     // camera: l'orbita dello scroll, più il cursore con inerzia.
     // Lo spostamento del cursore si misura nel piano della camera
-    const c = cameraAt(lay, T);
+    const c0 = cameraAt(lay, T);
+    // in idle la camera arretra verso il centro del sistema e ci gira attorno: sfera, rotta e lune girano insieme
+    const id = this.idle;
+    const yaw = this.idleYaw, cyw = Math.cos(yaw), syw = Math.sin(yaw);
+    const rotY = (v: Vec3): Vec3 => [v[0] * cyw + v[2] * syw, v[1], -v[0] * syw + v[2] * cyw];
+    const look0 = scale3(c0.l, 1 - 0.7 * id);
+    const eye0 = madd(look0, madd(c0.e, c0.l, -1), 1 + 0.9 * id);
+    const c = { ...c0, e: rotY(eye0), l: rotY(look0), sx: c0.sx * (1 - id), sy: c0.sy * (1 - id), f: c0.f * (1 + 0.9 * id) };
     const fwd = norm3(madd(c.l, c.e, -1));
     const right = norm3(cross3(fwd, UP));
     const up = cross3(right, fwd);
@@ -768,7 +798,16 @@ export class Scene {
     // un disco fuori fuoco non supera pochi pixel: la sfocatura resta grana, non diventa un alone
     gl.uniform1f(PU.uMaxPt, 12 * this.DPR);
     gl.uniform2f(PU.uMouse, s.mx, s.my);
-    gl.uniform1f(PU.uRs, RS);
+    gl.uniform1f(PU.uRs, RS * (1 + 0.22 * this.idle));
+    gl.uniform1fv(PU.uShape, this.shape);
+    // l'anello e il disco stanno sul piano dell'orbita: le lune nascono dentro la polvere, non accanto
+    const ou = dirAt(0, orbitLat(0)), ov0 = dirAt(90, orbitLat(90));
+    const on = norm3(cross3(ou, ov0)), ov = cross3(on, ou);
+    gl.uniform3f(PU.uRingU, ...ou);
+    gl.uniform3f(PU.uRingV, ...ov);
+    gl.uniform3f(PU.uRingN, ...on);
+    const bl = Math.hypot(...lay.berth) / RS;
+    gl.uniform3f(PU.uCoreT, ...scale3(norm3(lay.berth), Math.min(1.3, bl)));
     gl.uniform3f(PU.uInk, ...this.ink);
     gl.uniform1fv(PU.uTW, tw);
     gl.uniform1fv(PU.uTL, out);
@@ -780,7 +819,7 @@ export class Scene {
     gl.uniform3fv(PU.uPulseC, pl.color);
     gl.uniform3fv(PU.uWaveC, this.waveC.flat());
     gl.uniform1f(PU.uWave, this.wave);
-    gl.uniform1f(PU.uWaveK, RM ? 0.7 : Math.min(1, this.waveK));
+    gl.uniform1f(PU.uWaveK, (RM ? 0.7 : Math.min(1, this.waveK)) * (1 + 0.6 * this.idle));
     gl.uniform3f(PU.uAcc, ...this.acc);
     // i punti di una copertina hanno sempre la stessa misura a schermo, qualunque sia la distanza
     const zc = Math.max(0.5, Math.hypot(imgPos[0] - eye[0], imgPos[1] - eye[1], imgPos[2] - eye[2]));
@@ -840,6 +879,7 @@ export class Scene {
     gl.uniform1f(QU.uPx, px);
     gl.uniform3f(QU.uInk, ...this.ink);
     const plane = (tex: WebGLTexture | null, pos: Vec3, size: [number, number], r: Vec3, u: Vec3, op: number, tpu: number, bias: number, img: boolean) => {
+      if (!img) op *= 1 - 0.88 * this.idle;
       if (!tex || op < 0.004) return;
       gl.bindTexture(gl.TEXTURE_2D, tex);
       gl.uniform3f(QU.uPos, pos[0], pos[1], pos[2]);
