@@ -86,6 +86,8 @@ interface TitleState { tex: WebGLTexture | null; pos: Vec3; size: [number, numbe
 
 const MAX_WORKS = 13;
 
+// idle dopo 18 secondi di quiete: con 7 arrivava mentre si stava ancora leggendo
+const IDLE_MS = 18000;
 const POINT_UNIFORMS = ['uView', 'uProj', 'uRead', 'uTime', 'uFocus', 'uAperture', 'uPx', 'uSurprise', 'uHold', 'uSet', 'uAspect', 'uMouseOn', 'uMaxPt', 'uRs', 'uMouse', 'uInk', 'uTW', 'uTL', 'uRoute', 'uPulse', 'uPulseK', 'uPulseC', 'uWaveC', 'uWave', 'uWaveK', 'uCoverW', 'uAcc', 'uMoon', 'uMoonC', 'uMoonR', 'uCoverBase', 'uForm', 'uPass', 'uGather', 'uShape', 'uBreath', 'uSpread', 'uRipple', 'uSplash', 'uCamR', 'uCamU', 'uCamN', 'uGatherP'];
 const PLANE_UNIFORMS = ['uView', 'uProj', 'uPos', 'uSize', 'uRight', 'uUp', 'uTex', 'uOp', 'uFocus', 'uAperture', 'uPx', 'uTexPerUnit', 'uBias', 'uImg', 'uInk'];
 const UP: Vec3 = [0, 1, 0];
@@ -674,10 +676,10 @@ export class Scene {
     const bridge = ss(manE - 0.2, manE, T) * (1 - ss(this.tl.workStart, this.tl.workStart + 0.2, T));
     const shT = [Math.max(w.man ?? 0, w.work ?? 0, bridge, burstAt(T, this.tl)), mw(0), mw(1), mw(2), mw(3), w.about ?? 0];
     for (let i = 0; i < 6; i++) this.shape[i] = RM ? shT[i] : this.shape[i] + (shT[i] - this.shape[i]) * (1 - Math.exp(-dt * 2.2));
-    // idle: dopo sette secondi di quiete. Mai con una scheda aperta, durante il caricamento o mentre si scrive
+    // idle: dopo IDLE_MS di quiete. Mai con una scheda aperta, durante il caricamento o mentre si scrive
     const ae = document.activeElement;
     const typing = !!ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA');
-    const idleT = this.released && this.dossT === 0 && !typing && now - this.lastInput > 7000 ? 1 : 0;
+    const idleT = this.released && this.dossT === 0 && !typing && now - this.lastInput > IDLE_MS ? 1 : 0;
     // entra e torna con la stessa calma: al primo scroll la nebulosa si richiude piano, senza scatti
     this.idle += (idleT - this.idle) * (1 - Math.exp(-dt * (idleT ? 0.7 : 1.6)));
     document.documentElement.classList.toggle('is-idle', this.idle > 0.5);

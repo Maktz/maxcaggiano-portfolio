@@ -44,7 +44,7 @@ export interface RippleIn {
   w: Weights;
   /** 0 mentre si scorre, 1 da fermi da qualche istante */
   still: number;
-  /** 0–1: l'idle lungo, dopo sette secondi senza toccare niente */
+  /** 0–1: l'idle lungo, dopo IDLE_MS senza toccare niente */
   idle: number;
   /** quanto la camera è in viaggio fra due sezioni (moveAt) */
   move: number;
@@ -69,7 +69,8 @@ export const rippleAt = ({ T, tl, w, still, idle, move, echo }: RippleIn): numbe
   }
 
   const lavori = 0.15 * (g('man') + g('work')) * (1 - 0.5 * move);
-  const cubo = g('s2');
+  // il cubo resta increspato, ma leggero: a piena ampiezza le creste si mangiavano gli spigoli
+  const cubo = 0.4 * g('s2');
   // un filo di fondo più l'onda di ritorno del battito; in idle entrambi crescono, senza mai saturare,
   // altrimenti il contraccolpo non si distingue più dal fondo
   const contatti = g('contact') * (0.22 + 0.45 * echo + idle * (0.2 + 0.13 * echo)) * (0.55 + 0.45 * still);

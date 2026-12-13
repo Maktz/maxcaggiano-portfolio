@@ -329,10 +329,9 @@ export const snapStops = (tl: Timeline): number[] => {
 export const makeLayout = (asp: number, W: number, tl: Timeline, displaySize: number, displaySizeNarrow: number): Layout => {
   const wide = asp > 1;
   const DS = wide ? displaySize : displaySizeNarrow;
-  // margine dal bordo, in coordinate normalizzate: −1 + m è il bordo sinistro del testo, 1 − m il destro
+  // margine dal bordo, in coordinate normalizzate: −1 + m è il bordo sinistro del testo
   const m = (2 * edgeMargin(W, wide)) / W;
   const L = -1 + m;
-  const R = 1 - m;
 
   const C = (c: Comp): Comp => c;
   const comps: Record<string, Comp> = wide
@@ -340,10 +339,13 @@ export const makeLayout = (asp: number, W: number, tl: Timeline, displaySize: nu
         hero: C({ cx: 0, cy: 0, rho: 0.78, tx: 0, ty: 0.03, tw: 0.78, align: 'center' }),
         man: C({ cx: 0.4, cy: -0.02, rho: 0.84, tx: L, ty: 0.12, tw: 0.5, align: 'left' }),
         work: C({ cx: -0.36, cy: 0, rho: 0.74, tx: 0.12, ty: 0.2, tw: 0.36, align: 'left', bx: 0.12, by: 0, bw: 0.26, ba: 'left' }),
-        s0: C({ cx: 0.02, cy: -0.06, rho: 0.6, tx: L, ty: 0.36, tw: 0.42, align: 'left', bx: R, by: -0.22, bw: 0.24, ba: 'right' }),
-        s1: C({ cx: 0.02, cy: -0.06, rho: 0.6, tx: L, ty: 0.36, tw: 0.42, align: 'left', bx: R, by: -0.22, bw: 0.24, ba: 'right' }),
-        s2: C({ cx: 0.02, cy: -0.06, rho: 0.6, tx: L, ty: 0.36, tw: 0.42, align: 'left', bx: R, by: -0.22, bw: 0.24, ba: 'right' }),
-        s3: C({ cx: 0.02, cy: -0.06, rho: 0.6, tx: L, ty: 0.36, tw: 0.42, align: 'left', bx: R, by: -0.22, bw: 0.24, ba: 'right' }),
+        // metodo: la forma a sinistra, titolo e testo a destra su un solo bordo a bandiera, come in Chi sono.
+        // La sfera è più piccola che altrove perché anello e nodo escono dal suo raggio: così restano nei margini
+        // Prima titolo in alto a sinistra e testo in basso a destra: tre punti d'attacco, la pagina si scomponeva
+        s0: C({ cx: -0.42, cy: -0.02, rho: 0.54, tx: 0.08, ty: 0.36, tw: 0.42, align: 'left', bx: 0.08, by: 0, bw: 0.3, ba: 'left' }),
+        s1: C({ cx: -0.42, cy: -0.02, rho: 0.54, tx: 0.08, ty: 0.36, tw: 0.42, align: 'left', bx: 0.08, by: 0, bw: 0.3, ba: 'left' }),
+        s2: C({ cx: -0.42, cy: -0.02, rho: 0.54, tx: 0.08, ty: 0.36, tw: 0.42, align: 'left', bx: 0.08, by: 0, bw: 0.3, ba: 'left' }),
+        s3: C({ cx: -0.42, cy: -0.02, rho: 0.54, tx: 0.08, ty: 0.36, tw: 0.42, align: 'left', bx: 0.08, by: 0, bw: 0.3, ba: 'left' }),
         about: C({ cx: -0.44, cy: 0, rho: 0.66, tx: 0.08, ty: 0.36, tw: 0.4, align: 'left', bx: 0.08, by: 0, bw: 0.3, ba: 'left' }),
         // contatti: il testo tutto a sinistra, su un solo bordo, la sfera che respira a destra, lontana dal cursore
         // mentre si scrive. Titolo in alto, la lettera sotto con lo stacco della regola
