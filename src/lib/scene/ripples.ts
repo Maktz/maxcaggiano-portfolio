@@ -13,22 +13,28 @@
 import { ss, clamp } from './math';
 import type { Timeline, Weights } from './journey';
 
-/** Battiti al minuto del cuore ai contatti: un cuore a riposo, non in ansia. */
-const BPM = 62;
+/** Battiti al minuto del cuore ai contatti: più lento di un cuore a riposo, deve trasmettere calma. */
+const BPM = 42;
+/** Dopo l'arrivo sui contatti la scena resta ferma un attimo prima del primo battito. */
+export const HEART_WAIT = 1.6;
 
 /** Una campana: sale e scende senza spigoli. Il colpo secco di prima sembrava un sussulto, non un cuore. */
 const bell = (x: number, c: number, w: number): number => Math.exp(-(((x - c) / w) ** 2));
 
 /**
  * Il battito: il primo colpo pieno, il secondo più debole subito dopo (il doppio tono del cuore).
- * `beat` è la contrazione (0–1), `echo` l'onda di ritorno che arriva un attimo dopo e dura di più,
- * `n` il numero del battito, per sincronizzare gli impulsi di luce.
+ * `t` è il tempo da quando il cuore si è svegliato: sotto zero tace, poi i primi battiti
+ * crescono piano, come un respiro che si allunga. Tempi in frazione del periodo, così rallentarlo
+ * non lo deforma. `beat` è la contrazione (0–1), `echo` l'onda di ritorno, più tarda e più lunga,
+ * `n` il numero del battito, per sincronizzare gli impulsi di luce (−1: non è ancora partito).
  */
 export const heartbeat = (t: number): { beat: number; echo: number; n: number } => {
+  if (t < 0) return { beat: 0, echo: 0, n: -1 };
   const period = 60 / BPM;
-  const p = ((t % period) + period) % period;
-  const beat = Math.min(1, bell(p, 0.2, 0.13) + 0.45 * bell(p, 0.46, 0.14));
-  const echo = bell(p, 0.55, 0.24);
+  const u = (t % period) / period;
+  const k = ss(0, 2.5 * period, t);
+  const beat = k * Math.min(1, bell(u, 0.22, 0.12) + 0.4 * bell(u, 0.46, 0.12));
+  const echo = k * bell(u, 0.6, 0.2);
   return { beat, echo, n: Math.floor(t / period) };
 };
 

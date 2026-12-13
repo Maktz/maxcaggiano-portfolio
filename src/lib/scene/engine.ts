@@ -11,7 +11,7 @@ import { clamp, cross3, dot3, lookAt, madd, mod, multiply, norm3, perspective, s
 import { ROUTE, RS, STATION_IDS, STOPS, cameraAt, margins, snapHolds, snapStops, coverH, chapterAt, local, makeLayout, makeTimeline, moonAt, moveAt, navTargets, nodeOf, routeAt, weightsAt, type Frame, type Layout, type Timeline, type Weights } from './journey';
 import { ATTRIBUTES, STRIDE, buildDust, buildMoons, buildPassing, buildRoute, buildScribes, buildSphere, type CoverSource, type PlacedTitle } from './particles';
 import { Pulses } from './pulses';
-import { burstAt, heartbeat, rippleAt, stillStep } from './ripples';
+import { HEART_WAIT, burstAt, heartbeat, rippleAt, stillStep } from './ripples';
 import { CHAPTER_ACCENT, STATION_ACCENT, readAccents } from './accents';
 import { coverColors, toHex } from './coverColors';
 import { viewportSize } from '@/lib/viewport';
@@ -149,6 +149,9 @@ export class Scene {
   private soloCss = -1;
   private lastBeat = -1;
   private echo = 0;
+  /** quando il cuore dei contatti si è svegliato: dopo che la pagina si è posata, mai durante l'arrivo */
+  private heartAt = -1;
+  private beatNow = 0;
   // con la scheda di un progetto aperta la copertina torna polvere: dietro il vetro resta la sfera
   // con le tinte del progetto, uguale per ogni formato di immagine
   private doss = 0;
@@ -757,9 +760,12 @@ export class Scene {
       this.lastWork = work;
     } else this.lastWork = -1;
     // ai contatti un impulso di luce ogni due battiti del cuore: la luce segue il polso, senza affollarlo
-    const hb = heartbeat(now);
+    if ((w.contact ?? 0) < 0.5) this.heartAt = -1;
+    else if (this.heartAt < 0 && w.contact > 0.97 && this.still > 0.9) this.heartAt = now + HEART_WAIT;
+    const hb = heartbeat(this.heartAt < 0 ? -1 : now - this.heartAt);
     this.echo = hb.echo;
-    if (w.contact > 0.6 && hb.n !== this.lastBeat && hb.n % 2 === 0 && now - this.beat > 1) {
+    this.beatNow = hb.beat;
+    if (hb.n >= 1 && hb.n !== this.lastBeat && hb.n % 2 === 1 && now - this.beat > 1) {
       this.pulseFrom('contact', 0.3 + 0.25 * this.solo);
       this.beat = now;
     }
@@ -925,7 +931,7 @@ export class Scene {
     const sa = this.splash ? performance.now() / 1000 - this.splash.t : -1;
     gl.uniform4f(PU.uSplash, this.splash?.p[0] ?? 0, this.splash?.p[1] ?? 0, this.splash?.p[2] ?? 1, this.splash && sa < 3 ? sa : -1);
     // il battito: si contrae e torna, più forte quando il cuore è solo sulla scena
-    gl.uniform1f(PU.uBreath, RM ? 0 : (w.contact ?? 0) * heartbeat(t).beat * (1 + 0.8 * this.solo));
+    gl.uniform1f(PU.uBreath, RM ? 0 : (w.contact ?? 0) * this.beatNow * (1 + 0.8 * this.solo));
     gl.uniform3f(PU.uCamR, ...this.camB[0]);
     gl.uniform3f(PU.uCamU, ...this.camB[1]);
     gl.uniform3f(PU.uCamN, ...this.camB[2]);
