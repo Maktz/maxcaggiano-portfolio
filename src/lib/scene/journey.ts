@@ -370,7 +370,8 @@ export const makeLayout = (asp: number, W: number, tl: Timeline, displaySize: nu
     : {
         hero: C({ cx: 0, cy: 0.06, rho: 0.44, tx: 0, ty: 0.02, tw: TW, align: 'center' }),
         man: C({ cx: 0, cy: -0.42, rho: 0.42, tx: 0, ty: 0.42, tw: TW, align: 'center' }),
-        work: C({ cx: 0, cy: 0.38, rho: 0.42, tx: 0, ty: -0.3, tw: TW * 0.82, align: 'center', bx: L, by: -0.76, bw: TW, ba: 'left' }),
+        // lavori: il nome a bandiera sinistra sotto la copertina, come il testo che lo segue: un bordo solo
+        work: C({ cx: 0, cy: 0.38, rho: 0.42, tx: L, ty: -0.3, tw: TW * 0.82, align: 'left', bx: L, by: -0.76, bw: TW, ba: 'left' }),
         s0: C({ cx: 0, cy: 0.44, rho: 0.38, tx: L, ty: -0.04, tw: TW, align: 'left', bx: L, by: -0.36, bw: TW, ba: 'left' }),
         s1: C({ cx: 0, cy: 0.44, rho: 0.38, tx: L, ty: -0.04, tw: TW, align: 'left', bx: L, by: -0.36, bw: TW, ba: 'left' }),
         s2: C({ cx: 0, cy: 0.44, rho: 0.38, tx: L, ty: -0.04, tw: TW, align: 'left', bx: L, by: -0.36, bw: TW, ba: 'left' }),

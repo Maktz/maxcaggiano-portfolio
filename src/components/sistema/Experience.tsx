@@ -187,7 +187,8 @@ export default function Experience() {
         // Accanto al titolo, in un'altra colonna, può partire alla sua stessa altezza
         const { gap } = margins(vw, vh);
         let minY = 0;
-        const tr = id === 'work' && vw > vh ? f.hit.ink : null;
+        // il testo del lavoro segue il suo nome, anche sul telefono: a una quota fissa finiva sopra il tamburo
+        const tr = id === 'work' ? f.hit.ink : null;
         if (tr && tr.h > 8) {
           x = tr.x;
           y = minY = tr.y + tr.h + gap;

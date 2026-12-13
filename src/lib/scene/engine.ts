@@ -1093,8 +1093,9 @@ export class Scene {
         const focusOp = ad < 0.5 ? ss(0.15, 0.7, tw[idx] / Math.max(w.work, 0.001)) * 0.85 + 0.15 : 0.55;
         // ogni lavoro compare una volta sola: con pochi progetti il tamburo non ripete i titoli
         let op = w.work * Math.max(0, 1 - ad * 0.24) * (1 - ss(2.4, 3.2, ad)) * (1 - ss(M / 2 - 0.5, M / 2, ad)) * focusOp;
-        // su schermi stretti la copertina sta sopra il cilindro: i titoli che salgono le lasciano spazio
-        if (!lay.wide) op *= 1 - 0.92 * ss(0.2, 0.75, -d);
+        // su schermi stretti resta solo il nome davanti: gli altri del tamburo finivano sotto il testo
+        // del lavoro o sopra la copertina. Il passaggio fra due lavori è una dissolvenza mentre il cilindro gira
+        if (!lay.wide) op *= 1 - ss(0.2, 0.55, ad);
         // su schermi larghi le info del lavoro compaiono sotto il suo nome: intanto gli altri nomi si spengono
         else op *= 1 - this.iso * ss(0.3, 0.7, ad);
         plane(st.tex, pos, st.size, wf.r, tilt, op, 1 / st.upp, ad * 1.7, false);
