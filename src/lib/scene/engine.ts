@@ -85,7 +85,7 @@ interface TitleState { tex: WebGLTexture | null; pos: Vec3; size: [number, numbe
 
 const MAX_WORKS = 13;
 
-const POINT_UNIFORMS = ['uView', 'uProj', 'uRead', 'uTime', 'uFocus', 'uAperture', 'uPx', 'uSurprise', 'uHold', 'uSet', 'uAspect', 'uMouseOn', 'uMaxPt', 'uRs', 'uMouse', 'uInk', 'uTW', 'uTL', 'uRoute', 'uPulse', 'uPulseK', 'uPulseC', 'uWaveC', 'uWave', 'uWaveK', 'uCoverW', 'uAcc', 'uMoon', 'uMoonC', 'uMoonR', 'uCoverBase', 'uForm', 'uPass', 'uGather', 'uShape', 'uBreath', 'uSpread', 'uCamR', 'uCamU', 'uCamN', 'uGatherP'];
+const POINT_UNIFORMS = ['uView', 'uProj', 'uRead', 'uTime', 'uFocus', 'uAperture', 'uPx', 'uSurprise', 'uHold', 'uSet', 'uAspect', 'uMouseOn', 'uMaxPt', 'uRs', 'uMouse', 'uInk', 'uTW', 'uTL', 'uRoute', 'uPulse', 'uPulseK', 'uPulseC', 'uWaveC', 'uWave', 'uWaveK', 'uCoverW', 'uAcc', 'uMoon', 'uMoonC', 'uMoonR', 'uCoverBase', 'uForm', 'uPass', 'uGather', 'uShape', 'uBreath', 'uSpread', 'uRipple', 'uSplash', 'uCamR', 'uCamU', 'uCamN', 'uGatherP'];
 const PLANE_UNIFORMS = ['uView', 'uProj', 'uPos', 'uSize', 'uRight', 'uUp', 'uTex', 'uOp', 'uFocus', 'uAperture', 'uPx', 'uTexPerUnit', 'uBias', 'uImg', 'uInk'];
 const UP: Vec3 = [0, 1, 0];
 
@@ -230,6 +230,9 @@ export class Scene {
   setDossier(on: boolean): void {
     this.dossT = on ? 1 : 0;
   }
+
+  /** L'ultimo tocco sulla scena: da lì parte un anello d'onda. */
+  private splash: { p: Vec3; t: number } | null = null;
 
   setIsolate(on: boolean): void {
     this.isoT = on ? 1 : 0;
@@ -598,7 +601,10 @@ export class Scene {
     // più a lungo si è tenuto, più è forte
     this.surprise(380);
     const o = this.pointOnSphere(e.clientX, e.clientY);
-    if (o && !this.reduced) this.pulses.add(o, 0.5 + this.s.hold * 0.9, performance.now() / 1000, this.acc);
+    if (o && !this.reduced) {
+      this.pulses.add(o, 0.5 + this.s.hold * 0.9, performance.now() / 1000, this.acc);
+      this.splash = { p: o, t: performance.now() / 1000 };
+    }
   };
 
   /** Il punto della sfera sotto un punto dello schermo, o il più vicino se il raggio la manca. */
@@ -879,6 +885,13 @@ export class Scene {
     gl.uniform1f(PU.uRs, RS * (1 + 0.22 * this.idle));
     gl.uniform1fv(PU.uShape, this.shape);
     gl.uniform1f(PU.uSpread, ss(0, 1, w.work ?? 0));
+    // quanto le onde scolpiscono la forma: forte nel metodo, lieve dove ci sono copertine da leggere,
+    // a metà nei passaggi fra sezioni perché la metamorfosi resti leggibile
+    const meth = (w.s0 ?? 0) + (w.s1 ?? 0) + (w.s2 ?? 0) + (w.s3 ?? 0);
+    const rip = 0.6 * (w.hero ?? 0) + 0.15 * ((w.man ?? 0) + (w.work ?? 0)) + meth + 0.5 * (w.about ?? 0) + 0.6 * (w.contact ?? 0);
+    gl.uniform1f(PU.uRipple, this.reduced ? 0 : Math.min(1, rip) * (1 - 0.5 * moveAt(T, this.tl)));
+    const sa = this.splash ? performance.now() / 1000 - this.splash.t : -1;
+    gl.uniform4f(PU.uSplash, this.splash?.p[0] ?? 0, this.splash?.p[1] ?? 0, this.splash?.p[2] ?? 1, this.splash && sa < 3 ? sa : -1);
     gl.uniform1f(PU.uBreath, RM ? 0 : (w.contact ?? 0) * Math.sin(t * 1.1));
     gl.uniform3f(PU.uCamR, ...this.camB[0]);
     gl.uniform3f(PU.uCamU, ...this.camB[1]);

@@ -27,7 +27,8 @@ const surfacePoint = (r: Rand, f: Frame, spread: number): Vec3 => {
  */
 export const buildSphere = (small: boolean): Float32Array => {
   const r = makeRandom(21);
-  const n = small ? 8000 : 14000;
+  // fitta: le creste delle onde si leggono solo con molti punti
+  const n = small ? 20000 : 48000;
   const out = new Float32Array(n * STRIDE);
   let got = 0;
   while (got < n) {
@@ -37,7 +38,8 @@ export const buildSphere = (small: boolean): Float32Array => {
     const x = Math.cos(a) * s, y = u, z = Math.sin(a) * s;
     // densità a filamenti: dove le onde si sommano la polvere si addensa, altrove resta qualche punto
     const fil = Math.sin(3.1 * x + 1.3) * Math.sin(2.7 * y + 0.4) * Math.sin(3.4 * z + 2.1) + 0.5 * Math.sin(7.3 * x - 5.1 * z + 1.7 * y);
-    if (r.rnd() > 0.18 + 0.82 * Math.max(0, Math.min(1, (fil + 0.15) / 0.8))) continue;
+    // i filamenti restano, ma più morbidi: su un guscio continuo le creste delle onde si leggono
+    if (r.rnd() > 0.5 + 0.5 * Math.max(0, Math.min(1, (fil + 0.15) / 0.8))) continue;
     const inner = r.rnd() < 0.12;
     const rad = inner ? Math.pow(r.rnd(), 0.6) * 0.9 : 1 + r.gauss() * 0.03;
     const tone = 0.78 + r.rnd() * 0.22;
@@ -45,7 +47,7 @@ export const buildSphere = (small: boolean): Float32Array => {
       x * rad, y * rad, z * rad,
       0, 0, 0,
       tone, tone, tone,
-      (0.8 + r.rnd() * 0.5) * (small ? 1.2 : 1), inner ? 1 : 0, r.rnd(), -1,
+      (0.8 + r.rnd() * 0.5) * (small ? 1.2 : 1) * 0.8, inner ? 1 : 0, r.rnd(), -1,
     ], got * STRIDE);
     got++;
   }

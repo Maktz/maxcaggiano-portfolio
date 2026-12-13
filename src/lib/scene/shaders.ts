@@ -43,6 +43,8 @@ uniform float uGather;
 uniform float uShape[6];
 uniform float uBreath;
 uniform float uSpread;
+// onde che scolpiscono la forma: quanto (0–1) e l'ultimo tocco (xyz punto, w età in secondi, negativa: nessuno)
+uniform float uRipple; uniform vec4 uSplash;
 uniform vec3 uCamR, uCamU, uCamN, uGatherP;
 uniform float uTW[${MAX_WEIGHTS}];
 uniform float uTL[${MAX_STATIONS}];
@@ -52,6 +54,20 @@ uniform float uPulseK[${PULSES}];
 uniform vec3 uPulseC[${PULSES}];
 out vec4 vCol; out float vSoft;
 float ease(float t){ t = clamp(t, 0., 1.); return t*t*(3.-2.*t); }
+// tre sorgenti d'onda che girano piano sulla superficie: anelli concentrici che si incrociano,
+// e la forma si muove da sola anche senza scroll. h è l'altezza, g il suo gradiente (per la luce)
+void ripple(vec3 n, float t, out float h, out vec3 g){
+  h = 0.; g = vec3(0.);
+  for (int i = 0; i < 3; i++) {
+    float fi = float(i);
+    vec3 s = normalize(vec3(cos(t * (.07 + .03 * fi) + fi * 2.1), sin(t * (.05 + .02 * fi) + fi * 1.3) * .8, sin(t * (.07 + .03 * fi) + fi * 2.1)));
+    float c = clamp(dot(n, s), -.999, .999), d = acos(c);
+    float k = 15. + 4. * fi, ph = k * d - t * (1.3 + .25 * fi), e = exp(-d * .55);
+    h += sin(ph) * e;
+    g += (k * cos(ph) - .55 * sin(ph)) * e * (-s / sqrt(1. - c * c));
+  }
+  h /= 3.; g /= 3.;
+}
 // un'onda che corre sulla superficie: un anello che si allarga e si spegne, più un lampo dove nasce.
 // pc è la sua tinta: dove due onde si incrociano i colori si mescolano
 float pulse(vec3 d, out vec3 pc){
@@ -197,6 +213,29 @@ void main(){
     // ai contatti la sfera torna quella dell'inizio e respira: si gonfia e si sgonfia piano
     q *= 1. + .055 * uBreath;
     q *= (1. - .18 * uHold) * (1. + .1 * uSurprise);
+    // le onde: la polvere sale e scende lungo la normale della forma, e una luce radente
+    // accende le creste e lascia in ombra gli avvallamenti. È questo a darle il volume di un materiale
+    float lum = 1., crest = 0.;
+    if (aGroup < .5 && (uRipple > .001 || uSplash.w >= 0.)) {
+      vec3 n = normalize(q + 1e-4);
+      float h; vec3 g;
+      ripple(n, uTime, h, g);
+      float A = .1 * uRipple;
+      // il tocco: un anello che parte dal punto premuto, si allarga e si spegne in un paio di secondi
+      if (uSplash.w >= 0.) {
+        float age = uSplash.w, ds = acos(clamp(dot(n, uSplash.xyz), -1., 1.)), x = ds - age * .9;
+        float sh = sin(x * 22.) * exp(-x * x / .05) * exp(-age * 1.3);
+        h = mix(h, h + sh * 2.2 / max(uRipple, .25), 1.); A = max(A, .045);
+      }
+      q += n * h * A;
+      vec3 gt = g - n * dot(g, n);
+      vec3 nP = normalize(n - gt * A * 2.4);
+      vec3 L = normalize(-.55 * uCamR + .65 * uCamU + .5 * uCamN);
+      // luce radente più la cresta stessa, che si accende da qualunque lato la si guardi
+      float cr = smoothstep(-.2, .7, h);
+      crest = (cr - .35) * clamp(uRipple * 1.2, 0., 1.);
+      lum = mix(1., (.5 + .8 * max(dot(nP, L), 0.)) * (.12 + 3.2 * cr * cr), clamp(uRipple * 1.2 + max(uSplash.w >= 0. ? 1. - uSplash.w * .5 : 0., 0.) * .5, 0., .9));
+    }
     q += vec3(sin(q.y * 3.1 + tt), sin(q.z * 2.7 + tt * 1.2), sin(q.x * 2.9 + tt * .8)) * .022;
     vec3 dn = normalize(q + d0 * 1e-3);
     // le onde di colore passano sul guscio; dove passa un impulso la polvere si solleva, si accende e ne prende la tinta
@@ -213,9 +252,11 @@ void main(){
       p = mix(far, p, g);
     }
     // nella banda la polvere si fa più densa di luce: i punti sono minuscoli, senza questo il colore non si legge
-    alpha = (aGroup > .5 ? .2 : .9) * (1. + 2.6 * pl) * (1. + 1.8 * wv) * (1. + .35 * max(uBreath, 0.)) * (1. + .45 * uSpread);   // allargata, la nube si dirada: la luce compensa
+    // .5: la sfera ha tre volte i punti di prima, la luce media resta la stessa
+    alpha = (aGroup > .5 ? .2 : 1.05) * lum * (1. + 2.6 * pl) * (1. + 1.8 * wv) * (1. + .35 * max(uBreath, 0.)) * (1. + .45 * uSpread);   // allargata, la nube si dirada: la luce compensa
     if (uGather < 1.) alpha *= mix(.65, 1., ease(uGather * 1.7 - aRand * .7));
-    wsize = .011 * aSize * (1. + .45 * min(pl, 1.));
+    // sulle creste i punti si fanno più grandi: le onde si leggono anche di fronte, non solo sul bordo
+    wsize = .011 * aSize * (1. + .45 * min(pl, 1.)) * (1. + 1.1 * crest);
   }
   // rotta e lune arrivano a sfera fatta
   if (S == 3 || S == 4) alpha *= smoothstep(.85, 1., uGather);
