@@ -75,7 +75,8 @@ const NAV_STATION: Record<NavTarget, string> = { works: 'work', method: 's0', ab
  * e un nome lungo deve andare al massimo su due righe senza cambiare misura.
  */
 // display-s: 40 px sul desktop (display 64), 28 sul telefono (display 40)
-const drumScale = (wide: boolean) => (wide ? 40 / 64 : 28 / 40);
+// sul telefono i nomi del tamburo a 24px: a 28 i più lunghi riempivano la riga fino ai margini
+const drumScale = (wide: boolean) => (wide ? 40 / 64 : 24 / 40);
 
 /** La vista della camera nell'ultimo fotogramma: serve a trovare il punto della sfera sotto un clic. */
 interface CameraView { eye: Vec3; x: Vec3; y: Vec3; z: Vec3; tanH: number; shift: number; shiftY: number }

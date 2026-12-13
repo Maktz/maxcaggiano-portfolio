@@ -1,6 +1,6 @@
 # Stato — 13/12/2026
-- Ultimo blocco: forme del metodo intere per tutto il tratto fermo (methodPhase in journey.ts); prima a metà fase anello e spirale si mescolavano (la "pinna" nello screenshot di Max).
-- File: `src/lib/scene/{journey,engine}.ts`. Prima: risveglio dall'idle con onda dal cursore.
+- Ultimo blocco: testi su telefono dentro i margini: colonna TW = 1 − m (prima 92%, oltre i margini), blocchi allineati al bordo del titolo, nomi dei lavori a 24px su colonna all'82%.
+- File: `src/lib/scene/{journey,engine}.ts`. Prima: forme del metodo intere per tutta la fase.
 - Scena WebGL in `src/lib/scene/`; UI in `src/components/sistema/Experience.tsx`; testi `src/data/sistema.ts`.
 - Flusso: commit su `design/sistema-unico` → ff-merge in `main` → push → Vercel, sempre dopo ogni commit (Max verifica solo sul sito).
 - Aperti: font dei titoli (lo fornisce Max), modulo contatti non invia, anelli di Chi sono tagliati a sinistra, SEO in pausa.

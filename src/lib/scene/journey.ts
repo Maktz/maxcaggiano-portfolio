@@ -345,6 +345,9 @@ export const makeLayout = (asp: number, W: number, tl: Timeline, displaySize: nu
   // margine dal bordo, in coordinate normalizzate: −1 + m è il bordo sinistro del testo
   const m = (2 * edgeMargin(W, wide)) / W;
   const L = -1 + m;
+  // la colonna del telefono: da margine a margine, in frazione della larghezza. Prima era il 92%,
+  // più larga dei margini, e titoli e testi arrivavano al bordo dello schermo
+  const TW = 1 - m;
 
   const C = (c: Comp): Comp => c;
   const comps: Record<string, Comp> = wide
@@ -365,15 +368,15 @@ export const makeLayout = (asp: number, W: number, tl: Timeline, displaySize: nu
         contact: C({ cx: 0.5, cy: -0.04, rho: 0.62, tx: L, ty: 0.36, tw: 0.5, align: 'left', bx: L, by: 0, bw: 0.4, ba: 'left' }),
       }
     : {
-        hero: C({ cx: 0, cy: 0.06, rho: 0.44, tx: 0, ty: 0.02, tw: 0.92, align: 'center' }),
-        man: C({ cx: 0, cy: -0.42, rho: 0.42, tx: 0, ty: 0.42, tw: 0.92, align: 'center' }),
-        work: C({ cx: 0, cy: 0.38, rho: 0.42, tx: 0, ty: -0.3, tw: 0.92, align: 'center', bx: L, by: -0.76, bw: 0.9, ba: 'left' }),
-        s0: C({ cx: 0, cy: 0.44, rho: 0.38, tx: L, ty: -0.04, tw: 0.92, align: 'left', bx: L + 0.16, by: -0.36, bw: 0.82, ba: 'left' }),
-        s1: C({ cx: 0, cy: 0.44, rho: 0.38, tx: L, ty: -0.04, tw: 0.92, align: 'left', bx: L + 0.16, by: -0.36, bw: 0.82, ba: 'left' }),
-        s2: C({ cx: 0, cy: 0.44, rho: 0.38, tx: L, ty: -0.04, tw: 0.92, align: 'left', bx: L + 0.16, by: -0.36, bw: 0.82, ba: 'left' }),
-        s3: C({ cx: 0, cy: 0.44, rho: 0.38, tx: L, ty: -0.04, tw: 0.92, align: 'left', bx: L + 0.16, by: -0.36, bw: 0.82, ba: 'left' }),
-        about: C({ cx: 0.36, cy: 0.62, rho: 0.24, tx: L, ty: 0.24, tw: 0.92, align: 'left', bx: L + 0.16, by: 0.02, bw: 0.82, ba: 'left' }),
-        contact: C({ cx: -0.34, cy: 0.66, rho: 0.22, tx: L, ty: 0.22, tw: 0.92, align: 'left', bx: L, by: -0.02, bw: 0.9, ba: 'left' }),
+        hero: C({ cx: 0, cy: 0.06, rho: 0.44, tx: 0, ty: 0.02, tw: TW, align: 'center' }),
+        man: C({ cx: 0, cy: -0.42, rho: 0.42, tx: 0, ty: 0.42, tw: TW, align: 'center' }),
+        work: C({ cx: 0, cy: 0.38, rho: 0.42, tx: 0, ty: -0.3, tw: TW * 0.82, align: 'center', bx: L, by: -0.76, bw: TW, ba: 'left' }),
+        s0: C({ cx: 0, cy: 0.44, rho: 0.38, tx: L, ty: -0.04, tw: TW, align: 'left', bx: L, by: -0.36, bw: TW, ba: 'left' }),
+        s1: C({ cx: 0, cy: 0.44, rho: 0.38, tx: L, ty: -0.04, tw: TW, align: 'left', bx: L, by: -0.36, bw: TW, ba: 'left' }),
+        s2: C({ cx: 0, cy: 0.44, rho: 0.38, tx: L, ty: -0.04, tw: TW, align: 'left', bx: L, by: -0.36, bw: TW, ba: 'left' }),
+        s3: C({ cx: 0, cy: 0.44, rho: 0.38, tx: L, ty: -0.04, tw: TW, align: 'left', bx: L, by: -0.36, bw: TW, ba: 'left' }),
+        about: C({ cx: 0.36, cy: 0.62, rho: 0.24, tx: L, ty: 0.24, tw: TW, align: 'left', bx: L, by: 0.02, bw: TW, ba: 'left' }),
+        contact: C({ cx: -0.34, cy: 0.66, rho: 0.22, tx: L, ty: 0.22, tw: TW, align: 'left', bx: L, by: -0.02, bw: TW, ba: 'left' }),
       };
   const compOf = (id: string) => comps[id];
 
