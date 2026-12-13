@@ -537,7 +537,32 @@ export class Scene {
     this.resizeTimer = window.setTimeout(() => void this.build(), 200);
   };
 
-  private onAny = (): void => { this.lastInput = performance.now(); };
+  private onAny = (e: Event): void => {
+    this.wake(e);
+    this.lastInput = performance.now();
+  };
+
+  /**
+   * Il risveglio: il primo gesto dopo l'idle fa partire un'onda dal punto toccato (o dal centro
+   * della nebulosa, se il gesto non ha un punto: rotella, tastiera, scroll) mentre la nebulosa
+   * si richiude e i testi tornano. Chi torna capisce che è stato il suo gesto a riaccendere la scena.
+   */
+  private wokeAt = 0;
+  private wake(e: Event): void {
+    const now = performance.now();
+    if (this.idle < 0.5 || this.reduced || now - this.wokeAt < 2500) return;
+    this.wokeAt = now;
+    const c = this.cam;
+    let x = c ? ((1 - c.shift) / 2) * this.W : this.W / 2;
+    let y = c ? ((1 + c.shiftY) / 2) * this.H : this.H / 2;
+    if (e instanceof MouseEvent && e.type !== 'wheel') { x = e.clientX; y = e.clientY; }
+    else if (typeof TouchEvent !== 'undefined' && e instanceof TouchEvent && e.touches[0]) { x = e.touches[0].clientX; y = e.touches[0].clientY; }
+    const o = this.pointOnSphere(x, y);
+    if (!o) return;
+    this.surprise(420);
+    this.pulses.add(o, 1.2, now / 1000, this.acc);
+    this.splash = { p: o, t: now / 1000 };
+  }
 
   // scroll magnetico: la forma della nebulosa è fluida e a metà di un passaggio non dice niente.
   // Quando lo scroll si ferma, la pagina si posa sulla stazione: avanti se il gesto è stato deciso, indietro se no
@@ -588,6 +613,7 @@ export class Scene {
   };
 
   private onMove = (e: PointerEvent): void => {
+    this.wake(e);
     this.lastInput = performance.now();
     this.s.tmx = (e.clientX / this.W) * 2 - 1;
     this.s.tmy = -((e.clientY / this.H) * 2 - 1);
@@ -680,8 +706,8 @@ export class Scene {
     const ae = document.activeElement;
     const typing = !!ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA');
     const idleT = this.released && this.dossT === 0 && !typing && now - this.lastInput > IDLE_MS ? 1 : 0;
-    // entra e torna con la stessa calma: al primo scroll la nebulosa si richiude piano, senza scatti
-    this.idle += (idleT - this.idle) * (1 - Math.exp(-dt * (idleT ? 0.7 : 1.6)));
+    // entra con calma; torna più svelta, perché si richiuda insieme all'onda del risveglio (wake)
+    this.idle += (idleT - this.idle) * (1 - Math.exp(-dt * (idleT ? 0.7 : 2.6)));
     document.documentElement.classList.toggle('is-idle', this.idle > 0.5);
     // il solo dei contatti ha un suo tempo, più svelto dell'idle generale: i testi se ne vanno
     // nella prima parte dello spostamento al centro, così si legge come un gesto unico
