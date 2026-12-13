@@ -210,8 +210,8 @@ void main(){
            + shapeCloud(d0, aRand) * (1. + uSpread * (.45 + .75 * fract(aRand * 7.31))) * uShape[0] + shapeTorus(lo, la) * uShape[1]
            + shapeSpiral(lo, la, aRand) * uShape[2] + shapeCube(d0) * uShape[3]
            + shapeKnot(lo, la) * uShape[4] + shapeRings(lo, la) * uShape[5];
-    // ai contatti la sfera torna quella dell'inizio e batte: una contrazione secca e il suo doppio più debole
-    q *= 1. + .09 * uBreath;
+    // ai contatti la sfera torna quella dell'inizio e batte: una contrazione morbida e il suo doppio più debole
+    q *= 1. + .065 * uBreath;
     q *= (1. - .18 * uHold) * (1. + .1 * uSurprise);
     // le onde: la polvere sale e scende lungo la normale della forma, e una luce radente
     // accende le creste e lascia in ombra gli avvallamenti. È questo a darle il volume di un materiale

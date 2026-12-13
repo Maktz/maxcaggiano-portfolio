@@ -143,6 +143,10 @@ export class Scene {
   private lastMove = 0;
   // l'idle dei contatti: la nebulosa resta sola al centro, senza testi, e batte
   private solo = 0;
+  /** la camera verso il centro (move) e i testi che se ne vanno (fade): due letture della stessa curva */
+  private soloMove = 0;
+  private soloFade = 0;
+  private soloCss = -1;
   private lastBeat = -1;
   private echo = 0;
   // con la scheda di un progetto aperta la copertina torna polvere: dietro il vetro resta la sfera
@@ -674,8 +678,17 @@ export class Scene {
     // entra e torna con la stessa calma: al primo scroll la nebulosa si richiude piano, senza scatti
     this.idle += (idleT - this.idle) * (1 - Math.exp(-dt * (idleT ? 0.7 : 1.6)));
     document.documentElement.classList.toggle('is-idle', this.idle > 0.5);
-    this.solo = this.idle * (w.contact ?? 0);
-    document.documentElement.classList.toggle('is-solo', this.solo > 0.5);
+    // il solo dei contatti ha un suo tempo, più svelto dell'idle generale: i testi se ne vanno
+    // nella prima parte dello spostamento al centro, così si legge come un gesto unico
+    const soloT = idleT * ss(0.6, 1, w.contact ?? 0);
+    this.solo = RM ? soloT : this.solo + (soloT - this.solo) * (1 - Math.exp(-dt * (soloT ? 0.9 : 3.5)));
+    this.soloMove = ss(0, 1, this.solo);
+    this.soloFade = ss(0, 0.45, this.solo);
+    if (Math.abs(this.soloFade - this.soloCss) > 0.004) {
+      this.soloCss = this.soloFade;
+      document.documentElement.style.setProperty('--solo', this.soloFade.toFixed(3));
+      document.documentElement.classList.toggle('is-solo', this.soloFade > 0.001);
+    }
     if (Math.abs(T - this.lastT) > 1e-4) this.lastMove = now;
     this.still = stillStep(this.still, now - this.lastMove < 250, dt);
     const k = 1 - Math.exp(-dt * 6);
@@ -787,9 +800,9 @@ export class Scene {
     const proj: Mat4 = perspective((s.fov * Math.PI) / 180, asp, 0.05, 120);
     // spostamento ottico: la composizione della sezione mette la sfera dove deve stare sullo schermo
     // da solo ai contatti il cuore va al centro dello schermo
-    const shift = -c.sx * (1 - this.solo);
+    const shift = -c.sx * (1 - this.soloMove);
     proj[8] = shift;
-    proj[9] = -c.sy * (1 - this.solo);
+    proj[9] = -c.sy * (1 - this.soloMove);
     this.cam = {
       eye,
       x: [view[0], view[4], view[8]],
@@ -903,7 +916,7 @@ export class Scene {
     gl.uniform1f(PU.uMaxPt, 12 * this.DPR);
     gl.uniform2f(PU.uMouse, s.mx, s.my);
     // in idle la nebulosa si espande; da sola ai contatti meno, perché il battito resti leggibile come forma
-    gl.uniform1f(PU.uRs, RS * (1 + 0.22 * this.idle - 0.1 * this.solo));
+    gl.uniform1f(PU.uRs, RS * (1 + 0.22 * this.idle - 0.1 * this.soloMove));
     gl.uniform1fv(PU.uShape, this.shape);
     gl.uniform1f(PU.uSpread, ss(0, 1, w.work ?? 0));
     // quanto le onde scolpiscono la forma: la regia per sezione sta in ripples.ts
@@ -920,7 +933,7 @@ export class Scene {
     gl.uniform3f(PU.uGatherP, ...scale3(imgPos, 1 / RS));
     gl.uniform3f(PU.uInk, ...this.ink);
     // da sola ai contatti la nebulosa non disegna nemmeno il titolo di polvere
-    gl.uniform1fv(PU.uTW, this.solo > 0.001 ? tw.map((v, i) => (i < firstWork ? v * (1 - this.solo) : v)) : tw);
+    gl.uniform1fv(PU.uTW, this.solo > 0.001 ? tw.map((v, i) => (i < firstWork ? v * (1 - this.soloFade) : v)) : tw);
     gl.uniform1fv(PU.uTL, out);
     gl.uniform1f(PU.uRead, read);
     gl.uniform1f(PU.uRoute, routeAt(T, this.tl));
@@ -991,7 +1004,7 @@ export class Scene {
     gl.uniform3f(QU.uInk, ...this.ink);
     const plane = (tex: WebGLTexture | null, pos: Vec3, size: [number, number], r: Vec3, u: Vec3, op: number, tpu: number, bias: number, img: boolean) => {
       // in idle i titoli si abbassano; ai contatti spariscono del tutto, resta solo la nebulosa
-      if (!img) op *= 1 - 0.88 * this.idle - 0.12 * this.solo;
+      if (!img) op *= Math.min(1 - 0.88 * this.idle, 1 - this.soloFade);
       if (!tex || op < 0.004) return;
       gl.bindTexture(gl.TEXTURE_2D, tex);
       gl.uniform3f(QU.uPos, pos[0], pos[1], pos[2]);
