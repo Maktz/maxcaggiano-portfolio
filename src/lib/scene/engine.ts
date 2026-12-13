@@ -8,7 +8,7 @@
 // a ogni fotogramma tramite `onFrame`, senza passare per lo stato di React.
 
 import { clamp, cross3, dot3, lookAt, madd, mod, multiply, norm3, perspective, scale3, screenRect, ss, type Mat4, type ScreenRect, type Vec3 } from './math';
-import { ROUTE, RS, STATION_IDS, STOPS, cameraAt, margins, snapHolds, snapStops, coverH, chapterAt, local, makeLayout, makeTimeline, moonAt, moveAt, navTargets, nodeOf, routeAt, weightsAt, type Frame, type Layout, type Timeline, type Weights } from './journey';
+import { ROUTE, RS, STATION_IDS, STOPS, cameraAt, margins, snapHolds, snapStops, coverH, chapterAt, local, makeLayout, makeTimeline, methodPhase, moonAt, moveAt, navTargets, nodeOf, routeAt, weightsAt, type Frame, type Layout, type Timeline, type Weights } from './journey';
 import { ATTRIBUTES, STRIDE, buildDust, buildMoons, buildPassing, buildRoute, buildScribes, buildSphere, type CoverSource, type PlacedTitle } from './particles';
 import { Pulses } from './pulses';
 import { HEART_WAIT, burstAt, heartbeat, rippleAt, stillStep } from './ripples';
@@ -695,8 +695,8 @@ export class Scene {
     // Il metodo è un climax senza ritorni alla sfera fra una fase e l'altra: cono, clessidra, cubo, nodo
     const m0 = this.tl.method(0), m3 = this.tl.method(3);
     const inM = ss(m0 - 0.25, m0, T) * (1 - ss(m3 + 0.45, m3 + 0.7, T));
-    const ph = clamp((T - m0) / (m3 - m0)) * 3;
-    const mw = (j: number) => inM * clamp(1 - Math.abs(ph - j) * 1.15);
+    const ph = methodPhase(T, this.tl);
+    const mw = (j: number) => inM * clamp(1 - Math.abs(ph - j));
     // dalla polvere ai lavori la nube resta nube: niente sfera di passaggio fra le due sezioni
     const manE = this.tl.transfers[1];
     const bridge = ss(manE - 0.2, manE, T) * (1 - ss(this.tl.workStart, this.tl.workStart + 0.2, T));

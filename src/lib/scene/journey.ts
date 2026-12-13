@@ -104,6 +104,19 @@ export const makeTimeline = (works: number): Timeline => {
   };
 };
 
+/**
+ * A che punto del metodo si è, in fasi: 0 sull'anello, 1 sulla spirale, 2 sul cubo, 3 sul nodo.
+ * Intero per tutto il tratto fermo di ogni fase, cresce solo nei passaggi fra l'una e l'altra.
+ * Prima cresceva in modo continuo: fermandosi a metà di una fase la forma era già mescolata alla prossima.
+ */
+export const methodPhase = (T: number, tl: Timeline): number => {
+  for (let j = 0; j < 3; j++) {
+    const end = tl.method(j) + STEP;
+    if (T < tl.method(j + 1)) return j + ss(end, tl.method(j + 1), T);
+  }
+  return 3;
+};
+
 /** Dove porta ogni voce del menu, in schermate. */
 export const navTargets = (tl: Timeline) => ({
   works: tl.workStart,
