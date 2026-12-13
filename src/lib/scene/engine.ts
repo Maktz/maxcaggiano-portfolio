@@ -8,9 +8,10 @@
 // a ogni fotogramma tramite `onFrame`, senza passare per lo stato di React.
 
 import { clamp, cross3, dot3, lookAt, madd, mod, multiply, norm3, perspective, scale3, screenRect, ss, type Mat4, type ScreenRect, type Vec3 } from './math';
-import { ROUTE, RS, STATION_IDS, STOPS, cameraAt, margins, snapStops, coverH, chapterAt, local, makeLayout, makeTimeline, moonAt, moveAt, navTargets, nodeOf, routeAt, weightsAt, type Frame, type Layout, type Timeline, type Weights } from './journey';
+import { ROUTE, RS, STATION_IDS, STOPS, cameraAt, margins, snapHolds, snapStops, coverH, chapterAt, local, makeLayout, makeTimeline, moonAt, moveAt, navTargets, nodeOf, routeAt, weightsAt, type Frame, type Layout, type Timeline, type Weights } from './journey';
 import { ATTRIBUTES, STRIDE, buildDust, buildMoons, buildPassing, buildRoute, buildScribes, buildSphere, type CoverSource, type PlacedTitle } from './particles';
 import { Pulses } from './pulses';
+import { burstAt, heartbeat, rippleAt, stillStep } from './ripples';
 import { CHAPTER_ACCENT, STATION_ACCENT, readAccents } from './accents';
 import { coverColors, toHex } from './coverColors';
 import { viewportSize } from '@/lib/viewport';
@@ -137,6 +138,13 @@ export class Scene {
   // idle: quando nessuno tocca niente per un po' la nebulosa si espande e i testi si abbassano
   private lastInput = 0;
   private idle = 0;
+  // quiete: 1 quando lo scroll è fermo da un attimo. Dal metodo in poi le onde la premiano
+  private still = 0;
+  private lastMove = 0;
+  // l'idle dei contatti: la nebulosa resta sola al centro, senza testi, e batte
+  private solo = 0;
+  private lastBeat = -1;
+  private echo = 0;
   // con la scheda di un progetto aperta la copertina torna polvere: dietro il vetro resta la sfera
   // con le tinte del progetto, uguale per ogni formato di immagine
   private doss = 0;
@@ -551,6 +559,9 @@ export class Scene {
     if (this.touching || this.dossT > 0 || !this.released) return;
     const stops = snapStops(this.tl).map((s) => Math.round(s * this.H));
     const from = this.snapFrom, cur = scrollY;
+    // dentro il tratto fermo di una stazione la pagina è già posata: il magnete tirava indietro
+    // a ogni piccolo sorpasso (su Atterriamo e misuriamo soprattutto, la rotella col suo slancio ci finisce dentro)
+    if (snapHolds(this.tl).some(([a, b]) => cur >= a * this.H - 2 && cur <= b * this.H + 2)) { this.snapFrom = cur; return; }
     const moved = cur - from;
     const near = (list: number[]) => list.reduce((a, b) => (Math.abs(b - cur) < Math.abs(a - cur) ? b : a), list[0]);
     let target: number;
@@ -654,7 +665,7 @@ export class Scene {
     // dalla polvere ai lavori la nube resta nube: niente sfera di passaggio fra le due sezioni
     const manE = this.tl.transfers[1];
     const bridge = ss(manE - 0.2, manE, T) * (1 - ss(this.tl.workStart, this.tl.workStart + 0.2, T));
-    const shT = [Math.max(w.man ?? 0, w.work ?? 0, bridge), mw(0), mw(1), mw(2), mw(3), w.about ?? 0];
+    const shT = [Math.max(w.man ?? 0, w.work ?? 0, bridge, burstAt(T, this.tl)), mw(0), mw(1), mw(2), mw(3), w.about ?? 0];
     for (let i = 0; i < 6; i++) this.shape[i] = RM ? shT[i] : this.shape[i] + (shT[i] - this.shape[i]) * (1 - Math.exp(-dt * 2.2));
     // idle: dopo sette secondi di quiete. Mai con una scheda aperta, durante il caricamento o mentre si scrive
     const ae = document.activeElement;
@@ -663,6 +674,10 @@ export class Scene {
     // entra e torna con la stessa calma: al primo scroll la nebulosa si richiude piano, senza scatti
     this.idle += (idleT - this.idle) * (1 - Math.exp(-dt * (idleT ? 0.7 : 1.6)));
     document.documentElement.classList.toggle('is-idle', this.idle > 0.5);
+    this.solo = this.idle * (w.contact ?? 0);
+    document.documentElement.classList.toggle('is-solo', this.solo > 0.5);
+    if (Math.abs(T - this.lastT) > 1e-4) this.lastMove = now;
+    this.still = stillStep(this.still, now - this.lastMove < 250, dt);
     const k = 1 - Math.exp(-dt * 6);
     s.mx += (s.tmx - s.mx) * k;
     s.my += (s.tmy - s.my) * k;
@@ -728,10 +743,14 @@ export class Scene {
       if (this.lastWork >= 0 && work !== this.lastWork) this.pulseFrom('work', 0.5);
       this.lastWork = work;
     } else this.lastWork = -1;
-    if (w.contact > 0.6 && now - this.beat > 3.2) {
-      this.pulseFrom('contact', 0.35);
+    // ai contatti un impulso di luce ogni due battiti del cuore: la luce segue il polso, senza affollarlo
+    const hb = heartbeat(now);
+    this.echo = hb.echo;
+    if (w.contact > 0.6 && hb.n !== this.lastBeat && hb.n % 2 === 0 && now - this.beat > 1) {
+      this.pulseFrom('contact', 0.3 + 0.25 * this.solo);
       this.beat = now;
     }
+    this.lastBeat = hb.n;
   }
 
   private render(T: number, t: number, dt: number, w: Weights, M: number): void {
@@ -767,9 +786,10 @@ export class Scene {
     const view: Mat4 = lookAt(eye, c.l, UP);
     const proj: Mat4 = perspective((s.fov * Math.PI) / 180, asp, 0.05, 120);
     // spostamento ottico: la composizione della sezione mette la sfera dove deve stare sullo schermo
-    const shift = -c.sx;
+    // da solo ai contatti il cuore va al centro dello schermo
+    const shift = -c.sx * (1 - this.solo);
     proj[8] = shift;
-    proj[9] = -c.sy;
+    proj[9] = -c.sy * (1 - this.solo);
     this.cam = {
       eye,
       x: [view[0], view[4], view[8]],
@@ -777,7 +797,7 @@ export class Scene {
       z: [view[2], view[6], view[10]],
       tanH: Math.tan((s.fov * Math.PI) / 360),
       shift,
-      shiftY: -c.sy,
+      shiftY: proj[9],
     };
     const vp = multiply(proj, view);
     const px = cv.height / (2 * Math.tan((s.fov * Math.PI) / 360));
@@ -882,24 +902,25 @@ export class Scene {
     // un disco fuori fuoco non supera pochi pixel: la sfocatura resta grana, non diventa un alone
     gl.uniform1f(PU.uMaxPt, 12 * this.DPR);
     gl.uniform2f(PU.uMouse, s.mx, s.my);
-    gl.uniform1f(PU.uRs, RS * (1 + 0.22 * this.idle));
+    // in idle la nebulosa si espande; da sola ai contatti meno, perché il battito resti leggibile come forma
+    gl.uniform1f(PU.uRs, RS * (1 + 0.22 * this.idle - 0.1 * this.solo));
     gl.uniform1fv(PU.uShape, this.shape);
     gl.uniform1f(PU.uSpread, ss(0, 1, w.work ?? 0));
-    // quanto le onde scolpiscono la forma: forte nel metodo, lieve dove ci sono copertine da leggere,
-    // a metà nei passaggi fra sezioni perché la metamorfosi resti leggibile
-    const meth = (w.s0 ?? 0) + (w.s1 ?? 0) + (w.s2 ?? 0) + (w.s3 ?? 0);
-    const rip = 0.6 * (w.hero ?? 0) + 0.15 * ((w.man ?? 0) + (w.work ?? 0)) + meth + 0.5 * (w.about ?? 0) + 0.6 * (w.contact ?? 0);
-    gl.uniform1f(PU.uRipple, this.reduced ? 0 : Math.min(1, rip) * (1 - 0.5 * moveAt(T, this.tl)));
+    // quanto le onde scolpiscono la forma: la regia per sezione sta in ripples.ts
+    const rip = rippleAt({ T, tl: this.tl, w, still: this.still, idle: this.idle, move: moveAt(T, this.tl), echo: this.echo });
+    gl.uniform1f(PU.uRipple, RM ? 0 : rip);
     const sa = this.splash ? performance.now() / 1000 - this.splash.t : -1;
     gl.uniform4f(PU.uSplash, this.splash?.p[0] ?? 0, this.splash?.p[1] ?? 0, this.splash?.p[2] ?? 1, this.splash && sa < 3 ? sa : -1);
-    gl.uniform1f(PU.uBreath, RM ? 0 : (w.contact ?? 0) * Math.sin(t * 1.1));
+    // il battito: si contrae e torna, più forte quando il cuore è solo sulla scena
+    gl.uniform1f(PU.uBreath, RM ? 0 : (w.contact ?? 0) * heartbeat(t).beat * (1 + 0.8 * this.solo));
     gl.uniform3f(PU.uCamR, ...this.camB[0]);
     gl.uniform3f(PU.uCamU, ...this.camB[1]);
     gl.uniform3f(PU.uCamN, ...this.camB[2]);
     // nei lavori la polvere corre verso la copertina: il punto è nelle unità della sfera
     gl.uniform3f(PU.uGatherP, ...scale3(imgPos, 1 / RS));
     gl.uniform3f(PU.uInk, ...this.ink);
-    gl.uniform1fv(PU.uTW, tw);
+    // da sola ai contatti la nebulosa non disegna nemmeno il titolo di polvere
+    gl.uniform1fv(PU.uTW, this.solo > 0.001 ? tw.map((v, i) => (i < firstWork ? v * (1 - this.solo) : v)) : tw);
     gl.uniform1fv(PU.uTL, out);
     gl.uniform1f(PU.uRead, read);
     gl.uniform1f(PU.uRoute, routeAt(T, this.tl));
@@ -969,7 +990,8 @@ export class Scene {
     gl.uniform1f(QU.uPx, px);
     gl.uniform3f(QU.uInk, ...this.ink);
     const plane = (tex: WebGLTexture | null, pos: Vec3, size: [number, number], r: Vec3, u: Vec3, op: number, tpu: number, bias: number, img: boolean) => {
-      if (!img) op *= 1 - 0.88 * this.idle;
+      // in idle i titoli si abbassano; ai contatti spariscono del tutto, resta solo la nebulosa
+      if (!img) op *= 1 - 0.88 * this.idle - 0.12 * this.solo;
       if (!tex || op < 0.004) return;
       gl.bindTexture(gl.TEXTURE_2D, tex);
       gl.uniform3f(QU.uPos, pos[0], pos[1], pos[2]);

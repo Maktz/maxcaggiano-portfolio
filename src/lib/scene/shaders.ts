@@ -210,8 +210,8 @@ void main(){
            + shapeCloud(d0, aRand) * (1. + uSpread * (.45 + .75 * fract(aRand * 7.31))) * uShape[0] + shapeTorus(lo, la) * uShape[1]
            + shapeSpiral(lo, la, aRand) * uShape[2] + shapeCube(d0) * uShape[3]
            + shapeKnot(lo, la) * uShape[4] + shapeRings(lo, la) * uShape[5];
-    // ai contatti la sfera torna quella dell'inizio e respira: si gonfia e si sgonfia piano
-    q *= 1. + .055 * uBreath;
+    // ai contatti la sfera torna quella dell'inizio e batte: una contrazione secca e il suo doppio più debole
+    q *= 1. + .09 * uBreath;
     q *= (1. - .18 * uHold) * (1. + .1 * uSurprise);
     // le onde: la polvere sale e scende lungo la normale della forma, e una luce radente
     // accende le creste e lascia in ombra gli avvallamenti. È questo a darle il volume di un materiale
@@ -228,6 +228,9 @@ void main(){
         h = mix(h, h + sh * 2.2 / max(uRipple, .25), 1.); A = max(A, .045);
       }
       q += n * h * A;
+      // oltre 1 le onde rompono la forma: le creste si staccano e volano fuori, la sfera si apre in nube
+      float over = max(uRipple - 1., 0.);
+      q += n * pow(max(h, 0.), 2.) * over * (.35 + .5 * fract(aRand * 5.3));
       vec3 gt = g - n * dot(g, n);
       vec3 nP = normalize(n - gt * A * 2.4);
       vec3 L = normalize(-.55 * uCamR + .65 * uCamU + .5 * uCamN);

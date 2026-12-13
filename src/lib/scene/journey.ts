@@ -303,6 +303,18 @@ export const margins = (W: number, H: number) => {
 };
 
 /** I punti su cui lo scroll si ferma: ogni stazione, ogni progetto, ogni fase del metodo. In schermate. */
+/**
+ * I tratti in cui una stazione è ferma e intera: fermarsi lì dentro è già una posa,
+ * lo scroll magnetico non deve riportare indietro all'inizio del tratto.
+ */
+export const snapHolds = (tl: Timeline): [number, number][] => {
+  const [heroEnd, manEnd, , methodEnd, aboutEnd] = tl.transfers;
+  // l'apertura no: da lì un gesto deciso deve sempre portare alla polvere, è il gesto che apre la sfera
+  const out: [number, number][] = [[heroEnd + TRANSFER, manEnd], [tl.aboutStart, aboutEnd]];
+  for (let j = 0; j < 4; j++) out.push([tl.method(j), Math.min(tl.method(j) + STEP, methodEnd)]);
+  return out;
+};
+
 export const snapStops = (tl: Timeline): number[] => {
   const [heroEnd] = tl.transfers;
   const steps = Math.max(1, tl.works - 1);

@@ -234,6 +234,8 @@ body.holding{user-select:none}
 .cap,.blocks,.hud-tr{transition:filter .35s ease}
 .cap,.blocks,.hud-tr{transition:filter 1.6s ease}
 .is-idle .cap,.is-idle .blocks,.is-idle .hud-tr{filter:opacity(.25);transition:filter 2.4s ease}
+/* ai contatti l'idle lascia la nebulosa sola: nessun testo, solo il cuore che batte al centro */
+.is-solo .cap,.is-solo .blocks,.is-solo .hud-tr{filter:opacity(0)}
 
 
 /* il ponte verso i lavori: in basso a sinistra, sui margini, lontano dai titoli del tamburo */
