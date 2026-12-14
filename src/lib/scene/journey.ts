@@ -368,15 +368,19 @@ export const makeLayout = (asp: number, W: number, tl: Timeline, displaySize: nu
         contact: C({ cx: 0.5, cy: -0.04, rho: 0.62, tx: L, ty: 0.36, tw: 0.5, align: 'left', bx: L, by: 0, bw: 0.4, ba: 'left' }),
       }
     : {
-        hero: C({ cx: 0, cy: 0.06, rho: 0.44, tx: 0, ty: 0.02, tw: TW, align: 'center' }),
-        man: C({ cx: 0, cy: -0.42, rho: 0.42, tx: 0, ty: 0.42, tw: TW, align: 'center' }),
-        work: C({ cx: 0, cy: 0.38, rho: 0.42, tx: 0, ty: -0.3, tw: TW * 0.82, align: 'center', bx: L, by: -0.76, bw: TW, ba: 'left' }),
-        s0: C({ cx: 0, cy: 0.44, rho: 0.38, tx: L, ty: -0.04, tw: TW, align: 'left', bx: L, by: -0.36, bw: TW, ba: 'left' }),
-        s1: C({ cx: 0, cy: 0.44, rho: 0.38, tx: L, ty: -0.04, tw: TW, align: 'left', bx: L, by: -0.36, bw: TW, ba: 'left' }),
-        s2: C({ cx: 0, cy: 0.44, rho: 0.38, tx: L, ty: -0.04, tw: TW, align: 'left', bx: L, by: -0.36, bw: TW, ba: 'left' }),
-        s3: C({ cx: 0, cy: 0.44, rho: 0.38, tx: L, ty: -0.04, tw: TW, align: 'left', bx: L, by: -0.36, bw: TW, ba: 'left' }),
-        about: C({ cx: 0.36, cy: 0.62, rho: 0.24, tx: L, ty: 0.24, tw: TW, align: 'left', bx: L, by: 0.02, bw: TW, ba: 'left' }),
-        contact: C({ cx: -0.34, cy: 0.66, rho: 0.22, tx: L, ty: 0.22, tw: TW, align: 'left', bx: L, by: -0.02, bw: TW, ba: 'left' }),
+        // telefono, un sistema solo. Apertura e polvere: il titolo al centro della nebulosa, nello stesso punto,
+        // così la seconda frase prende il posto della prima. Dal metodo ai contatti la regola di Chi sono:
+        // la forma piccola in alto a sinistra, sotto il titolo a bandiera e il suo testo, sempre alla stessa quota
+        hero: C({ cx: 0, cy: 0.04, rho: 0.44, tx: 0, ty: 0.04, tw: TW, align: 'center' }),
+        man: C({ cx: 0, cy: 0.04, rho: 0.44, tx: 0, ty: 0.04, tw: TW, align: 'center' }),
+        // lavori: copertina e nome raccolti al centro dello schermo, non ai due estremi
+        work: C({ cx: 0, cy: 0.24, rho: 0.42, tx: 0, ty: -0.2, tw: TW * 0.82, align: 'center', bx: L, by: -0.4, bw: TW, ba: 'left' }),
+        s0: C({ cx: -0.36, cy: 0.6, rho: 0.26, tx: L, ty: 0.14, tw: TW, align: 'left', bx: L, by: -0.08, bw: TW, ba: 'left' }),
+        s1: C({ cx: -0.36, cy: 0.6, rho: 0.26, tx: L, ty: 0.14, tw: TW, align: 'left', bx: L, by: -0.08, bw: TW, ba: 'left' }),
+        s2: C({ cx: -0.36, cy: 0.6, rho: 0.26, tx: L, ty: 0.14, tw: TW, align: 'left', bx: L, by: -0.08, bw: TW, ba: 'left' }),
+        s3: C({ cx: -0.36, cy: 0.6, rho: 0.26, tx: L, ty: 0.14, tw: TW, align: 'left', bx: L, by: -0.08, bw: TW, ba: 'left' }),
+        about: C({ cx: -0.36, cy: 0.6, rho: 0.24, tx: L, ty: 0.14, tw: TW, align: 'left', bx: L, by: -0.08, bw: TW, ba: 'left' }),
+        contact: C({ cx: -0.36, cy: 0.6, rho: 0.22, tx: L, ty: 0.14, tw: TW, align: 'left', bx: L, by: -0.08, bw: TW, ba: 'left' }),
       };
   const compOf = (id: string) => comps[id];
 

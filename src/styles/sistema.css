@@ -41,7 +41,7 @@
  --body:400 18px/28px "MC Text",sans-serif;
  --ui:400 14px/20px "MC UI",sans-serif;--ui-tracking:.015em;
  --action:500 18px/1 "MC Text",sans-serif}
-@media (max-width:900px){.pre-n{font-size:96px}:root{--display-s:28px;--h3:24px;--lead:500 20px/28px "MC Text",sans-serif;--body:400 16px/24px "MC Text",sans-serif;--action:500 16px/1 "MC Text",sans-serif}}
+@media (max-width:900px){:root{--display-s:28px;--h3:24px;--lead:500 20px/28px "MC Text",sans-serif;--body:400 16px/24px "MC Text",sans-serif;--action:500 16px/1 "MC Text",sans-serif}}
 .t-lead{font:var(--lead);letter-spacing:var(--lead-tracking)}
 .t-body{font:var(--body)}
 .t-ui{font:var(--ui);letter-spacing:var(--ui-tracking);font-feature-settings:"tnum"}
@@ -59,6 +59,8 @@ a{color:inherit;text-decoration:none}
 .is-loading,.is-loading body{overflow:hidden}
 .pre{position:fixed;inset:0;z-index:9;pointer-events:none;display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding:0 var(--edge) 34px}
 .pre-n{font:var(--display-weight) 160px/.8 var(--display-family),sans-serif;letter-spacing:calc(var(--display-tracking) * 1em);font-feature-settings:"tnum";color:var(--ink);min-width:2.2ch}
+/* sul telefono il contatore resta un segno, non riempie lo schermo. Dopo la regola base, altrimenti la perde */
+@media (max-width:900px){.pre-n{font-size:64px}}
 .pre-l{color:var(--ink);padding-bottom:6px}
 .pre.out{opacity:0;filter:blur(14px);transform:translateY(-12px);transition:opacity .9s cubic-bezier(.6,0,.2,1),filter .9s,transform .9s}
 .hud-nav,.hud-tr{transition:opacity .8s .4s}
@@ -216,11 +218,13 @@ body.holding{user-select:none}
 @keyframes d-up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 @media (max-width:900px){
  /* su telefono scorre tutta la scheda: prima la sfera, poi il racconto */
- .d-sheet{display:block;overflow-y:auto;overscroll-behavior:contain}
+ /* il contenitore che scorre deve ricevere il dito: con pointer-events:none Safari scorreva la pagina dietro */
+ .d-sheet{display:block;overflow-y:auto;overscroll-behavior:contain;pointer-events:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch}
  .d-grid{grid-template-columns:1fr;padding:0 0 64px}
  .ms-stage{order:-1;height:58svh}
  .d-text{overflow:visible;-webkit-mask-image:none;mask-image:none;padding:8px 16px 0}
- .d-bar{position:sticky;top:0;padding:14px 16px;background:linear-gradient(rgba(15,15,17,.9),rgba(15,15,17,0))}
+ /* barra ferma con un fondo pieno: con la sfumatura il racconto le passava sotto e i comandi si leggevano sopra il testo */
+ .d-bar{position:sticky;top:0;padding:14px 16px;background:rgba(15,15,17,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
  .d-view-media{padding:64px 12px 8px}
  .d-view-media img,.d-view-media video{max-width:calc(100vw - 24px);max-height:calc(100svh - 190px)}
  .d-view-bar{padding:12px 16px 20px;flex-wrap:wrap}
