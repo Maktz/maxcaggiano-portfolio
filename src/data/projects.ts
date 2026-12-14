@@ -5,6 +5,16 @@ export interface GalleryItem {
   ratio?: number;
 }
 
+/** Una grafica di processo: spiega un punto preciso del racconto, dove l'autore ha scritto [[tag]]. */
+export interface ProcessFigure {
+  tag: string;
+  url: string;
+  caption: string;
+  /** Il tipo (Schizzo, Bozza…): etichetta sopra l'immagine. */
+  label: string;
+  ratio?: number;
+}
+
 /** Un blocco del Racconto: paragrafo, titoletto, citazione o voce di elenco, con i pezzi in grassetto. */
 export interface StoryBlock {
   kind: 'p' | 'h' | 'quote' | 'li';
@@ -26,6 +36,7 @@ export interface Project {
   statementLabel?: string;
   /** Il Racconto strutturato dallo Studio: se c'è, la scheda lo preferisce allo Statement. */
   story?: StoryBlock[];
+  processFigures?: ProcessFigure[];
   galleryImages: GalleryItem[];
   liveUrl: string;
   metrics: { label: string; value: string }[];

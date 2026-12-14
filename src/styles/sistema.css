@@ -195,6 +195,12 @@ body.holding{user-select:none}
 .d-story{display:grid;gap:36px;padding-top:12px}
 .d-story p{margin:0}
 .d-par{text-wrap:pretty}
+.d-fig{margin:-16px 0 8px;display:grid;gap:10px}
+.d-fig-kind{opacity:.62}
+.d-fig-img{display:block;padding:0;border:0;background:#17171a;cursor:zoom-in;width:100%}
+.d-fig-img img{display:block;width:100%;height:auto;max-height:70vh;object-fit:contain;transition:opacity .3s ease}
+.d-fig-img:hover img{opacity:.86}
+.d-fig figcaption{opacity:.62;text-wrap:pretty}
 .d-label{color:var(--ink)}
 /* il Racconto dallo Studio: titoletti nel font dei titoli, citazioni grandi e rientrate, elenchi asciutti */
 .d-sub{margin:12px 0 -16px;font:var(--display-weight) var(--h3)/1.125 var(--display-family),sans-serif;letter-spacing:calc(var(--display-tracking) * 1em);text-wrap:balance}

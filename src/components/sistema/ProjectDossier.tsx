@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import Lenis from 'lenis';
-import type { Project, StoryBlock } from '@/data/projects';
+import type { ProcessFigure, Project, StoryBlock } from '@/data/projects';
 import { reducedMotion } from '@/lib/motionPreference';
-import { isDerivedBrief, paragraphs } from '@/lib/storyText';
+import { isDerivedBrief, paragraphs, placeFigures, stripTags, type StoryPart } from '@/lib/storyText';
 import MediaSphere from './MediaSphere';
 
 interface Props {
@@ -12,27 +12,32 @@ interface Props {
   onStep: (delta: number) => void;
 }
 
-/**
- * Un paragrafo, tutto a misura di lettura. La prima frase in grande sembrava una didascalia
- * senza la sua immagine: nel racconto le grafiche non sono legate ai paragrafi, quindi niente gerarchie finte.
- */
-function Par({ text }: { text: string }) {
-  return <p className="d-par t-body">{text}</p>;
+/** Una grafica di processo nel suo punto del racconto: il tipo sopra, la didascalia sotto, clic per vederla in grande. */
+function Figure({ fig, onOpen }: { fig: ProcessFigure; onOpen: (f: ProcessFigure) => void }) {
+  return (
+    <figure className="d-fig">
+      {fig.label && <span className="d-fig-kind t-ui">{fig.label}</span>}
+      <button type="button" className="d-fig-img" onClick={() => onOpen(fig)} aria-label={`Apri in grande: ${fig.caption || fig.label}`}>
+        <img src={fig.url} alt={fig.caption} loading="lazy" style={fig.ratio ? { aspectRatio: String(fig.ratio) } : undefined} />
+      </button>
+      {fig.caption && <figcaption className="t-ui">{fig.caption}</figcaption>}
+    </figure>
+  );
 }
 
 /**
- * Il Racconto dallo Studio. Paragrafi tutti alla stessa misura; dove l'autore ha messo un grassetto
- * decide lui cosa evidenziare.
- * Le voci di elenco consecutive diventano un elenco solo.
+ * Il racconto: paragrafi tutti alla stessa misura; dove l'autore ha messo un grassetto decide lui cosa evidenziare.
+ * Le voci di elenco consecutive diventano un elenco solo; le grafiche di processo stanno nel punto del loro [[tag]].
  */
-function Story({ blocks }: { blocks: StoryBlock[] }) {
+function Story({ parts, onFig }: { parts: StoryPart[]; onFig: (f: ProcessFigure) => void }) {
   const out: JSX.Element[] = [];
   const spans = (b: StoryBlock) => b.spans.map((s, i) => (s.strong ? <strong key={i}>{s.text}</strong> : <span key={i}>{s.text}</span>));
-  for (let i = 0; i < blocks.length; i++) {
-    const b = blocks[i];
-    if (b.kind === 'li') {
+  for (let i = 0; i < parts.length; i++) {
+    const b = parts[i];
+    if (b.kind === 'fig') out.push(<Figure key={i} fig={b.fig} onOpen={onFig} />);
+    else if (b.kind === 'li') {
       const items: StoryBlock[] = [];
-      while (i < blocks.length && blocks[i].kind === 'li') items.push(blocks[i++]);
+      for (let n = parts[i]; i < parts.length && n.kind === 'li'; n = parts[++i]) items.push(n);
       i--;
       out.push(
         <ul key={i} className="d-list t-body">
@@ -41,8 +46,7 @@ function Story({ blocks }: { blocks: StoryBlock[] }) {
       );
     } else if (b.kind === 'h') out.push(<h3 key={i} className="d-sub">{spans(b)}</h3>);
     else if (b.kind === 'quote') out.push(<blockquote key={i} className="d-quote">{spans(b)}</blockquote>);
-    else if (b.spans.some((s) => s.strong)) out.push(<p key={i} className="d-par t-body">{spans(b)}</p>);
-    else out.push(<Par key={i} text={b.spans.map((s) => s.text).join('')} />);
+    else out.push(<p key={i} className="d-par t-body">{spans(b)}</p>);
   }
   return <>{out}</>;
 }
@@ -75,6 +79,10 @@ export default function ProjectDossier({ projects, index, onClose, onStep }: Pro
   const [view, setView] = useState<number | null>(null);
   const viewRef = useRef<number | null>(null);
   viewRef.current = view;
+  // la grafica di processo aperta in grande: fuori dalla sfera, quindi senza Precedente e Successivo
+  const [fig, setFig] = useState<ProcessFigure | null>(null);
+  const figRef = useRef(fig);
+  figRef.current = fig;
 
   // fuoco sul pulsante di chiusura, scroll della pagina bloccato, fuoco restituito alla chiusura
   useEffect(() => {
@@ -108,6 +116,7 @@ export default function ProjectDossier({ projects, index, onClose, onStep }: Pro
   // cambiando progetto il racconto riparte dall'alto e la vista in grande si chiude
   useEffect(() => {
     setView(null);
+    setFig(null);
     lenisRef.current?.scrollTo(0, { immediate: true });
     textRef.current?.scrollTo({ top: 0 });
     sheetRef.current?.scrollTo({ top: 0 });
@@ -117,6 +126,10 @@ export default function ProjectDossier({ projects, index, onClose, onStep }: Pro
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const v = viewRef.current;
+      if (figRef.current) {
+        if (e.key === 'Escape') setFig(null);
+        return;
+      }
       // con un elemento aperto, Esc e le frecce agiscono su quello, non sulla scheda
       if (v !== null) {
         if (e.key === 'Escape') setView(null);
@@ -143,6 +156,14 @@ export default function ProjectDossier({ projects, index, onClose, onStep }: Pro
 
   if (!p) return null;
   const gallery = p.galleryImages;
+  // il Racconto dello Studio, altrimenti lo Statement diviso in paragrafi: le grafiche di processo valgono per entrambi
+  const blocks: StoryBlock[] =
+    p.story && p.story.length > 0
+      ? p.story
+      : p.strategy && p.strategy !== p.brief
+        ? paragraphs(p.strategy).map((text) => ({ kind: 'p', spans: [{ text, strong: false }] }))
+        : [];
+  const parts = placeFigures(blocks, p.processFigures ?? []);
 
   return (
     <div className="dossier" role="dialog" aria-modal="true" aria-labelledby="dossier-title" data-nohold>
@@ -167,7 +188,7 @@ export default function ProjectDossier({ projects, index, onClose, onStep }: Pro
           <div className="d-text" ref={textRef}>
             <div className="d-info">
               <h2 id="dossier-title" className="t-display d-title">{p.title}</h2>
-              {p.brief && !isDerivedBrief(p.brief, p.strategy) && <p className="t-lead">{p.brief}</p>}
+              {p.brief && !isDerivedBrief(p.brief, stripTags(p.strategy)) && <p className="t-lead">{p.brief}</p>}
               <dl className="facts t-body">
                 {facts(p).map(([k, v]) => (
                   <div key={k}>
@@ -176,20 +197,11 @@ export default function ProjectDossier({ projects, index, onClose, onStep }: Pro
                   </div>
                 ))}
               </dl>
-              {p.story && p.story.length > 0 ? (
+              {parts.length > 0 && (
                 <div className="d-story">
                   {p.statementLabel && <p className="d-label t-ui">{p.statementLabel}</p>}
-                  <Story blocks={p.story} />
+                  <Story parts={parts} onFig={setFig} />
                 </div>
-              ) : (
-                p.strategy &&
-                p.strategy !== p.brief && (
-                  <div className="d-story">
-                    {p.statementLabel && <p className="d-label t-ui">{p.statementLabel}</p>}
-                    {/* ogni paragrafo apre con una frase più grande: si può leggere il racconto solo da quelle */}
-                    {paragraphs(p.strategy).map((par, i) => <Par key={i} text={par} />)}
-                  </div>
-                )
               )}
               {p.metrics.length > 0 && (
                 <ul className="d-metrics t-lead">
@@ -211,6 +223,21 @@ export default function ProjectDossier({ projects, index, onClose, onStep }: Pro
 
           <MediaSphere items={gallery} title={p.title} onOpen={setView} focus={view} />
         </div>
+
+        {fig && (
+          <div className="d-view" role="group" aria-label={fig.caption || fig.label}>
+            <div className="d-view-back" onClick={() => setFig(null)} aria-hidden="true" />
+            <button type="button" className="send t-action d-view-close" autoFocus onClick={() => setFig(null)}>
+              Torna al progetto
+            </button>
+            <figure className="d-view-media" onClick={(e) => { if (e.target === e.currentTarget) setFig(null); }}>
+              <img src={fig.url} alt={fig.caption} />
+            </figure>
+            <div className="d-view-bar t-ui" onClick={(e) => { if (e.target === e.currentTarget) setFig(null); }}>
+              <span>{[fig.label, fig.caption].filter(Boolean).join(' · ')}</span>
+            </div>
+          </div>
+        )}
 
         {view !== null && gallery[view] && (
           <div className="d-view" role="group" aria-label={`Elemento ${view + 1} di ${gallery.length}`}>

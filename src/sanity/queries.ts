@@ -36,6 +36,16 @@ export interface SanityStoryBlock {
   children?: { text?: string | null; marks?: string[] | null }[] | null;
 }
 
+/** Grafica di processo: richiamata nel testo con [[tag]]. */
+export interface SanityProcessImage {
+  tag?: string | null;
+  caption?: string | null;
+  kind?: string | null;
+  url?: string | null;
+  width?: number | null;
+  height?: number | null;
+}
+
 export interface SanityProject {
   _id: string;
   _type?: string;
@@ -63,6 +73,7 @@ export interface SanityProject {
   story?: SanityStoryBlock[] | null;
   mainImage?: SanityImageSource | null;
   gallery?: SanityGalleryItem[] | null;
+  processImages?: SanityProcessImage[] | null;
   keyMetrics?: SanityKeyMetric[] | null;
 }
 
@@ -103,6 +114,7 @@ export const PROJECTS_QUERY = /* groq */ `
     brief,
     mainImage,
     "gallery": gallery[]{ ..., "url": asset->url, "mimeType": asset->mimeType, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height },
+    "processImages": processImages[]{ tag, caption, kind, "url": image.asset->url, "width": image.asset->metadata.dimensions.width, "height": image.asset->metadata.dimensions.height },
     keyMetrics[] { value, label }
   }
 `;
@@ -133,6 +145,7 @@ export const PROJECT_BY_ID_QUERY = /* groq */ `
     brief,
     mainImage,
     "gallery": gallery[]{ ..., "url": asset->url, "mimeType": asset->mimeType, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height },
+    "processImages": processImages[]{ tag, caption, kind, "url": image.asset->url, "width": image.asset->metadata.dimensions.width, "height": image.asset->metadata.dimensions.height },
     keyMetrics[] { value, label }
   }
 `;

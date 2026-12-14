@@ -1,6 +1,6 @@
 import type { GalleryItem, Project } from '@/data/projects';
 import { imageUrlBuilder } from './client';
-import { keepParagraphs, toStory } from '@/lib/storyText';
+import { keepParagraphs, stripTags, toFigures, toStory } from '@/lib/storyText';
 import type { SanityKeyMetric, SanityProject } from './queries';
 
 // NORMALIZZAZIONE: SANITY -> Project.
@@ -92,9 +92,10 @@ const deriveKpi = (project: SanityProject, keyMetrics: SanityKeyMetric[]): strin
  */
 const deriveBrief = (project: SanityProject, maxLength = 120): string => {
   const explicit = project.brief?.trim();
-  if (explicit) return squish(explicit);
+  if (explicit) return squish(stripTags(explicit));
 
-  const statement = squish(project.statement ?? '');
+  // i richiami alle grafiche di processo non hanno senso fuori dalla scheda
+  const statement = squish(stripTags(project.statement ?? ''));
   if (!statement) return '';
   if (statement.length <= maxLength) return statement;
 
@@ -229,6 +230,7 @@ export const toProject = (source: SanityProject, fallbackCode: string): Project 
     strategy: keepParagraphs(source.statement ?? ''),
     statementLabel: text(source.statementLabel, ''),
     story: toStory(source.story),
+    processFigures: toFigures(source.processImages),
     galleryImages: toGallery(source),
     liveUrl: text(source.liveUrl),
     metrics: toMetrics(rawMetrics),

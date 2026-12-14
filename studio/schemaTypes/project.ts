@@ -1,4 +1,18 @@
-import { defineField, defineType } from 'sanity';
+import { defineField, defineType, type StringRule } from 'sanity';
+import { ProjectGuide } from '../components/ProjectGuide';
+
+// I tag delle grafiche di processo nel testo: [[nome]]. Stessa regola del sito (src/lib/storyText.ts).
+const TAG = /\[\[([a-z0-9-]+)\]\]/g;
+type Doc = { statement?: string; rationale?: string; story?: { children?: { text?: string }[] }[]; processImages?: { tag?: string }[] };
+const docText = (d: Doc | undefined): string =>
+  [d?.statement ?? '', d?.rationale ?? '', ...(d?.story ?? []).map((b) => (b.children ?? []).map((c) => c.text ?? '').join(''))].join('\n');
+const tagsIn = (text: string): string[] => [...text.matchAll(TAG)].map((m) => m[1]);
+// un tag nel testo senza la sua grafica: lo si segnala prima di pubblicare
+const missingImages = (text: string, d: Doc | undefined): string | true => {
+  const known = new Set((d?.processImages ?? []).map((i) => i.tag));
+  const missing = tagsIn(text).filter((t) => !known.has(t));
+  return missing.length ? `Nessuna grafica di processo con questo nome: ${missing.map((t) => `[[${t}]]`).join(', ')}` : true;
+};
 
 // Schema del documento "project".
 //
@@ -14,6 +28,13 @@ export const project = defineType({
   title: 'Progetto',
   type: 'document',
   fields: [
+    defineField({
+      name: 'guide',
+      title: 'Come compilare',
+      type: 'string',
+      readOnly: true,
+      components: { input: ProjectGuide },
+    }),
     defineField({
       name: 'projectCode',
       title: 'Codice progetto',
@@ -60,14 +81,17 @@ export const project = defineType({
       name: 'statement',
       title: 'Statement',
       type: 'text',
-      description: 'Dichiarazione d’art direction, mostrata nel modal.',
+      description: 'Il racconto del progetto, mostrato nella scheda. Paragrafi separati da una riga vuota. Per una grafica di processo scrivi [[nome]] nel punto in cui deve comparire.',
+      validation: (Rule) => Rule.custom((v, ctx) => missingImages(v ?? '', ctx.document as Doc)).warning(),
     }),
     defineField({
       name: 'story',
       title: 'Racconto',
       type: 'array',
       description:
-        'Facoltativo. Il racconto del progetto con titoletti, citazioni ed elenchi: se lo compili, la scheda usa questo al posto dello Statement. Nella scheda ogni paragrafo apre con la sua prima frase in grande, quindi scrivi la prima frase perché si capisca da sola.',
+        'Facoltativo. Il racconto del progetto con titoletti, citazioni ed elenchi: se lo compili, la scheda usa questo al posto dello Statement. Per una grafica di processo scrivi [[nome]] nel punto in cui deve comparire.',
+      validation: (Rule) =>
+        Rule.custom((v, ctx) => missingImages(docText({ story: v as Doc['story'] }), ctx.document as Doc)).warning(),
       of: [
         {
           type: 'block',
@@ -146,6 +170,58 @@ export const project = defineType({
       of: [
         { type: 'image', options: { hotspot: true } },
         { type: 'file', options: { accept: 'video/*' } },
+      ],
+    }),
+    defineField({
+      name: 'processImages',
+      title: 'Grafiche di processo',
+      type: 'array',
+      description:
+        'Grafiche che spiegano un punto preciso del racconto: schizzi, bozze, griglie, palette. Ognuna ha un nome; nel testo scrivi [[nome]] dove deve comparire. Da 0 a 12 per progetto.',
+      validation: (Rule) =>
+        Rule.max(12).custom((items: { tag?: string }[] | undefined) => {
+          const tags = (items ?? []).map((i) => i.tag).filter(Boolean);
+          const dup = tags.filter((t, i) => tags.indexOf(t) !== i);
+          return dup.length ? `Nome usato più volte: ${[...new Set(dup)].join(', ')}` : true;
+        }),
+      of: [
+        {
+          type: 'object',
+          name: 'processImage',
+          title: 'Grafica di processo',
+          fields: [
+            defineField({
+              name: 'tag',
+              title: 'Nome (tag)',
+              type: 'string',
+              description: 'Solo minuscole, numeri e trattini. Nel testo si richiama con [[nome]].',
+              validation: (Rule: StringRule) =>
+                Rule.required()
+                  .regex(/^[a-z0-9-]+$/, { name: 'minuscole, numeri e trattini' })
+                  .custom((tag, ctx) => {
+                    if (!tag) return true;
+                    return tagsIn(docText(ctx.document as Doc)).includes(tag) ? true : `Nel testo manca [[${tag}]]: la grafica non comparirà.`;
+                  })
+                  .warning(),
+            }),
+            defineField({ name: 'image', title: 'Immagine', type: 'image', options: { hotspot: true }, validation: (Rule) => Rule.required() }),
+            defineField({
+              name: 'caption',
+              title: 'Didascalia',
+              type: 'string',
+              description: 'Breve: cosa si guarda. Massimo 120 caratteri.',
+              validation: (Rule) => Rule.required().max(120),
+            }),
+            defineField({
+              name: 'kind',
+              title: 'Tipo',
+              type: 'string',
+              options: { list: ['Schizzo', 'Bozza', 'Griglia', 'Palette', 'Prima e dopo', 'Riferimento'], layout: 'radio', direction: 'horizontal' },
+              validation: (Rule) => Rule.required(),
+            }),
+          ],
+          preview: { select: { title: 'tag', subtitle: 'kind', media: 'image' } },
+        },
       ],
     }),
     defineField({
