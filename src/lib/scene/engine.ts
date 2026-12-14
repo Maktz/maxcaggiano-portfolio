@@ -220,14 +220,21 @@ export class Scene {
     for (const ev of ['wheel', 'touchstart'] as const) addEventListener(ev, this.onSnapInput, { passive: true });
     addEventListener('touchend', this.onSnapTouchEnd, { passive: true });
     this.lastInput = performance.now();
-    // il titolo si misura con il font vero: aspettarlo evita un primo disegno con il font di riserva
-    document.fonts.load(`${this.tok.weight} 100px ${this.tok.family}`).finally(() => {
-      this.fontsReady = true;
-      this.tok = readDisplayTokens();
-      this.ink = readInk();
-      this.pal = readAccents();
-      void this.build();
-    });
+    // il titolo si misura con il font vero: aspettarlo evita un primo disegno con il font di riserva.
+    // Safari risolve load() appena fallisce la prima sorgente (i file RG non sono nel repository):
+    // si aspetta anche fonts.ready, e se un font arriva dopo i titoli si ridisegnano
+    const spec = `${this.tok.weight} 100px ${this.tok.family}`;
+    document.fonts.load(spec)
+      .then(() => document.fonts.ready)
+      .catch(() => undefined)
+      .finally(() => {
+        this.fontsReady = true;
+        this.tok = readDisplayTokens();
+        this.ink = readInk();
+        this.pal = readAccents();
+        void this.build();
+      });
+    document.fonts.addEventListener('loadingdone', this.onFontsLoaded);
     this.raf = requestAnimationFrame(this.frame);
   }
 
@@ -315,6 +322,7 @@ export class Scene {
     removeEventListener('scroll', this.onSnapScroll);
     for (const ev of ['wheel', 'touchstart'] as const) removeEventListener(ev, this.onSnapInput);
     removeEventListener('touchend', this.onSnapTouchEnd);
+    document.fonts.removeEventListener('loadingdone', this.onFontsLoaded);
     clearTimeout(this.snapTimer);
     document.body.classList.remove('holding');
     document.documentElement.classList.remove('is-idle');
@@ -536,6 +544,12 @@ export class Scene {
     this.resize();
     clearTimeout(this.resizeTimer);
     this.resizeTimer = window.setTimeout(() => void this.build(), 200);
+  };
+
+  private onFontsLoaded = (): void => {
+    if (!this.fontsReady) return;
+    clearTimeout(this.resizeTimer);
+    this.resizeTimer = window.setTimeout(() => void this.build(), 120);
   };
 
   private onAny = (e: Event): void => {

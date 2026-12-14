@@ -190,7 +190,8 @@ export default function Experience() {
         // il testo del lavoro segue il suo nome, anche sul telefono: a una quota fissa finiva sopra il tamburo
         const tr = id === 'work' ? f.hit.ink : null;
         if (tr && tr.h > 8) {
-          x = tr.x;
+          // accanto alla sfera il testo parte dal bordo del nome; sul telefono il nome è centrato e il testo resta sul margine
+          if (vw > vh) x = tr.x;
           y = minY = tr.y + tr.h + gap;
         }
         const ar = f.anchors[id];
