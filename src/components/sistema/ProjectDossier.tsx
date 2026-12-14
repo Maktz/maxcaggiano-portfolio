@@ -218,14 +218,15 @@ export default function ProjectDossier({ projects, index, onClose, onStep }: Pro
         {view !== null && gallery[view] && (
           <div className="d-view" role="group" aria-label={`Elemento ${view + 1} di ${gallery.length}`}>
             <div className="d-view-back" onClick={() => setView(null)} aria-hidden="true" />
-            <figure className="d-view-media" key={gallery[view].url}>
+            {/* fuori dalla grafica un clic torna alla scheda: il riquadro attorno all'immagine conta come fuori */}
+            <figure className="d-view-media" key={gallery[view].url} onClick={(e) => { if (e.target === e.currentTarget) setView(null); }}>
               {gallery[view].tipo === 'video' ? (
                 <video src={gallery[view].url} controls autoPlay muted loop playsInline />
               ) : (
                 <img src={gallery[view].url} alt={`${p.title}, immagine ${view + 1}`} />
               )}
             </figure>
-            <div className="d-view-bar t-ui">
+            <div className="d-view-bar t-ui" onClick={(e) => { if (e.target === e.currentTarget) setView(null); }}>
               <span>
                 {view + 1}/{gallery.length}
               </span>

@@ -246,6 +246,32 @@ export class Scene {
     void this.build();
   }
 
+  /**
+   * Salto diretto: dal menu o da un link si arriva alla sezione senza attraversare le altre.
+   * La scena si spegne in un attimo, la pagina salta, la molla dello scroll e le forme si posano
+   * subito sul punto d'arrivo, e la scena si riaccende già lì.
+   */
+  private settle = false;
+  private jumpTimer = 0;
+  jump(top: number): void {
+    const root = document.documentElement;
+    const land = () => {
+      clearTimeout(this.snapTimer);
+      this.snapTo = -1;
+      window.scrollTo({ top, behavior: 'instant' as ScrollBehavior });
+      this.s.sy = scrollY;
+      this.s.sv = 0;
+      this.snapFrom = scrollY;
+      this.settle = true;
+      this.lastInput = performance.now();
+      requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('is-jump')));
+    };
+    clearTimeout(this.jumpTimer);
+    if (this.reduced) { land(); return; }
+    root.classList.add('is-jump');
+    this.jumpTimer = window.setTimeout(land, 220);
+  }
+
   /** Posizione di scroll, in pixel, di una voce del menu. */
   scrollTop(target: NavTarget): number {
     return navTargets(this.tl)[target] * this.H;
@@ -324,8 +350,9 @@ export class Scene {
     removeEventListener('touchend', this.onSnapTouchEnd);
     document.fonts.removeEventListener('loadingdone', this.onFontsLoaded);
     clearTimeout(this.snapTimer);
+    clearTimeout(this.jumpTimer);
     document.body.classList.remove('holding');
-    document.documentElement.classList.remove('is-idle');
+    document.documentElement.classList.remove('is-idle', 'is-jump');
     this.buildToken++;
     const gl = this.gl;
     if (!gl) return;
@@ -716,7 +743,7 @@ export class Scene {
     const manE = this.tl.transfers[1];
     const bridge = ss(manE - 0.2, manE, T) * (1 - ss(this.tl.workStart, this.tl.workStart + 0.2, T));
     const shT = [Math.max(w.man ?? 0, w.work ?? 0, bridge, burstAt(T, this.tl)), mw(0), mw(1), mw(2), mw(3), w.about ?? 0];
-    for (let i = 0; i < 6; i++) this.shape[i] = RM ? shT[i] : this.shape[i] + (shT[i] - this.shape[i]) * (1 - Math.exp(-dt * 2.2));
+    for (let i = 0; i < 6; i++) this.shape[i] = RM || this.settle ? shT[i] : this.shape[i] + (shT[i] - this.shape[i]) * (1 - Math.exp(-dt * 2.2));
     // idle: dopo IDLE_MS di quiete. Mai con una scheda aperta, durante il caricamento o mentre si scrive
     const ae = document.activeElement;
     const typing = !!ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA');
@@ -752,7 +779,7 @@ export class Scene {
     const own = chapter === 2 ? this.workPal[work] : null;
     const target = own ? own[0] : this.pal[CHAPTER_ACCENT[chapter]];
     const waves = own ?? this.pal;
-    const ka = RM ? 1 : 1 - Math.exp(-dt * 2.5);
+    const ka = RM || this.settle ? 1 : 1 - Math.exp(-dt * 2.5);
     for (let i = 0; i < 3; i++) {
       this.acc[i] += (target[i] - this.acc[i]) * ka;
       this.waveC[0][i] += (waves[0][i] - this.waveC[0][i]) * ka;
@@ -760,6 +787,8 @@ export class Scene {
     }
     // le onde scorrono piano da sole e accelerano con lo scroll: il colore segue il movimento di chi legge.
     // Ai lavori sono più presenti, perché portano i colori del progetto
+    // dopo un salto la distanza percorsa non è velocità: le onde non devono impennarsi
+    if (this.settle) this.lastT = T;
     const speed = Math.min(3, Math.abs(T - this.lastT) / Math.max(dt, 1e-3));
     this.lastT = T;
     if (!RM) this.wave += dt * (0.16 + speed * 0.9);
@@ -782,6 +811,7 @@ export class Scene {
 
     if (this.ready && this.lay) this.render(T, t, dt, w, M);
     this.cursorFrame();
+    this.settle = false;
   };
 
   /**

@@ -6,6 +6,7 @@ import type { ScreenRect } from '@/lib/scene/math';
 import { edgeMargin, margins } from '@/lib/scene/journey';
 import { viewportSize } from '@/lib/viewport';
 import ProjectDossier from './ProjectDossier';
+import LetterModal, { Letter } from './Letter';
 
 const NAV: { label: string; target: NavTarget; chapter: number }[] = [
   { label: 'Lavori', target: 'works', chapter: 2 },
@@ -89,6 +90,8 @@ export default function Experience() {
   const [clock, setClock] = useState(romeTime);
   const [noGL, setNoGL] = useState(false);
   const [open, setOpen] = useState<number | null>(null);
+  // la lettera di "Il tuo progetto qui", aperta in un modal
+  const [letter, setLetter] = useState(false);
   const [note, setNote] = useState('Il modulo non è ancora attivo.');
 
   useEffect(() => {
@@ -261,8 +264,9 @@ export default function Experience() {
     e.preventDefault();
     if (target !== 'top') sceneRef.current?.pulseTo(target);
     const top = target === 'top' ? 0 : sceneRef.current?.scrollTop(target) ?? 0;
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    window.scrollTo({ top, behavior: reduced ? 'auto' : 'smooth' });
+    // dal menu si arriva subito: attraversare tutte le sezioni in pochi istanti era caotico
+    if (sceneRef.current) sceneRef.current.jump(top);
+    else window.scrollTo({ top });
   };
 
   const submit = (e: FormEvent) => {
@@ -292,23 +296,20 @@ export default function Experience() {
   useEffect(() => {
     sceneRef.current?.setIsolate(!isProject || revealRef.current === 1);
   }, [isProject]);
-  // il lavoro davanti: un progetto apre la sua scheda, "Il tuo progetto" porta ai contatti
-  const activate = (e: MouseEvent) => {
-    if (isProject) { e.preventDefault(); sceneRef.current?.pulseFrom('work', 0.9); setOpen(work); return; }
-    go('contact')(e);
-  };
+  // il lavoro davanti: un progetto apre la sua scheda, "Il tuo progetto" apre la lettera in un modal
   activateRef.current = () => {
     if (isProject) { sceneRef.current?.pulseFrom('work', 0.9); setOpen(work); }
-    else {
-      sceneRef.current?.pulseTo('contact');
-      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      window.scrollTo({ top: sceneRef.current?.scrollTop('contact') ?? 0, behavior: reduced ? 'auto' : 'smooth' });
-    }
+    else { sceneRef.current?.pulseFrom('work', 0.9); setLetter(true); }
   };
-  openRef.current = open !== null;
+  const activate = (e: MouseEvent) => {
+    e.preventDefault();
+    activateRef.current();
+  };
+  const closeLetter = useCallback(() => setLetter(false), []);
+  openRef.current = open !== null || letter;
   useEffect(() => {
-    sceneRef.current?.setDossier(open !== null);
-  }, [open]);
+    sceneRef.current?.setDossier(open !== null || letter);
+  }, [open, letter]);
   // un attimo di tolleranza: dal nome alle sue info il cursore passa nel vuoto fra i due
   const reveal = (on: boolean) => () => {
     clearTimeout(hideRef.current);
@@ -324,7 +325,10 @@ export default function Experience() {
     const onDown = () => (down = performance.now());
     const onClick = (e: globalThis.MouseEvent) => {
       if (openRef.current || workWRef.current < 0.9 || performance.now() - down > 350) return;
-      if ((e.target as Element | null)?.closest('a,button,input,textarea,select,label,.hud')) return;
+      const el = e.target as Element | null;
+      if (el?.closest('a,button,input,textarea,select,label,.hud')) return;
+      // il clic che chiude una scheda o la lettera arriva qui dopo che React l'ha già tolta: non deve riaprirla
+      if (!el?.isConnected || el.closest('.dossier')) return;
       activateRef.current();
     };
     addEventListener('pointerdown', onDown);
@@ -348,7 +352,7 @@ export default function Experience() {
   const close = useCallback(() => setOpen(null), []);
 
   return (
-    <div ref={rootRef} className={[open !== null ? 'has-dossier' : '', pre === 'load' ? 'pre-load' : ''].join(' ').trim() || undefined}>
+    <div ref={rootRef} className={[open !== null || letter ? 'has-dossier' : '', pre === 'load' ? 'pre-load' : ''].join(' ').trim() || undefined}>
       {pre !== 'done' && (
         <div className={pre === 'out' ? 'pre out' : 'pre'} aria-hidden="true">
           <span ref={countRef} className="pre-n">0</span>
@@ -410,21 +414,7 @@ export default function Experience() {
           <Lines rows={ABOUT_FACTS} />
         </div>
         <div className="sb sb-contact" data-w="contact">
-          {/* il modulo è una lettera da completare: tre spazi bianchi dentro una frase, invece di tre caselle */}
-          <form onSubmit={submit} onInput={typed}>
-            <p className="t-lead letter">
-              Ciao Max, sono{' '}
-              <input id="f-n" aria-label="Nome" placeholder="nome e cognome" autoComplete="name" size={15} />. Ti scrivo per{' '}
-              <input id="f-p" aria-label="Il progetto" placeholder="il progetto, in due parole" size={24} />. Rispondimi a{' '}
-              <input id="f-e" aria-label="Email" placeholder="la tua email" type="email" autoComplete="email" size={18} />.
-            </p>
-            <button className="send t-action" type="submit">
-              Invia
-            </button>
-            <p className="t-body note" role="status">
-              {note}
-            </p>
-          </form>
+          <Letter id="f" note={note} onSubmit={submit} onInput={typed} />
         </div>
       </section>
 
@@ -437,6 +427,7 @@ export default function Experience() {
         <h2 className="sr">Avvia un progetto</h2>
       </main>
       {open !== null && <ProjectDossier projects={projects} index={open} onClose={close} onStep={step} />}
+      {letter && <LetterModal note={note} onSubmit={submit} onInput={typed} onClose={closeLetter} />}
       <div ref={curRef} className="cur" aria-hidden="true" />
       <div ref={ringRef} className="ring" data-label={isProject ? 'Apri' : 'Scrivimi'} aria-hidden="true" />
     </div>

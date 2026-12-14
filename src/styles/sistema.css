@@ -170,7 +170,10 @@ body.holding{user-select:none}
 /* con la scheda aperta l'interfaccia della scena si ritira: resta solo il vetro */
 .hud,.bar{transition:opacity .35s}
 /* la scena dietro si sfoca e si abbassa anche dove il vetro non è supportato */
-.gl{transition:filter .5s}
+.gl{transition:filter .5s,opacity .5s ease}
+/* salto dal menu: la scena si spegne in un attimo, la pagina salta, si riaccende già sulla sezione */
+.is-jump .gl{opacity:0;transition:filter .5s,opacity .2s ease}
+.is-jump .cap,.is-jump .blocks{filter:opacity(0);transition:filter .2s ease}
 .has-dossier .gl{filter:blur(14px) brightness(.45)}
 .has-dossier .hud,.has-dossier .bar,.has-dossier .blocks,.has-dossier .cap,.has-dossier .hit{opacity:0!important;visibility:hidden!important}
 .d-sheet{position:absolute;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr);pointer-events:none}
@@ -214,6 +217,12 @@ body.holding{user-select:none}
 .d-view-media{position:relative;margin:0;display:grid;place-items:center;padding:72px max(6vw,24px) 16px;min-height:0}
 .d-view-media img,.d-view-media video{display:block;max-width:min(88vw,1200px);max-height:calc(100svh - 170px);width:auto;height:auto;object-fit:contain;background:#17171a}
 .d-view-bar{position:relative;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 24px 24px}
+/* la lettera di "Il tuo progetto qui": un pannello sopra il vetro; fuori dal pannello, un clic chiude */
+.lm{display:grid;place-items:center;padding:24px}
+.lm-panel{position:relative;width:min(560px,100%);max-height:calc(100svh - 48px);overflow-y:auto;overscroll-behavior:contain;display:grid;gap:32px;padding:24px 32px 32px;background:rgba(15,15,17,.86);border:1px solid var(--ln);animation:d-up .45s cubic-bezier(.2,.7,.2,1) both}
+.lm-bar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:0 -8px 0 0}
+.lm form{display:grid;gap:32px;justify-items:start}
+@media (max-width:900px){.lm{padding:16px}.lm-panel{padding:16px 20px 24px;gap:24px}}
 @keyframes d-in{from{opacity:0}to{opacity:1}}
 @keyframes d-up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 @media (max-width:900px){
