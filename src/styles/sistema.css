@@ -194,9 +194,7 @@ body.holding{user-select:none}
 .d-metrics li:last-child{border-bottom:1px solid var(--ln)}
 .d-story{display:grid;gap:36px;padding-top:12px}
 .d-story p{margin:0}
-/* la frase d'apertura sta da sola, più grande: chi scorre legge solo queste e capisce il progetto */
-.d-par .d-lead{display:block;margin-bottom:12px;text-wrap:balance}
-.d-par .t-body{display:block;text-wrap:pretty}
+.d-par{text-wrap:pretty}
 .d-label{color:var(--ink)}
 /* il Racconto dallo Studio: titoletti nel font dei titoli, citazioni grandi e rientrate, elenchi asciutti */
 .d-sub{margin:12px 0 -16px;font:var(--display-weight) var(--h3)/1.125 var(--display-family),sans-serif;letter-spacing:calc(var(--display-tracking) * 1em);text-wrap:balance}

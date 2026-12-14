@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import Lenis from 'lenis';
 import type { Project, StoryBlock } from '@/data/projects';
 import { reducedMotion } from '@/lib/motionPreference';
-import { isDerivedBrief, paragraphs, splitLead } from '@/lib/storyText';
+import { isDerivedBrief, paragraphs } from '@/lib/storyText';
 import MediaSphere from './MediaSphere';
 
 interface Props {
@@ -12,20 +12,17 @@ interface Props {
   onStep: (delta: number) => void;
 }
 
-/** Un paragrafo: la prima frase in grande, il resto a misura di lettura. */
+/**
+ * Un paragrafo, tutto a misura di lettura. La prima frase in grande sembrava una didascalia
+ * senza la sua immagine: nel racconto le grafiche non sono legate ai paragrafi, quindi niente gerarchie finte.
+ */
 function Par({ text }: { text: string }) {
-  const [lead, rest] = splitLead(text);
-  return (
-    <p className="d-par">
-      {lead && <span className="d-lead t-lead">{lead} </span>}
-      {rest && <span className="t-body">{rest}</span>}
-    </p>
-  );
+  return <p className="d-par t-body">{text}</p>;
 }
 
 /**
- * Il Racconto dallo Studio. I paragrafi senza grassetti aprono con la loro prima frase in grande,
- * come lo Statement; dove l'autore ha messo un grassetto decide lui cosa evidenziare.
+ * Il Racconto dallo Studio. Paragrafi tutti alla stessa misura; dove l'autore ha messo un grassetto
+ * decide lui cosa evidenziare.
  * Le voci di elenco consecutive diventano un elenco solo.
  */
 function Story({ blocks }: { blocks: StoryBlock[] }) {

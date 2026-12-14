@@ -33,17 +33,6 @@ export const paragraphs = (value: string): string[] =>
     .map((p) => p.trim())
     .filter(Boolean);
 
-/**
- * La prima frase del paragrafo e il resto. La frase finisce al primo punto, punto esclamativo o interrogativo
- * seguito da uno spazio e da una maiuscola, una virgoletta o una cifra: così "3,3K" o "Sig." non la spezzano a metà.
- * Una frase troppo lunga non fa da apertura: meglio niente gerarchia che un blocco evidenziato di tre righe.
- */
-export const splitLead = (paragraph: string): [string, string] => {
-  const m = paragraph.match(/^(.+?[.!?])\s+(?=[A-ZÀ-Ý"“«(0-9])/);
-  if (!m || m[1].length > 170) return ['', paragraph];
-  return [m[1], paragraph.slice(m[0].length)];
-};
-
 /** Il riassunto è solo l'inizio del racconto troncato? Allora nella scheda non va ripetuto. */
 export const isDerivedBrief = (brief: string, story: string): boolean => {
   const b = brief.replace(/[….\s]+$/u, '').trim();
