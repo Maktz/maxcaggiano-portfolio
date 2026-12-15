@@ -8,25 +8,29 @@
 // - metodo: liscio, tranne il cubo (costruisco, poi aggiustiamo), che resta increspato sempre.
 //   Le altre forme del metodo sono geometrie nette: le onde le confondevano, anche in idle;
 // - chi sono: liscio, le onde tornano solo in idle;
-// - contatti: una pulsazione lenta e morbida, e le onde le rispondono appena, come acqua che si posa.
+// - contatti: due battiti ravvicinati e morbidi, poi silenzio; le onde rispondono appena, come acqua che si posa.
 
 import { ss, clamp } from './math';
 import type { Timeline, Weights } from './journey';
 
 /**
- * Una pulsazione ogni 2 secondi: più lenta di un cuore a riposo. Il battito a 42 bpm col doppio colpo
- * era ansiogeno, il respiro da 6,5 secondi aveva perso la pulsazione: qui un colpo solo, morbido.
+ * La pulsazione: due battiti ravvicinati e morbidi, poi un lungo silenzio prima della coppia dopo.
+ * È il cuore dei film, sentito da lontano: il silenzio fra le coppie è ciò che lo rende calmo,
+ * e la forma a campana toglie lo scatto che prima lo rendeva ansiogeno.
  */
-const PERIOD = 2;
-/** La salita del colpo, in frazione del periodo: breve, così si sente come un battito. */
-const RISE = 0.16;
-/** La discesa: lunga e morbida, poi una pausa di quiete prima del colpo dopo. */
-const FALL = 0.62;
+const PERIOD = 3.4;
+/** Dove cadono i due battiti, in frazione del periodo: circa mezzo secondo fra l'uno e l'altro. */
+const LUB = 0.1;
+const DUB = 0.24;
+/** Larghezza di ogni battito: abbastanza ampia da non avere spigoli. */
+const SOFT = 0.055;
 /** Dopo l'arrivo sui contatti la scena resta ferma un attimo prima del primo colpo. */
 export const HEART_WAIT = 1.6;
 
-/** Il colpo in un istante (0–1): sale in fretta ma senza spigolo, si spegne piano, poi tace. */
-const pulse = (u: number): number => (u < RISE ? ss(0, RISE, u) : 1 - ss(RISE, RISE + FALL, u));
+/** Una campana: sale e scende senza spigoli. */
+const bell = (x: number, c: number, w: number): number => Math.exp(-(((x - c) / w) ** 2));
+/** La coppia di battiti in un istante (0–1): il primo pieno, il secondo poco più lieve; poi silenzio. */
+const pulse = (u: number): number => Math.min(1, bell(u, LUB, SOFT) + 0.8 * bell(u, DUB, SOFT * 1.15));
 
 /**
  * La pulsazione della sfera. `t` è il tempo da quando si è svegliata: sotto zero tace, poi i primi
@@ -37,7 +41,7 @@ export const heartbeat = (t: number): { beat: number; echo: number } => {
   if (t < 0) return { beat: 0, echo: 0 };
   const k = ss(0, 2.5 * PERIOD, t);
   const u = (t % PERIOD) / PERIOD;
-  return { beat: k * pulse(u), echo: k * pulse((u + 0.82) % 1) };
+  return { beat: k * pulse(u), echo: k * pulse((u + 0.9) % 1) };
 };
 
 export interface RippleIn {
