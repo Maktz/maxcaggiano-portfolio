@@ -8,34 +8,36 @@
 // - metodo: liscio, tranne il cubo (costruisco, poi aggiustiamo), che resta increspato sempre.
 //   Le altre forme del metodo sono geometrie nette: le onde le confondevano, anche in idle;
 // - chi sono: liscio, le onde tornano solo in idle;
-// - contatti: un respiro lento, e le onde lo seguono appena, come acqua che si posa.
+// - contatti: una pulsazione lenta e morbida, e le onde le rispondono appena, come acqua che si posa.
 
 import { ss, clamp } from './math';
 import type { Timeline, Weights } from './journey';
 
 /**
- * Un respiro ogni 6,5 secondi, il ritmo di chi è rilassato. Il battito di cuore, anche lento,
- * col suo doppio colpo restava un segnale d'allarme: qui la sfera deve rassicurare.
+ * Una pulsazione ogni 2 secondi: più lenta di un cuore a riposo. Il battito a 42 bpm col doppio colpo
+ * era ansiogeno, il respiro da 6,5 secondi aveva perso la pulsazione: qui un colpo solo, morbido.
  */
-const BREATH = 6.5;
-/** Quanto dura l'inspiro, in frazione del respiro: l'espiro più lungo è quello che calma. */
-const INHALE = 0.4;
-/** Dopo l'arrivo sui contatti la scena resta ferma un attimo prima del primo respiro. */
+const PERIOD = 2;
+/** La salita del colpo, in frazione del periodo: breve, così si sente come un battito. */
+const RISE = 0.16;
+/** La discesa: lunga e morbida, poi una pausa di quiete prima del colpo dopo. */
+const FALL = 0.62;
+/** Dopo l'arrivo sui contatti la scena resta ferma un attimo prima del primo colpo. */
 export const HEART_WAIT = 1.6;
 
-/** Il respiro in un istante (0–1): sale morbido, scende ancora più piano, senza spigoli. */
-const breath = (u: number): number => (u < INHALE ? ss(0, INHALE, u) : 1 - ss(INHALE, 1, u));
+/** Il colpo in un istante (0–1): sale in fretta ma senza spigolo, si spegne piano, poi tace. */
+const pulse = (u: number): number => (u < RISE ? ss(0, RISE, u) : 1 - ss(RISE, RISE + FALL, u));
 
 /**
- * Il respiro della sfera. `t` è il tempo da quando si è svegliata: sotto zero tace, poi i primi
- * respiri crescono piano. `beat` è l'ampiezza (0–1); `echo` è lo stesso respiro un po' in ritardo,
- * per le onde, che così seguono la sfera invece di scattare insieme a lei.
+ * La pulsazione della sfera. `t` è il tempo da quando si è svegliata: sotto zero tace, poi i primi
+ * colpi crescono piano. `beat` è l'ampiezza (0–1); `echo` è lo stesso colpo un po' in ritardo,
+ * per le onde, che così rispondono alla sfera invece di scattare insieme a lei.
  */
 export const heartbeat = (t: number): { beat: number; echo: number } => {
   if (t < 0) return { beat: 0, echo: 0 };
-  const k = ss(0, 1.5 * BREATH, t);
-  const u = (t % BREATH) / BREATH;
-  return { beat: k * breath(u), echo: k * breath((u + 0.88) % 1) };
+  const k = ss(0, 2.5 * PERIOD, t);
+  const u = (t % PERIOD) / PERIOD;
+  return { beat: k * pulse(u), echo: k * pulse((u + 0.82) % 1) };
 };
 
 export interface RippleIn {

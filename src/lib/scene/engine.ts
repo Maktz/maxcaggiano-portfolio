@@ -815,7 +815,7 @@ export class Scene {
 
   /**
    * Gli impulsi che nascono dal viaggio: uno all'arrivo su ogni stazione, uno a ogni progetto
-   * che prende forma, e ai contatti un respiro lento, che accoglie invece di chiamare.
+   * che prende forma, e ai contatti una pulsazione lenta, che accoglie invece di chiamare.
    */
   private signals(w: Weights, work: number, now: number): void {
     let best = '';
@@ -836,7 +836,7 @@ export class Scene {
     else if (this.heartAt < 0 && w.contact > 0.97 && this.still > 0.9) this.heartAt = now + HEART_WAIT;
     const hb = heartbeat(this.heartAt < 0 ? -1 : now - this.heartAt);
     this.echo = hb.echo;
-    // niente lampi di luce sul respiro: ogni impulso era un sussulto, la calma vuole solo il gonfiarsi della sfera
+    // niente lampi di luce sulla pulsazione: ogni impulso era un sussulto, la calma vuole solo il gonfiarsi della sfera
     this.beatNow = hb.beat;
   }
 
