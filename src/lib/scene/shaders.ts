@@ -224,8 +224,13 @@ void main(){
       // il tocco: un anello che parte dal punto premuto, si allarga e si spegne in un paio di secondi
       if (uSplash.w >= 0.) {
         float age = uSplash.w, ds = acos(clamp(dot(n, uSplash.xyz), -1., 1.)), x = ds - age * .9;
-        float sh = sin(x * 22.) * exp(-x * x / .05) * exp(-age * 1.3);
-        h = mix(h, h + sh * 2.2 / max(uRipple, .25), 1.); A = max(A, .045);
+        // f spegne il tocco per intero entro i 3 secondi: prima, a fine onda, sparivano di colpo
+        // sia l'anello sia l'increspatura minima che il tocco accendeva, e la forma tornava con uno scatto
+        float f = 1. - smoothstep(1.4, 3., age);
+        float sh = sin(x * 22.) * exp(-x * x / .05) * exp(-age * 1.3) * f;
+        float base = max(uRipple, .25);
+        A = max(A, .045 * f);
+        h += sh * 2.2 / base;
       }
       q += n * h * A;
       // oltre 1 le onde rompono la forma: le creste si staccano e volano fuori, la sfera si apre in nube
@@ -237,7 +242,7 @@ void main(){
       // luce radente più la cresta stessa, che si accende da qualunque lato la si guardi
       float cr = smoothstep(-.2, .7, h);
       crest = (cr - .35) * clamp(uRipple * 1.2, 0., 1.);
-      lum = mix(1., (.5 + .8 * max(dot(nP, L), 0.)) * (.12 + 3.2 * cr * cr), clamp(uRipple * 1.2 + max(uSplash.w >= 0. ? 1. - uSplash.w * .5 : 0., 0.) * .5, 0., .9));
+      lum = mix(1., (.5 + .8 * max(dot(nP, L), 0.)) * (.12 + 3.2 * cr * cr), clamp(uRipple * 1.2 + (uSplash.w >= 0. ? 1. - smoothstep(0., 2.4, uSplash.w) : 0.) * .5, 0., .9));
     }
     q += vec3(sin(q.y * 3.1 + tt), sin(q.z * 2.7 + tt * 1.2), sin(q.x * 2.9 + tt * .8)) * .022;
     vec3 dn = normalize(q + d0 * 1e-3);
