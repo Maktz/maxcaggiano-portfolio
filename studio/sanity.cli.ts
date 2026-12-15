@@ -16,4 +16,6 @@ export default defineCliConfig({
     projectId: 'iu3awpfi',
     dataset: 'production',
   },
+  // l'indirizzo già in uso (maxcaggianocms.sanity.studio): così `sanity deploy` non chiede ogni volta dove pubblicare
+  studioHost: 'maxcaggianocms',
 });

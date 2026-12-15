@@ -4,4 +4,4 @@
 - Scena WebGL in `src/lib/scene/`; UI in `src/components/sistema/Experience.tsx`; testi `src/data/sistema.ts`.
 - Flusso: commit su `design/sistema-unico` → ff-merge in `main` → push → Vercel, sempre dopo ogni commit (Max verifica solo sul sito).
 - Aperti: font dei titoli (lo fornisce Max), modulo contatti non invia, anelli di Chi sono tagliati a sinistra, SEO in pausa.
-- Prossimo passo: dati di Life Design Festival ([[storia-instagram]] + immagine) e deploy dello Studio (`cd studio && npx sanity deploy`), poi Max valida l'approccio sul sito.
+- Prossimo passo: Max valida su Life Design Festival ([[storia-instagram]], Studio già pubblicato su maxcaggianocms.sanity.studio); se va bene, aggiungere grafiche di processo agli altri progetti.
