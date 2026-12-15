@@ -150,7 +150,6 @@ export class Scene {
   private soloMove = 0;
   private soloFade = 0;
   private soloCss = -1;
-  private lastBeat = -1;
   private echo = 0;
   /** quando il cuore dei contatti si è svegliato: dopo che la pagina si è posata, mai durante l'arrivo */
   private heartAt = -1;
@@ -816,7 +815,7 @@ export class Scene {
 
   /**
    * Gli impulsi che nascono dal viaggio: uno all'arrivo su ogni stazione, uno a ogni progetto
-   * che prende forma, e ai contatti un battito lento, il segnale che aspetta una risposta.
+   * che prende forma, e ai contatti un respiro lento, che accoglie invece di chiamare.
    */
   private signals(w: Weights, work: number, now: number): void {
     let best = '';
@@ -825,7 +824,7 @@ export class Scene {
     if (bw < 0.3) this.arrived = '';
     else if (bw > 0.9 && best !== this.arrived) {
       this.arrived = best;
-      this.pulseFrom(best, best === 'hero' ? 1.1 : 0.8);
+      this.pulseFrom(best, best === 'hero' ? 1.1 : best === 'contact' ? 0.35 : 0.8);
       this.beat = now;
     }
     if (w.work > 0.6) {
@@ -837,12 +836,8 @@ export class Scene {
     else if (this.heartAt < 0 && w.contact > 0.97 && this.still > 0.9) this.heartAt = now + HEART_WAIT;
     const hb = heartbeat(this.heartAt < 0 ? -1 : now - this.heartAt);
     this.echo = hb.echo;
+    // niente lampi di luce sul respiro: ogni impulso era un sussulto, la calma vuole solo il gonfiarsi della sfera
     this.beatNow = hb.beat;
-    if (hb.n >= 1 && hb.n !== this.lastBeat && hb.n % 2 === 1 && now - this.beat > 1) {
-      this.pulseFrom('contact', 0.3 + 0.25 * this.solo);
-      this.beat = now;
-    }
-    this.lastBeat = hb.n;
   }
 
   private render(T: number, t: number, dt: number, w: Weights, M: number): void {
@@ -1004,7 +999,7 @@ export class Scene {
     const sa = this.splash ? performance.now() / 1000 - this.splash.t : -1;
     gl.uniform4f(PU.uSplash, this.splash?.p[0] ?? 0, this.splash?.p[1] ?? 0, this.splash?.p[2] ?? 1, this.splash && sa < 3 ? sa : -1);
     // il battito: si contrae e torna, più forte quando il cuore è solo sulla scena
-    gl.uniform1f(PU.uBreath, RM ? 0 : (w.contact ?? 0) * this.beatNow * (1 + 0.8 * this.solo));
+    gl.uniform1f(PU.uBreath, RM ? 0 : (w.contact ?? 0) * this.beatNow * (1 + 0.4 * this.solo));
     gl.uniform3f(PU.uCamR, ...this.camB[0]);
     gl.uniform3f(PU.uCamU, ...this.camB[1]);
     gl.uniform3f(PU.uCamN, ...this.camB[2]);

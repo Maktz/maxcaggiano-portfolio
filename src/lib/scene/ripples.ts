@@ -8,34 +8,34 @@
 // - metodo: liscio, tranne il cubo (costruisco, poi aggiustiamo), che resta increspato sempre.
 //   Le altre forme del metodo sono geometrie nette: le onde le confondevano, anche in idle;
 // - chi sono: liscio, le onde tornano solo in idle;
-// - contatti: un battito di cuore, e le onde sono il suo contraccolpo.
+// - contatti: un respiro lento, e le onde lo seguono appena, come acqua che si posa.
 
 import { ss, clamp } from './math';
 import type { Timeline, Weights } from './journey';
 
-/** Battiti al minuto del cuore ai contatti: più lento di un cuore a riposo, deve trasmettere calma. */
-const BPM = 42;
-/** Dopo l'arrivo sui contatti la scena resta ferma un attimo prima del primo battito. */
+/**
+ * Un respiro ogni 6,5 secondi, il ritmo di chi è rilassato. Il battito di cuore, anche lento,
+ * col suo doppio colpo restava un segnale d'allarme: qui la sfera deve rassicurare.
+ */
+const BREATH = 6.5;
+/** Quanto dura l'inspiro, in frazione del respiro: l'espiro più lungo è quello che calma. */
+const INHALE = 0.4;
+/** Dopo l'arrivo sui contatti la scena resta ferma un attimo prima del primo respiro. */
 export const HEART_WAIT = 1.6;
 
-/** Una campana: sale e scende senza spigoli. Il colpo secco di prima sembrava un sussulto, non un cuore. */
-const bell = (x: number, c: number, w: number): number => Math.exp(-(((x - c) / w) ** 2));
+/** Il respiro in un istante (0–1): sale morbido, scende ancora più piano, senza spigoli. */
+const breath = (u: number): number => (u < INHALE ? ss(0, INHALE, u) : 1 - ss(INHALE, 1, u));
 
 /**
- * Il battito: il primo colpo pieno, il secondo più debole subito dopo (il doppio tono del cuore).
- * `t` è il tempo da quando il cuore si è svegliato: sotto zero tace, poi i primi battiti
- * crescono piano, come un respiro che si allunga. Tempi in frazione del periodo, così rallentarlo
- * non lo deforma. `beat` è la contrazione (0–1), `echo` l'onda di ritorno, più tarda e più lunga,
- * `n` il numero del battito, per sincronizzare gli impulsi di luce (−1: non è ancora partito).
+ * Il respiro della sfera. `t` è il tempo da quando si è svegliata: sotto zero tace, poi i primi
+ * respiri crescono piano. `beat` è l'ampiezza (0–1); `echo` è lo stesso respiro un po' in ritardo,
+ * per le onde, che così seguono la sfera invece di scattare insieme a lei.
  */
-export const heartbeat = (t: number): { beat: number; echo: number; n: number } => {
-  if (t < 0) return { beat: 0, echo: 0, n: -1 };
-  const period = 60 / BPM;
-  const u = (t % period) / period;
-  const k = ss(0, 2.5 * period, t);
-  const beat = k * Math.min(1, bell(u, 0.22, 0.12) + 0.4 * bell(u, 0.46, 0.12));
-  const echo = k * bell(u, 0.6, 0.2);
-  return { beat, echo, n: Math.floor(t / period) };
+export const heartbeat = (t: number): { beat: number; echo: number } => {
+  if (t < 0) return { beat: 0, echo: 0 };
+  const k = ss(0, 1.5 * BREATH, t);
+  const u = (t % BREATH) / BREATH;
+  return { beat: k * breath(u), echo: k * breath((u + 0.88) % 1) };
 };
 
 export interface RippleIn {
@@ -73,7 +73,7 @@ export const rippleAt = ({ T, tl, w, still, idle, move, echo }: RippleIn): numbe
   const cubo = 0.4 * g('s2');
   // un filo di fondo più l'onda di ritorno del battito; in idle entrambi crescono, senza mai saturare,
   // altrimenti il contraccolpo non si distingue più dal fondo
-  const contatti = g('contact') * (0.22 + 0.45 * echo + idle * (0.2 + 0.13 * echo)) * (0.55 + 0.45 * still);
+  const contatti = g('contact') * (0.18 + 0.16 * echo + idle * (0.16 + 0.08 * echo)) * (0.55 + 0.45 * still);
   // in idle le onde tornano su chi sono, che da sveglio resta liscio
   const dopo = g('about');
   // tetto a 1: oltre, le onde strappano la forma, e quello resta un gesto solo dell'apertura

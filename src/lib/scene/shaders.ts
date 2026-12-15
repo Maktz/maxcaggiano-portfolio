@@ -211,7 +211,7 @@ void main(){
            + shapeSpiral(lo, la, aRand) * uShape[2] + shapeCube(d0) * uShape[3]
            + shapeKnot(lo, la) * uShape[4] + shapeRings(lo, la) * uShape[5];
     // ai contatti la sfera torna quella dell'inizio e batte: una contrazione morbida e il suo doppio più debole
-    q *= 1. + .065 * uBreath;
+    q *= 1. + .05 * uBreath;
     q *= (1. - .18 * uHold) * (1. + .1 * uSurprise);
     // le onde: la polvere sale e scende lungo la normale della forma, e una luce radente
     // accende le creste e lascia in ombra gli avvallamenti. È questo a darle il volume di un materiale
@@ -256,7 +256,7 @@ void main(){
     }
     // nella banda la polvere si fa più densa di luce: i punti sono minuscoli, senza questo il colore non si legge
     // .5: la sfera ha tre volte i punti di prima, la luce media resta la stessa
-    alpha = (aGroup > .5 ? .2 : 1.05) * lum * (1. + 2.6 * pl) * (1. + 1.8 * wv) * (1. + .35 * max(uBreath, 0.)) * (1. + .45 * uSpread);   // allargata, la nube si dirada: la luce compensa
+    alpha = (aGroup > .5 ? .2 : 1.05) * lum * (1. + 2.6 * pl) * (1. + 1.8 * wv) * (1. + .18 * max(uBreath, 0.)) * (1. + .45 * uSpread);   // allargata, la nube si dirada: la luce compensa
     if (uGather < 1.) alpha *= mix(.65, 1., ease(uGather * 1.7 - aRand * .7));
     // sulle creste i punti si fanno più grandi: le onde si leggono anche di fronte, non solo sul bordo
     wsize = .011 * aSize * (1. + .45 * min(pl, 1.)) * (1. + 1.1 * crest);
