@@ -19,12 +19,13 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
-  // due pagine: il sito e il CV, che non carica la scena 3D
+  // tre pagine: il sito, il CV e la 404, che non caricano la scena 3D
   build: {
     rollupOptions: {
       input: {
         main: fileURLToPath(new URL('./index.html', import.meta.url)),
         cv: fileURLToPath(new URL('./cv.html', import.meta.url)),
+        lost: fileURLToPath(new URL('./404.html', import.meta.url)),
       },
     },
   },

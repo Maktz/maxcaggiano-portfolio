@@ -1,9 +1,11 @@
-import { useEffect, useRef } from 'react';
+import { Fragment, useEffect, useRef } from 'react';
 import Lenis from 'lenis';
-import type { ProcessFigure, Project, StoryBlock } from '@/data/projects';
-import { posterOf } from '@/lib/mediaSphere';
+import type { GalleryItem, ProcessFigure, Project, StoryBlock } from '@/data/projects';
+import { posterOf, thumbOf } from '@/lib/mediaSphere';
 import { reducedMotion } from '@/lib/motionPreference';
-import { isDerivedBrief, paragraphs, placeFigures, stripTags, type StoryPart } from '@/lib/storyText';
+import { splitResult } from '@/lib/resultText';
+import { placePlates, plateRows, type PlateRow, type StoryPiece } from '@/lib/storyPlates';
+import { isDerivedBrief, paragraphs, placeFigures, stripTags } from '@/lib/storyText';
 import MediaSphere from './MediaSphere';
 
 interface Props {
@@ -32,19 +34,52 @@ function Figure({ fig, onOpen }: { fig: ProcessFigure; onOpen: (f: ProcessFigure
   );
 }
 
+const ratioOf = (g: GalleryItem): number | undefined => (g.tipo === 'video' ? posterOf(g.url)?.ratio : g.ratio);
+
+/**
+ * Una pausa fra due parti del racconto: le grafiche a tutta larghezza, solo sul telefono (il foglio di stile
+ * le toglie altrove, e un'immagine tolta non si scarica). Un tocco le apre in grande, dove i video partono.
+ */
+function Plates({ rows, gallery, title, onOpen }: { rows: PlateRow[]; gallery: GalleryItem[]; title: string; onOpen: (i: number) => void }) {
+  return (
+    <div className="d-plates">
+      {rows.map((row) => (
+        <div key={row.join('-')} className="d-plate-row" style={{ gridTemplateColumns: row.map((i) => `${(ratioOf(gallery[i]) ?? 1) * 10}fr`).join(' ') }}>
+          {row.map((i) => {
+            const g = gallery[i];
+            const poster = g.tipo === 'video' ? posterOf(g.url) : null;
+            const w = row.length > 1 ? 640 : 1200;
+            return (
+              <button key={i} type="button" className="d-plate" onClick={() => onOpen(i)} aria-label={`Apri in grande: ${title}, ${g.tipo} ${i + 1}`}>
+                {g.tipo === 'video' && !poster ? (
+                  <video src={`${g.url}#t=0.1`} muted playsInline preload="none" aria-hidden="true" />
+                ) : (
+                  <img src={poster?.src ?? thumbOf(g.url, w)} alt="" loading="lazy" decoding="async" style={{ aspectRatio: String(ratioOf(g) ?? 1) }} />
+                )}
+                {g.tipo === 'video' && <span className="d-plate-film t-ui">Guarda il video</span>}
+              </button>
+            );
+          })}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 /**
  * Il racconto: paragrafi tutti alla stessa misura; dove l'autore ha messo un grassetto decide lui cosa evidenziare.
  * Le voci di elenco consecutive diventano un elenco solo; le grafiche di processo stanno nel punto del loro [[tag]].
  */
-function Story({ parts, onFig }: { parts: StoryPart[]; onFig: (f: ProcessFigure) => void }) {
+function Story({ parts, onFig, plates }: { parts: StoryPiece[]; onFig: (f: ProcessFigure) => void; plates: (rows: PlateRow[]) => JSX.Element }) {
   const out: JSX.Element[] = [];
   const spans = (b: StoryBlock) => b.spans.map((s, i) => (s.strong ? <strong key={i}>{s.text}</strong> : <span key={i}>{s.text}</span>));
   for (let i = 0; i < parts.length; i++) {
     const b = parts[i];
-    if (b.kind === 'fig') out.push(<Figure key={i} fig={b.fig} onOpen={onFig} />);
+    if (b.kind === 'plates') out.push(<Fragment key={i}>{plates(b.rows)}</Fragment>);
+    else if (b.kind === 'fig') out.push(<Figure key={i} fig={b.fig} onOpen={onFig} />);
     else if (b.kind === 'li') {
       const items: StoryBlock[] = [];
-      for (let n = parts[i]; i < parts.length && n.kind === 'li'; n = parts[++i]) items.push(n);
+      for (let n: StoryPiece | undefined = parts[i]; n?.kind === 'li'; n = parts[++i]) items.push(n);
       i--;
       out.push(
         <ul key={i} className="d-list t-body">
@@ -90,7 +125,7 @@ const facts = (p: Project): [string, string][] =>
  * il visitatore non lascia lo spazio, lo guarda attraverso.
  * A sinistra il racconto, in una colonna che scorre morbida; a destra gli output del progetto
  * disposti su una sfera, come la polvere della scena. Un elemento si apre in grande, contenuto
- * nello schermo: mai immagini a tutta pagina da scorrere.
+ * nello schermo: su computer mai immagini a tutta pagina da scorrere (sul telefono sì, fra una parte e l'altra).
  */
 export default function ProjectDossier({ projects, index, item, tag, onItem, onTag, onBack, onStep }: Props) {
   const p = projects[index];
@@ -174,7 +209,7 @@ export default function ProjectDossier({ projects, index, item, tag, onItem, onT
       : p.strategy && p.strategy !== p.brief
         ? paragraphs(p.strategy).map((text) => ({ kind: 'p', spans: [{ text, strong: false }] }))
         : [];
-  const parts = placeFigures(blocks, p.processFigures ?? []);
+  const parts = placePlates(placeFigures(blocks, p.processFigures ?? []), plateRows(gallery, ratioOf, (p.processFigures ?? []).map((f) => f.url)));
 
   return (
     <div className="dossier" role="dialog" aria-modal="true" aria-labelledby="dossier-title" data-nohold>
@@ -200,6 +235,20 @@ export default function ProjectDossier({ projects, index, item, tag, onItem, onT
             <div className="d-info">
               <h2 id="dossier-title" className="t-display d-title">{p.title}</h2>
               {p.brief && !isDerivedBrief(p.brief, stripTags(p.strategy)) && <p className="t-lead">{p.brief}</p>}
+              {/* i risultati prima dei dati: chi valuta un progetto cerca quelli */}
+              {p.metrics.length > 0 && (
+                <ul className="d-metrics">
+                  {p.metrics.map((m, i) => {
+                    const { figure, words } = splitResult(m.value, m.label);
+                    return (
+                      <li key={i}>
+                        {figure && <span className="d-figure">{figure} </span>}
+                        {words && <span className="t-body">{words}</span>}
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
               <dl className="facts t-body">
                 {facts(p).map(([k, v]) => (
                   <div key={k}>
@@ -211,18 +260,12 @@ export default function ProjectDossier({ projects, index, item, tag, onItem, onT
               {parts.length > 0 && (
                 <div className="d-story">
                   {p.statementLabel && <p className="d-label t-ui">{p.statementLabel}</p>}
-                  <Story parts={parts} onFig={(f) => onTag(f.tag)} />
+                  <Story
+                    parts={parts}
+                    onFig={(f) => onTag(f.tag)}
+                    plates={(rows) => <Plates rows={rows} gallery={gallery} title={p.title} onOpen={onItem} />}
+                  />
                 </div>
-              )}
-              {p.metrics.length > 0 && (
-                <ul className="d-metrics t-lead">
-                  {p.metrics.map((m, i) => (
-                    <li key={i}>
-                      {m.label && <span className="t-body">{m.label}</span>}
-                      {m.value}
-                    </li>
-                  ))}
-                </ul>
               )}
               {p.liveUrl && (
                 <a className="d-link t-action" href={p.liveUrl} target="_blank" rel="noreferrer">

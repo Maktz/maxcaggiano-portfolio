@@ -1266,9 +1266,9 @@ export class Scene {
   private quiet(lay: Layout): [number, number, number, number] {
     const ink = this.hit.ink;
     if (!ink) return [0, 0, 0, 0];
-    // su computer il tamburo dei nomi, e più in basso quando sotto compaiono le informazioni; sul telefono solo il nome e il pulsante che gli sta sotto
-    const x0 = lay.wide ? ink.x - 24 : ink.x + ink.w / 2 - Math.max(ink.w / 2, 70), x1 = lay.wide ? Math.max(ink.x + ink.w, ink.x + this.W * 0.28) : this.W - x0;
-    const y0 = lay.wide ? ink.y - ink.h * 2.4 : ink.y - 4, y1 = lay.wide ? ink.y + ink.h * 3.4 + 130 * (this.fine ? this.iso : 1) : ink.y + ink.h + 60;
+    // su computer il tamburo dei nomi, e più in basso quando sotto compaiono le informazioni; sul telefono il nome, il ruolo e la frase che gli stanno sotto
+    const x0 = lay.wide ? ink.x - 24 : ink.x + ink.w / 2 - Math.max(ink.w / 2, Math.min(150, this.W / 2 - 24)), x1 = lay.wide ? Math.max(ink.x + ink.w, ink.x + this.W * 0.28) : this.W - x0;
+    const y0 = lay.wide ? ink.y - ink.h * 2.4 : ink.y - 4, y1 = lay.wide ? ink.y + ink.h * 3.4 + 130 * (this.fine ? this.iso : 1) : ink.y + ink.h + (this.H < 720 ? 90 : 140);
     return [(x0 + x1) / this.W - 1, 1 - (y0 + y1) / this.H, (x1 - x0) / this.W, (y1 - y0) / this.H];
   }
 

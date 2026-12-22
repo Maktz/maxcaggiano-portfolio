@@ -229,7 +229,8 @@ export default function Experience() {
         if (tr && tr.h > 8) {
           // accanto alla sfera il testo parte dal bordo del nome; sul telefono il nome è centrato e il testo resta sul margine
           if (vw > vh) x = tr.x;
-          y = minY = tr.y + tr.h + gap;
+          // sul telefono il ruolo sta attaccato al nome: si leggono come una cosa sola
+          y = minY = tr.y + tr.h + (vw > vh ? gap : 12);
         }
         const ar = f.anchors[id];
         if (ar && ar.h > 8 && x < ar.x + ar.w + gap && x + bw > ar.x - gap) {
@@ -452,6 +453,7 @@ export default function Experience() {
       <section className="blocks" aria-label="Testo della sezione">
         <div className="sb sb-work" data-w="work" onMouseEnter={reveal(true)} onMouseLeave={reveal(false)}>
           <div key={work} className="sb-in">
+            {current.role && <p className="w-role t-body">{current.role}</p>}
             {current.brief && <Words className={isProject ? 't-body' : 't-lead invite'} text={current.brief} />}
             {current.facts.length > 0 && <Lines rows={current.facts} />}
             <a href="#" className="o-open t-action" onClick={activate}>

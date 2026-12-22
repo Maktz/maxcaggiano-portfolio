@@ -351,7 +351,7 @@ void main(){
   }
   if (inW > 0. && clip.w > 0.) {
     vec2 n = clip.xy / clip.w, q = max(abs(n - uQuiet.xy) - uQuiet.zw, 0.) * vec2(uAspect, 1.);
-    float calm = uQuiet.z > 0. ? mix(.28, 1., smoothstep(0., .3 * min(1., uAspect * 1.1), length(q))) : 1.;
+    float calm = uQuiet.z > 0. ? mix(.28 / uWGain, 1., smoothstep(0., .3 * min(1., uAspect * 1.1), length(q))) : 1.;
     calm = min(calm, mix(.22, 1., 1. - max(smoothstep(uBars.x - .1, uBars.x, n.y), smoothstep(uBars.y - .1, uBars.y, -n.y))));
     alpha *= mix(1., calm, inW);
   }

@@ -62,6 +62,8 @@ export interface WorkEntry {
   brief: string;
   /** cliente e anno, poi il ruolo: righe senza etichetta */
   facts: string[];
+  /** cosa ho fatto io, in breve: sul telefono è la prima cosa sotto il nome */
+  role: string;
   image: string | null;
 }
 
@@ -70,6 +72,7 @@ export const YOUR_PROJECT: WorkEntry = {
   title: 'Il tuo progetto qui',
   brief: 'Vuoi che anche il tuo progetto finisca tra questi lavori? Scrivimi e ne parliamo.',
   facts: [],
+  role: '',
   image: null,
 };
 
@@ -80,6 +83,8 @@ export const toWorkEntries = (projects: Project[]): WorkEntry[] => [
     title: p.title,
     brief: p.brief,
     facts: [[clean(p.client), clean(p.year)].filter(Boolean).join(', '), clean(p.role)].filter(Boolean),
+    // chi ha fatto cinque cose ne dice due: l'elenco intero è nella scheda
+    role: clean(p.role).split(/\s*,\s*/).slice(0, 2).join(', '),
     image: p.galleryImages.find((g) => g.tipo === 'immagine')?.url ?? null,
   })),
   YOUR_PROJECT,

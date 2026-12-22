@@ -135,8 +135,11 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 .facts div{display:grid;grid-template-columns:7.5em 1fr;gap:14px;padding:10px 0;border-top:1px solid var(--ln)}
 .facts div:last-child{border-bottom:1px solid var(--ln)}
 .facts dd{margin:0}
+/* il ruolo da solo serve dove i dati del lavoro non ci stanno: telefoni e schermi bassi */
+.w-role{display:none}
+@media (min-aspect-ratio:1/1) and (max-height:760px){.w-role{display:block}}
 /* il testo del lavoro: tre righe al massimo, il racconto intero sta nella scheda */
-@media (min-aspect-ratio:1/1){.sb-work .t-body:not(.lines){display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}}
+@media (min-aspect-ratio:1/1){.sb-work .t-body:not(.lines):not(.w-role){display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}}
 /* su schermi bassi i dati del lavoro lasciano il posto: restano nella scheda */
 @media (min-aspect-ratio:1/1) and (max-height:760px){.sb-work .lines,.sb-about .lines{display:none}}
 /* con quattro righe "Leggi il CV" uscirebbe dallo schermo: sotto queste altezze restano nel CV */
@@ -177,7 +180,9 @@ body.holding{user-select:none}
  .sb .lines{display:none}
 }
 /* sotto un nome centrato anche il resto è centrato */
-@media (max-width:900px) and (max-aspect-ratio:1/1){.sb-work .t-body{display:none} .sb-work .sb-in{justify-items:center;text-align:center;text-wrap:balance} .sb-work .o-open{justify-self:center}}
+@media (max-width:900px) and (max-aspect-ratio:1/1){.sb-work .w-role{display:block} .sb-work .sb-in{justify-items:center;text-align:center;text-wrap:balance;gap:12px} .sb-work .o-open{justify-self:center;margin-top:8px}}
+/* sui telefoni più bassi restano nome, ruolo e pulsante */
+@media (max-width:900px) and (max-aspect-ratio:1/1) and (max-height:719px){.sb-work .t-body:not(.w-role):not(.lines){display:none}}
 @media (max-height:519px) and (min-aspect-ratio:1/1){.sb-in{gap:14px}.sb-contact form{gap:20px}.send{margin-top:0}}
 @media (prefers-reduced-motion:reduce){.grain{animation:none}.wd{opacity:1}.on .wd{animation:none}.hud-nav a::after{transition:none}}
 
@@ -218,9 +223,11 @@ body.holding{user-select:none}
 .d-info{display:grid;gap:24px;max-width:46ch;padding-top:16px}
 .d-title{margin:0;font-size:var(--display-s);line-height:1}
 .d-info .t-lead,.d-info .t-body{margin:0}
-.d-metrics{list-style:none;margin:0;padding:0;display:grid}
-.d-metrics li{padding:12px 0;border-top:1px solid var(--ln);display:grid;gap:2px}
-.d-metrics li:last-child{border-bottom:1px solid var(--ln)}
+.d-metrics{list-style:none;margin:0;padding:8px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 16px}
+.d-metrics li{display:grid;gap:4px;align-content:start;text-wrap:balance}
+.d-figure{font:var(--display-weight) var(--h3)/1.125 var(--display-family),sans-serif;letter-spacing:calc(var(--display-tracking) * 1em)}
+/* le tavole: solo sul telefono, dove la sfera le mostra troppo piccole */
+.d-plates{display:none}
 .d-story{display:grid;gap:36px;padding-top:12px}
 .d-story p{margin:0}
 .d-par{text-wrap:pretty}
@@ -270,6 +277,12 @@ body.holding{user-select:none}
  .d-text{overflow:visible;-webkit-mask-image:none;mask-image:none;padding:8px 16px 0}
  /* barra ferma con un fondo pieno: con la sfumatura il racconto le passava sotto e i comandi si leggevano sopra il testo */
  .d-bar{position:sticky;top:0;padding:14px 16px;background:rgba(15,15,17,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+ /* da bordo a bordo, con più aria del normale: è una pausa fra due parti, non l'illustrazione di un paragrafo */
+ .d-plates{display:grid;gap:8px;margin:12px -16px}
+ .d-plate-row{display:grid;gap:8px}
+ .d-plate{position:relative;display:block;padding:0;border:0;background:#17171a;cursor:zoom-in}
+ .d-plate img,.d-plate video{display:block;width:100%;height:auto}
+ .d-plate-film{position:absolute;left:0;right:0;bottom:0;padding:40px 16px 12px;text-align:left;color:var(--ink);background:linear-gradient(transparent,rgba(15,15,17,.78))}
  .d-view-media{padding:64px 12px 8px}
  .d-view-media img,.d-view-media video{max-width:calc(100vw - 24px);max-height:calc(100svh - 190px)}
  .d-view-bar{padding:12px 16px 20px;flex-wrap:wrap}
