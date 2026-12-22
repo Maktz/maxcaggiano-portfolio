@@ -96,7 +96,7 @@ export const CV_ENTRIES: CvEntry[] = [
     body: 'Contenuti social, siti, campagne Google e Meta e file di stampa per cinque clienti dell’agenzia, tra cui Busami Beauty, Fiera del Cicloturismo e Orienta Sport.',
     media: { src: '/cv-media/nextbe.jpg', alt: 'Post per Busami Beauty: Special Cosmoprof e Dolcetto o skincare?' },
     points: [
-      'Busami Beauty: campagne Meta e Google su un funnel a tre step, con un budget di 4.000–6.000 euro al mese e un ROAS del 230%',
+      'Busami Beauty: campagne Meta e Google su un funnel a tre step, con un ROAS del 230%',
       'Contenuti e promozioni per l’e-commerce busami.it, tra cui “Dolcetto o skincare?”',
       'Materiali per lo Special Cosmoprof di Bologna e per l’Open Day Nails con Estrosa',
     ],
