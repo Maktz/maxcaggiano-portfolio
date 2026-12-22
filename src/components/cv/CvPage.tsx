@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type PointerEvent } from 'react';
 import { CV_ENTRIES, CV_INTRO, CV_PDF, CV_SECTIONS, LINKEDIN_URL, type CvEntry } from '@/data/cv';
 import { arrival, readingIndex, shares } from '@/lib/cv/mass';
 import { MassScene } from '@/lib/cv/massScene';
@@ -14,6 +14,16 @@ const NAV = [
   ['Contatti', '/#contatti'],
 ];
 
+/** L'anteprima segue il cursore in altezza e resta a sinistra della colonna, sopra la sfera: i nomi non si coprono mai. */
+function follow(e: PointerEvent<HTMLDivElement>) {
+  const img = e.currentTarget.querySelector<HTMLElement>('.cv-peek');
+  if (!img || e.pointerType !== 'mouse') return;
+  const { offsetWidth: w, offsetHeight: h } = img;
+  const x = Math.max(16, e.currentTarget.getBoundingClientRect().left - w - 28);
+  const y = Math.min(window.innerHeight - h - 16, Math.max(16, e.clientY - h / 2));
+  img.style.transform = `translate(${x}px, ${y}px)`;
+}
+
 function Entry({ e }: { e: CvEntry }) {
   return (
     <article className="cv-entry" data-entry>
@@ -25,7 +35,15 @@ function Entry({ e }: { e: CvEntry }) {
       {e.points && <ul className="lines t-body">{e.points.map((p) => <li key={p}>{p}</li>)}</ul>}
       {e.clients && (
         <dl className="cv-rows t-body">
-          {e.clients.map(([who, what]) => <div key={who}><dt>{who}</dt><dd>{what}</dd></div>)}
+          {e.clients.map(([who, what, m]) => (
+            <div key={who} className={m && 'cv-has'} onPointerMove={m && follow}>
+              <dt>{who}</dt>
+              <dd>
+                {what}
+                {m && <img className="cv-peek" src={m.src} alt={m.alt} width={900} height={600} loading="lazy" />}
+              </dd>
+            </div>
+          ))}
         </dl>
       )}
     </article>
@@ -77,7 +95,7 @@ export default function CvPage() {
       scene.layout(w, h, wide ? { x: m + r * 1.12, y: h * 0.52, r } : { x: m + r * 1.1, y: h * 0.2, r });
       read();
     };
-    const over = (e: PointerEvent) => {
+    const over = (e: globalThis.PointerEvent) => {
       if (e.pointerType !== 'mouse') return;
       mouse = [e.clientX, e.clientY];
       scene.setMouse(...mouse);

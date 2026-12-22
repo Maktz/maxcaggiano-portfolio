@@ -19,6 +19,13 @@
 .cv-rows div:last-child{border-bottom:1px solid var(--ln)}
 .cv-rows-s div{grid-template-columns:7em minmax(0,1fr)}
 .cv-rows dd{margin:0}
+.cv-peek{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;margin-top:12px}
+/* con il mouse il lavoro appare passando sulla riga; al tocco non c'è hover e resta sotto il testo */
+@media (hover:hover) and (pointer:fine){
+ .cv-peek{display:none;position:fixed;left:0;top:0;width:min(400px,34vw);margin:0;z-index:5;pointer-events:none;opacity:0;transition:opacity .25s}
+ .cv-rows:hover .cv-peek{display:block}
+ .cv-has:hover .cv-peek{opacity:1}
+}
 .cv-media{display:block;width:100%;height:auto;object-fit:cover}
 .cv-entry .cv-media{aspect-ratio:3/2;margin-top:12px}
 .cv-shot{display:grid;grid-template-columns:minmax(0,1fr) 148px;gap:16px;align-items:start}

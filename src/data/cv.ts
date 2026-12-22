@@ -22,8 +22,8 @@ export interface CvEntry {
   body: string;
   media?: CvMedia;
   points?: string[];
-  /** Committenti: nome, cosa, quando e dove. */
-  clients?: [string, string][];
+  /** Committenti: nome, cosa, quando e dove, e il lavoro che si vede passandoci sopra. */
+  clients?: [string, string, CvMedia?][];
 }
 
 /** In ordine di inizio: la nebulosa si forma dal 2017 a oggi. Il PDF li legge al contrario. */
@@ -38,15 +38,15 @@ export const CV_ENTRIES: CvEntry[] = [
     body: 'Identità, packaging e sistemi visivi digitali, seguiti dal primo incontro ai file di stampa.',
     media: { src: '/cv-media/freelance.jpg', alt: 'Immagine coordinata di Magnolia Italian Hostings: carta intestata, scatole e cartellini' },
     clients: [
-      ['Studio Legale De Bonis', 'Brand, Potenza, 2024'],
+      ['Studio Legale De Bonis', 'Brand, Potenza, 2024', { src: '/cv-media/freelance-de-bonis.jpg', alt: 'Marchio dello Studio Legale De Bonis' }],
       ['Luci e Forme', 'Identità digitale, Potenza, 2024'],
-      ['Magnolia Italian Hostings', 'Brand, Bologna, 2023'],
-      ['DolceLupo', 'Packaging, Tito, 2023'],
-      ['Pipistrello Pub', 'Identità digitale, Potenza, 2022–2025'],
+      ['Magnolia Italian Hostings', 'Brand, Bologna, 2023', { src: '/cv-media/freelance-magnolia.jpg', alt: 'Insegna di Magnolia Italian Hostings' }],
+      ['DolceLupo', 'Packaging, Tito, 2023', { src: '/cv-media/freelance-dolcelupo.jpg', alt: 'Confezioni DolceLupo in una scatola di legno' }],
+      ['Pipistrello Pub', 'Identità digitale, Potenza, 2022–2025', { src: '/cv-media/freelance-pipistrello.jpg', alt: 'Locandine Beer Forest e Aperipark per il Pipistrello Pub' }],
       ['Halos', 'Identità digitale, Milano, 2022'],
-      ['Taste of Italy', 'Packaging, Volketswil, 2021'],
+      ['Taste of Italy', 'Packaging, Volketswil, 2021', { src: '/cv-media/freelance-taste-of-italy.jpg', alt: 'Confezioni di pasta Taste of Italy' }],
       ['Biohima', 'Identità digitale, Milano, 2020–2022'],
-      ['Glove', 'Identità digitale, Potenza, 2020–2022'],
+      ['Glove', 'Identità digitale e packaging, Potenza, 2020–2022', { src: '/cv-media/freelance-glove.jpg', alt: 'Packaging della linea per capelli Sicura di Glove' }],
     ],
   },
   {
@@ -94,7 +94,12 @@ export const CV_ENTRIES: CvEntry[] = [
     role: 'Visual e UX/UI designer',
     place: 'Potenza',
     body: 'Contenuti social, siti, campagne Google e Meta e file di stampa per cinque clienti dell’agenzia, tra cui Busami Beauty, Fiera del Cicloturismo e Orienta Sport.',
-    media: { src: '/cv-media/nextbe.jpg', alt: 'Il marchio dell’agenzia Next Be' },
+    media: { src: '/cv-media/nextbe.jpg', alt: 'Post per Busami Beauty: Special Cosmoprof e Dolcetto o skincare?' },
+    points: [
+      'Busami Beauty: campagne Meta e Google su un funnel a tre step, con un budget di 4.000–6.000 euro al mese e un ROAS del 230%',
+      'Contenuti e promozioni per l’e-commerce busami.it, tra cui “Dolcetto o skincare?”',
+      'Materiali per lo Special Cosmoprof di Bologna e per l’Open Day Nails con Estrosa',
+    ],
   },
   {
     id: 'dido',
