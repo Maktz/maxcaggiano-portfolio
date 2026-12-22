@@ -60,8 +60,6 @@ export interface SanityProject {
   deliverables?: string[] | null;
   /** Testo lungo, mostrato nel modal come dichiarazione d'art direction. */
   statement?: string | null;
-  /** Alias di `statement`: usato se il primo è vuoto. */
-  rationale?: string | null;
   tags?: string[] | null;
   liveUrl?: string | null;
   /** Opzionale: se assente, derivato dal primo keyMetric. */
@@ -86,9 +84,6 @@ export interface SanityProject {
  * inutile, ma è il modo in cui un campo nuovo entra nel payload — e nel
  * bundle — senza che nessuno lo decida.
  *
- * Gli alias (`"statement": coalesce(statement, rationale)`) tengono qui la
- * sola logica di campo, e sono una tantum: a valle il codice ne vede uno solo.
- *
  * `gallery` è dereferenziato (`asset->`) per ogni elemento: serve sia per le
  * immagini sia per i video, perché il video non ha un URL costruibile dal solo
  * `_ref` come le immagini. Il costo è una dereferenziazione in più per elemento
@@ -105,7 +100,7 @@ export const PROJECTS_QUERY = /* groq */ `
     role,
     timeline,
     deliverables,
-    "statement": coalesce(statement, rationale),
+    statement,
     statementLabel,
     "story": story[_type == "block"]{ style, listItem, "children": children[]{ text, marks } },
     tags,
@@ -136,7 +131,7 @@ export const PROJECT_BY_ID_QUERY = /* groq */ `
     role,
     timeline,
     deliverables,
-    "statement": coalesce(statement, rationale),
+    statement,
     statementLabel,
     "story": story[_type == "block"]{ style, listItem, "children": children[]{ text, marks } },
     tags,

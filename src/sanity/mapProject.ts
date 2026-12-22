@@ -224,8 +224,6 @@ export const toProject = (source: SanityProject, fallbackCode: string): Project 
     role: text(source.role),
     timeline: text(source.timeline),
     deliverables: stringList(source.deliverables),
-    // `statement` e `rationale` sono lo stesso campo con due nomi: la query
-    // GROQ li ha già uniti in `statement`.
     // i paragrafi restano: la scheda li usa per la gerarchia di lettura
     strategy: keepParagraphs(source.statement ?? ''),
     statementLabel: text(source.statementLabel, ''),

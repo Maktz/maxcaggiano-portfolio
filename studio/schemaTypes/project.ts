@@ -3,9 +3,9 @@ import { ProjectGuide } from '../components/ProjectGuide';
 
 // I tag delle grafiche di processo nel testo: [[nome]]. Stessa regola del sito (src/lib/storyText.ts).
 const TAG = /\[\[([a-z0-9-]+)\]\]/g;
-type Doc = { statement?: string; rationale?: string; story?: { children?: { text?: string }[] }[]; processImages?: { tag?: string }[] };
+type Doc = { statement?: string; story?: { children?: { text?: string }[] }[]; processImages?: { tag?: string }[] };
 const docText = (d: Doc | undefined): string =>
-  [d?.statement ?? '', d?.rationale ?? '', ...(d?.story ?? []).map((b) => (b.children ?? []).map((c) => c.text ?? '').join(''))].join('\n');
+  [d?.statement ?? '', ...(d?.story ?? []).map((b) => (b.children ?? []).map((c) => c.text ?? '').join(''))].join('\n');
 const tagsIn = (text: string): string[] => [...text.matchAll(TAG)].map((m) => m[1]);
 // un tag nel testo senza la sua grafica: lo si segnala prima di pubblicare
 const missingImages = (text: string, d: Doc | undefined): string | true => {
@@ -39,12 +39,13 @@ export const project = defineType({
       name: 'projectCode',
       title: 'Codice progetto',
       type: 'string',
-      description: 'Es. EXP_01, PRJ_02. Usato come ordinamento secondario.',
+      description: 'Interno: sul sito non si vede. Serve solo a distinguere i progetti qui.',
     }),
     defineField({
       name: 'title',
       title: 'Titolo',
       type: 'string',
+      description: 'Il nome nei lavori. Fa anche l’indirizzo del progetto (/lavori/nome-del-progetto): se lo cambi, i link già condivisi non funzionano più.',
       validation: (Rule) => Rule.required(),
     }),
     defineField({
@@ -52,7 +53,7 @@ export const project = defineType({
       title: 'Anno',
       type: 'string',
       description:
-        'Es. 2025 oppure 2024–25. Stringa e non numero: un intervallo non e’ un numero.',
+        'Es. 2025, 2024–25 oppure dal 2024.',
     }),
     defineField({
       name: 'client',
@@ -106,38 +107,18 @@ export const project = defineType({
       ],
     }),
     defineField({
-      name: 'rationale',
-      title: 'Rationale (alias di Statement)',
-      type: 'text',
-      description:
-        'Usato solo se “Statement” e’ vuoto (la query fa coalesce(statement, rationale)).',
-    }),
-    defineField({
       name: 'brief',
       title: 'Brief',
       type: 'text',
       description:
-        'Se assente, il sito lo deriva dallo statement troncato. Compilalo per controllare l’anteprima in card.',
+        'Una o due frasi: compare sotto il nome del progetto nei lavori e in cima alla scheda. Se è vuoto esce l’inizio del testo, tagliato.',
     }),
     defineField({
       name: 'statementLabel',
-      title: 'Etichetta dichiarazione',
+      title: 'Etichetta del racconto',
       type: 'string',
       description:
-        'Etichetta personalizzata per la dichiarazione di direzione artistica. Se vuota, nel modal compare "Dichiarazione di direzione artistica". Usato solo per progetti specifici.',
-    }),
-    defineField({
-      name: 'tags',
-      title: 'Tag',
-      type: 'array',
-      of: [{ type: 'string' }],
-      options: { layout: 'tags' },
-    }),
-    defineField({
-      name: 'kpi',
-      title: 'KPI',
-      type: 'string',
-      description: 'Se assente, il sito lo deriva dalla prima key metric.',
+        'Facoltativa: una piccola scritta sopra il racconto. Se è vuota non compare niente.',
     }),
     defineField({
       name: 'liveUrl',
@@ -154,21 +135,22 @@ export const project = defineType({
       title: 'Ordine manuale',
       type: 'number',
       description:
-        'Ordine esplicito nella Works (1 = primo). I progetti senza valore seguono quelli ordinati.',
-      validation: (Rule) => Rule.integer(),
+        'La posizione nei lavori: 1 = primo. Compilalo sempre: senza, la posizione è casuale.',
+      validation: (Rule) => Rule.integer().positive().custom((v) => (v === undefined ? 'Senza un ordine la posizione nei lavori è casuale.' : true)).warning(),
     }),
     defineField({
       name: 'mainImage',
       title: 'Immagine principale',
       type: 'image',
-      options: { hotspot: true },
+      description: 'La copertina che si forma dalla polvere nei lavori, e la prima immagine della sfera. Si vede intera: lato lungo di almeno 2000 px.',
     }),
     defineField({
       name: 'gallery',
       title: 'Galleria',
       type: 'array',
+      description: 'La sfera della scheda: solo lavori finiti, immagini e video MP4. I video sotto i 20 MB: da telefono si aprono così come li carichi.',
       of: [
-        { type: 'image', options: { hotspot: true } },
+        { type: 'image' },
         { type: 'file', options: { accept: 'video/*' } },
       ],
     }),
@@ -204,7 +186,7 @@ export const project = defineType({
                   })
                   .warning(),
             }),
-            defineField({ name: 'image', title: 'Immagine', type: 'image', options: { hotspot: true }, validation: (Rule) => Rule.required() }),
+            defineField({ name: 'image', title: 'Immagine', type: 'image', validation: (Rule) => Rule.required() }),
             defineField({
               name: 'caption',
               title: 'Didascalia',
@@ -256,6 +238,7 @@ export const project = defineType({
   ],
 
   orderings: [
+    { title: 'Come sul sito', name: 'orderAsc', by: [{ field: 'order', direction: 'asc' }] },
     {
       title: 'Anno (decrescente), poi codice',
       name: 'yearDescProjectCodeAsc',

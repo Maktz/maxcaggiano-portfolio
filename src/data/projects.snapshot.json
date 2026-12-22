@@ -1,7 +1,7 @@
 [
  {
   "_id": "36b2b962-25be-4e53-a2cb-b9cfcf6f353e",
-  "brief": null,
+  "brief": "Un concept che ha risuonato con la community italiana di designer. Life nasce da una storia Instagram.",
   "client": "FIIICO Creative srls",
   "deliverables": [
    "World building",
@@ -267,19 +267,24 @@
   ],
   "projectCode": "life_design_festival",
   "role": "Creative Director & Founder",
-  "statement": "Un concept che ha risuonato con la community italiana di designer. Life nasce da una storia Instagram, una provocazione che raccoglie attorno a se professionisti della comunicazione visiva. [[storia-instagram]] Come le ife del micelio colonizzano il substrato così il design modella il territorio. Life è la visione di una regione che sa generare valore attraverso la cultura visiva, connette idee, persone e territori attraverso talk, workshop, mostre e stand che favoriscono il networking e contribuiscono a definire una cultura progettuale lucana. \n\nIl naming è una crasi tra \"Le\" e \"Ife\", quale immaginario migliore del mondo fungino in una regione rurale, dominata da boschi e verde incontaminato, come la Basilicata? L'identità visiva è di anno in anno in evoluzione, ma mantiene una componente di proliferazione sia nel logo che nell'approccio motion. \n\nCome Creative Director ho guidato un team di 12 designer attraverso la creazione di output visivi, con un approccio hands-on. Al mio fianco Michele Arleo sempre nella direzione creativa, Rossana Zaccagnino e Federico Luciani alla direzione artistica. Il primo anno (2025) i temi erano tre, \"Link\" (dedicato ad agenzie ed eventi creativi locali), \"Flow\" (dedicato a realtà che si occupano di UI/UX) ed \"Echo\" (dedicato a realtà che hanno avuto un impatto a livello nazionale): hanno definito le categorie entro le quali gli ospiti si sono cimentati in talk e workshop. Ho anche diretto il video promozionale, lavorato sul sound design dei post social di motion design, collaborato con Andrea Balì sul sound design dei 3d motion e con KENG~ sulla colonna sonora del video spot commerciale. Nel 2026 il tema è stato \"Traccia\", un concetto unico che ha coinvolto gli ospiti e gli speaker ingaggiandoli nella sfida di definire cosa ha prodotto o lasciato una segno nel loro percorso professionale. All'inizio del 2026 Grafica Magazine ha inserito Life Design Festival tra i 5 festival di design più influenti in Italia. A ottobre, alla Biennale Internazionale Grafica di Milano, Life è stato presentato tra le nove realtà della Rete dei Festival, promossa da AIAP, BIG, Desina e Graphic Days. Nel complesso le due edizioni hanno coinvolto agenzie come LePub (con Mauro Mazzei), RocketPanda, docenti accademici come Enrica D'aguanno (coordinatrice del corso di design della comunicazione presso l'Accademia di Belle Arti di Napoli), artisti visuali come Silvio Giordano e altri festival come Desina (con Nicola Feo), Pug Design Fest e Festival Città delle 100 scale con Donato Faurolo (docente di graphic design in ABA Foggia) e Visioni Verticali Festival con Attilio Giuliani.",
+  "statement": "Un concept che ha risuonato con la community italiana di designer. Life nasce da una storia Instagram, una provocazione che raccoglie attorno a sé professionisti della comunicazione visiva. [[storia-instagram]] Come le ife del micelio colonizzano il substrato così il design modella il territorio. Life è la visione di una regione che sa generare valore attraverso la cultura visiva, connette idee, persone e territori attraverso talk, workshop, mostre e stand che favoriscono il networking e contribuiscono a definire una cultura progettuale lucana. \n\nIl naming è una crasi tra \"Le\" e \"Ife\", quale immaginario migliore del mondo fungino in una regione rurale, dominata da boschi e verde incontaminato, come la Basilicata? L'identità visiva è di anno in anno in evoluzione, ma mantiene una componente di proliferazione sia nel logo che nell'approccio motion. \n\nCome Creative Director ho guidato un team di 12 designer attraverso la creazione di output visivi, con un approccio hands-on. Al mio fianco Michele Arleo sempre nella direzione creativa, Rossana Zaccagnino e Federico Luciani alla direzione artistica.\n\nIl primo anno (2025) i temi erano tre, \"Link\" (dedicato ad agenzie ed eventi creativi locali), \"Flow\" (dedicato a realtà che si occupano di UI/UX) ed \"Echo\" (dedicato a realtà che hanno avuto un impatto a livello nazionale): hanno definito le categorie entro le quali gli ospiti si sono cimentati in talk e workshop.\n\nHo anche diretto il video promozionale, lavorato sul sound design dei post social di motion design, collaborato con Andrea Balì sul sound design dei 3d motion e con KENG~ sulla colonna sonora del video spot commerciale.\n\nNel 2026 il tema è stato \"Traccia\", un concetto unico che ha coinvolto gli ospiti e gli speaker ingaggiandoli nella sfida di definire cosa ha prodotto o lasciato un segno nel loro percorso professionale.\n\nAll'inizio del 2026 Grafica Magazine ha inserito Life Design Festival tra i 5 festival di design più influenti in Italia. A ottobre, alla Biennale Internazionale Grafica di Milano, Life è stato presentato tra le nove realtà della Rete dei Festival, promossa da AIAP, BIG, Desina e Graphic Days.\n\nNel complesso le due edizioni hanno coinvolto agenzie come LePub (con Mauro Mazzei), RocketPanda, docenti accademici come Enrica D'Aguanno (coordinatrice del corso di design della comunicazione presso l'Accademia di Belle Arti di Napoli), artisti visuali come Silvio Giordano e altri festival come Desina (con Nicola Feo), Pug Design Fest e Festival Città delle 100 scale con Donato Faurolo (docente di graphic design in ABA Foggia) e Visioni Verticali Festival con Attilio Giuliani.",
   "statementLabel": null,
   "story": null,
   "tags": null,
   "timeline": null,
   "title": "Life Design Festival",
-  "year": "since september 2024"
+  "year": "dal 2024"
  },
  {
   "_id": "ee3986fb-878b-4f9b-a5d3-d02bfd48dc91",
-  "brief": null,
+  "brief": "Tutte le forme dei corpi. Come tradurre un claim in identità visiva.",
   "client": "Potenza Basilicata Pride",
-  "deliverables": null,
+  "deliverables": [
+   "Visual identity",
+   "Motion design",
+   "Social strategy",
+   "Artistic curation"
+  ],
   "gallery": [
    {
     "_key": "2c2ae3652851",
@@ -462,7 +467,24 @@
     "width": 5184
    }
   ],
-  "keyMetrics": null,
+  "keyMetrics": [
+   {
+    "label": null,
+    "value": "Oltre 500 partecipanti"
+   },
+   {
+    "label": null,
+    "value": "7 live"
+   },
+   {
+    "label": null,
+    "value": "Oltre 241.000 visualizzazioni in 90 giorni"
+   },
+   {
+    "label": null,
+    "value": "Quasi il 60% delle visualizzazioni da chi non seguiva l’account"
+   }
+  ],
   "kpi": null,
   "liveUrl": null,
   "mainImage": {
@@ -896,7 +918,7 @@
     "_type": "reference"
    }
   },
-  "order": null,
+  "order": 4,
   "processImages": null,
   "projectCode": "basic_records",
   "role": "Creative strategist",
@@ -1101,7 +1123,7 @@
     "_type": "reference"
    }
   },
-  "order": null,
+  "order": 5,
   "processImages": null,
   "projectCode": "dido_adv",
   "role": "Visual designer, UX/UI designer, Copywriter, Digital strategist, SEO expert",
@@ -1434,7 +1456,7 @@
     "_type": "reference"
    }
   },
-  "order": null,
+  "order": 6,
   "processImages": null,
   "projectCode": "magnolia",
   "role": "Art Director",
