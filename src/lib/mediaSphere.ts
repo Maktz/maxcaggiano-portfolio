@@ -2,6 +2,7 @@
 // come la polvere della scena ma fatta di output. Qui solo la geometria, senza DOM:
 // dove sta ogni elemento, come ruota la sfera e come si porta un elemento davanti.
 
+import ALT from '@/data/mediaAlt.json';
 import POSTERS from '@/data/posters.json';
 
 export type Dir = [number, number, number];
@@ -82,4 +83,13 @@ export const posterOf = (url: string): { src: string; ratio: number; seconds: nu
   const id = url.split('/').pop()?.replace(/\.\w+$/, '') ?? '';
   const p = (POSTERS as Record<string, { ratio: number; seconds: number }>)[id];
   return p ? { src: `/video/${id}.webp`, ...p } : null;
+};
+
+/**
+ * Cosa si vede in una grafica, per chi la ascolta invece di guardarla e per i motori di ricerca.
+ * La chiave è il file su Sanity: una grafica appena caricata non ce l'ha ancora e ripiega su `fallback`.
+ */
+export const altOf = (url: string, fallback: string): string => {
+  const id = url.split(/[?#]/)[0].split('/').pop()?.replace(/[-.].*$/, '') ?? '';
+  return (ALT as Record<string, string>)[id] ?? fallback;
 };

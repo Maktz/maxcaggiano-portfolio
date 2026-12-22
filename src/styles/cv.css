@@ -73,7 +73,7 @@ video.cv-tall{aspect-ratio:9/16;max-width:240px}
 /* in verticale la sfera resta in alto e il testo le scorre sotto: il velo la tiene leggibile */
 @media (max-width:900px),(max-aspect-ratio:1/1){
  .cv-gl{z-index:3}
- .cv-veil{inset:0 0 auto;height:36svh;z-index:2;background:linear-gradient(var(--bg) 88%,transparent)}
+ .cv-veil{inset:0 0 auto;height:var(--veil,36svh);z-index:2;background:linear-gradient(var(--bg) 88%,transparent)}
  .cv-main{z-index:1;margin:0 var(--edge);max-width:none}
  .cv-h1,.cv-head .cv-h1,.cv-entry:not(.cv-half) .cv-org{font-size:calc(var(--display-size-narrow) * 1px)}
  .cv-head{min-height:0;padding:38svh 0 96px;gap:16px}

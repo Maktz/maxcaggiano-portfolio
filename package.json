@@ -11,6 +11,7 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit -p tsconfig.app.json",
     "cv:pdf": "node scripts/cv-pdf.mjs",
+    "social": "node scripts/social.mjs",
     "video:posters": "node scripts/video-posters.mjs",
     "studio": "cd studio && npx sanity dev"
   },

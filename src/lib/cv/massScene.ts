@@ -10,7 +10,7 @@ const MAX = 8;
 const VS = `#version 300 es
 precision highp float;
 in vec3 aDir; in vec4 aRnd; in float aGroup;
-uniform float uMass, uTime, uDpr, uRadius, uGrow, uBeat, uFocusOn, uPaper, uSat;
+uniform float uDens, uMass, uTime, uDpr, uRadius, uGrow, uBeat, uFocusOn, uPaper, uSat;
 uniform vec2 uSatLit;
 uniform vec2 uRes, uCenter, uMouse;
 uniform float uIn[${MAX}], uLit[${MAX}];
@@ -22,6 +22,8 @@ void main(){
   bool seed = aRnd.w < .06;
   float k = seed ? 1. : clamp(uIn[g] * 1.8 - aRnd.x * .8, 0., 1.);
   k = k * k * (3. - 2. * k);
+  // piccola nella barra la sfera tiene meno granelli: tutti insieme diventavano una macchia piena
+  k *= 1. - smoothstep(uDens - .08, uDens, fract(aRnd.y * 7.3) * .92);
   float t = uTime * .07;
   vec3 d = aDir;
   // la superficie non è liscia: lo stesso respiro irregolare della sfera del sito
@@ -125,6 +127,9 @@ export class MassScene {
     this.draw(false);
   }
 
+  /** Sposta la sfera senza toccare il canvas: la disegna il prossimo fotogramma. */
+  move(place: Placement): void { this.place = place; }
+
   /** Quanto è arrivata ogni esperienza. Con il movimento ridotto la sfera è intera da subito. */
   setArrivals(v: number[]): void {
     if (!this.still) this.inT = v;
@@ -195,7 +200,7 @@ export class MassScene {
     gl.linkProgram(prog);
     if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return false;
     this.prog = prog;
-    for (const n of ['uMass', 'uTime', 'uDpr', 'uRadius', 'uGrow', 'uBeat', 'uFocusOn', 'uPaper', 'uRes', 'uCenter', 'uMouse', 'uIn', 'uLit', 'uTint', 'uSat', 'uSatLit']) this.u[n] = gl.getUniformLocation(prog, n);
+    for (const n of ['uDens', 'uMass', 'uTime', 'uDpr', 'uRadius', 'uGrow', 'uBeat', 'uFocusOn', 'uPaper', 'uRes', 'uCenter', 'uMouse', 'uIn', 'uLit', 'uTint', 'uSat', 'uSatLit']) this.u[n] = gl.getUniformLocation(prog, n);
 
     const n = (this.count = window.innerWidth < 900 ? 16000 : 34000);
     const { rnd } = makeRandom(17);
@@ -254,6 +259,7 @@ export class MassScene {
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.useProgram(this.prog);
     gl.uniform1f(u.uMass, mass);
+    gl.uniform1f(u.uDens, paper ? 1.1 : Math.min(1.1, 0.34 + place.r / 110));
     gl.uniform1f(u.uTime, this.time);
     // su una sfera piccola i granelli si assottigliano, altrimenti sembrano mattoncini
     gl.uniform1f(u.uDpr, paper ? 1.5 : dpr * Math.max(0.62, Math.min(1, place.r / 240)));

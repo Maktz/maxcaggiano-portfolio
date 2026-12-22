@@ -1,7 +1,8 @@
 import { useEffect, useRef, type PointerEvent } from 'react';
 import { CV_ENTRIES, CV_INTRO, CV_PDF, CV_SECTIONS, LINKEDIN_URL, PRESS, PRESS_QUOTES, SATELLITES, type CvEntry, type CvMedia } from '@/data/cv';
 import { arrival, readingIndex, shares } from '@/lib/cv/mass';
-import { MassScene } from '@/lib/cv/massScene';
+import { MassScene, type Placement } from '@/lib/cv/massScene';
+import { ss } from '@/lib/scene/math';
 import { edgeMargin } from '@/lib/scene/journey';
 import { reducedMotion } from '@/lib/motionPreference';
 import CvPaper from './CvPaper';
@@ -90,6 +91,7 @@ function Entry({ e }: { e: CvEntry }) {
  */
 export default function CvPage() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const veilRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const satRef = useRef<HTMLElement>(null);
   const endRef = useRef<HTMLElement>(null);
@@ -107,16 +109,37 @@ export default function CvPage() {
     const entries = Array.from(list.querySelectorAll<HTMLElement>('[data-entry]'));
     let mouse: [number, number] | null = null;
     let wide = true;
+    let [w, h] = [0, 0];
+
+    /**
+     * Sul telefono la sfera apre la pagina in grande, poi mentre si legge si raccoglie in un piccolo pianeta
+     * nella barra, fra il nome e "Scarica il CV"; torna grande quando le escono i satelliti.
+     * Prima restava grande sempre, e un terzo dello schermo non si poteva leggere.
+     */
+    const spot = (): Placement => {
+      const m = edgeMargin(w, h);
+      if (wide) {
+        const r = Math.min((w * 0.36 - m) * 0.45, h * 0.34);
+        return { x: m + r * 1.04, y: h * 0.52, r };
+      }
+      const big = Math.min(w * 0.26, h * 0.115);
+      const sat = satRef.current?.getBoundingClientRect().top ?? Infinity;
+      const small = ss(0, h * 0.34, window.scrollY) * (1 - ss(h * 0.95, h * 0.5, sat));
+      const mix = (a: number, b: number) => a + (b - a) * small;
+      if (veilRef.current) veilRef.current.style.setProperty('--veil', `${Math.round(mix(h * 0.36, 108))}px`);
+      return { x: mix(m + big * 1.1, w / 2), y: mix(h * 0.2, 46), r: mix(big, Math.min(34, w * 0.09)) };
+    };
 
     const read = () => {
       const H = window.innerHeight;
+      if (!wide) scene.move(spot());
       const rects = entries.map((el) => el.getBoundingClientRect());
       scene.setArrivals(rects.map((r) => arrival(r.top, H)));
       // con il mouse si accende la voce sotto il cursore; sul telefono quella che si sta leggendo
       // la voce si cerca a ogni scroll: la pagina si muove sotto un cursore fermo
       const [mx, my] = mouse ?? [-1, -1];
       const under = rects.findIndex((r) => mx >= r.left && mx <= r.right && my >= r.top && my <= r.bottom);
-      scene.setFocus(wide ? under : readingIndex(rects, H * 0.6));
+      scene.setFocus(wide ? under : readingIndex(rects, H * 0.5));
       // il satellite della scheda sotto il cursore si accende; sul telefono restano uguali
       const sat = satRef.current;
       const cards = sat ? Array.from(sat.querySelectorAll('[data-sat]'), (el) => el.getBoundingClientRect()) : [];
@@ -128,13 +151,11 @@ export default function CvPage() {
       scene.setBeat(!!end && end.top < H * 0.75);
     };
     const place = () => {
-      const w = document.documentElement.clientWidth;
-      const h = window.innerHeight;
+      w = document.documentElement.clientWidth;
+      h = window.innerHeight;
       wide = w > h && w > 900;
-      const m = edgeMargin(w, h);
-      // su schermo largo la sfera accompagna il testo nel terzo a sinistra; sul telefono sta in alto a sinistra, come nel Metodo
-      const r = wide ? Math.min((w * 0.36 - m) * 0.45, h * 0.34) : Math.min(w * 0.26, h * 0.115);
-      scene.layout(w, h, wide ? { x: m + r * 1.04, y: h * 0.52, r } : { x: m + r * 1.1, y: h * 0.2, r });
+      if (wide) veilRef.current?.style.removeProperty('--veil');
+      scene.layout(w, h, spot());
       read();
     };
     const over = (e: globalThis.PointerEvent) => {
@@ -166,7 +187,7 @@ export default function CvPage() {
   return (
     <>
       <div className="cv">
-        <div className="cv-veil" aria-hidden="true" />
+        <div ref={veilRef} className="cv-veil" aria-hidden="true" />
         <canvas ref={canvasRef} className="cv-gl" aria-hidden="true" />
         <div className="vig" aria-hidden="true" />
         <div className="grain" aria-hidden="true" />

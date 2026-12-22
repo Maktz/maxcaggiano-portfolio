@@ -1,19 +1,11 @@
-import { defineConfig, type Plugin } from 'vite';
+import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { fileURLToPath, URL } from 'node:url';
-import { IDENTITY } from './src/data/identity';
-
-/** I dati strutturati nell'<head> di ogni pagina: chi legge è Google, non il visitatore. */
-const identity = (): Plugin => ({
-  name: 'identity-json-ld',
-  transformIndexHtml: () => [
-    { tag: 'script', attrs: { type: 'application/ld+json' }, children: JSON.stringify(IDENTITY), injectTo: 'head' },
-  ],
-});
+import { head, localFonts } from './scripts/head';
 
 // https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [react(), identity()],
+  plugins: [localFonts(), react(), head()],
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),

@@ -129,8 +129,16 @@ vec3 shapeSpiral(float lo, float la, float r){
   float k = 1.0;
   return inCam(vec3(p.x, p.y * cos(k) - p.z * sin(k), p.y * sin(k) + p.z * cos(k)));
 }
-vec3 shapeCube(vec3 d){                               // la sfera proiettata sul cubo, girato perché si legga in tre dimensioni
-  vec3 c = d / max(max(abs(d.x), abs(d.y)), abs(d.z)) * .78;
+// quanti granelli stanno sugli spigoli: sparsi solo sulle facce non facevano un cubo, facevano nebbia
+bool onEdge(float rnd){ return fract(rnd * 11.7) < .4; }
+vec3 shapeCube(vec3 d, float rnd){                    // la sfera proiettata sul cubo, girato perché si legga in tre dimensioni
+  vec3 c = d / max(max(abs(d.x), abs(d.y)), abs(d.z));
+  if (onEdge(rnd)) {                                  // dalla faccia allo spigolo più vicino, distribuiti lungo tutta la sua lunghezza
+    vec3 face = step(.99999, abs(c)) * sign(c), o = c * (1. - abs(face));
+    c = face + o / max(max(max(abs(o.x), abs(o.y)), abs(o.z)), 1e-4);
+    c += (vec3(fract(rnd * 31.7), fract(rnd * 57.3), fract(rnd * 93.1)) - .5) * .042;   // un filo di spessore: polvere, non una linea tracciata
+  }
+  c *= .78;
   float a = .62, b = .42;
   c = vec3(c.x * cos(a) + c.z * sin(a), c.y, -c.x * sin(a) + c.z * cos(a));
   c = vec3(c.x, c.y * cos(b) - c.z * sin(b), c.y * sin(b) + c.z * cos(b));
@@ -258,7 +266,7 @@ void main(){
     vec3 q = aA * max(0., 1. - ws)
            // nei lavori la nube si allarga fino a riempire tutta la pagina, attorno alle copertine
            + shapeCloud(d0, aRand) * (1. + uSpread * (.45 + .75 * fract(aRand * 7.31))) * uShape[0] + shapeTorus(lo, la) * uShape[1]
-           + shapeSpiral(lo, la, aRand) * uShape[2] + shapeCube(d0) * uShape[3]
+           + shapeSpiral(lo, la, aRand) * uShape[2] + shapeCube(d0, aRand) * uShape[3]
            + shapeKnot(lo, la) * uShape[4] + shapeRings(lo, la) * uShape[5];
     // ai contatti la sfera torna quella dell'inizio e batte: una contrazione morbida e il suo doppio più debole
     q *= 1. + .05 * uBreath;
@@ -294,6 +302,8 @@ void main(){
       crest = (cr - .35) * clamp(uRipple * 1.2, 0., 1.);
       lum = mix(1., (.5 + .8 * max(dot(nP, L), 0.)) * (.12 + 3.2 * cr * cr), clamp(uRipple * 1.2 + (uSplash.w >= 0. ? 1. - smoothstep(0., 2.4, uSplash.w) : 0.) * .5, 0., .9));
     }
+    // gli spigoli restano accesi anche negli avvallamenti: sono loro a dire che è un cubo
+    if (uShape[3] > .001) lum = mix(lum, onEdge(aRand) ? max(lum, 1.) * 1.9 : lum * 1.4, uShape[3]);
     q += vec3(sin(q.y * 3.1 + tt), sin(q.z * 2.7 + tt * 1.2), sin(q.x * 2.9 + tt * .8)) * .022;
     vec3 dn = normalize(q + d0 * 1e-3);
     // le onde di colore passano sul guscio; dove passa un impulso la polvere si solleva, si accende e ne prende la tinta

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- il pianeta del sito attraversato dalle sue due onde di colore, con un satellite -->
+  <defs>
+    <linearGradient id="w" x1="10" y1="52" x2="44" y2="18" gradientUnits="userSpaceOnUse">
+      <stop offset=".08" stop-color="#FF5B3A"/><stop offset=".5" stop-color="#ECE4CF"/><stop offset=".92" stop-color="#5868FF"/>
+    </linearGradient>
+  </defs>
+  <circle cx="27" cy="37" r="24" fill="url(#w)"/>
+  <circle cx="54" cy="11" r="7.5" fill="#FF5B3A"/>
+</svg>

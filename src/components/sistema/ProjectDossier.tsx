@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useRef } from 'react';
 import Lenis from 'lenis';
 import type { GalleryItem, ProcessFigure, Project, StoryBlock } from '@/data/projects';
-import { posterOf, thumbOf } from '@/lib/mediaSphere';
+import { altOf, posterOf, thumbOf } from '@/lib/mediaSphere';
 import { reducedMotion } from '@/lib/motionPreference';
 import { splitResult } from '@/lib/resultText';
 import { placePlates, plateRows, type PlateRow, type StoryPiece } from '@/lib/storyPlates';
@@ -50,11 +50,11 @@ function Plates({ rows, gallery, title, onOpen }: { rows: PlateRow[]; gallery: G
             const poster = g.tipo === 'video' ? posterOf(g.url) : null;
             const w = row.length > 1 ? 640 : 1200;
             return (
-              <button key={i} type="button" className="d-plate" onClick={() => onOpen(i)} aria-label={`Apri in grande: ${title}, ${g.tipo} ${i + 1}`}>
+              <button key={i} type="button" className="d-plate" onClick={() => onOpen(i)} aria-label={`Apri in grande: ${altOf(g.url, `${title}, ${g.tipo} ${i + 1}`)}`}>
                 {g.tipo === 'video' && !poster ? (
                   <video src={`${g.url}#t=0.1`} muted playsInline preload="none" aria-hidden="true" />
                 ) : (
-                  <img src={poster?.src ?? thumbOf(g.url, w)} alt="" loading="lazy" decoding="async" style={{ aspectRatio: String(ratioOf(g) ?? 1) }} />
+                  <img src={poster?.src ?? thumbOf(g.url, w)} alt={altOf(g.url, '')} loading="lazy" decoding="async" style={{ aspectRatio: String(ratioOf(g) ?? 1) }} />
                 )}
                 {g.tipo === 'video' && <span className="d-plate-film t-ui">Guarda il video</span>}
               </button>
@@ -303,9 +303,9 @@ export default function ProjectDossier({ projects, index, item, tag, onItem, onT
             {/* fuori dalla grafica un clic torna alla scheda: il riquadro attorno all'immagine conta come fuori */}
             <figure className="d-view-media" key={gallery[view].url} onClick={(e) => { if (e.target === e.currentTarget) onBack(); }}>
               {gallery[view].tipo === 'video' ? (
-                <Film src={gallery[view].url} label={`${p.title}, video ${view + 1}`} />
+                <Film src={gallery[view].url} label={altOf(gallery[view].url, `${p.title}, video ${view + 1}`)} />
               ) : (
-                <img src={gallery[view].url} alt={`${p.title}, immagine ${view + 1}`} />
+                <img src={gallery[view].url} alt={altOf(gallery[view].url, `${p.title}, immagine ${view + 1}`)} />
               )}
             </figure>
             <div className="d-view-bar t-ui" onClick={(e) => { if (e.target === e.currentTarget) onBack(); }}>

@@ -1,5 +1,5 @@
 // Chi è Max e che rapporto ha con LIFE, detto ai motori di ricerca (schema.org, JSON-LD).
-// Entra nell'<head> di tutte le pagine da vite.config.ts, così la versione è una sola.
+// Entra nell'<head> di tutte le pagine da scripts/head.ts, così la versione è una sola.
 //
 // Schema.org ha un solo campo `founder`, senza distinguere founder e cofounder: lì sta soltanto Max,
 // perché l'idea è sua. Gli altri sono membri con il ruolo "Co-founder". Si aggiunge un nome solo se confermato.

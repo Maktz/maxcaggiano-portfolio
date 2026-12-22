@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { GalleryItem } from '@/data/projects';
 import { reducedMotion } from '@/lib/motionPreference';
-import { PITCH_MAX, facing, fibonacciDirs, posterOf, rotate, stepSpring, thumbOf, type Spring } from '@/lib/mediaSphere';
+import { PITCH_MAX, altOf, facing, fibonacciDirs, posterOf, rotate, stepSpring, thumbOf, type Spring } from '@/lib/mediaSphere';
 
 /** Durata come la scrive un lettore video: 1:05. */
 const clock = (s: number) => {
@@ -19,7 +19,7 @@ function Clip({ url, onSize }: { url: string; onSize: (w: number, h: number) => 
   return (
     <>
       {poster ? (
-        <img src={poster.src} alt="" loading="lazy" decoding="async" draggable={false} />
+        <img src={poster.src} alt={altOf(url, '')} loading="lazy" decoding="async" draggable={false} />
       ) : (
         <video
           src={`${url}#t=0.1`}
@@ -210,14 +210,14 @@ export default function MediaSphere({ items, title, onOpen, focus }: Props) {
             target.current.pitch = f.pitch;
             target.current.idleAt = performance.now() + 6000;
           }}
-          aria-label={`Apri ${g.tipo === 'video' ? 'il video' : "l'immagine"} ${i + 1} di ${items.length}`}
+          aria-label={`Apri ${g.tipo === 'video' ? 'il video' : "l'immagine"} ${i + 1} di ${items.length}: ${altOf(g.url, title)}`}
         >
           {g.tipo === 'video' ? (
             <Clip url={g.url} onSize={(w, h) => measured(i, w, h)} />
           ) : (
             <img
               src={thumbOf(g.url, 560)}
-              alt=""
+              alt={altOf(g.url, '')}
               loading="lazy"
               decoding="async"
               draggable={false}
