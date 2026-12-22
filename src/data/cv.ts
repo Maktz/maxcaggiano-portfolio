@@ -102,7 +102,7 @@ export const CV_ENTRIES: CvEntry[] = [
     role: 'Visual e UX/UI designer',
     place: 'Potenza',
     body: 'Contenuti social, siti, campagne Google e Meta e file di stampa per cinque clienti dell’agenzia, tra cui Busami Beauty, Fiera del Cicloturismo e Orienta Sport.',
-    media: { src: '/cv-media/nextbe.jpg', alt: 'Locandina del corso Extension Sopracciglia, Busami Beauty con Scuola Nazionale Formazione' },
+    media: { src: '/cv-media/nextbe.jpg', alt: 'Open Day Nails e Corso acrygel per Busami Beauty: due locandine che affiancate formano un solo volto' },
     points: [
       'Busami Beauty: campagne Meta e Google su un funnel a tre step, con un ROAS del 230%',
       'Contenuti e promozioni per l’e-commerce busami.it, tra cui “Dolcetto o skincare?”',
