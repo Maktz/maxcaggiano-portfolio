@@ -51,7 +51,7 @@ export const METHOD_COPY: string[] = [
 /** Righe che si leggono da sole, senza etichetta davanti. Ruolo e città sono già nell'apertura. */
 export const ABOUT_FACTS: string[] = [
   'Delegato ADCI per la Basilicata',
-  'Per Grafica Magazine LIFE è tra i 10 festival di design più influenti in Italia',
+  'Per Grafica Magazine LIFE è tra i 5 festival di design più influenti in Italia',
   'Diplomato all’Accademia di Belle Arti di Napoli',
 ];
 

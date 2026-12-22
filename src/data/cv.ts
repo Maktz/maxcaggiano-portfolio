@@ -81,7 +81,7 @@ export const CV_ENTRIES: CvEntry[] = [
     points: [
       '2025: oltre 140 partecipanti, 20 speaker, 17 partner',
       '2026: oltre 350 partecipanti, 25 speaker, 22 partner',
-      'Tra i 10 festival di design più influenti in Italia per Grafica Magazine',
+      'Tra i 5 festival di design più influenti in Italia per Grafica Magazine, 2026',
     ],
   },
   {
