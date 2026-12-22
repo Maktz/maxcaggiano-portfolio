@@ -114,6 +114,8 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 @media (min-aspect-ratio:1/1){.sb-work .t-body:not(.lines){display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}}
 /* su schermi bassi i dati del lavoro lasciano il posto: restano nella scheda */
 @media (min-aspect-ratio:1/1) and (max-height:760px){.sb-work .lines,.sb-about .lines{display:none}}
+/* con quattro righe "Leggi il CV" uscirebbe dallo schermo: sotto queste altezze restano nel CV */
+@media (min-aspect-ratio:1/1) and (max-height:775px),(min-aspect-ratio:1/1) and (max-height:815px) and (max-width:1400px){.sb-about .lines{display:none}}
 /* le parole si accendono in sequenza quando la stazione arriva a fuoco; anche prima restano leggibili */
 .wd{opacity:.45}
 .on .wd{animation:wd .5s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i) * 18ms)}

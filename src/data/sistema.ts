@@ -52,6 +52,7 @@ export const METHOD_COPY: string[] = [
 export const ABOUT_FACTS: string[] = [
   'Delegato ADCI per la Basilicata',
   'Per Grafica Magazine LIFE è tra i 5 festival di design più influenti in Italia',
+  'LIFE è nella Rete dei Festival di AIAP, BIG, Desina e Graphic Days',
   'Diplomato all’Accademia di Belle Arti di Napoli',
 ];
 
