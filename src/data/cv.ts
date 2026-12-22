@@ -22,41 +22,31 @@ export interface CvEntry {
   body: string;
   media?: CvMedia;
   points?: string[];
+  /** I numeri che si leggono in grande: la cifra e cosa conta. */
+  stats?: [string, string][];
+  /** Voce raccolta: su schermo largo ne stanno due per riga. */
+  half?: boolean;
   /** Committenti: nome, cosa, quando e dove, e il lavoro che si vede passandoci sopra. */
   clients?: [string, string, CvMedia?][];
 }
 
-/** In ordine di inizio: la nebulosa si forma dal 2017 a oggi. Il PDF li legge al contrario. */
+/** In ordine di peso, non di data: LIFE apre. La pagina e il PDF li leggono così. */
 export const CV_ENTRIES: CvEntry[] = [
   {
-    id: 'freelance',
-    start: '2017-03',
-    period: 'Marzo 2017, in corso',
-    org: 'Freelance',
-    role: 'Brand e visual designer',
-    place: 'Italia e Svizzera',
-    body: 'Identità, packaging e sistemi visivi digitali, seguiti dal primo incontro ai file di stampa.',
-    media: { src: '/cv-media/freelance.jpg', alt: 'Immagine coordinata di Magnolia Italian Hostings: carta intestata, scatole e cartellini' },
-    clients: [
-      ['Studio Legale De Bonis', 'Brand, Potenza, 2024', { src: '/cv-media/freelance-de-bonis.jpg', alt: 'Marchio dello Studio Legale De Bonis' }],
-      ['Luci e Forme', 'Identità digitale, Potenza, 2024'],
-      ['Magnolia Italian Hostings', 'Brand, Bologna, 2023', { src: '/cv-media/freelance-magnolia.jpg', alt: 'Insegna di Magnolia Italian Hostings' }],
-      ['DolceLupo', 'Packaging, Tito, 2023', { src: '/cv-media/freelance-dolcelupo.jpg', alt: 'Confezioni DolceLupo in una scatola di legno' }],
-      ['Pipistrello Pub', 'Identità digitale, Potenza, 2022–2025', { src: '/cv-media/freelance-pipistrello.jpg', alt: 'Locandine Beer Forest e Aperipark per il Pipistrello Pub' }],
-      ['Halos', 'Identità digitale, Milano, 2022'],
-      ['Taste of Italy', 'Packaging, Volketswil, 2021', { src: '/cv-media/freelance-taste-of-italy.jpg', alt: 'Confezioni di pasta Taste of Italy' }],
-      ['Biohima', 'Identità digitale, Milano, 2020–2022'],
-      ['Glove', 'Identità digitale e packaging, Potenza, 2020–2022', { src: '/cv-media/freelance-glove.jpg', alt: 'Packaging della linea per capelli Sicura di Glove' }],
+    id: 'life',
+    start: '2024-09',
+    period: 'Settembre 2024, in corso',
+    org: 'LIFE Design Festival',
+    role: 'Co-fondatore e creative director',
+    place: 'Potenza',
+    body: 'Il primo festival di design della comunicazione in Basilicata. Dirigo identità, comunicazione e contenuti dal vivo, coordino 12 designer e curo i rapporti con istituzioni e stampa.',
+    media: { src: '/cv-media/life.jpg', alt: 'Il gruppo di LIFE Design Festival sul palco, alla chiusura del 2026' },
+    stats: [['350+', 'partecipanti nel 2026'], ['25', 'speaker'], ['22', 'partner'], ['12', 'designer nel team']],
+    points: [
+      'Nel 2025, alla prima edizione: oltre 140 partecipanti, 20 speaker, 17 partner',
+      'Tra i 5 festival di design più influenti in Italia per Grafica Magazine, 2026',
+      'Tra i nove festival e iniziative della Rete dei Festival, promossa da AIAP, BIG, Desina e Graphic Days',
     ],
-  },
-  {
-    id: 'basic',
-    start: '2017-03',
-    period: '2017, in corso',
-    org: 'BASIC Records',
-    role: 'Creative strategist',
-    body: 'Strategia creativa per l’associazione di promozione sociale.',
-    media: { src: '/cv-media/basic.jpg', alt: 'Serata BASIC Records a Oppido Lucano, vista dalla console' },
   },
   {
     id: 'pride',
@@ -67,26 +57,44 @@ export const CV_ENTRIES: CvEntry[] = [
     place: 'Potenza',
     body: 'Il sistema d’identità, digitale e stampato, e la cura artistica con musicisti e performer del territorio. Seguo anche una parte dei rapporti con la stampa.',
     media: { src: '/cv-media/pride.jpg', alt: 'Manifesti del Potenza Basilicata Pride 2026' },
-    points: ['Oltre 500 partecipanti e 7 live', 'Circa 250.000 visualizzazioni sui social', 'Colori e testi accessibili, WCAG AA'],
+    stats: [['500+', 'partecipanti'], ['7', 'live'], ['250.000', 'visualizzazioni circa, sui social']],
+    points: ['Colori e testi accessibili, WCAG AA'],
   },
   {
-    id: 'life',
-    start: '2024-09',
-    period: 'Settembre 2024, in corso',
-    org: 'LIFE Design Festival',
-    role: 'Co-fondatore e creative director',
+    id: 'dido',
+    half: true,
+    start: '2026-01',
+    period: 'Gennaio 2026, in corso',
+    org: 'Dido ADV',
+    role: 'Art director',
     place: 'Potenza',
-    body: 'Il primo festival di design della comunicazione in Basilicata. Dirigo identità, comunicazione e contenuti dal vivo, coordino 12 designer e curo i rapporti con istituzioni e stampa.',
-    media: { src: '/cv-media/life.jpg', alt: 'Il gruppo di LIFE Design Festival sul palco, alla chiusura del 2026' },
-    points: [
-      '2025: oltre 140 partecipanti, 20 speaker, 17 partner',
-      '2026: oltre 350 partecipanti, 25 speaker, 22 partner',
-      'Tra i 5 festival di design più influenti in Italia per Grafica Magazine, 2026',
-      'Tra i nove festival e iniziative della Rete dei Festival, promossa da AIAP, BIG, Desina e Graphic Days',
-    ],
+    body: 'Il rebranding completo: identità, brand book, architettura UX/UI, sito e un sistema modulare per la comunicazione digitale.',
+    media: { src: '/cv-media/dido.jpg', alt: 'Il brand book di Dido ADV aperto' },
+  },
+  {
+    id: 'nucleo',
+    half: true,
+    start: '2026-01',
+    end: '2026-12',
+    period: '2026',
+    org: 'Nucleo Sonoro',
+    role: 'Art director',
+    body: 'Marchio, manuale d’identità e strategia social. Immagini create con strumenti di AI e rifinite in retino.',
+    media: { src: '/cv-media/nucleo.jpg', alt: 'Tre manifesti di Nucleo Sonoro' },
+  },
+  {
+    id: 'basic',
+    half: true,
+    start: '2017-03',
+    period: '2017, in corso',
+    org: 'BASIC Records',
+    role: 'Creative strategist',
+    body: 'Strategia creativa per l’associazione di promozione sociale.',
+    media: { src: '/cv-media/basic.jpg', alt: 'Grafica di Synapse, serata BASIC Records, su uno schermo LED' },
   },
   {
     id: 'nextbe',
+    half: true,
     start: '2024-10',
     end: '2025-12',
     period: 'Ottobre 2024 – dicembre 2025',
@@ -102,24 +110,24 @@ export const CV_ENTRIES: CvEntry[] = [
     ],
   },
   {
-    id: 'dido',
-    start: '2026-01',
-    period: 'Gennaio 2026, in corso',
-    org: 'Dido ADV',
-    role: 'Art director',
-    place: 'Potenza',
-    body: 'Il rebranding completo: identità, brand book, architettura UX/UI, sito e un sistema modulare per la comunicazione digitale.',
-    media: { src: '/cv-media/dido.jpg', alt: 'Il brand book di Dido ADV aperto' },
-  },
-  {
-    id: 'nucleo',
-    start: '2026-01',
-    end: '2026-12',
-    period: '2026',
-    org: 'Nucleo Sonoro',
-    role: 'Art director',
-    body: 'Marchio, manuale d’identità e strategia social. Immagini create con strumenti di AI e rifinite in retino.',
-    media: { src: '/cv-media/nucleo.jpg', alt: 'Tre manifesti di Nucleo Sonoro' },
+    id: 'freelance',
+    start: '2017-03',
+    period: 'Marzo 2017, in corso',
+    org: 'Freelance',
+    role: 'Brand e visual designer',
+    place: 'Italia e Svizzera',
+    body: 'Identità, packaging e sistemi visivi digitali, seguiti dal primo incontro ai file di stampa.',
+    media: { src: '/cv-media/freelance.jpg', alt: 'Immagine coordinata di Magnolia Italian Hostings: carta intestata, scatole e cartellini' },
+    clients: [
+      ['Studio Legale De Bonis', 'Brand, Potenza, 2024', { src: '/cv-media/freelance-de-bonis.jpg', alt: 'Marchio dello Studio Legale De Bonis' }],
+      ['Luci e Forme', 'Identità digitale, Potenza, 2024'],
+      ['Magnolia Italian Hostings', 'Brand, Bologna, 2023', { src: '/cv-media/freelance-magnolia.jpg', alt: 'Insegna di Magnolia Italian Hostings' }],
+      ['DolceLupo', 'Packaging, Tito, 2023', { src: '/cv-media/freelance-dolcelupo.jpg', alt: 'Confezioni DolceLupo in una scatola di legno' }],
+      ['Pipistrello Pub', 'Identità digitale, Potenza, 2022–2025', { src: '/cv-media/freelance-pipistrello.jpg', alt: 'Locandine di Bosco Elettronico per il Pipistrello Pub' }],
+      ['Taste of Italy', 'Packaging, Volketswil, 2021', { src: '/cv-media/freelance-taste-of-italy.jpg', alt: 'Confezioni di pasta Taste of Italy' }],
+      ['Halos e Biohima', 'Google Ads e Meta Ads, Milano, 2020–2022'],
+      ['Glove', 'Identità digitale e packaging, Potenza, 2020–2022', { src: '/cv-media/freelance-glove.jpg', alt: 'Packaging della linea per capelli Sicura di Glove' }],
+    ],
   },
 ];
 
@@ -139,7 +147,6 @@ export const CV_SECTIONS: { title: string; rows: [string, string, CvMedia?][] }[
         alt: 'Intervento sul metodo fiiico per progettare un festival del design, Accademia di Belle Arti di Bari',
         href: 'https://www.instagram.com/p/DYotD00iGIE/',
       }],
-      ['2026', 'Esperto di brand identity, Istituto Da Vinci Agherbino, Noci'],
       ['2026', 'Curatore con Studio FIIICO, hackathon Work/Life Balance, Università della Basilicata', {
         src: '/cv-media/unibas.jpg',
         alt: 'Presentazione dell’hackathon Work/Life Balance all’Università della Basilicata, giugno 2026',
@@ -160,6 +167,8 @@ export const CV_SECTIONS: { title: string; rows: [string, string, CvMedia?][] }[
         alt: 'Max Caggiano parla al Festival delle Opportunità',
         href: 'https://www.instagram.com/reel/DAJQhtDsFpf/',
       }],
+      // senza foto: in fondo, così non lascia un vuoto in mezzo alla griglia
+      ['2026', 'Esperto di brand identity, Istituto Da Vinci Agherbino, Noci'],
     ],
   },
   {

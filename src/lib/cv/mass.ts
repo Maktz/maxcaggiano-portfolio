@@ -6,13 +6,13 @@ import type { Vec3 } from '@/lib/scene/math';
 
 /** Una tinta per esperienza, fra il bianco caldo, il vermiglio e l'oltremare del sito. */
 export const TINTS: Vec3[] = [
-  [0.925, 0.894, 0.812],
-  [1, 0.68, 0.25],
-  [1, 0.42, 0.62],
   [1, 0.357, 0.227],
-  [0.33, 0.78, 0.76],
+  [1, 0.42, 0.62],
   [0.345, 0.408, 1],
   [0.68, 0.47, 1],
+  [1, 0.68, 0.25],
+  [0.33, 0.78, 0.76],
+  [0.925, 0.894, 0.812],
 ];
 
 const monthIndex = (ym: string): number => {

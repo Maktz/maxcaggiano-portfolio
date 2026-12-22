@@ -26,12 +26,19 @@ function follow(e: PointerEvent<HTMLDivElement>) {
 
 function Entry({ e }: { e: CvEntry }) {
   return (
-    <article className="cv-entry" data-entry>
-      <p className="t-ui">{e.period}</p>
+    <article className={e.half ? 'cv-entry cv-half' : 'cv-entry'} data-entry>
+      <p className="cv-when t-ui"><span>{e.period}</span>{e.place && <span>{e.place}</span>}</p>
       <h3 className="t-display cv-org">{e.org}</h3>
-      <p className="t-lead">{e.role}</p>
-      <p className="t-body">{e.body}</p>
       {e.media && <img className="cv-media" src={e.media.src} alt={e.media.alt} width={1240} height={827} loading="lazy" />}
+      {e.stats && (
+        <dl className="cv-stats">
+          {e.stats.map(([n, what]) => <div key={what}><dt className="t-body">{what}</dt><dd className="t-display">{n}</dd></div>)}
+        </dl>
+      )}
+      <div className="cv-text">
+        <p className="t-lead">{e.role}</p>
+        <p className="t-body">{e.body}</p>
+      </div>
       {e.points && <ul className="lines t-body">{e.points.map((p) => <li key={p}>{p}</li>)}</ul>}
       {e.clients && (
         <dl className="cv-rows t-body">
@@ -51,7 +58,7 @@ function Entry({ e }: { e: CvEntry }) {
 }
 
 /**
- * Il CV: la nebulosa si forma con la carriera. A sinistra la sfera, a destra le esperienze dal 2017 a oggi;
+ * Il CV: la nebulosa si forma con la carriera. A sinistra la sfera, a destra le esperienze, dalla più importante;
  * ognuna porta la sua polvere quando la si legge. I testi ci sono da subito, l'animazione non li trattiene.
  */
 export default function CvPage() {
@@ -90,9 +97,9 @@ export default function CvPage() {
       const h = window.innerHeight;
       wide = w > h && w > 900;
       const m = edgeMargin(w, w > h);
-      // su schermo largo la sfera riempie la metà sinistra; sul telefono sta in alto a sinistra, come nel Metodo
-      const r = wide ? Math.min((w * 0.5 - m) * 0.46, h * 0.34) : Math.min(w * 0.26, h * 0.115);
-      scene.layout(w, h, wide ? { x: m + r * 1.12, y: h * 0.52, r } : { x: m + r * 1.1, y: h * 0.2, r });
+      // su schermo largo la sfera accompagna il testo nel terzo a sinistra; sul telefono sta in alto a sinistra, come nel Metodo
+      const r = wide ? Math.min((w * 0.36 - m) * 0.45, h * 0.34) : Math.min(w * 0.26, h * 0.115);
+      scene.layout(w, h, wide ? { x: m + r * 1.04, y: h * 0.52, r } : { x: m + r * 1.1, y: h * 0.2, r });
       read();
     };
     const over = (e: globalThis.PointerEvent) => {
@@ -150,26 +157,33 @@ export default function CvPage() {
             <h2 className="sr">Esperienze</h2>
             <div ref={listRef} className="cv-list">{CV_ENTRIES.map((e) => <Entry key={e.id} e={e} />)}</div>
           </section>
-          {CV_SECTIONS.map((s) => (
-            <section key={s.title} className="cv-sec">
-              <h2 className="t-display cv-org">{s.title}</h2>
-              <dl className="cv-rows cv-rows-s t-body">
-                {s.rows.map(([k, v, m]) => (
-                  <div key={k + v}>
-                    <dt>{k}</dt>
-                    <dd className={m && 'cv-shot'}>
-                      <span>{v}</span>
+          <div className="cv-secs">
+            {CV_SECTIONS.map((s) => (s.rows.some((r) => r[2]) ? (
+              <section key={s.title} className="cv-sec cv-wide">
+                <h2 className="t-display cv-org">{s.title}</h2>
+                <ul className="cv-cards">
+                  {s.rows.map(([when, what, m]) => (
+                    <li key={when + what}>
                       {m && (
                         <a href={m.href} target="_blank" rel="noreferrer">
                           <img className="cv-media" src={m.src} alt={m.alt} width={480} height={600} loading="lazy" />
                         </a>
                       )}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            </section>
-          ))}
+                      <p className="t-ui">{when}</p>
+                      <p className="t-body">{what}</p>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : (
+              <section key={s.title} className={s.rows.length > 2 ? 'cv-sec cv-wide' : 'cv-sec'}>
+                <h2 className="t-display cv-org">{s.title}</h2>
+                <dl className="cv-rows cv-rows-s t-body">
+                  {s.rows.map(([k, v]) => <div key={k + v}><dt>{k}</dt><dd>{v}</dd></div>)}
+                </dl>
+              </section>
+            )))}
+          </div>
           <section ref={endRef} className="cv-end">
             <h2 className="t-display cv-h1">Avvia un progetto</h2>
             <a className="send t-action" href="/#contatti">Scrivimi</a>

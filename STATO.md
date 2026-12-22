@@ -1,5 +1,5 @@
 # Stato — 22/12/2026
-- Ultimo blocco: CV `/cv`, anteprima del lavoro passando sui clienti freelance (sotto il testo al tocco) e Next Be con i dati di Busami Beauty. Mancano immagini per Luci e Forme, Halos, Biohima e Noci. LIFE è tra i 5 festival per Grafica Magazine (deciso da Max). Il budget di Busami non va pubblicato (deciso da Max).
+- Ultimo blocco: CV con nuovo layout (LIFE apre, numeri grandi, voci a coppie, talk a griglia; ordine per peso, uguale nel PDF), Pipistrello con i post Instagram, Halos e Biohima in una riga, scheda BASIC su Sanity con mockup nuovi (niente Street Pulse). Mancano immagini per Luci e Forme e Noci. Il budget di Busami non va pubblicato (deciso da Max).
 - File: `src/data/cv.ts` (contenuti), `src/lib/cv/`, `src/components/cv/`, `cv.html`, `scripts/cv-pdf.mjs`. Dopo ogni modifica ai testi: `npm run cv:pdf`.
 - Scena WebGL in `src/lib/scene/`; UI in `src/components/sistema/Experience.tsx`; testi `src/data/sistema.ts`.
 - Flusso: commit su `design/sistema-unico` → ff-merge in `main` → push → Vercel, sempre dopo ogni commit (Max verifica solo sul sito).

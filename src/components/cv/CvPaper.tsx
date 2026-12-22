@@ -18,13 +18,14 @@ export default function CvPaper({ imageRef }: { imageRef: RefObject<HTMLImageEle
         <img ref={imageRef} alt="" />
       </header>
       <h2>Esperienze</h2>
-      {[...CV_ENTRIES].reverse().map((e) => (
+      {CV_ENTRIES.map((e) => (
         <article key={e.id}>
           <p className="paper-when">{e.period}</p>
           <div>
             <h3>{e.org}</h3>
             <p className="paper-role">{e.role}{e.place && `, ${e.place}`}</p>
             <p>{e.body}</p>
+            {e.stats && <p>{e.stats.map((s) => s.join(' ')).join(', ')}.</p>}
             {e.points && <p>{e.points.join('. ')}.</p>}
             {e.clients && <p>{e.clients.map(([who, what]) => `${who} (${what})`).join('; ')}.</p>}
           </div>
