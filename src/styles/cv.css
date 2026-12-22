@@ -59,6 +59,12 @@ video.cv-peek{aspect-ratio:16/9}
 .cv-press .cv-cards .cv-media{aspect-ratio:16/9}
 .cv-press .cv-when{border:0;padding:0}
 .cv-press .cv-cards a:hover .t-body,.cv-press .cv-cards a:focus-visible .t-body{text-decoration:underline;text-underline-offset:3px}
+/* i satelliti: due schede, una per ogni sfera piccola che gira intorno alla grande */
+.cv-press .cv-h1{text-wrap:balance}
+.cv-sats{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:48px 32px}
+.cv-sats li{display:grid;gap:12px;align-content:start;justify-items:start}
+.cv-sats .cv-media{aspect-ratio:4/5}
+.cv-sats .cv-org{margin-top:12px}
 .cv-end{min-height:100svh;display:grid;align-content:center;justify-items:start;gap:28px}
 .no-gl .cv-gl,.no-gl .cv-veil{display:none}
 .no-gl .cv .sr{position:absolute;width:1px;height:1px;margin:0;font-size:1px}
@@ -74,7 +80,7 @@ video.cv-peek{aspect-ratio:16/9}
  .cv-entry{grid-template-columns:minmax(0,1fr)}
  .cv-entry:not(.cv-half) .cv-text + .lines{grid-column:1}
  .cv-secs,.cv-press{padding-top:96px}
- .cv-quotes,.cv-press .cv-cards{grid-template-columns:minmax(0,1fr)}
+ .cv-quotes,.cv-sats,.cv-press .cv-cards{grid-template-columns:minmax(0,1fr)}
  .cv-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
  .cv-stats dd{font-size:calc(var(--display-size-narrow) * 1px)}
  .cv-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 16px}

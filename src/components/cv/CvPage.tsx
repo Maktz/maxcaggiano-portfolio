@@ -1,5 +1,5 @@
 import { useEffect, useRef, type PointerEvent } from 'react';
-import { CV_ENTRIES, CV_INTRO, CV_PDF, CV_SECTIONS, LINKEDIN_URL, PRESS, PRESS_QUOTES, type CvEntry, type CvMedia } from '@/data/cv';
+import { CV_ENTRIES, CV_INTRO, CV_PDF, CV_SECTIONS, LINKEDIN_URL, PRESS, PRESS_QUOTES, SATELLITES, type CvEntry, type CvMedia } from '@/data/cv';
 import { arrival, readingIndex, shares } from '@/lib/cv/mass';
 import { MassScene } from '@/lib/cv/massScene';
 import { edgeMargin } from '@/lib/scene/journey';
@@ -91,6 +91,7 @@ function Entry({ e }: { e: CvEntry }) {
 export default function CvPage() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
+  const satRef = useRef<HTMLElement>(null);
   const endRef = useRef<HTMLElement>(null);
   const paperRef = useRef<HTMLImageElement>(null);
 
@@ -116,6 +117,13 @@ export default function CvPage() {
       const [mx, my] = mouse ?? [-1, -1];
       const under = rects.findIndex((r) => mx >= r.left && mx <= r.right && my >= r.top && my <= r.bottom);
       scene.setFocus(wide ? under : readingIndex(rects, H * 0.6));
+      // il satellite della scheda sotto il cursore si accende; sul telefono restano uguali
+      const sat = satRef.current;
+      const cards = sat ? Array.from(sat.querySelectorAll('[data-sat]'), (el) => el.getBoundingClientRect()) : [];
+      scene.setSatellites(
+        !!sat && sat.getBoundingClientRect().top < H * 0.7,
+        cards.findIndex((r) => mx >= r.left && mx <= r.right && my >= r.top && my <= r.bottom),
+      );
       const end = endRef.current?.getBoundingClientRect();
       scene.setBeat(!!end && end.top < H * 0.75);
     };
@@ -233,6 +241,20 @@ export default function CvPage() {
               </section>
             )))}
           </div>
+          <section ref={satRef} id="satelliti" className="cv-sec cv-press">
+            <h2 className="t-display cv-h1">Ogni pianeta ha anche i suoi satelliti</h2>
+            <ul className="cv-sats">
+              {SATELLITES.map((s) => (
+                <li key={s.title} data-sat>
+                  <img className="cv-media" src={s.media.src} alt={s.media.alt} width={720} height={900} loading="lazy" />
+                  <p className="t-ui">{s.credit}</p>
+                  <h3 className="t-display cv-org">{s.title}</h3>
+                  <p className="t-body">{s.body}</p>
+                  {s.link && <a className="o-open t-action" href={s.link.href} target="_blank" rel="noreferrer">{s.link.label}</a>}
+                </li>
+              ))}
+            </ul>
+          </section>
           <section ref={endRef} className="cv-end">
             <h2 className="t-display cv-h1">Avvia un progetto</h2>
             <a className="send t-action" href="/#contatti">Scrivimi</a>

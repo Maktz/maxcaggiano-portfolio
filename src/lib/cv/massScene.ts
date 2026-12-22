@@ -10,7 +10,8 @@ const MAX = 8;
 const VS = `#version 300 es
 precision highp float;
 in vec3 aDir; in vec4 aRnd; in float aGroup;
-uniform float uMass, uTime, uDpr, uRadius, uGrow, uBeat, uFocusOn, uPaper;
+uniform float uMass, uTime, uDpr, uRadius, uGrow, uBeat, uFocusOn, uPaper, uSat;
+uniform vec2 uSatLit;
 uniform vec2 uRes, uCenter, uMouse;
 uniform float uIn[${MAX}], uLit[${MAX}];
 uniform vec3 uTint[${MAX}];
@@ -25,7 +26,8 @@ void main(){
   vec3 d = aDir;
   // la superficie non è liscia: lo stesso respiro irregolare della sfera del sito
   float r = (1. - .07 * aRnd.y * aRnd.y) + .02 * sin(d.x * 5. + uTime * .4) * sin(d.y * 4. - uTime * .3);
-  vec3 p = d * r * uGrow * (1. + .05 * uBeat);
+  // quando escono i satelliti la sfera si ritira un po': l'orbita resta fuori dalla colonna del testo
+  vec3 p = d * r * uGrow * (1. - .2 * smoothstep(0., 1., uSat)) * (1. + .05 * uBeat);
   // la materia arriva da fuori con una spirale, un granello dopo l'altro
   float a = (1. - k) * 1.6;
   vec3 far = d * (1.7 + 1.9 * aRnd.z);
@@ -35,6 +37,15 @@ void main(){
   if (seed) p = mix(d * (.25 + 1.15 * aRnd.z) + .06 * sin(vec3(aRnd.x, aRnd.y, aRnd.z) * 40. + uTime * .5), p, smoothstep(.0, .3, uMass));
   p.xz = mat2(cos(t), -sin(t), sin(t), cos(t)) * p.xz;
   p.yz = mat2(.95, -.31, .31, .95) * p.yz;
+  // due satelliti: un po' di polvere lascia la sfera e le gira intorno, su un'orbita inclinata
+  float sat = aRnd.w > .945 ? 1. : aRnd.w > .89 ? 2. : 0.;
+  float s = sat > 0. ? clamp(uSat * 1.7 - aRnd.x * .7, 0., 1.) : 0.;
+  s = s * s * (3. - 2. * s);
+  if (sat > 0.) {
+    float o = uTime * .22 + (sat > 1.5 ? 3.5 : .55);
+    vec3 c = vec3(cos(o) * 1.02, (sat > 1.5 ? -.3 : .42) * cos(o) + .16 * sin(o), sin(o) * 1.1);
+    p = mix(p, c + d * r * (sat > 1.5 ? .15 : .11), s);
+  }
   float persp = 4.2 / (4.2 - p.z);
   vec2 px = uCenter + vec2(p.x, -p.y) * uRadius * persp;
   // il cursore scosta appena i granelli, come nel resto del sito
@@ -45,8 +56,12 @@ void main(){
   gl_PointSize = (1. + 1.15 * aRnd.y + .7 * lit) * persp * uDpr;
   float depth = smoothstep(-1.1, 1., p.z);
   float al = mix(.16, .8, depth) * k * mix(1., .16, uFocusOn * (1. - lit)) * (1. + .5 * lit) * (1. + .2 * uBeat);
+  // vicino il satellite è fitto: i granelli si accendono, di più quando si guarda la sua scheda
+  float sl = sat > 1.5 ? uSatLit.y : uSatLit.x;
+  al = mix(al, mix(.3, .8, depth) + .2 * sl, s);
   // sulla carta la polvere diventa inchiostro: tinte più scure, niente trasparenze lontane
   vec3 c = mix(uTint[g], uTint[g] * .62, uPaper);
+  c = mix(c, uTint[sat > 1.5 ? 2 : 0], s * .75);
   vCol = vec4(c, min(al, 1.));
 }`;
 
@@ -78,6 +93,10 @@ export class MassScene {
   private focus = -1;
   private focusV = 0;
   private beatAt = -1;
+  private satOn = false;
+  private satV = 0;
+  private satFocus = -1;
+  private satLit = [0, 0];
   private mouse: [number, number] = [-1e4, -1e4];
   private place: Placement = { x: 0, y: 0, r: 1 };
 
@@ -119,6 +138,13 @@ export class MassScene {
   setBeat(on: boolean): void {
     if (!on || this.still) this.beatAt = -1;
     else if (this.beatAt < 0) this.beatAt = this.time + 0.8;
+  }
+
+  /** I due satelliti: escono dalla sfera quando si arriva alla loro sezione. `focus` è la scheda guardata, o -1. */
+  setSatellites(on: boolean, focus: number): void {
+    this.satOn = on;
+    this.satFocus = focus;
+    if (this.still) this.satV = on ? 1 : 0;
   }
 
   /** La sfera finita, in inchiostro su fondo trasparente, per il PDF e la stampa. */
@@ -169,7 +195,7 @@ export class MassScene {
     gl.linkProgram(prog);
     if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return false;
     this.prog = prog;
-    for (const n of ['uMass', 'uTime', 'uDpr', 'uRadius', 'uGrow', 'uBeat', 'uFocusOn', 'uPaper', 'uRes', 'uCenter', 'uMouse', 'uIn', 'uLit', 'uTint']) this.u[n] = gl.getUniformLocation(prog, n);
+    for (const n of ['uMass', 'uTime', 'uDpr', 'uRadius', 'uGrow', 'uBeat', 'uFocusOn', 'uPaper', 'uRes', 'uCenter', 'uMouse', 'uIn', 'uLit', 'uTint', 'uSat', 'uSatLit']) this.u[n] = gl.getUniformLocation(prog, n);
 
     const n = (this.count = window.innerWidth < 900 ? 16000 : 34000);
     const { rnd } = makeRandom(17);
@@ -211,6 +237,8 @@ export class MassScene {
     this.inV = this.inV.map((v, i) => v + ((this.inT[i] ?? 0) - v) * k);
     this.lit = this.lit.map((v, i) => v + ((i === this.focus ? 1 : 0) - v) * kf);
     this.focusV += ((this.focus >= 0 ? 1 : 0) - this.focusV) * kf;
+    if (!this.still) this.satV += ((this.satOn ? 1 : 0) - this.satV) * (1 - Math.exp(-dt * 1.4));
+    this.satLit = this.satLit.map((v, i) => v + ((i === this.satFocus ? 1 : 0) - v) * kf);
     this.draw(false);
     this.raf = requestAnimationFrame(this.frame);
   };
@@ -234,6 +262,8 @@ export class MassScene {
     gl.uniform1f(u.uBeat, this.beatAt < 0 || paper ? 0 : heartbeat(this.time - this.beatAt).beat);
     gl.uniform1f(u.uFocusOn, paper ? 0 : this.focusV);
     gl.uniform1f(u.uPaper, paper ? 1 : 0);
+    gl.uniform1f(u.uSat, paper ? 0 : this.satV);
+    gl.uniform2f(u.uSatLit, this.satLit[0], this.satLit[1]);
     gl.uniform2f(u.uRes, this.canvas.width, this.canvas.height);
     gl.uniform2f(u.uCenter, place.x * dpr, place.y * dpr);
     gl.uniform2f(u.uMouse, paper ? -1e4 : this.mouse[0] * dpr, paper ? -1e4 : this.mouse[1] * dpr);

@@ -265,5 +265,22 @@ export const PRESS: PressItem[] = [
   },
 ];
 
+/** La musica, intorno al lavoro. In ordine: la prima scheda è il primo satellite della sfera. */
+export const SATELLITES: { title: string; body: string; credit: string; media: CvMedia; link?: { label: string; href: string } }[] = [
+  {
+    title: 'Chitarra',
+    body: 'Suono da quando avevo dieci anni: prima la chitarra, poi batteria, sintetizzatori e pianoforte.',
+    credit: 'Festa dell’Arte, 2014. Foto di Giuseppe Benevento',
+    media: { src: '/cv-media/satellite-chitarra.jpg', alt: 'Max Caggiano suona la chitarra elettrica su un palco all’aperto, nel 2014' },
+  },
+  {
+    title: 'DJ, come Maktz',
+    body: 'Techno melodica e psytrance, con il rock sotto. Ho suonato al Lucus Fest, al Rave delle Comete e al Link di Bologna. Nel 2024 è uscito “Reality Is Nothing”, con Keng.',
+    credit: 'Mondragone, 2022. Elaborazione mia su uno scatto di @borderlineishere',
+    media: { src: '/cv-media/satellite-dj.jpg', alt: 'Max Caggiano alla console, ritratto in retino' },
+    link: { label: 'Vedi su Instagram', href: 'https://www.instagram.com/p/DEh3UsRMV8T/' },
+  },
+];
+
 export const LINKEDIN_URL = 'https://www.linkedin.com/in/max-caggiano-8572911a0/';
 export const CV_PDF = '/max-caggiano-cv.pdf';
