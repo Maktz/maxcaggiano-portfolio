@@ -9,9 +9,6 @@ const base = server.resolvedUrls.local[0];
 const browser = await puppeteer.launch({ channel: 'chrome' });
 try {
   const page = await browser.newPage();
-  // il PDF è pubblico: Random Grotesque non ci deve finire dentro, si usa Mona Sans (OFL)
-  await page.setRequestInterception(true);
-  page.on('request', (r) => (r.url().includes('/fonts/rg/') ? r.abort() : r.continue()));
   await page.setViewport({ width: 1280, height: 900 });
   await page.goto(`${base}cv.html`, { waitUntil: 'networkidle0' });
   await page.evaluate(async () => {

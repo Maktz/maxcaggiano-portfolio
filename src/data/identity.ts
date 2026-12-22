@@ -3,18 +3,24 @@
 //
 // Schema.org ha un solo campo `founder`, senza distinguere founder e cofounder: lì sta soltanto Max,
 // perché l'idea è sua. Gli altri sono membri con il ruolo "Co-founder". Si aggiunge un nome solo se confermato.
-const MAX = { '@id': '#max-caggiano' };
-const LIFE = { '@id': '#life-design-festival' };
+//
+// Gli @id sono indirizzi interi: con il solo cancelletto ogni pagina parlerebbe di un Max diverso.
+export const maxId = (site: string) => ({ '@id': `${site}/#max-caggiano` });
 
-export const IDENTITY = {
-  '@context': 'https://schema.org',
-  '@graph': [
+export const identity = (site: string): object[] => {
+  const MAX = maxId(site);
+  const LIFE = { '@id': `${site}/#life-design-festival` };
+  return [
     {
       '@type': 'Person',
       ...MAX,
       name: 'Max Caggiano',
       jobTitle: ['Creative director', 'Brand designer', 'Founder di LIFE Design Festival'],
       affiliation: LIFE,
+      url: `${site}/`,
+      image: `${site}/og-cv.jpg`,
+      alumniOf: { '@type': 'CollegeOrUniversity', name: 'Accademia di Belle Arti di Napoli' },
+      memberOf: { '@type': 'Organization', name: 'ADCI, Art Directors Club Italiano' },
       sameAs: ['https://www.linkedin.com/in/max-caggiano-8572911a0/'],
     },
     {
@@ -32,5 +38,5 @@ export const IDENTITY = {
         member: { '@type': 'Person', name: 'Michele Arleo' },
       },
     },
-  ],
+  ];
 };

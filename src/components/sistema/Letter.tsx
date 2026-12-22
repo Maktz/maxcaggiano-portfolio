@@ -1,4 +1,5 @@
 import { useEffect, useRef, type FormEvent } from 'react';
+import { useModal } from '@/hooks/useModal';
 
 interface LetterProps {
   /** prefisso degli id dei campi: la lettera compare due volte, nei contatti e nel modal */
@@ -14,9 +15,9 @@ export function Letter({ id, note, onSubmit, onInput }: LetterProps) {
     <form onSubmit={onSubmit} onInput={onInput}>
       <p className="t-lead letter">
         Ciao Max, sono{' '}
-        <input id={`${id}-n`} aria-label="Nome" placeholder="nome e cognome" autoComplete="name" size={15} />. Ti scrivo per{' '}
-        <input id={`${id}-p`} aria-label="Il progetto" placeholder="il progetto, in due parole" size={24} />. Rispondimi a{' '}
-        <input id={`${id}-e`} aria-label="Email" placeholder="la tua email" type="email" autoComplete="email" size={18} />.
+        <span><input id={`${id}-n`} aria-label="Nome" placeholder="nome e cognome" autoComplete="name" size={15} />.</span> Ti scrivo per{' '}
+        <span><input id={`${id}-p`} aria-label="Il progetto" placeholder="il progetto, in due parole" size={24} />.</span> Rispondimi a{' '}
+        <span><input id={`${id}-e`} aria-label="Email" placeholder="la tua email" type="email" autoComplete="email" size={18} />.</span>
       </p>
       <button className="send t-action" type="submit">
         Invia
@@ -38,20 +39,10 @@ interface ModalProps extends Omit<LetterProps, 'id'> {
  */
 export default function LetterModal({ onClose, ...letter }: ModalProps) {
   const firstRef = useRef<HTMLDivElement>(null);
+  useModal(firstRef, onClose);
   useEffect(() => {
-    const before = document.activeElement as HTMLElement | null;
-    const root = document.documentElement;
-    const prev = root.style.overflow;
-    root.style.overflow = 'hidden';
     firstRef.current?.querySelector('input')?.focus();
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
-    addEventListener('keydown', onKey);
-    return () => {
-      removeEventListener('keydown', onKey);
-      root.style.overflow = prev;
-      before?.focus?.();
-    };
-  }, [onClose]);
+  }, []);
 
   return (
     <div className="dossier lm" role="dialog" aria-modal="true" aria-labelledby="lm-t" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>

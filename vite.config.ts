@@ -1,11 +1,11 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { fileURLToPath, URL } from 'node:url';
-import { head, localFonts } from './scripts/head';
+import { head } from './scripts/head';
 
 // https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [localFonts(), react(), head()],
+  plugins: [react(), head()],
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),

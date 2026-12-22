@@ -3,12 +3,15 @@ import { Scene, type FrameInfo, type NavTarget } from '@/lib/scene/engine';
 import { ABOUT_FACTS, CAPTIONS, METHOD_COPY, SIDE, STATIONS, toWorkEntries } from '@/data/sistema';
 import { useLayers } from '@/hooks/useLayers';
 import { useProjects } from '@/hooks/useProjects';
-import { pathOf, slugOf } from '@/lib/projectPath';
+import { pathOf, projectOf, slugOf } from '@/lib/projectPath';
 import type { ScreenRect } from '@/lib/scene/math';
 import { edgeMargin, margins } from '@/lib/scene/journey';
 import { menuLine } from '@/lib/scene/menuLine';
 import { viewportSize } from '@/lib/viewport';
+import { CITIES } from '@/data/cities';
+import CityLabels from './CityLabels';
 import ProjectDossier from './ProjectDossier';
+import WorkIndex from './WorkIndex';
 import LetterModal, { Letter } from './Letter';
 
 const NAV: { label: string; target: NavTarget; chapter: number }[] = [
@@ -76,7 +79,7 @@ export default function Experience() {
   const works = useMemo(() => toWorkEntries(projects), [projects]);
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const trackRef = useRef<HTMLElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const curRef = useRef<HTMLDivElement>(null);
   const ringRef = useRef<HTMLDivElement>(null);
@@ -87,6 +90,9 @@ export default function Experience() {
   const coverHitRef = useRef<HTMLButtonElement>(null);
   const typedRef = useRef(0);
   const titleHitRef = useRef<HTMLButtonElement>(null);
+  const citiesRef = useRef<HTMLUListElement>(null);
+  const allRef = useRef<HTMLButtonElement>(null);
+  const cityTimer = useRef(0);
   const revealRef = useRef(0);
   const hideRef = useRef(0);
   const workWRef = useRef(0);
@@ -99,12 +105,17 @@ export default function Experience() {
   const [work, setWork] = useState(0);
   const [clock, setClock] = useState(romeTime);
   const [noGL, setNoGL] = useState(false);
+  // l'anello delle città: quella scelta resta accesa, quella sotto il cursore si affaccia soltanto
+  const [picked, setPicked] = useState<number | null>(null);
+  const [peek, setPeek] = useState<number | null>(null);
+  const city = peek ?? picked;
   // cosa è aperto sopra la scena lo dice la cronologia del browser: scheda, lettera, grafica in grande
   const { layers, push, swap, back } = useLayers();
   const found = useMemo(() => projects.findIndex((p) => slugOf(p.title) === layers.slug), [projects, layers.slug]);
   // finché il preloader raccoglie la polvere non si apre niente: chi arriva da un link vede prima il sito nascere
   const open = pre !== 'load' && found >= 0 ? found : null;
   const letter = pre !== 'load' && layers.letter;
+  const index = pre !== 'load' && layers.index;
   const foundRef = useRef(found);
   foundRef.current = found;
   const [note, setNote] = useState('Il modulo non è ancora attivo.');
@@ -255,6 +266,25 @@ export default function Experience() {
         const [cx, cy] = inside(centered ? r.x + r.w / 2 - cw / 2 : r.x, r.y + r.h + g, cw, el.offsetHeight, r.y + r.h + g);
         el.style.transform = `translate(${cx.toFixed(1)}px,${(cy + (1 - v) * 10).toFixed(1)}px)`;
       }
+      // i nomi delle città stanno accanto al loro punto sull'anello, dalla parte scelta in rings.ts, a meno che non escano dallo spazio
+      const aw = f.weights.about ?? 0;
+      const ul = citiesRef.current;
+      if (ul) {
+        ul.inert = aw < 0.5;
+        ul.style.visibility = aw > 0.01 ? 'visible' : 'hidden';
+        const [vw, vh] = viewportSize();
+        const edge = vw > vh && f.blocks.about ? f.blocks.about.x - 24 : vw - 8;
+        f.seats.forEach((s, i) => {
+          const li = ul.children[i] as HTMLElement | undefined;
+          if (!li) return;
+          const left = s.left ? s.x - li.offsetWidth > 0 : s.x + li.offsetWidth > edge;
+          if (left !== li.classList.contains('to-left')) li.classList.toggle('to-left', left);
+          // il nome arriva quando la sua fascia è quasi al posto, non prima
+          li.style.opacity = (aw * Math.max(0, (s.open - 0.7) / 0.3)).toFixed(3);
+          li.style.transform = `translate(${(left ? s.x - li.offsetWidth : s.x).toFixed(1)}px,${s.y.toFixed(1)}px) translateY(-50%)`;
+        });
+      }
+      if (allRef.current) show(allRef.current, f.weights.work ?? 0);
       if (barRef.current) barRef.current.style.width = `${(words && sc ? menuLine(f.T, sc.menuSpans(), words) : f.progress) * 100}%`;
       place(coverHitRef.current, f.hit.cover);
       place(titleHitRef.current, f.hit.title);
@@ -340,7 +370,55 @@ export default function Experience() {
     e.preventDefault();
     activateRef.current();
   };
-  openRef.current = open !== null || letter;
+  openRef.current = open !== null || letter || index;
+  const openWork = (i: number) => {
+    if (i < projects.length) swap({ layer: 'sheet' }, pathOf(projects[i]));
+    else { sceneRef.current?.glide(i); swap({ layer: 'letter' }); }
+  };
+  useEffect(() => {
+    sceneRef.current?.setIndex(index);
+  }, [index]);
+  useEffect(() => {
+    sceneRef.current?.setCity(city ?? -1);
+  }, [city]);
+  // cambiando sezione l'anello torna intero
+  useEffect(() => {
+    if (chapter !== 4) { setPicked(null); setPeek(null); }
+  }, [chapter]);
+  // un clic altrove o Esc spengono la città scelta
+  useEffect(() => {
+    if (picked === null) return undefined;
+    const off = (e: Event) => {
+      if (e instanceof KeyboardEvent ? e.key === 'Escape' : !(e.target as Element | null)?.closest?.('.city,.city-info')) setPicked(null);
+    };
+    addEventListener('click', off);
+    addEventListener('keydown', off);
+    return () => { removeEventListener('click', off); removeEventListener('keydown', off); };
+  }, [picked]);
+  // un attimo di tolleranza: dal nome della città ai suoi brand il cursore attraversa il vuoto
+  const peekAt = (i: number | null) => {
+    clearTimeout(cityTimer.current);
+    if (i !== null) setPeek(i);
+    else cityTimer.current = window.setTimeout(() => setPeek(null), 320);
+  };
+  // chiusa l'ultima finestra il fuoco torna sul lavoro da cui era partita, anche se si era arrivati da un link diretto
+  const layered = open !== null || letter || index;
+  const wasLayered = useRef(false);
+  useEffect(() => {
+    if (layered || !wasLayered.current) { wasLayered.current = layered; return undefined; }
+    wasLayered.current = false;
+    let raf = 0;
+    let tries = 0;
+    // la zona cliccabile del lavoro ricompare al primo fotogramma utile della scena
+    const seek = () => {
+      const el = coverHitRef.current;
+      if (document.activeElement && document.activeElement !== document.body) return;
+      if (el && el.style.display === 'block') el.focus({ preventScroll: true });
+      else if (tries++ < 60) raf = requestAnimationFrame(seek);
+    };
+    raf = requestAnimationFrame(seek);
+    return () => cancelAnimationFrame(raf);
+  }, [layered]);
   useEffect(() => {
     sceneRef.current?.setDossier(open !== null || letter);
   }, [open, letter]);
@@ -391,7 +469,8 @@ export default function Experience() {
   const workRef = useRef(work);
   workRef.current = work;
   useEffect(() => {
-    const title = document.title;
+    // chi arriva da un link diretto ha già il titolo del progetto: quello della home lo lascia head.ts
+    const title = document.documentElement.dataset.title ?? document.title;
     if (open === null) return undefined;
     document.title = `${projects[open].title}, Max Caggiano`;
     const sc = sceneRef.current;
@@ -404,7 +483,7 @@ export default function Experience() {
   }, [pre, layers.slug, found, swap]);
 
   return (
-    <div ref={rootRef} className={[open !== null || letter ? 'has-dossier' : '', pre === 'load' ? 'pre-load' : ''].join(' ').trim() || undefined}>
+    <div ref={rootRef} className={[open !== null || letter ? 'has-dossier' : '', index ? 'has-index' : '', pre === 'load' ? 'pre-load' : ''].join(' ').trim() || undefined}>
       {pre !== 'done' && (
         <div className={pre === 'out' ? 'pre out' : 'pre'} aria-hidden="true">
           <span ref={countRef} className="pre-n">0</span>
@@ -416,6 +495,7 @@ export default function Experience() {
       <div className="vig" aria-hidden="true" />
       <div className="grain" aria-hidden="true" />
 
+      <header>
       <div className="hud hud-tl t-ui">
         <a href="#" onClick={go('top')}>Max Caggiano</a>
       </div>
@@ -433,11 +513,13 @@ export default function Experience() {
       <div className="hud hud-tr t-ui">
         Potenza <time>{clock}</time>
       </div>
+      </header>
       <div className="bar" aria-hidden="true">
         <i ref={barRef} />
       </div>
 
-      <button ref={coverHitRef} type="button" className="hit" aria-label={isProject ? `Apri ${current.title}` : 'Vai ai contatti'} onClick={activate} onFocus={reveal(true)} onBlur={reveal(false)} />
+      <main>
+      <button ref={coverHitRef} type="button" className="hit" aria-label={isProject ? `Apri ${current.title}` : 'Vai ai contatti'} onClick={activate} onFocus={(e) => { if (e.currentTarget.matches(':focus-visible')) reveal(true)(); }} onBlur={reveal(false)} />
       <button ref={titleHitRef} type="button" className="hit" tabIndex={-1} aria-hidden="true" onClick={activate} onMouseEnter={reveal(true)} onMouseLeave={reveal(false)} />
 
       {/* Didascalie: una frase sotto il titolo, nell'apertura e nella polvere */}
@@ -456,9 +538,13 @@ export default function Experience() {
             {current.role && <p className="w-role t-body">{current.role}</p>}
             {current.brief && <Words className={isProject ? 't-body' : 't-lead invite'} text={current.brief} />}
             {current.facts.length > 0 && <Lines rows={current.facts} />}
-            <a href="#" className="o-open t-action" onClick={activate}>
-              {isProject ? 'Apri il progetto' : 'Scrivimi'}
-            </a>
+            <div className="w-acts">
+              <a href="#" className="o-open t-action" onClick={activate}>
+                {isProject ? 'Apri il progetto' : 'Scrivimi'}
+              </a>
+              {/* sul telefono l'indice sta accanto; su computer è fisso in basso, perché questo testo compare solo al passaggio */}
+              <button type="button" className="w-all-in o-open t-action" onClick={() => push({ layer: 'index' })}>Tutti i lavori</button>
+            </div>
           </div>
         </div>
         {METHOD_COPY.map((text, j) => (
@@ -467,7 +553,24 @@ export default function Experience() {
           </div>
         ))}
         <div className="sb sb-about" data-w="about">
-          <Words className="t-body" text={SIDE.about.body} />
+          <div className={city === null ? 'swap' : 'swap has-city'}>
+            <div className="swap-base">
+              <Words className="t-body" text={SIDE.about.body} />
+            </div>
+            <div id="city-info" className="city-info" role="status" onPointerEnter={(e) => { if (e.pointerType === 'mouse' && peek !== null) peekAt(peek); }} onPointerLeave={(e) => { if (e.pointerType === 'mouse') peekAt(null); }}>
+              {city !== null && (
+                <div key={city} className="city-in">
+                  <p className="t-lead">{CITIES[city].full ?? CITIES[city].name}</p>
+                  <ul className="t-body">
+                    {CITIES[city].brands.map((b) => {
+                      const p = projectOf(b, projects);
+                      return <li key={b}>{p ? <a href={pathOf(p)} onClick={(e) => { e.preventDefault(); push({ layer: 'sheet' }, pathOf(p)); }}>{b}</a> : b}</li>;
+                    })}
+                  </ul>
+                </div>
+              )}
+            </div>
+          </div>
           <Lines rows={ABOUT_FACTS} />
           <a href="/cv" className="o-open t-action">Leggi il CV</a>
         </div>
@@ -476,15 +579,20 @@ export default function Experience() {
         </div>
       </section>
 
-      <main ref={trackRef} className="track">
+      <CityLabels ref={citiesRef} active={city} onHover={peekAt} onPick={(i) => { setPicked(picked === i ? null : i); setPeek(null); }} />
+      <button ref={allRef} type="button" className="w-all o-open t-action" onClick={() => push({ layer: 'index' })}>Tutti i lavori</button>
+
+      <div ref={trackRef} className="track">
         <h1 className="sr">Ogni brand merita il suo universo</h1>
         <h2 className="sr">Un'idea all'inizio è polvere</h2>
         <h2 className="sr">Lavori: {works.map((w) => w.title).join(', ')}</h2>
         <h2 className="sr">Metodo: mappo il territorio, fisso la rotta, costruisco e poi aggiustiamo, atterriamo e misuriamo</h2>
         <h2 className="sr">Chi sono: progetto brand dal 2017</h2>
         <h2 className="sr">Avvia un progetto</h2>
+      </div>
       </main>
       {open !== null && <ProjectDossier projects={projects} index={open} item={layers.item} tag={layers.tag} onItem={(item) => (layers.item === null ? push : swap)({ layer: 'view', item })} onTag={(tag) => push({ layer: 'view', tag })} onBack={back} onStep={step} />}
+      {index && <WorkIndex works={works} paths={works.map((_, i) => (projects[i] ? pathOf(projects[i]) : null))} current={work} onPoint={(i) => sceneRef.current?.glide(i)} onOpen={openWork} onClose={back} />}
       {letter && <LetterModal note={note} onSubmit={submit} onInput={typed} onClose={back} />}
       <div ref={curRef} className="cur" aria-hidden="true" />
       <div ref={ringRef} className="ring" data-label={isProject ? 'Apri' : 'Scrivimi'} aria-hidden="true" />

@@ -377,7 +377,8 @@ export const makeLayout = (asp: number, W: number, tl: Timeline, displaySize: nu
         s1: C({ cx: -0.42, cy: -0.02, rho: 0.54, tx: 0.08, ty: 0.36, tw: 0.42, align: 'left', bx: 0.08, by: 0, bw: 0.3, ba: 'left' }),
         s2: C({ cx: -0.42, cy: -0.02, rho: 0.54, tx: 0.08, ty: 0.36, tw: 0.42, align: 'left', bx: 0.08, by: 0, bw: 0.3, ba: 'left' }),
         s3: C({ cx: -0.42, cy: -0.02, rho: 0.54, tx: 0.08, ty: 0.36, tw: 0.42, align: 'left', bx: 0.08, by: 0, bw: 0.3, ba: 'left' }),
-        about: C({ cx: -0.44, cy: 0, rho: 0.66, tx: 0.08, ty: 0.36, tw: 0.4, align: 'left', bx: 0.08, by: 0, bw: 0.37, ba: 'left' }),
+        // l'anello è più largo della sfera: la misura segue la larghezza, così va da un margine all'altro senza toccare il testo
+        about: C({ cx: -0.44, cy: 0, rho: Math.min(0.66, 0.385 * asp), tx: 0.08, ty: 0.36, tw: 0.4, align: 'left', bx: 0.08, by: 0, bw: 0.37, ba: 'left' }),
         // contatti: il testo tutto a sinistra, su un solo bordo, la sfera che respira a destra, lontana dal cursore
         // mentre si scrive. Titolo in alto, la lettera sotto con lo stacco della regola
         contact: C({ cx: 0.5, cy: -0.04, rho: 0.62, tx: L, ty: 0.36, tw: 0.5, align: 'left', bx: L, by: 0, bw: 0.4, ba: 'left' }),
@@ -394,7 +395,8 @@ export const makeLayout = (asp: number, W: number, tl: Timeline, displaySize: nu
         s1: C({ cx: -0.36, cy: 0.6, rho: 0.26, tx: L, ty: 0.14, tw: TW, align: 'left', bx: L, by: -0.08, bw: TW, ba: 'left' }),
         s2: C({ cx: -0.36, cy: 0.6, rho: 0.26, tx: L, ty: 0.14, tw: TW, align: 'left', bx: L, by: -0.08, bw: TW, ba: 'left' }),
         s3: C({ cx: -0.36, cy: 0.6, rho: 0.26, tx: L, ty: 0.14, tw: TW, align: 'left', bx: L, by: -0.08, bw: TW, ba: 'left' }),
-        about: C({ cx: -0.36, cy: 0.6, rho: 0.24, tx: L, ty: 0.14, tw: TW, align: 'left', bx: L, by: -0.08, bw: TW, ba: 'left' }),
+        // l'anello occupa tutta la colonna: i nomi delle città devono starci e toccarsi
+        about: C({ cx: 0, cy: 0.56, rho: 0.36, tx: L, ty: 0.14, tw: TW, align: 'left', bx: L, by: -0.08, bw: TW, ba: 'left' }),
         contact: C({ cx: -0.36, cy: 0.6, rho: 0.22, tx: L, ty: 0.14, tw: TW, align: 'left', bx: L, by: -0.08, bw: TW, ba: 'left' }),
       };
   // telefono in orizzontale: la stessa pagina a due colonne, ma titolo e testo partono dal margine alto
@@ -404,7 +406,7 @@ export const makeLayout = (asp: number, W: number, tl: Timeline, displaySize: nu
     // il nome sul tamburo non passa dalla regola dei margini: la sua quota va data già giusta
     Object.assign(comps.work, col(0.1), { cx: -0.42, ty: 0.42 });
     for (const id of ['s0', 's1', 's2', 's3']) Object.assign(comps[id], col(-0.04), { cx: -0.5 });
-    Object.assign(comps.about, col(-0.14), { cx: -0.58, rho: 0.56 });
+    Object.assign(comps.about, col(-0.14), { cx: -0.56, rho: Math.min(0.8, 0.33 * asp) });
     Object.assign(comps.contact, col(L), { cx: 0.6, tw: 0.5, bw: 0.54 });
   }
   const compOf = (id: string) => comps[id];

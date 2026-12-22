@@ -1,11 +1,11 @@
 /* ============ font ============
-   Un nome per ruolo. Random Grotesque se è presente in public/fonts/rg (solo in locale,
-   è un font commerciale e il repository è pubblico); altrimenti Mona Sans (OFL)
-   alla larghezza equivalente. Il secondo src entra in gioco da solo quando il primo manca. */
-@font-face{font-family:"MC Display";src:url(/fonts/rg/RG-StandardBold.otf) format("opentype"),url(/fonts/mona/mona-sans-latin-wdth-normal.woff2) format("woff2");font-weight:700;font-stretch:100%;font-display:block}
-@font-face{font-family:"MC Text";src:url(/fonts/rg/RG-StandardRegular.otf) format("opentype"),url(/fonts/mona/mona-sans-latin-wdth-normal.woff2) format("woff2");font-weight:400;font-stretch:100%;font-display:block}
-@font-face{font-family:"MC Text";src:url(/fonts/rg/RG-StandardMedium.otf) format("opentype"),url(/fonts/mona/mona-sans-latin-wdth-normal.woff2) format("woff2");font-weight:500;font-stretch:100%;font-display:block}
-@font-face{font-family:"MC UI";src:url(/fonts/rg/RG-SlimRegular.otf) format("opentype"),url(/fonts/mona/mona-sans-latin-wdth-normal.woff2) format("woff2");font-weight:400;font-stretch:80%;font-display:block}
+   Due famiglie libere (OFL), perché il repository è pubblico. Science Gothic per i titoli: larghezza variabile
+   da 50 a 200, qui ferma a 118; la scena parte più stretta e la apre mentre il titolo si mette a fuoco (titles.ts).
+   Google Sans Flex per tutto il testo da leggere: accanto a titoli così squadrati serve una forma quieta.
+   Il peso 700 chiede il 650 del font: più nero, a queste larghezze, chiude gli occhielli */
+@font-face{font-family:"MC Display";src:url(/fonts/science-gothic/science-gothic-latin-wdth-wght.woff2) format("woff2");font-weight:650;font-stretch:118%;font-display:block}
+@font-face{font-family:"MC Text";src:url(/fonts/google-sans-flex/google-sans-flex-latin-wght.woff2) format("woff2");font-weight:400 700;font-display:block}
+@font-face{font-family:"MC UI";src:url(/fonts/google-sans-flex/google-sans-flex-latin-wght.woff2) format("woff2");font-weight:400;font-display:block}
 
 /* ============ colore ============
    Il testo è un bianco sporco con un filo di giallo, come carta vecchia sotto una luce calda.
@@ -24,14 +24,14 @@
 
 /* ============ tipografia: un ruolo per funzione, una sola fonte di verità ============
    Una scala sola, in pixel, con le interlinee sulla griglia di 4. Desktop / telefono:
-   display    64 / 40   titoli delle stazioni, nella scena. Standard Bold, interlinea 1
+   display    64 / 40   titoli delle stazioni, nella scena. Science Gothic, interlinea 1
    display-s  40 / 28   nomi dei lavori sul tamburo e titolo della scheda (0,6 del display)
    h3         32 / 24   titoletti e citazioni dentro il racconto di un progetto
-   lead       24 / 20   la frase che accompagna un titolo. Standard Medium, interlinea 32 / 28
-   body       18 / 16   testi da leggere e campi del modulo. Standard Regular, interlinea 28 / 24
-   ui         14 / 14   strumenti: navigazione, orario, dati, etichette. Slim Regular, interlinea 20
+   lead       24 / 20   la frase che accompagna un titolo. Medium, interlinea 32 / 28
+   body       18 / 16   testi da leggere e campi del modulo. Regular, interlinea 28 / 24
+   ui         14 / 14   strumenti: navigazione, orario, dati, etichette. Regular, interlinea 20
    Nessun'altra misura: un testo nuovo prende uno di questi ruoli
-   La gerarchia la fa il peso, sulla stessa larghezza: Bold, Medium, Regular. Slim solo per gli strumenti.
+   La gerarchia la fanno larghezza e peso: titoli larghi e neri, testo normale, Medium solo per ciò che si tocca o apre.
    Regole: niente corsivi, niente maiuscolo spaziato, niente parole di un altro stile dentro una riga */
 :root{
  --display-family:"MC Display";--display-weight:700;--display-tracking:-.03;--display-leading:1;
@@ -143,14 +143,19 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 /* su schermi bassi i dati del lavoro lasciano il posto: restano nella scheda */
 @media (min-aspect-ratio:1/1) and (max-height:760px){.sb-work .lines,.sb-about .lines{display:none}}
 /* con quattro righe "Leggi il CV" uscirebbe dallo schermo: sotto queste altezze restano nel CV */
-@media (min-aspect-ratio:1/1) and (max-height:775px),(min-aspect-ratio:1/1) and (max-height:815px) and (max-width:1400px){.sb-about .lines{display:none}}
+@media (min-aspect-ratio:1/1) and (max-height:880px){.sb-about .lines{display:none}}
+/* niente parola sola sull'ultima riga */
+.cap p,.sb p,.sb .t-body{text-wrap:pretty}
+.lines li{text-wrap:balance}
 /* le parole si accendono in sequenza quando la stazione arriva a fuoco; anche prima restano leggibili */
 .wd{opacity:.45}
 .on .wd{animation:wd .5s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i) * 18ms)}
 @keyframes wd{from{opacity:.45}to{opacity:1}}
 .sb-contact form{display:grid;gap:32px;justify-items:start}
 .letter{margin:0;text-wrap:pretty}
-.letter input{font:inherit;letter-spacing:inherit;color:var(--ink);background:transparent;border:0;border-bottom:1px solid var(--ln);padding:0 0 2px;margin:0 2px;outline:0;max-width:100%;text-align:inherit}
+/* il punto resta attaccato al suo campo: da solo apriva la riga dopo */
+.letter span{white-space:nowrap}
+.letter input{font:inherit;letter-spacing:inherit;color:var(--ink);background:transparent;border:0;border-bottom:1px solid var(--ln);padding:0 0 2px;margin:0 2px;outline:0;max-width:calc(100% - .5em);text-align:inherit}
 .letter input::placeholder{color:var(--ink);opacity:.62}
 .letter input:focus{border-bottom-color:var(--acc)}
 
@@ -180,11 +185,72 @@ body.holding{user-select:none}
  .sb .lines{display:none}
 }
 /* sotto un nome centrato anche il resto è centrato */
-@media (max-width:900px) and (max-aspect-ratio:1/1){.sb-work .w-role{display:block} .sb-work .sb-in{justify-items:center;text-align:center;text-wrap:balance;gap:12px} .sb-work .o-open{justify-self:center;margin-top:8px}}
+@media (max-width:900px) and (max-aspect-ratio:1/1){.sb-work .w-role{display:block} .sb-work .sb-in{justify-items:center;text-align:center;text-wrap:balance;gap:12px} .sb-work .w-acts{justify-content:center;margin-top:8px}}
 /* sui telefoni più bassi restano nome, ruolo e pulsante */
 @media (max-width:900px) and (max-aspect-ratio:1/1) and (max-height:719px){.sb-work .t-body:not(.w-role):not(.lines){display:none}}
 @media (max-height:519px) and (min-aspect-ratio:1/1){.sb-in{gap:14px}.sb-contact form{gap:20px}.send{margin-top:0}}
 @media (prefers-reduced-motion:reduce){.grain{animation:none}.wd{opacity:1}.on .wd{animation:none}.hud-nav a::after{transition:none}}
+
+/* ============ l'anello delle città ============
+   I nomi sono pulsanti sopra la polvere: un punto sulla fascia, il nome accanto. L'ombra del colore di fondo
+   li stacca dai granelli senza un riquadro. Il testo a fianco cede il posto ai brand della città scelta */
+.cities{position:fixed;inset:0;z-index:9;margin:0;padding:0;list-style:none;pointer-events:none;visibility:hidden}
+.city{position:absolute;left:0;top:0;will-change:transform,opacity}
+.city button{display:flex;align-items:center;gap:8px;height:40px;margin:0 0 0 -16px;padding:0 12px;border:0;background:none;color:var(--ink);cursor:pointer;pointer-events:auto;white-space:nowrap;text-shadow:0 0 4px var(--bg),0 0 10px var(--bg),0 0 18px var(--bg);transition:opacity .4s;-webkit-tap-highlight-color:transparent}
+.city button::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:currentColor;transition:transform .4s cubic-bezier(.2,.7,.2,1)}
+.city.to-left button{flex-direction:row-reverse;margin:0 -16px 0 0}
+.city span{background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;padding-bottom:3px;transition:background-size .45s cubic-bezier(.6,0,.2,1)}
+.city button:is(:hover,.on) span{background-size:100% 1px}
+.city button.on::before{transform:scale(1.7)}
+.cities.has-on button:not(.on){opacity:.5}
+.cities.has-on button:hover{opacity:1}
+.swap{display:grid}
+.swap>*{grid-area:1/1;transition:opacity .35s ease,transform .5s cubic-bezier(.2,.7,.2,1)}
+.has-city .swap-base{opacity:0;transform:translateY(-8px);visibility:hidden;transition:opacity .25s,transform .4s,visibility 0s .25s}
+.city-in{display:grid;gap:12px;animation:d-up .5s cubic-bezier(.2,.7,.2,1) both}
+/* i brand in fila, separati da virgole: undici righe di elenco spingerebbero via il resto */
+.city-in ul{margin:0;padding:0;list-style:none}
+.city-in li{display:inline}
+.city-in li:not(:last-child)::after{content:", "}
+.city-in a{text-decoration:underline 1px;text-underline-offset:4px}
+.city-in a:hover{text-decoration-color:transparent}
+
+/* ============ solo testo ============
+   I testi già scritti nella pagina (scripts/static.ts): si leggono soltanto se JavaScript non parte */
+.st{max-width:42em;margin:0 auto;padding:48px var(--edge) 96px;font:400 var(--body,18px)/1.5 "MC Text",sans-serif;color:var(--ink)}
+.st :is(h1,h2,h3){margin:1.6em 0 .5em;line-height:1.1}
+.st :is(h1,h2){font-family:"MC Display",sans-serif}
+.st a{text-decoration:underline 1px;text-underline-offset:4px}
+.js .st{position:fixed;visibility:hidden;pointer-events:none;height:0;overflow:hidden}
+
+/* ============ indice dei lavori ============
+   Tutti i nomi in colonna dove di solito gira il tamburo; accanto, la copertina e il mondo del lavoro indicato.
+   Il nome sotto il cursore si allarga: è lo stesso asse del font con cui i titoli entrano in scena */
+@font-face{font-family:"MC Flex";src:url(/fonts/science-gothic/science-gothic-latin-wdth-wght.woff2) format("woff2");font-weight:100 900;font-stretch:50% 200%;font-display:block}
+.w-acts{display:flex;flex-wrap:wrap;gap:8px 28px}
+.w-all,.w-all-in{border:0;padding:0 0 6px;background-color:transparent;color:inherit;cursor:pointer}
+.w-all.o-open{position:fixed;left:var(--edge);bottom:40px;z-index:9;opacity:0;visibility:hidden}
+.w-all-in{display:none}
+.wi{position:fixed;inset:0;z-index:20;display:grid;grid-template-rows:auto minmax(0,1fr);cursor:default;animation:d-in .35s ease both}
+.wi-bar{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px var(--edge) 0 56vw}
+.wi-list{align-self:center;margin:0;padding:8px var(--edge) 24px 56vw;list-style:none;max-height:100%;overflow-y:auto;scrollbar-width:none}
+.wi-list a{display:grid;gap:2px;padding:10px 0;transition:opacity .35s;outline-offset:2px}
+.wi-name{font:650 var(--display-s)/1 "MC Flex",sans-serif;font-stretch:86%;letter-spacing:calc(var(--display-tracking) * 1em);transition:font-stretch .5s cubic-bezier(.2,.7,.2,1);text-wrap:balance}
+.wi-list a[aria-current] .wi-name{font-stretch:112%}
+@media (hover:hover){.wi-list a:not([aria-current]){opacity:.6}}
+.has-index :is(.hud,.bar,.blocks,.cap,.hit,.w-all,.cur+.ring){opacity:0!important;visibility:hidden!important}
+.has-index .gl{filter:brightness(.82)}
+@media (max-width:900px),(max-aspect-ratio:1/1){
+ .w-all{display:none}
+ .w-all-in{display:block}
+ .wi-bar{padding:14px var(--edge) 0}
+ .wi-list{padding:8px var(--edge) 24px}
+ /* qui l'elenco sta sopra la copertina: la scena si abbassa, ma i colori del mondo restano */
+ .has-index .gl{filter:blur(10px) brightness(.4)}
+ .city button{height:44px}
+}
+@media (max-height:519px) and (min-aspect-ratio:1/1){.wi-list{display:grid;grid-template-columns:1fr 1fr;gap:0 24px;padding-left:var(--edge)}.wi-bar{padding-left:var(--edge)}.wi-list a{padding:6px 0}.has-index .gl{filter:blur(10px) brightness(.4)}}
+@media (prefers-reduced-motion:reduce){.wi,.city-in{animation:none}.wi-name,.city button::before,.city span{transition:none}}
 
 /* ============ lavori cliccabili ============ */
 .t-display{font-family:var(--display-family),sans-serif;font-weight:var(--display-weight);line-height:var(--display-leading);letter-spacing:calc(var(--display-tracking) * 1em)}
@@ -207,9 +273,9 @@ body.holding{user-select:none}
 .gl{transition:filter .5s,opacity .5s ease}
 /* salto dal menu: la scena si spegne in un attimo, la pagina salta, si riaccende già sulla sezione */
 .is-jump .gl{opacity:0;transition:filter .5s,opacity .2s ease}
-.is-jump .cap,.is-jump .blocks{filter:opacity(0);transition:filter .2s ease}
+.is-jump .cap,.is-jump .blocks,.is-jump .cities{filter:opacity(0);transition:filter .2s ease}
 .has-dossier .gl{filter:blur(14px) brightness(.45)}
-.has-dossier .hud,.has-dossier .bar,.has-dossier .blocks,.has-dossier .cap,.has-dossier .hit{opacity:0!important;visibility:hidden!important}
+.has-dossier .hud,.has-dossier .bar,.has-dossier .blocks,.has-dossier .cap,.has-dossier .hit,.has-dossier .cities,.has-dossier .w-all{opacity:0!important;visibility:hidden!important}
 .d-sheet{position:absolute;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr);pointer-events:none}
 .d-sheet>*{pointer-events:auto}
 .d-bar{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 24px}
@@ -295,8 +361,8 @@ body.holding{user-select:none}
    filter e non opacity, perché l'opacità di didascalie e blocchi la scrive la scena a ogni fotogramma.
    Al primo movimento torna subito; ci mette di più a ritirarsi, così non sembra un errore */
 /* al risveglio i testi rientrano insieme all'onda che parte dal gesto, non dopo */
-.cap,.blocks,.hud-tr{transition:filter .9s ease}
-.is-idle .cap,.is-idle .blocks,.is-idle .hud-tr{filter:opacity(.25);transition:filter 2.4s ease}
+.cap,.blocks,.cities,.hud-tr{transition:filter .9s ease}
+.is-idle .cap,.is-idle .blocks,.is-idle .cities,.is-idle .hud-tr{filter:opacity(.25);transition:filter 2.4s ease}
 /* ai contatti l'idle lascia la nebulosa sola: nessun testo, solo il cuore che batte al centro.
    La dissolvenza la scrive la scena (--solo) sulla stessa curva dello spostamento al centro: niente transizione CSS */
 .is-solo .cap,.is-solo .blocks,.is-solo .hud-tr{filter:opacity(calc(1 - var(--solo)));transition:none}

@@ -50,7 +50,7 @@ function Plates({ rows, gallery, title, onOpen }: { rows: PlateRow[]; gallery: G
             const poster = g.tipo === 'video' ? posterOf(g.url) : null;
             const w = row.length > 1 ? 640 : 1200;
             return (
-              <button key={i} type="button" className="d-plate" onClick={() => onOpen(i)} aria-label={`Apri in grande: ${altOf(g.url, `${title}, ${g.tipo} ${i + 1}`)}`}>
+              <button key={i} type="button" className="d-plate" onClick={() => onOpen(i)} aria-label={`${g.tipo === 'video' ? 'Guarda il video' : 'Apri in grande'}: ${altOf(g.url, `${title}, ${g.tipo} ${i + 1}`)}`}>
                 {g.tipo === 'video' && !poster ? (
                   <video src={`${g.url}#t=0.1`} muted playsInline preload="none" aria-hidden="true" />
                 ) : (
@@ -138,16 +138,15 @@ export default function ProjectDossier({ projects, index, item, tag, onItem, onT
   // la grafica di processo aperta in grande: fuori dalla sfera, quindi senza Precedente e Successivo
   const fig = tag !== null ? p?.processFigures?.find((f) => f.tag === tag) ?? null : null;
 
-  // fuoco sul pulsante di chiusura, scroll della pagina bloccato, fuoco restituito alla chiusura
+  // fuoco sul pulsante di chiusura, scroll della pagina bloccato. Alla chiusura il fuoco lo riporta Experience:
+  // chi è arrivato da un link diretto non ha un punto da cui era partito
   useEffect(() => {
-    const before = document.activeElement as HTMLElement | null;
     const root = document.documentElement;
     const prev = root.style.overflow;
     root.style.overflow = 'hidden';
     closeRef.current?.focus();
     return () => {
       root.style.overflow = prev;
-      before?.focus?.();
     };
   }, []);
 
@@ -215,7 +214,7 @@ export default function ProjectDossier({ projects, index, item, tag, onItem, onT
     <div className="dossier" role="dialog" aria-modal="true" aria-labelledby="dossier-title" data-nohold>
       <div className="d-back" onClick={onBack} aria-hidden="true" />
       <div className="d-sheet" ref={sheetRef}>
-        <header className="d-bar t-ui">
+        <div className="d-bar t-ui">
           <span>
             {index + 1}/{projects.length}
           </span>
@@ -228,7 +227,7 @@ export default function ProjectDossier({ projects, index, item, tag, onItem, onT
             )}
             <button type="button" ref={closeRef} onClick={onBack}>Chiudi</button>
           </div>
-        </header>
+        </div>
 
         <div className="d-grid" key={index}>
           <div className="d-text" ref={textRef}>

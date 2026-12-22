@@ -23,9 +23,11 @@
 .cv-entry:not(.cv-half) .cv-text:has(+ .lines){grid-column:1}
 .cv-entry:not(.cv-half) .cv-text + .lines{grid-column:2}
 .cv-half{grid-column:auto;grid-template-columns:minmax(0,1fr)}
-.cv-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:24px 32px;margin:12px 0}
+/* ogni cifra prende lo spazio che le serve: a colonne uguali "250.000" usciva dal margine */
+.cv-stats{display:flex;flex-wrap:wrap;gap:24px clamp(32px,5vw,72px);margin:12px 0}
 .cv-stats div{display:flex;flex-direction:column-reverse;justify-content:flex-end;gap:8px}
-.cv-stats dd{margin:0;font-size:calc(var(--display-size) * 1px)}
+/* cifre un gradino sotto i titoli: con questo font "350+" a misura piena toccava il numero accanto */
+.cv-stats dd{margin:0;font-size:calc(var(--display-size) * .8px)}
 .cv-rows{margin:0}
 .cv-rows div{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:16px 32px;padding:10px 0;border-top:1px solid var(--ln)}
 .cv-rows div:last-child{border-bottom:1px solid var(--ln)}
@@ -45,6 +47,8 @@ video.cv-tall{aspect-ratio:9/16;max-width:240px}
 .cv-half .cv-media{aspect-ratio:3/2}
 .cv-secs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:144px 32px;padding-top:144px}
 .cv-sec{display:grid;gap:24px;align-content:start}
+/* "Certificazioni" in mezza colonna, sui portatili piccoli, usciva dal margine */
+@media (min-width:901px){.cv-secs .cv-org{font-size:min(calc(var(--display-s)),3.05vw)}}
 .cv-wide{grid-column:1/-1}
 .cv-cards{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:48px 32px}
 .cv-cards li{display:grid;gap:8px;align-content:start}
@@ -82,7 +86,7 @@ video.cv-tall{aspect-ratio:9/16;max-width:240px}
  .cv-entry:not(.cv-half) .cv-text + .lines{grid-column:1}
  .cv-secs,.cv-press{padding-top:96px}
  .cv-quotes,.cv-sats,.cv-press .cv-cards{grid-template-columns:minmax(0,1fr)}
- .cv-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .cv-stats{display:grid;gap:24px 32px;grid-template-columns:repeat(2,minmax(0,1fr))}
  .cv-stats dd{font-size:calc(var(--display-size-narrow) * 1px)}
  .cv-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 16px}
  .cv-end{min-height:64svh;padding-bottom:var(--nav-h,0px)}

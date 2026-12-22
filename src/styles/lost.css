@@ -2,7 +2,7 @@
    Il numero lo fa la polvere, sopra; il testo e le vie d'uscita stanno sotto, a bandiera sul margine del sito. */
 .lost{position:relative;min-height:100svh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:0 var(--edge) max(40px,var(--edge))}
 .lost-gl{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
-.lost-home{position:relative;justify-self:start;padding:24px 0}
+.lost-home{position:relative;display:inline-block;padding:24px 0}
 /* il segnaposto del numero: la scena lo misura e ci disegna sopra */
 .lost-n{place-self:center;width:min(76vw,150svh * .62,980px);aspect-ratio:720/320;display:grid;place-items:center;visibility:hidden}
 .no-gl .lost-n{visibility:visible;font-size:min(30vw,280px)}

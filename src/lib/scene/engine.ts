@@ -19,7 +19,9 @@ import { viewportSize } from '@/lib/viewport';
 import { slugOf } from '@/lib/projectPath';
 import { WORLDS, WORLD_STRIDE, buildWorld, tintsOf, worldsFor, type World, type WorldBox } from './worlds';
 import { BG, MAX_MOONS, MAX_STATIONS, MAX_WEIGHTS, PLANE_FS, PLANE_VS, POINT_FS, POINT_VS } from './shaders';
-import { FPX, PAD, drawTitle, fitLines, makeTitle, readDisplayTokens, readInk, type DisplayTokens, type Title } from './titles';
+import { CITIES } from '@/data/cities';
+import { MAX_BANDS, bandsOf, onRing, openAt, seatOf, tiltOf } from './rings';
+import { FPX, PAD, drawFlex, drawTitle, fitLines, flexWidths, loadFlex, makeTitle, readDisplayTokens, readInk, type DisplayTokens, type Title } from './titles';
 
 export interface StationTitle {
   id: string;
@@ -61,6 +63,8 @@ export interface FrameInfo {
   blocks: Record<string, ScreenBlock>;
   /** la tinta del momento, in esadecimale: quella del capitolo o, ai lavori, quella del progetto davanti */
   accent: string;
+  /** dove cade sullo schermo il posto di ogni città sull'anello, e quanto la sua fascia è aperta */
+  seats: { x: number; y: number; open: number; left: boolean }[];
   /** le due tinte di ogni lavoro, prese dalla copertina; null per chi non ne ha */
   palettes: ([string, string] | null)[];
 }
@@ -86,13 +90,13 @@ interface CameraView { eye: Vec3; x: Vec3; y: Vec3; z: Vec3; tanH: number; shift
 
 interface GPUSet { vao: WebGLVertexArrayObject; buf: WebGLBuffer; n: number }
 interface LoadedImage { el: HTMLImageElement; tex: WebGLTexture; aspect: number; width: number }
-interface TitleState { tex: WebGLTexture | null; pos: Vec3; size: [number, number]; frame: Frame; upp: number; focus: number; shown: boolean; dpos?: Vec3; k?: number }
+interface TitleState { tex: WebGLTexture | null; pos: Vec3; size: [number, number]; frame: Frame; upp: number; focus: number; shown: boolean; dpos?: Vec3; k?: number; /** quanto il titolo si è allargato: 1 è la sua misura */ flex: number }
 
 const MAX_WORKS = 13;
 
 // idle dopo 18 secondi di quiete: con 7 arrivava mentre si stava ancora leggendo
 const IDLE_MS = 18000;
-const POINT_UNIFORMS = ['uView', 'uProj', 'uRead', 'uTime', 'uFocus', 'uAperture', 'uPx', 'uSurprise', 'uHold', 'uSet', 'uAspect', 'uMouseOn', 'uMaxPt', 'uRs', 'uMouse', 'uInk', 'uTW', 'uTL', 'uRoute', 'uPulse', 'uPulseK', 'uPulseC', 'uWaveC', 'uWave', 'uWaveK', 'uCoverW', 'uAcc', 'uMoon', 'uMoonC', 'uMoonR', 'uCoverBase', 'uForm', 'uPass', 'uGather', 'uShape', 'uBreath', 'uSpread', 'uRipple', 'uSplash', 'uCamR', 'uCamU', 'uCamN', 'uGatherP', 'uWA', 'uWB', 'uWM', 'uWK', 'uWIdle', 'uWBorn', 'uWO', 'uWX', 'uWY', 'uWZ', 'uWS', 'uWC', 'uQuiet', 'uBars', 'uWGain'];
+const POINT_UNIFORMS = ['uView', 'uProj', 'uRead', 'uTime', 'uFocus', 'uAperture', 'uPx', 'uSurprise', 'uHold', 'uSet', 'uAspect', 'uMouseOn', 'uMaxPt', 'uRs', 'uMouse', 'uInk', 'uTW', 'uTL', 'uRoute', 'uPulse', 'uPulseK', 'uPulseC', 'uWaveC', 'uWave', 'uWaveK', 'uCoverW', 'uAcc', 'uMoon', 'uMoonC', 'uMoonR', 'uCoverBase', 'uForm', 'uPass', 'uGather', 'uShape', 'uBreath', 'uSpread', 'uRipple', 'uSplash', 'uCamR', 'uCamU', 'uCamN', 'uGatherP', 'uWA', 'uWB', 'uWM', 'uWK', 'uWIdle', 'uWBorn', 'uWO', 'uWX', 'uWY', 'uWZ', 'uWS', 'uWC', 'uQuiet', 'uBars', 'uWGain', 'uBand', 'uBandO', 'uBandAny', 'uTilt', 'uRingGain'];
 const PLANE_UNIFORMS = ['uView', 'uProj', 'uPos', 'uSize', 'uRight', 'uUp', 'uTex', 'uOp', 'uFocus', 'uAperture', 'uPx', 'uTexPerUnit', 'uBias', 'uImg', 'uInk'];
 const UP: Vec3 = [0, 1, 0];
 
@@ -149,6 +153,15 @@ export class Scene {
   private released = false;
   // la forma della nebulosa: pesi di nube, anello, spirale, disco e nucleo, ammorbiditi
   private shape = [0, 0, 0, 0, 0, 0];
+  // l'anello delle città: le fasce, quale è accesa, da quanto si sta aprendo
+  private bands = bandsOf(CITIES);
+  private bandLit = this.bands.map(() => 0);
+  private bandAny = 0;
+  private city = -1;
+  private ringT = 0;
+  private seats: FrameInfo['seats'] = [];
+  private bandBuf = new Float32Array(MAX_BANDS * 4);
+  private openBuf = new Float32Array(MAX_BANDS);
   private camB: [Vec3, Vec3, Vec3] = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
   // idle: quando nessuno tocca niente per un po' la nebulosa si espande e i testi si abbassano
   private lastInput = 0;
@@ -178,6 +191,9 @@ export class Scene {
   private PU: Uniforms = {};
   private QU: Uniforms = {};
   private quadVAO: WebGLVertexArrayObject | null = null;
+  /** il titolo che si sta allargando: una texture sola, ridisegnata a ogni larghezza del font */
+  private flexFonts: string[] = [];
+  private flex: { i: number; step: number; tex: WebGLTexture | null; canvas: HTMLCanvasElement } = { i: -1, step: -1, tex: null, canvas: document.createElement('canvas') };
   private sets: Partial<Record<'sphere' | 'scribe' | 'dust' | 'route' | 'moons' | 'passing', GPUSet>> = {};
   // buffer delle lune riusati a ogni fotogramma: niente allocazioni, niente pause del garbage collector
   private moonBuf = new Float32Array(MAX_MOONS * 4);
@@ -187,6 +203,9 @@ export class Scene {
   // il nome sotto il cursore isola il suo lavoro: gli altri titoli del rotore si spengono
   private iso = 0;
   private isoT = 0;
+  /** l'indice dei lavori aperto sopra la scena */
+  private index = 0;
+  private indexT = 0;
   private formT = 0;
   private garbage: { buffers: WebGLBuffer[]; textures: WebGLTexture[]; vaos: WebGLVertexArrayObject[] } = { buffers: [], textures: [], vaos: [] };
 
@@ -244,6 +263,8 @@ export class Scene {
         this.ink = readInk();
         this.pal = readAccents();
         void this.build();
+        // le larghezze di passaggio arrivano dopo: senza, i titoli entrano già alla loro misura
+        if (!this.reduced) void loadFlex().then((f) => { this.flexFonts = f; });
       });
     document.fonts.addEventListener('loadingdone', this.onFontsLoaded);
     this.raf = requestAnimationFrame(this.frame);
@@ -308,6 +329,24 @@ export class Scene {
 
   setIsolate(on: boolean): void {
     this.isoT = on ? 1 : 0;
+  }
+
+  /** L'indice dei lavori aperto: i nomi del tamburo si spengono, perché l'elenco prende il loro posto. */
+  setIndex(on: boolean): void {
+    this.indexT = on ? 1 : 0;
+  }
+
+  /** Dall'indice: la scena corre fino al lavoro `i` senza spegnersi, e le copertine si passano la polvere. */
+  glide(i: number): void {
+    clearTimeout(this.snapTimer);
+    this.snapTo = -1;
+    window.scrollTo({ top: this.workTop(i), behavior: 'instant' as ScrollBehavior });
+    this.snapFrom = scrollY;
+  }
+
+  /** La città scelta sull'anello: la sua fascia si accende, le altre si abbassano. -1 per nessuna. */
+  setCity(i: number): void {
+    this.city = i;
   }
 
   setForm(v: number): void {
@@ -380,6 +419,8 @@ export class Scene {
     // niente loseContext: in sviluppo StrictMode rimonta lo stesso canvas, e un contesto perso non torna
     for (const s of Object.values(this.sets)) if (s) { gl.deleteVertexArray(s.vao); gl.deleteBuffer(s.buf); }
     for (const t of this.tstate) if (t.tex) gl.deleteTexture(t.tex);
+    if (this.flex.tex) gl.deleteTexture(this.flex.tex);
+    this.flex = { ...this.flex, i: -1, tex: null };
     for (const im of this.images) if (im) gl.deleteTexture(im.tex);
     for (const w of this.worlds) if (w.buf) gl.deleteBuffer(w.buf);
     for (const b of this.garbage.buffers) gl.deleteBuffer(b);
@@ -541,6 +582,7 @@ export class Scene {
     const wmax = (lay.st.work.maxW / drumH) * FPX * this.tok.leading;
     // il tamburo segue la composizione dei lavori: allineato a sinistra accanto alla sfera, al centro sotto
     const drumAlign = lay.st.work.left !== undefined ? 'left' : 'center';
+    this.flex = { ...this.flex, i: -1 };
     this.titles = [
       ...this.stations.map((s) => makeTitle(s.id, s.wide, s.narrow, lay.st[s.id].left !== undefined ? 'left' : 'center')),
       ...this.works.map((w, i) => {
@@ -563,7 +605,7 @@ export class Scene {
       const pos = local(st.frame, cx, st.y);
       // solo i titoli delle stazioni si sciolgono in polvere: quelli dei lavori stanno sul tamburo
       if (!t.id.startsWith('w')) placed.push({ canvas: c, pos, size, frame: st.frame, chars: t.lines.join('').length });
-      return { tex: this.texture(c), pos, size, frame: st.frame, upp, focus: 1, shown: false };
+      return { tex: this.texture(c), pos, size, frame: st.frame, upp, focus: 1, shown: false, flex: 1 };
     });
 
     // una luna per lavoro, nell'ordine di Sanity: a ogni elenco nuovo le lune si ricostruiscono
@@ -834,7 +876,7 @@ export class Scene {
     // idle: dopo IDLE_MS di quiete. Mai con una scheda aperta, durante il caricamento o mentre si scrive
     const ae = document.activeElement;
     const typing = !!ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA');
-    const idleT = this.released && this.dossT === 0 && !typing && now - this.lastInput > IDLE_MS ? 1 : 0;
+    const idleT = this.released && this.dossT === 0 && this.indexT === 0 && !typing && now - this.lastInput > IDLE_MS ? 1 : 0;
     // entra con calma; torna più svelta, perché si richiuda insieme all'onda del risveglio (wake)
     this.idle += (idleT - this.idle) * (1 - Math.exp(-dt * (idleT ? 0.7 : 2.6)));
     document.documentElement.classList.toggle('is-idle', this.idle > 0.5);
@@ -893,6 +935,7 @@ export class Scene {
       aligns: this.aligns,
       blocks: this.blocks,
       accent: toHex(target),
+      seats: this.seats,
       palettes: this.workHex,
     });
 
@@ -1024,6 +1067,7 @@ export class Scene {
     // Il titolo resta sempre intero fra i margini: se la scena lo porta fuori, o un font più largo
     // lo allunga, si riduce e si sposta. La composizione propone, i margini decidono, come per i testi HTML
     const anchors: Record<string, ScreenRect> = {};
+    const nudge: Record<string, number> = {};
     const mg = margins(this.W, this.H);
     const em = mg.x, top = mg.top, bottom = this.H - mg.bottom;
     for (let i = 0; i < firstWork; i++) {
@@ -1036,23 +1080,29 @@ export class Scene {
       const inkC = madd(st.pos, st.frame.u, 0.06 * FPX * st.upp);
       const r = screenRect(vp, inkC, size, this.W, this.H, st.frame.r, st.frame.u);
       if (!r || r.w < 1) continue;
-      const k = Math.min(1, (this.W - 2 * em) / r.w, (bottom - top) / r.h);
+      // a bandiera il bordo sinistro è quello del testo sotto: per starci il titolo prima si riduce, fino a un quinto, poi si sposta
+      const flag = tt.align === 'left';
+      const fit = flag && r.x < this.W - em ? Math.max(0.8, (this.W - em - r.x) / r.w) : 1;
+      const k = Math.min(1, fit, (this.W - 2 * em) / r.w, (bottom - top) / r.h);
       const w0 = r.w * k, h0 = r.h * k;
-      const x0 = r.x + r.w / 2 - w0 / 2, y0 = r.y + r.h / 2 - h0 / 2;
+      const xc = r.x + r.w / 2 - w0 / 2;
+      const x0 = flag ? r.x : xc, y0 = r.y + r.h / 2 - h0 / 2;
       const sx = x0 < em ? em - x0 : x0 + w0 > this.W - em ? this.W - em - (x0 + w0) : 0;
       const sy = y0 < top ? top - y0 : y0 + h0 > bottom ? bottom - (y0 + h0) : 0;
       const wpx = size[0] / r.w;
       st.k = k;
-      st.dpos = madd(madd(madd(inkC, madd(st.pos, inkC, -1), k), st.frame.r, sx * wpx), st.frame.u, -sy * wpx);
+      st.dpos = madd(madd(madd(inkC, madd(st.pos, inkC, -1), k), st.frame.r, (x0 - xc + sx) * wpx), st.frame.u, -sy * wpx);
+      nudge[tt.id] = flag ? sx : 0;
       anchors[tt.id] = { x: x0 + sx, y: y0 + sy, w: w0, h: h0 };
     }
     this.anchors = anchors;
-    // i blocchi di testo sono agganciati a un punto della scena: seguono la camera come i titoli
+    // i blocchi di testo sono agganciati a un punto della scena: seguono la camera come i titoli,
+    // e se il titolo si è spostato per stare nei margini si spostano con lui
     const blocks: Record<string, ScreenBlock> = {};
     for (const [id, st] of Object.entries(lay.st)) {
       if (!st.block || (w[id] ?? 0) < 0.01) continue;
       const r = screenRect(vp, local(st.frame, st.block.x, st.block.y), [0, 0], this.W, this.H, st.frame.r, st.frame.u);
-      if (r) blocks[id] = { x: r.x, y: r.y, w: st.block.w * this.W, align: st.block.align };
+      if (r) blocks[id] = { x: r.x + (nudge[id] ?? 0), y: r.y, w: st.block.w * this.W, align: st.block.align };
     }
     this.blocks = blocks;
 
@@ -1080,6 +1130,14 @@ export class Scene {
     // in idle la nebulosa si espande; da sola ai contatti meno, perché il battito resti leggibile come forma
     gl.uniform1f(PU.uRs, RS * (1 + 0.22 * this.idle - 0.1 * this.soloMove));
     gl.uniform1fv(PU.uShape, this.shape);
+    this.rings(w.about ?? 0, dt, vp, !lay.wide || lay.short);
+    gl.uniform4fv(PU.uBand, this.bandBuf);
+    gl.uniform1fv(PU.uBandO, this.openBuf);
+    gl.uniform1f(PU.uBandAny, this.bandAny);
+    const small = !lay.wide || lay.short;
+    gl.uniform1f(PU.uTilt, tiltOf(small));
+    // sul telefono i granelli sono più piccoli: la stessa luce lascerebbe l'anello appena visibile
+    gl.uniform1f(PU.uRingGain, small ? 2.1 : 1);
     gl.uniform1f(PU.uSpread, ss(0, 1, w.work ?? 0));
     // quanto le onde scolpiscono la forma: la regia per sezione sta in ripples.ts
     const rip = rippleAt({ T, tl: this.tl, w, still: this.still, idle: this.idle, move: moveAt(T, this.tl), echo: this.echo });
@@ -1114,6 +1172,7 @@ export class Scene {
     // lascia l'orbita e vola davanti alla sfera, dove si apre nella copertina; il posto libero, ai contatti,
     // si ferma accanto alla sfera e si addensa mentre scrivi
     this.form += (this.formT - this.form) * (1 - Math.exp(-dt * 2));
+    this.index = RM ? this.indexT : this.index + (this.indexT - this.index) * (1 - Math.exp(-dt * 8));
     this.iso = RM ? this.isoT : this.iso + (this.isoT - this.iso) * (1 - Math.exp(-dt * 9));
     const moons = this.moonBuf;
     const moonC = this.moonCBuf;
@@ -1225,10 +1284,11 @@ export class Scene {
       const v = tw[i];
       const op = ss(0.5, 0.95, v);
       // a ogni arrivo il titolo entra fuori fuoco e si mette a fuoco, come un obiettivo che lo trova
-      if (op > 0.02 && !st.shown) { st.shown = true; st.focus = RM ? 1 : 0; }
+      if (op > 0.02 && !st.shown) { st.shown = true; st.focus = RM ? 1 : 0; st.flex = RM || !this.flexFonts.length ? 1 : 0; }
       if (v < 0.1) st.shown = false;
       if (st.focus < 1) st.focus = Math.min(1, st.focus + dt * 1.3);
       const blur = 3.4 * (1 - ss(0, 1, st.focus));
+      if (st.flex < 1) { this.widen(i, st, dt, op, blur, plane); continue; }
       plane(st.tex, st.dpos ?? st.pos, [st.size[0] * (st.k ?? 1), st.size[1] * (st.k ?? 1)], st.frame.r, st.frame.u, op * (0.35 + 0.65 * ss(0, 0.6, st.focus)), 1 / (st.upp * (st.k ?? 1)), blur, false);
     }
     // il tamburo dei lavori: titoli su un cilindro, la messa a fuoco sceglie quello davanti
@@ -1257,9 +1317,59 @@ export class Scene {
         if (!lay.wide || !this.fine) op *= 1 - ss(0.2, 0.55, ad);
         // su schermi larghi le info del lavoro compaiono sotto il suo nome: intanto gli altri nomi si spengono
         else op *= 1 - this.iso * ss(0.3, 0.7, ad);
+        op *= 1 - this.index;
         plane(st.tex, pos, st.size, wf.r, tilt, op, 1 / st.upp, ad * 1.7, false);
       }
     }
+  }
+
+  /**
+   * Il titolo entra stretto e si allarga fino alla sua misura mentre si mette a fuoco. Sono poche larghezze vere
+   * del font; fra l'una e l'altra il piano si stira di pochi punti percentuali, che non si vedono: il movimento
+   * è continuo e il canvas si ridisegna cinque volte in tutto. A metà misura, perché mentre si muove non serve di più.
+   */
+  private widen(i: number, st: TitleState, dt: number, op: number, blur: number, plane: (tex: WebGLTexture | null, pos: Vec3, size: [number, number], r: Vec3, u: Vec3, op: number, tpu: number, bias: number, img: boolean) => void): void {
+    const n = this.flexFonts.length;
+    const t = this.titles[i];
+    st.flex = Math.min(1, st.flex + dt / 1.15);
+    const e = 1 - (1 - st.flex) ** 3;
+    const step = Math.min(n - 1, Math.floor(e * n));
+    const f = this.flex;
+    const widths = flexWidths(t, this.tok, this.flexFonts);
+    if (f.i !== i || f.step !== step) {
+      this.flex = { ...f, i, step, tex: this.texture(drawFlex(f.canvas, t, this.tok, this.flexFonts[step]), f.tex) };
+    }
+    // la larghezza che il titolo dovrebbe avere adesso, fra questo gradino e il prossimo
+    const want = widths[step] + (widths[step + 1] - widths[step]) * (e * n - step);
+    const sx = want / widths[step];
+    const k = st.k ?? 1;
+    const w = st.size[0] * k;
+    // a bandiera cresce dal bordo sinistro delle lettere, al centro cresce dai due lati
+    const shift = t.align === 'left' ? (w / 2 - PAD * st.upp * k) * (sx - 1) : 0;
+    plane(this.flex.tex, madd(st.dpos ?? st.pos, st.frame.r, shift), [w * sx, st.size[1] * k], st.frame.r, st.frame.u, op * (0.35 + 0.65 * ss(0, 0.6, st.focus)), 0.5 / (st.upp * k), blur, false);
+  }
+
+  /** L'anello delle città: le fasce escono dal pianeta all'arrivo, poi restano; una sola si accende per volta. */
+  private rings(about: number, dt: number, vp: Mat4, small: boolean): void {
+    if (about < 0.01) this.ringT = 0;
+    else if (about > 0.4) this.ringT += dt;
+    const k = this.reduced ? 1 : 1 - Math.exp(-dt * 7);
+    this.bandAny += ((this.city >= 0 ? 1 : 0) - this.bandAny) * k;
+    const scale = RS * (1 + 0.22 * this.idle);
+    const tilt = tiltOf(small);
+    const [r, u, n] = this.camB;
+    this.seats = [];
+    this.bands.forEach((b, i) => {
+      this.bandLit[i] += ((i === this.city ? 1 : 0) - this.bandLit[i]) * k;
+      const open = this.reduced ? 1 : openAt(this.ringT, i);
+      this.bandBuf.set([b.r, b.w, b.to, this.bandLit[i]], i * 4);
+      this.openBuf[i] = open;
+      if (about < 0.01) return;
+      const seat = seatOf(i, small);
+      const p = scale3(onRing(b.r, seat.a, tilt), scale);
+      const at = screenRect(vp, madd(madd(scale3(r, p[0]), u, p[1]), n, p[2]), [0, 0], this.W, this.H, r, u);
+      this.seats.push({ x: at?.x ?? 0, y: at?.y ?? 0, open: at ? open : 0, left: seat.left });
+    });
   }
 
   /** Dove si leggono i nomi dei lavori, in coordinate dello schermo da -1 a 1: centro e mezze misure. */

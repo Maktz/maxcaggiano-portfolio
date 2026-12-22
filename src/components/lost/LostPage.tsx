@@ -43,7 +43,7 @@ export default function LostPage() {
   return (
     <div className="lost">
       <canvas ref={canvasRef} className="lost-gl" aria-hidden="true" />
-      <a className="lost-home t-ui" href="/">Max Caggiano</a>
+      <header><a className="lost-home t-ui" href="/">Max Caggiano</a></header>
       <div ref={spotRef} className="lost-n t-display" aria-hidden="true">404</div>
       <main className="lost-text">
         <h1 className="lost-h">Questa pagina è rimasta polvere</h1>

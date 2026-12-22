@@ -56,10 +56,8 @@ export const makeTitle = (id: string, wide: string[], narrow: string[], align: T
   measured: false,
 });
 
-const font = (tok: DisplayTokens) => `${tok.weight} ${FPX}px ${tok.family}`;
-
-const setDisplay = (g: CanvasRenderingContext2D, tok: DisplayTokens) => {
-  g.font = font(tok);
+const setDisplay = (g: CanvasRenderingContext2D, tok: DisplayTokens, family = tok.family) => {
+  g.font = `${tok.weight} ${FPX}px ${family}`;
   // letterSpacing sul canvas manca in Safari meno recenti: lì il titolo esce senza crenatura, non rotto
   if ('letterSpacing' in g) (g as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = `${tok.tracking * FPX}px`;
 };
@@ -125,4 +123,56 @@ export const fitLines = (text: string, maxPx: number, tok: DisplayTokens): strin
     }
   }
   return best;
+};
+
+const FLEX_URL = '/fonts/science-gothic/science-gothic-latin-wdth-wght.woff2';
+/** Le larghezze da cui passa un titolo prima di arrivare a quella di lettura, 118 in sistema.css. */
+const FLEX_WIDTHS = [74, 83, 92, 101, 110];
+let flexReady: Promise<string[]> | null = null;
+
+/**
+ * Il font dei titoli alle larghezze di passaggio, una famiglia per larghezza: sul canvas di Safari
+ * non si può chiedere un punto qualsiasi dell'asse. Il file è lo stesso dei titoli, già scaricato.
+ * Si aggiungono solo dopo il caricamento, altrimenti la scena crederebbe arrivato un font nuovo e si ricostruirebbe.
+ */
+export const loadFlex = (): Promise<string[]> => {
+  flexReady ??= Promise.all(
+    FLEX_WIDTHS.map(async (w) => {
+      const f = await new FontFace(`MC Display ${w}`, `url(${FLEX_URL}) format("woff2")`, { weight: '650', stretch: `${w}%` }).load();
+      document.fonts.add(f);
+      return `"MC Display ${w}"`;
+    }),
+  ).catch(() => []);
+  return flexReady;
+};
+
+const widest = (g: CanvasRenderingContext2D, lines: string[]) => Math.max(...lines.map((l) => g.measureText(l).width));
+
+const measuredFlex = new WeakMap<Title, number[]>();
+/** Quanto è largo il titolo a ogni larghezza di passaggio, e infine alla sua. */
+export const flexWidths = (t: Title, tok: DisplayTokens, families: string[]): number[] => {
+  const hit = measuredFlex.get(t);
+  if (hit || !scratch) return hit ?? [...families, ''].map(() => 1);
+  const out = [...families, tok.family].map((f) => {
+    setDisplay(scratch, tok, f);
+    return widest(scratch, t.lines);
+  });
+  measuredFlex.set(t, out);
+  return out;
+};
+
+/** Il titolo a una larghezza di passaggio, a metà misura, con le stesse righe e lo stesso margine del suo canvas. */
+export const drawFlex = (c: HTMLCanvasElement, t: Title, tok: DisplayTokens, family: string): HTMLCanvasElement => {
+  const g = c.getContext('2d');
+  if (!g) return c;
+  c.width = Math.ceil(t.canvas.width / 2);
+  c.height = Math.ceil(t.canvas.height / 2);
+  g.scale(0.5, 0.5);
+  setDisplay(g, tok, family);
+  g.fillStyle = '#fff';
+  t.lines.forEach((line, i) => {
+    const x = t.align === 'left' ? PAD : (t.canvas.width - g.measureText(line).width) / 2;
+    g.fillText(line, x, PAD + FPX * 0.8 + i * FPX * tok.leading);
+  });
+  return c;
 };

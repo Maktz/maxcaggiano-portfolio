@@ -191,6 +191,7 @@ export default function CvPage() {
         <canvas ref={canvasRef} className="cv-gl" aria-hidden="true" />
         <div className="vig" aria-hidden="true" />
         <div className="grain" aria-hidden="true" />
+        <header>
         <div className="hud hud-tl t-ui"><a href="/">Max Caggiano</a></div>
         <nav className="hud hud-nav t-ui" aria-label="Sezioni">
           {NAV.map(([label, href]) => (
@@ -198,6 +199,7 @@ export default function CvPage() {
           ))}
         </nav>
         <div className="hud hud-tr t-ui"><a href={CV_PDF} download>Scarica il CV</a></div>
+        </header>
 
         <main className="cv-main">
           <header className="cv-head">

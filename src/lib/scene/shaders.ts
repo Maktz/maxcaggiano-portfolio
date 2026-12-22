@@ -3,6 +3,8 @@
 // la luce sta nei punti, e la sfocatura resta grana. Il colore non è mai un dettaglio appoggiato:
 // sono onde che attraversano la sfera e impulsi che rispondono alle azioni.
 
+import { MAX_BANDS, PLANET, PLANET_SHARE, ROLL } from './rings';
+
 /** Massimo di pesi per titoli e copertine: 8 stazioni + 13 lavori + 13 copertine, con margine. */
 export const MAX_WEIGHTS = 48;
 
@@ -14,6 +16,9 @@ export const MAX_STATIONS = 16;
 
 /** Quante lune al massimo: una per lavoro, posto libero compreso. */
 export const MAX_MOONS = 16;
+
+/** Un numero come lo vuole GLSL: con il punto anche se è intero. */
+const fl = (v: number) => v.toFixed(4);
 
 /** Stesso valore di MAX_PULSES in pulses.ts. */
 const PULSES = 6;
@@ -41,8 +46,10 @@ uniform float uMoonR, uCoverBase, uForm;
 uniform float uPass;
 // il preloader: quanto la polvere si è raccolta nella sfera (0 sparsa nello spazio, 1 sfera intera)
 uniform float uGather;
-// forme della nebulosa per sezione: nube, anello, spirale, disco, nucleo. Il resto del peso è la sfera
+// forme della nebulosa per sezione: nube, anello, spirale, cubo, nodo, pianeta. Il resto del peso è la sfera
 uniform float uShape[6];
+// l'anello delle città: raggio, mezza larghezza, quota di granelli, quanto è accesa; e quanto ogni fascia si è aperta
+uniform vec4 uBand[${MAX_BANDS}]; uniform float uBandO[${MAX_BANDS}]; uniform float uBandAny, uTilt, uRingGain;
 uniform float uBreath;
 uniform float uSpread;
 // onde che scolpiscono la forma: quanto (0–1) e l'ultimo tocco (xyz punto, w età in secondi, negativa: nessuno)
@@ -151,13 +158,35 @@ vec3 shapeKnot(float lo, float la){
   vec3 n = normalize(vec3(-T.y, T.x, 0.) + 1e-4), bb = cross(T, n);
   return inCam(c + tr * (cos(b) * n + sin(b) * bb));
 }
-// chi sono: due anelli incatenati. Io e chi mi affida il suo brand: due sistemi che si tengono
-vec3 shapeRings(float lo, float la){
-  float k = lo < 3.1416 ? 0. : 1., a = mod(lo * 2., 6.2832), b = la * 2., R = .62, tr = .1;
-  float x = cos(a) * (R + tr * cos(b)), y = sin(a) * (R + tr * cos(b)), z = tr * sin(b);
-  vec3 p = k < .5 ? vec3(x - .34, y, z) : vec3(x + .34, z, y);
-  float c = .5;                                        // girati di tre quarti: si vede che passano uno dentro l'altro
-  return inCam(vec3(p.x * cos(c) + p.z * sin(c), p.y, -p.x * sin(c) + p.z * cos(c)));
+// chi sono: un pianeta con il suo anello. Ogni fascia è una città in cui ho un brand (rings.ts).
+// lit è la luce di ogni granello: il pianeta ha il giorno e la notte, e getta la sua ombra sull'anello
+float hash(float x){ return fract(sin(x) * 43758.5453); }
+vec3 shapeSaturn(vec3 d, float lo, float rnd, out float lit){
+  const float PL = ${fl(PLANET)}, SH = ${fl(PLANET_SHARE)};
+  vec3 L = normalize(vec3(-.62, .5, .6));
+  float pick = hash(rnd * 91.7);
+  if (pick < SH) {
+    float day = dot(vec3(dot(d, uCamR), dot(d, uCamU), dot(d, uCamN)), L);
+    lit = (.3 + 4.2 * smoothstep(-.1, 1., day)) * mix(1., .6, uBandAny) * uRingGain;
+    return d * PL;
+  }
+  float s = (pick - SH) / (1. - SH), op = 1.; vec4 b = uBand[0];
+  for (int i = 0; i < ${MAX_BANDS}; i++) { b = uBand[i]; op = uBandO[i]; if (s <= uBand[i].z) break; }
+  // più denso al centro della fascia, e più svelto vicino al pianeta, come fanno gli anelli veri
+  float R = mix(PL, b.x + (hash(rnd * 57.3) + hash(rnd * 133.1) - 1.) * b.y, op);
+  float a = lo + uTime * .13 / pow(b.x, 1.5);
+  vec3 p = vec3(cos(a) * R, (hash(rnd * 211.9) - .5) * .012, sin(a) * R);
+  float ct = cos(uTilt), st = sin(uTilt);
+  p = vec3(p.x, p.y * ct - p.z * st, p.y * st + p.z * ct);
+  p = vec3(p.x * ${fl(Math.cos(ROLL))} - p.y * ${fl(Math.sin(ROLL))}, p.x * ${fl(Math.sin(ROLL))} + p.y * ${fl(Math.cos(ROLL))}, p.z);
+  // archi più chiari che girano con la polvere: senza, un anello uniforme sembra fermo
+  lit = op * (.75 + .85 * smoothstep(-.1, 1., sin(lo * 2. + b.x * 23.) * .6 + sin(lo * 5. - b.x * 41.) * .4));
+  float t = dot(p, L);
+  if (t < 0.) lit *= mix(.1, 1., smoothstep(PL * .82, PL * 1.12, length(p - L * t)));
+  if (p.z < 0.) lit *= smoothstep(PL * .97, PL * 1.03, length(p.xy));   // dietro il pianeta non si vede
+  lit *= mix(1., mix(.32, 2.3, b.w), uBandAny);
+  lit *= uRingGain;
+  return inCam(p);
 }
 // il movimento di ogni mondo. g: posizione e ordine; h: tinta, fase a, fase b, luce. Tutti lenti: sono luoghi, non effetti
 vec3 world(int k, vec4 g, vec4 h, out float lum, out float size){
@@ -267,7 +296,9 @@ void main(){
            // nei lavori la nube si allarga fino a riempire tutta la pagina, attorno alle copertine
            + shapeCloud(d0, aRand) * (1. + uSpread * (.45 + .75 * fract(aRand * 7.31))) * uShape[0] + shapeTorus(lo, la) * uShape[1]
            + shapeSpiral(lo, la, aRand) * uShape[2] + shapeCube(d0, aRand) * uShape[3]
-           + shapeKnot(lo, la) * uShape[4] + shapeRings(lo, la) * uShape[5];
+           + shapeKnot(lo, la) * uShape[4];
+    float lit = 1.;
+    if (uShape[5] > .001) q += shapeSaturn(d0, lo, aRand, lit) * uShape[5];
     // ai contatti la sfera torna quella dell'inizio e batte: una contrazione morbida e il suo doppio più debole
     q *= 1. + .05 * uBreath;
     q *= (1. - .18 * uHold) * (1. + .1 * uSurprise);
@@ -304,7 +335,9 @@ void main(){
     }
     // gli spigoli restano accesi anche negli avvallamenti: sono loro a dire che è un cubo
     if (uShape[3] > .001) lum = mix(lum, onEdge(aRand) ? max(lum, 1.) * 1.9 : lum * 1.4, uShape[3]);
-    q += vec3(sin(q.y * 3.1 + tt), sin(q.z * 2.7 + tt * 1.2), sin(q.x * 2.9 + tt * .8)) * .022;
+    lum *= mix(1., lit, uShape[5]);
+    // le fasce sono sottili: lo stesso tremolio delle altre forme le scioglierebbe
+    q += vec3(sin(q.y * 3.1 + tt), sin(q.z * 2.7 + tt * 1.2), sin(q.x * 2.9 + tt * .8)) * .022 * (1. - .8 * uShape[5]);
     vec3 dn = normalize(q + d0 * 1e-3);
     // le onde di colore passano sul guscio; dove passa un impulso la polvere si solleva, si accende e ne prende la tinta
     float pl = aGroup > .5 ? 0. : pulse(dn, pc);
@@ -350,14 +383,14 @@ void main(){
   vec4 mv = uView * vec4(p, 1.);
   float z = -mv.z;
   vec4 clip = uProj * mv;
-  float lit = 0.;
+  float touch = 0.;
   if (uMouseOn > .5 && clip.w > 0.) {                 // il cursore scosta i punti e accende quelli che sfiora
     vec2 ndc = clip.xy / clip.w; vec2 d = (ndc - uMouse) * vec2(uAspect, 1.); float L = length(d);
     float nm = smoothstep(.22, 0., L);
     ndc += (d / max(L, 1e-4)) * nm * .05 / vec2(uAspect, 1.);
     clip.xy = ndc * clip.w;
-    lit = S == 1 ? 0. : nm * (1. - cover);
-    tint = mix(tint, uAcc, lit); tk = max(tk, lit * .7);
+    touch = S == 1 ? 0. : nm * (1. - cover);
+    tint = mix(tint, uAcc, touch); tk = max(tk, touch * .7);
   }
   if (inW > 0. && clip.w > 0.) {
     vec2 n = clip.xy / clip.w, q = max(abs(n - uQuiet.xy) - uQuiet.zw, 0.) * vec2(uAspect, 1.);
@@ -382,7 +415,7 @@ void main(){
   vec3 dust = uInk * .84 * lum;
   // quando c'è da leggere sfera, polvere e lune si abbassano; la copertina che prende forma no
   float dim = S == 1 || S == 3 || S == 5 ? 1. : mix(1. - (S == 2 ? .45 : .25) * uRead, 1., cover);
-  vCol = vec4(mix(mix(dust, col, keep), tint, tk), alpha * energy * fog * near * .5 * dim * (1. + 1.2 * lit) * (1. + .4 * tk));
+  vCol = vec4(mix(mix(dust, col, keep), tint, tk), alpha * energy * fog * near * .5 * dim * (1. + 1.2 * touch) * (1. + .4 * tk));
   gl_PointSize = s2;
 }`;
 

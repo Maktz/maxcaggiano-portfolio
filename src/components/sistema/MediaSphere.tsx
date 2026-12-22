@@ -9,6 +9,8 @@ const clock = (s: number) => {
   return t > 0 && Number.isFinite(t) ? `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}` : '';
 };
 
+const filmLabel = (s: number) => `Video ${clock(s)}`.trim();
+
 /**
  * Un video sulla sfera: la sua copertina e quanto dura. Il file si apre solo in grande.
  * Un video appena caricato, ancora senza copertina, mostra il suo primo fotogramma: pesa di più ma si vede.
@@ -33,7 +35,7 @@ function Clip({ url, onSize }: { url: string; onSize: (w: number, h: number) => 
           }}
         />
       )}
-      <span className="ms-film t-ui" aria-hidden="true">{`Video ${clock(seconds)}`.trim()}</span>
+      <span className="ms-film t-ui" aria-hidden="true">{filmLabel(seconds)}</span>
     </>
   );
 }
@@ -136,9 +138,10 @@ export default function MediaSphere({ items, title, onOpen, focus }: Props) {
         // dietro si spengono presto: grandi come sono, piene si sovrapporrebbero in un collage
         el.style.opacity = (0.05 + 0.95 * t ** 2.4).toFixed(3);
         el.style.zIndex = String(Math.round(t * 1000));
-        // dietro la sfera le schede non si cliccano: si clicca quello che si vede
-        el.style.pointerEvents = t > 0.42 ? 'auto' : 'none';
-        el.tabIndex = t > 0.42 ? 0 : -1;
+        // dietro la sfera le schede non si cliccano: si clicca quello che si vede, e che un dito riesce a prendere
+        const live = t > 0.42 && Math.min(el.offsetWidth, el.offsetHeight) * s * 0.92 >= 28;
+        el.style.pointerEvents = live ? 'auto' : 'none';
+        el.tabIndex = live ? 0 : -1;
       });
     };
     raf = requestAnimationFrame(frame);
@@ -210,7 +213,8 @@ export default function MediaSphere({ items, title, onOpen, focus }: Props) {
             target.current.pitch = f.pitch;
             target.current.idleAt = performance.now() + 6000;
           }}
-          aria-label={`Apri ${g.tipo === 'video' ? 'il video' : "l'immagine"} ${i + 1} di ${items.length}: ${altOf(g.url, title)}`}
+          // il nome comincia con le parole che si vedono: chi comanda a voce dice quello che legge
+          aria-label={`${g.tipo === 'video' ? filmLabel(posterOf(g.url)?.seconds ?? 0) : 'Immagine'}, ${i + 1} di ${items.length}: ${altOf(g.url, title)}`}
         >
           {g.tipo === 'video' ? (
             <Clip url={g.url} onSize={(w, h) => measured(i, w, h)} />
