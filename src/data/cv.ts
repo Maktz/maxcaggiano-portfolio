@@ -43,7 +43,7 @@ export const CV_ENTRIES: CvEntry[] = [
     org: 'LIFE Design Festival',
     role: 'Founder e creative director',
     place: 'Potenza',
-    body: 'Il primo festival di design della comunicazione in Basilicata: l’idea è mia, lo costruisco con Michele Arleo e gli altri cofounder. Dirigo identità, comunicazione e contenuti dal vivo, coordino 12 designer e curo i rapporti con istituzioni e stampa.',
+    body: 'Il primo festival di design della comunicazione in Basilicata. Dirigo identità, comunicazione e contenuti dal vivo, coordino 12 designer e curo i rapporti con istituzioni e stampa.',
     media: { src: '/cv-media/life.jpg', alt: 'Il gruppo di LIFE Design Festival sul palco, alla chiusura del 2026' },
     stats: [['350+', 'partecipanti nel 2026'], ['25', 'speaker'], ['22', 'partner'], ['12', 'designer nel team']],
     points: [
