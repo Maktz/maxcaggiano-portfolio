@@ -48,6 +48,29 @@ export const facing = (d: Dir, yawNow: number): { yaw: number; pitch: number } =
   return { yaw, pitch };
 };
 
+/** Un bersaglio più piccolo di così un dito lo manca (il minimo di legge per l'accessibilità è 24). */
+export const TOUCH = 28;
+
+/** Dove sta una scheda sullo schermo. */
+export interface Box {
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+}
+
+/**
+ * Se di una scheda resta scoperto almeno un quadrato grande come un dito, viste quelle che le stanno davanti.
+ * Un quadrato libero si può sempre far scivolare a sinistra e in alto finché tocca un bordo:
+ * basta quindi provare gli angoli formati dai bordi, non ogni punto.
+ */
+export const hasRoom = (b: Box, front: Box[], side = TOUCH): boolean => {
+  const near = front.filter((f) => f.x0 < b.x1 && f.x1 > b.x0 && f.y0 < b.y1 && f.y1 > b.y0);
+  const xs = [b.x0, ...near.map((f) => f.x1)].filter((x) => x >= b.x0 && x + side <= b.x1);
+  const ys = [b.y0, ...near.map((f) => f.y1)].filter((y) => y >= b.y0 && y + side <= b.y1);
+  return xs.some((x) => ys.some((y) => near.every((f) => f.x0 >= x + side || f.x1 <= x || f.y0 >= y + side || f.y1 <= y)));
+};
+
 /**
  * Molla smorzata al punto critico: arriva al valore senza oscillare e senza scatti,
  * anche quando il bersaglio salta (un colpo di rotella, un clic su un elemento lontano).

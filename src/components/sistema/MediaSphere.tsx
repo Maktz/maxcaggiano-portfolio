@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { GalleryItem } from '@/data/projects';
 import { reducedMotion } from '@/lib/motionPreference';
-import { PITCH_MAX, altOf, facing, fibonacciDirs, posterOf, rotate, stepSpring, thumbOf, type Spring } from '@/lib/mediaSphere';
+import { PITCH_MAX, altOf, facing, fibonacciDirs, hasRoom, posterOf, rotate, stepSpring, thumbOf, type Box, type Spring } from '@/lib/mediaSphere';
 
 /** Durata come la scrive un lettore video: 1:05. */
 const clock = (s: number) => {
@@ -51,7 +51,8 @@ interface Props {
 /**
  * Gli output di un progetto disposti su una sfera. Gli elementi guardano sempre chi legge:
  * la sfera si legge dalla profondità, con quelli dietro più piccoli e più spenti.
- * La rotella e il trascinamento la fanno girare; da sola ruota piano. Un clic apre l'elemento.
+ * La rotella e il trascinamento la fanno girare; da sola ruota piano. Un clic apre l'elemento;
+ * se è quasi coperto da quelli davanti prima lo porta avanti: di una striscia non si capisce cosa si sta aprendo.
  * I video restano sul primo fotogramma e dicono quanto durano: partono solo aperti in grande.
  * Farli girare qui scaricava gli originali interi, fino a 100 MB appena aperta la scheda.
  */
@@ -72,14 +73,23 @@ export default function MediaSphere({ items, title, onOpen, focus }: Props) {
     measureRef.current();
   };
 
-  // porta davanti l'elemento richiesto
-  useEffect(() => {
-    if (focus === null || !dirs[focus]) return;
-    const f = facing(dirs[focus], target.current.yaw);
+  // quali elementi si vedono abbastanza da aprirli al primo tocco
+  const clear = useRef<boolean[]>([]);
+  // com'era l'elemento quando il dito si è posato: premendo la sfera comincia già a girare
+  const pressed = useRef(true);
+
+  /** Gira la sfera finché l'elemento è davanti, e la lascia lì il tempo di guardarlo. */
+  const bring = useCallback((i: number) => {
+    if (!dirs[i]) return;
+    const f = facing(dirs[i], target.current.yaw);
     target.current.yaw = f.yaw;
     target.current.pitch = f.pitch;
     target.current.idleAt = performance.now() + 6000;
-  }, [focus, dirs]);
+  }, [dirs]);
+
+  useEffect(() => {
+    if (focus !== null) bring(focus);
+  }, [focus, bring]);
 
   useEffect(() => {
     const stage = stageRef.current;
@@ -124,6 +134,7 @@ export default function MediaSphere({ items, title, onOpen, focus }: Props) {
         stepSpring(yaw.current, tg.yaw, 5, dt);
         stepSpring(pitch.current, tg.pitch, 5, dt);
       }
+      const seen: { i: number; t: number; el: HTMLButtonElement; box: Box }[] = [];
       dirs.forEach((d, i) => {
         const el = cardRefs.current[i];
         if (!el) return;
@@ -138,9 +149,18 @@ export default function MediaSphere({ items, title, onOpen, focus }: Props) {
         // dietro si spengono presto: grandi come sono, piene si sovrapporrebbero in un collage
         el.style.opacity = (0.05 + 0.95 * t ** 2.4).toFixed(3);
         el.style.zIndex = String(Math.round(t * 1000));
-        // dietro la sfera le schede non si cliccano: si clicca quello che si vede, e che un dito riesce a prendere
-        const live = t > 0.42 && Math.min(el.offsetWidth, el.offsetHeight) * s * 0.92 >= 28;
-        el.style.pointerEvents = live ? 'auto' : 'none';
+        // dietro la sfera le schede non si cliccano: si clicca quello che si vede
+        const front = t > 0.42;
+        el.style.pointerEvents = front ? 'auto' : 'none';
+        if (!front) { clear.current[i] = false; el.tabIndex = -1; return; }
+        const w = (el.offsetWidth * s * 0.92) / 2, h = (el.offsetHeight * s * 0.92) / 2;
+        seen.push({ i, t, el, box: { x0: Math.max(0, x - w), y0: Math.max(0, y - h), x1: Math.min(W, x + w), y1: Math.min(H, y + h) } });
+      });
+      // fra quelle davanti, si aprono al primo tocco solo quelle che un dito riesce a prendere senza sbagliare
+      seen.sort((a, b) => b.t - a.t);
+      seen.forEach(({ i, el, box }, k) => {
+        const live = hasRoom(box, seen.slice(0, k).map((o) => o.box));
+        clear.current[i] = live;
         el.tabIndex = live ? 0 : -1;
       });
     };
@@ -205,13 +225,19 @@ export default function MediaSphere({ items, title, onOpen, focus }: Props) {
           type="button"
           className="ms-card"
           ref={(el) => { cardRefs.current[i] = el; }}
-          onClick={() => onOpen(i)}
+          onPointerDown={() => { pressed.current = clear.current[i] ?? true; }}
+          // da tastiera (detail 0) l'elemento è già davanti: ce l'ha portato il fuoco
+          onClick={(e) => (e.detail > 0 && !pressed.current ? bring(i) : onOpen(i))}
           // col tasto Tab la sfera gira sull'elemento che prende il fuoco
-          onFocus={() => {
-            const f = facing(dirs[i], target.current.yaw);
-            target.current.yaw = f.yaw;
-            target.current.pitch = f.pitch;
-            target.current.idleAt = performance.now() + 6000;
+          onFocus={() => bring(i)}
+          // e passa al successivo anche se in quel momento è dietro: altrimenti qualcuno verrebbe saltato.
+          // Dopo l'ultimo, o prima del primo, il Tab esce dalla sfera da solo
+          onKeyDown={(e) => {
+            const next = e.key === 'Tab' ? cardRefs.current[i + (e.shiftKey ? -1 : 1)] : null;
+            if (!next) return;
+            e.preventDefault();
+            e.stopPropagation();
+            next.focus();
           }}
           // il nome comincia con le parole che si vedono: chi comanda a voce dice quello che legge
           aria-label={`${g.tipo === 'video' ? filmLabel(posterOf(g.url)?.seconds ?? 0) : 'Immagine'}, ${i + 1} di ${items.length}: ${altOf(g.url, title)}`}
