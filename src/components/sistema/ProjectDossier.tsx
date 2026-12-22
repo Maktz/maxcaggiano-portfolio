@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import Lenis from 'lenis';
 import type { ProcessFigure, Project, StoryBlock } from '@/data/projects';
+import { posterOf } from '@/lib/mediaSphere';
 import { reducedMotion } from '@/lib/motionPreference';
 import { isDerivedBrief, paragraphs, placeFigures, stripTags, type StoryPart } from '@/lib/storyText';
 import MediaSphere from './MediaSphere';
@@ -8,7 +9,13 @@ import MediaSphere from './MediaSphere';
 interface Props {
   projects: Project[];
   index: number;
-  onClose: () => void;
+  /** l'elemento della sfera aperto in grande, o la grafica di processo: li tiene la cronologia del browser */
+  item: number | null;
+  tag: string | null;
+  onItem: (i: number) => void;
+  onTag: (tag: string) => void;
+  /** chiude l'ultima cosa aperta: la grafica in grande, altrimenti la scheda */
+  onBack: () => void;
   onStep: (delta: number) => void;
 }
 
@@ -51,6 +58,22 @@ function Story({ parts, onFig }: { parts: StoryPart[]; onFig: (f: ProcessFigure)
   return <>{out}</>;
 }
 
+/** Un video aperto in grande. Chiudendo si stacca anche il file: altrimenti il browser continua a scaricarlo. */
+function Film({ src, label }: { src: string; label: string }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const v = ref.current;
+    if (!v) return undefined;
+    v.src = src;
+    return () => {
+      v.pause();
+      v.removeAttribute('src');
+      v.load();
+    };
+  }, [src]);
+  return <video ref={ref} poster={posterOf(src)?.src} aria-label={label} controls autoPlay muted loop playsInline />;
+}
+
 const facts = (p: Project): [string, string][] =>
   (
     [
@@ -69,20 +92,16 @@ const facts = (p: Project): [string, string][] =>
  * disposti su una sfera, come la polvere della scena. Un elemento si apre in grande, contenuto
  * nello schermo: mai immagini a tutta pagina da scorrere.
  */
-export default function ProjectDossier({ projects, index, onClose, onStep }: Props) {
+export default function ProjectDossier({ projects, index, item, tag, onItem, onTag, onBack, onStep }: Props) {
   const p = projects[index];
   const closeRef = useRef<HTMLButtonElement>(null);
   const sheetRef = useRef<HTMLDivElement>(null);
   const textRef = useRef<HTMLDivElement>(null);
   const many = projects.length > 1;
-  // l'elemento della sfera aperto in grande
-  const [view, setView] = useState<number | null>(null);
-  const viewRef = useRef<number | null>(null);
-  viewRef.current = view;
+  const count = p?.galleryImages.length ?? 0;
+  const view = item !== null && item < count ? item : null;
   // la grafica di processo aperta in grande: fuori dalla sfera, quindi senza Precedente e Successivo
-  const [fig, setFig] = useState<ProcessFigure | null>(null);
-  const figRef = useRef(fig);
-  figRef.current = fig;
+  const fig = tag !== null ? p?.processFigures?.find((f) => f.tag === tag) ?? null : null;
 
   // fuoco sul pulsante di chiusura, scroll della pagina bloccato, fuoco restituito alla chiusura
   useEffect(() => {
@@ -113,32 +132,24 @@ export default function ProjectDossier({ projects, index, onClose, onStep }: Pro
     };
   }, []);
 
-  // cambiando progetto il racconto riparte dall'alto e la vista in grande si chiude
+  // cambiando progetto il racconto riparte dall'alto
   useEffect(() => {
-    setView(null);
-    setFig(null);
     lenisRef.current?.scrollTo(0, { immediate: true });
     textRef.current?.scrollTo({ top: 0 });
     sheetRef.current?.scrollTo({ top: 0 });
   }, [index]);
 
-  const count = p?.galleryImages.length ?? 0;
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      const v = viewRef.current;
-      if (figRef.current) {
-        if (e.key === 'Escape') setFig(null);
+      if (e.key === 'Escape') { onBack(); return; }
+      if (fig) return;
+      // con un elemento aperto le frecce agiscono su quello, non sulla scheda
+      if (view !== null) {
+        if (e.key === 'ArrowRight') onItem((view + 1) % count);
+        else if (e.key === 'ArrowLeft') onItem((view - 1 + count) % count);
         return;
       }
-      // con un elemento aperto, Esc e le frecce agiscono su quello, non sulla scheda
-      if (v !== null) {
-        if (e.key === 'Escape') setView(null);
-        else if (e.key === 'ArrowRight') setView((v + 1) % count);
-        else if (e.key === 'ArrowLeft') setView((v - 1 + count) % count);
-        return;
-      }
-      if (e.key === 'Escape') onClose();
-      else if (many && e.key === 'ArrowRight') onStep(1);
+      if (many && e.key === 'ArrowRight') onStep(1);
       else if (many && e.key === 'ArrowLeft') onStep(-1);
       else if (e.key === 'Tab' && sheetRef.current) {
         // il fuoco resta dentro la scheda
@@ -152,7 +163,7 @@ export default function ProjectDossier({ projects, index, onClose, onStep }: Pro
     };
     addEventListener('keydown', onKey);
     return () => removeEventListener('keydown', onKey);
-  }, [many, onClose, onStep, count]);
+  }, [many, onBack, onItem, onStep, count, view, fig]);
 
   if (!p) return null;
   const gallery = p.galleryImages;
@@ -167,7 +178,7 @@ export default function ProjectDossier({ projects, index, onClose, onStep }: Pro
 
   return (
     <div className="dossier" role="dialog" aria-modal="true" aria-labelledby="dossier-title" data-nohold>
-      <div className="d-back" onClick={onClose} aria-hidden="true" />
+      <div className="d-back" onClick={onBack} aria-hidden="true" />
       <div className="d-sheet" ref={sheetRef}>
         <header className="d-bar t-ui">
           <span>
@@ -180,7 +191,7 @@ export default function ProjectDossier({ projects, index, onClose, onStep }: Pro
                 <button type="button" onClick={() => onStep(1)}>Successivo</button>
               </>
             )}
-            <button type="button" ref={closeRef} onClick={onClose}>Chiudi</button>
+            <button type="button" ref={closeRef} onClick={onBack}>Chiudi</button>
           </div>
         </header>
 
@@ -200,7 +211,7 @@ export default function ProjectDossier({ projects, index, onClose, onStep }: Pro
               {parts.length > 0 && (
                 <div className="d-story">
                   {p.statementLabel && <p className="d-label t-ui">{p.statementLabel}</p>}
-                  <Story parts={parts} onFig={setFig} />
+                  <Story parts={parts} onFig={(f) => onTag(f.tag)} />
                 </div>
               )}
               {p.metrics.length > 0 && (
@@ -221,19 +232,19 @@ export default function ProjectDossier({ projects, index, onClose, onStep }: Pro
             </div>
           </div>
 
-          <MediaSphere items={gallery} title={p.title} onOpen={setView} focus={view} />
+          <MediaSphere items={gallery} title={p.title} onOpen={onItem} focus={view} />
         </div>
 
         {fig && (
           <div className="d-view" role="group" aria-label={fig.caption || fig.label}>
-            <div className="d-view-back" onClick={() => setFig(null)} aria-hidden="true" />
-            <button type="button" className="send t-action d-view-close" autoFocus onClick={() => setFig(null)}>
+            <div className="d-view-back" onClick={() => onBack()} aria-hidden="true" />
+            <button type="button" className="send t-action d-view-close" autoFocus onClick={() => onBack()}>
               Torna al progetto
             </button>
-            <figure className="d-view-media" onClick={(e) => { if (e.target === e.currentTarget) setFig(null); }}>
+            <figure className="d-view-media" onClick={(e) => { if (e.target === e.currentTarget) onBack(); }}>
               <img src={fig.url} alt={fig.caption} />
             </figure>
-            <div className="d-view-bar t-ui" onClick={(e) => { if (e.target === e.currentTarget) setFig(null); }}>
+            <div className="d-view-bar t-ui" onClick={(e) => { if (e.target === e.currentTarget) onBack(); }}>
               <span>{[fig.label, fig.caption].filter(Boolean).join(' · ')}</span>
             </div>
           </div>
@@ -241,26 +252,26 @@ export default function ProjectDossier({ projects, index, onClose, onStep }: Pro
 
         {view !== null && gallery[view] && (
           <div className="d-view" role="group" aria-label={`Elemento ${view + 1} di ${gallery.length}`}>
-            <div className="d-view-back" onClick={() => setView(null)} aria-hidden="true" />
+            <div className="d-view-back" onClick={() => onBack()} aria-hidden="true" />
             {/* l'uscita sta dove si cerca, in alto a destra, con la grafica dei pulsanti del sito */}
-            <button type="button" className="send t-action d-view-close" autoFocus onClick={() => setView(null)}>
+            <button type="button" className="send t-action d-view-close" autoFocus onClick={() => onBack()}>
               Torna al progetto
             </button>
             {/* fuori dalla grafica un clic torna alla scheda: il riquadro attorno all'immagine conta come fuori */}
-            <figure className="d-view-media" key={gallery[view].url} onClick={(e) => { if (e.target === e.currentTarget) setView(null); }}>
+            <figure className="d-view-media" key={gallery[view].url} onClick={(e) => { if (e.target === e.currentTarget) onBack(); }}>
               {gallery[view].tipo === 'video' ? (
-                <video src={gallery[view].url} controls autoPlay muted loop playsInline />
+                <Film src={gallery[view].url} label={`${p.title}, video ${view + 1}`} />
               ) : (
                 <img src={gallery[view].url} alt={`${p.title}, immagine ${view + 1}`} />
               )}
             </figure>
-            <div className="d-view-bar t-ui" onClick={(e) => { if (e.target === e.currentTarget) setView(null); }}>
+            <div className="d-view-bar t-ui" onClick={(e) => { if (e.target === e.currentTarget) onBack(); }}>
               <span>
                 {view + 1}/{gallery.length}
               </span>
               <div className="d-actions">
-                <button type="button" onClick={() => setView((view - 1 + gallery.length) % gallery.length)}>Precedente</button>
-                <button type="button" onClick={() => setView((view + 1) % gallery.length)}>Successivo</button>
+                <button type="button" onClick={() => onItem((view - 1 + gallery.length) % gallery.length)}>Precedente</button>
+                <button type="button" onClick={() => onItem((view + 1) % gallery.length)}>Successivo</button>
               </div>
             </div>
           </div>

@@ -5,11 +5,13 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "prebuild": "node scripts/projects-snapshot.mjs",
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit -p tsconfig.app.json",
     "cv:pdf": "node scripts/cv-pdf.mjs",
+    "video:posters": "node scripts/video-posters.mjs",
     "studio": "cd studio && npx sanity dev"
   },
   "dependencies": {

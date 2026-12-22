@@ -1,1 +1,4 @@
-{ "cleanUrls": true }
+{
+  "cleanUrls": true,
+  "rewrites": [{ "source": "/lavori/:slug", "destination": "/" }]
+}

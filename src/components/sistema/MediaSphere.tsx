@@ -1,7 +1,42 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { GalleryItem } from '@/data/projects';
 import { reducedMotion } from '@/lib/motionPreference';
-import { PITCH_MAX, facing, fibonacciDirs, rotate, stepSpring, thumbOf, type Spring } from '@/lib/mediaSphere';
+import { PITCH_MAX, facing, fibonacciDirs, posterOf, rotate, stepSpring, thumbOf, type Spring } from '@/lib/mediaSphere';
+
+/** Durata come la scrive un lettore video: 1:05. */
+const clock = (s: number) => {
+  const t = Math.round(s);
+  return t > 0 && Number.isFinite(t) ? `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}` : '';
+};
+
+/**
+ * Un video sulla sfera: la sua copertina e quanto dura. Il file si apre solo in grande.
+ * Un video appena caricato, ancora senza copertina, mostra il suo primo fotogramma: pesa di più ma si vede.
+ */
+function Clip({ url, onSize }: { url: string; onSize: (w: number, h: number) => void }) {
+  const poster = posterOf(url);
+  const [seconds, setSeconds] = useState(poster?.seconds ?? 0);
+  return (
+    <>
+      {poster ? (
+        <img src={poster.src} alt="" loading="lazy" decoding="async" draggable={false} />
+      ) : (
+        <video
+          src={`${url}#t=0.1`}
+          muted
+          playsInline
+          preload="metadata"
+          aria-hidden="true"
+          onLoadedMetadata={(e) => {
+            onSize(e.currentTarget.videoWidth, e.currentTarget.videoHeight);
+            setSeconds(e.currentTarget.duration);
+          }}
+        />
+      )}
+      <span className="ms-film t-ui" aria-hidden="true">{`Video ${clock(seconds)}`.trim()}</span>
+    </>
+  );
+}
 
 interface Props {
   items: GalleryItem[];
@@ -15,7 +50,8 @@ interface Props {
  * Gli output di un progetto disposti su una sfera. Gli elementi guardano sempre chi legge:
  * la sfera si legge dalla profondità, con quelli dietro più piccoli e più spenti.
  * La rotella e il trascinamento la fanno girare; da sola ruota piano. Un clic apre l'elemento.
- * Solo i video davanti si muovono: tutti insieme sarebbero rumore, e peso per il telefono.
+ * I video restano sul primo fotogramma e dicono quanto durano: partono solo aperti in grande.
+ * Farli girare qui scaricava gli originali interi, fino a 100 MB appena aperta la scheda.
  */
 export default function MediaSphere({ items, title, onOpen, focus }: Props) {
   const stageRef = useRef<HTMLDivElement>(null);
@@ -50,7 +86,6 @@ export default function MediaSphere({ items, title, onOpen, focus }: Props) {
     let raf = 0;
     let last = performance.now();
     let W = 0, H = 0, R = 0, P = 0;
-    let lastPlay = 0;
 
     const measure = () => {
       W = stage.clientWidth;
@@ -63,7 +98,7 @@ export default function MediaSphere({ items, title, onOpen, focus }: Props) {
       const base = Math.min(W, H) * (items.length > 12 ? 0.22 : 0.28);
       cardRefs.current.forEach((el, i) => {
         if (!el) return;
-        const ratio = items[i]?.ratio ?? ratios.current[i] ?? (items[i]?.tipo === 'video' ? 9 / 16 : 0.8);
+        const ratio = items[i]?.ratio ?? posterOf(items[i]?.url ?? '')?.ratio ?? ratios.current[i] ?? (items[i]?.tipo === 'video' ? 9 / 16 : 0.8);
         const k = Math.sqrt(ratio);
         el.style.width = `${base * k}px`;
         el.style.height = `${base / k}px`;
@@ -87,7 +122,6 @@ export default function MediaSphere({ items, title, onOpen, focus }: Props) {
         stepSpring(yaw.current, tg.yaw, 5, dt);
         stepSpring(pitch.current, tg.pitch, 5, dt);
       }
-      const order: { i: number; z: number }[] = [];
       dirs.forEach((d, i) => {
         const el = cardRefs.current[i];
         if (!el) return;
@@ -105,20 +139,7 @@ export default function MediaSphere({ items, title, onOpen, focus }: Props) {
         // dietro la sfera le schede non si cliccano: si clicca quello che si vede
         el.style.pointerEvents = t > 0.42 ? 'auto' : 'none';
         el.tabIndex = t > 0.42 ? 0 : -1;
-        order.push({ i, z: v[2] });
       });
-      // i video partono solo davanti, al massimo tre; gli altri restano sul primo fotogramma
-      if (now - lastPlay > 350) {
-        lastPlay = now;
-        order.sort((a, b) => b.z - a.z);
-        const live = new Set(order.filter((o) => o.z > 0.35).slice(0, 3).map((o) => o.i));
-        cardRefs.current.forEach((el, i) => {
-          const v = el?.querySelector('video');
-          if (!v) return;
-          if (live.has(i) && !reducedMotion) { if (v.paused) void v.play().catch(() => {}); }
-          else if (!v.paused) v.pause();
-        });
-      }
     };
     raf = requestAnimationFrame(frame);
 
@@ -192,15 +213,7 @@ export default function MediaSphere({ items, title, onOpen, focus }: Props) {
           aria-label={`Apri ${g.tipo === 'video' ? 'il video' : "l'immagine"} ${i + 1} di ${items.length}`}
         >
           {g.tipo === 'video' ? (
-            <video
-              src={`${g.url}#t=0.1`}
-              muted
-              loop
-              playsInline
-              preload="metadata"
-              aria-hidden="true"
-              onLoadedMetadata={(e) => measured(i, e.currentTarget.videoWidth, e.currentTarget.videoHeight)}
-            />
+            <Clip url={g.url} onSize={(w, h) => measured(i, w, h)} />
           ) : (
             <img
               src={thumbOf(g.url, 560)}

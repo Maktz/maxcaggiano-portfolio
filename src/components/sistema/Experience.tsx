@@ -1,9 +1,12 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type MouseEvent } from 'react';
 import { Scene, type FrameInfo, type NavTarget } from '@/lib/scene/engine';
 import { ABOUT_FACTS, CAPTIONS, METHOD_COPY, SIDE, STATIONS, toWorkEntries } from '@/data/sistema';
+import { useLayers } from '@/hooks/useLayers';
 import { useProjects } from '@/hooks/useProjects';
+import { pathOf, slugOf } from '@/lib/projectPath';
 import type { ScreenRect } from '@/lib/scene/math';
 import { edgeMargin, margins } from '@/lib/scene/journey';
+import { menuLine } from '@/lib/scene/menuLine';
 import { viewportSize } from '@/lib/viewport';
 import ProjectDossier from './ProjectDossier';
 import LetterModal, { Letter } from './Letter';
@@ -17,6 +20,9 @@ const NAV: { label: string; target: NavTarget; chapter: number }[] = [
 
 /** Gli indirizzi diretti alle sezioni, usati dalle altre pagine: /#contatti apre il sito già lì. */
 const HASH: Record<string, NavTarget> = { '#lavori': 'works', '#metodo': 'method', '#chi-sono': 'about', '#contatti': 'contact' };
+
+/** Dove il menu scende in basso, a portata di pollice: la stessa soglia del foglio di stile. */
+const PHONE = '(max-width: 900px) and (max-aspect-ratio: 1/1)';
 
 const romeTime = () => new Date().toLocaleTimeString('it-IT', { timeZone: 'Europe/Rome', hour: '2-digit', minute: '2-digit' });
 
@@ -76,6 +82,7 @@ export default function Experience() {
   const ringRef = useRef<HTMLDivElement>(null);
   const isProjectRef = useRef(true);
   const barRef = useRef<HTMLElement>(null);
+  const navRef = useRef<HTMLElement>(null);
   const sceneRef = useRef<Scene | null>(null);
   const coverHitRef = useRef<HTMLButtonElement>(null);
   const typedRef = useRef(0);
@@ -92,9 +99,14 @@ export default function Experience() {
   const [work, setWork] = useState(0);
   const [clock, setClock] = useState(romeTime);
   const [noGL, setNoGL] = useState(false);
-  const [open, setOpen] = useState<number | null>(null);
-  // la lettera di "Il tuo progetto qui", aperta in un modal
-  const [letter, setLetter] = useState(false);
+  // cosa è aperto sopra la scena lo dice la cronologia del browser: scheda, lettera, grafica in grande
+  const { layers, push, swap, back } = useLayers();
+  const found = useMemo(() => projects.findIndex((p) => slugOf(p.title) === layers.slug), [projects, layers.slug]);
+  // finché il preloader raccoglie la polvere non si apre niente: chi arriva da un link vede prima il sito nascere
+  const open = pre !== 'load' && found >= 0 ? found : null;
+  const letter = pre !== 'load' && layers.letter;
+  const foundRef = useRef(found);
+  foundRef.current = found;
   const [note, setNote] = useState('Il modulo non è ancora attivo.');
 
   useEffect(() => {
@@ -132,6 +144,22 @@ export default function Experience() {
       const cy = Math.min(Math.max(y, top), Math.max(top, H - bottom - h));
       return [Math.min(Math.max(x, m), Math.max(m, W - m - w)), Math.max(cy, minY)];
     };
+    // sul telefono la linea di avanzamento passa sotto le voci del menu: servono i loro bordi, da 0 a 1
+    let words: [number, number][] | null = null;
+    const measureNav = () => {
+      const line = barRef.current?.parentElement?.getBoundingClientRect();
+      words = !line || !line.width || !matchMedia(PHONE).matches
+        ? null
+        : Array.from(navRef.current?.querySelectorAll('[data-nav]') ?? [], (a) => {
+            // la parola, senza lo spazio in più che serve al dito
+            const r = a.getBoundingClientRect();
+            const pad = parseFloat(getComputedStyle(a).paddingLeft);
+            return [(r.left + pad - line.left) / line.width, (r.right - pad - line.left) / line.width];
+          });
+    };
+    measureNav();
+    addEventListener('resize', measureNav);
+    void document.fonts?.ready.then(measureNav);
     let revealV = 0;
     let loadV = 0;
     const born = performance.now();
@@ -164,7 +192,8 @@ export default function Experience() {
           sc.release();
           setPre('out');
           const to = HASH[location.hash];
-          if (to) sc.jump(sc.scrollTop(to));
+          if (foundRef.current >= 0) sc.jump(sc.workTop(foundRef.current));
+          else if (to) sc.jump(sc.scrollTop(to));
           window.setTimeout(() => { preRef.current = 'done'; setPre('done'); }, RM_ ? 200 : 1300);
         }
       }
@@ -186,7 +215,7 @@ export default function Experience() {
         if (!b) continue;
         // mai più largo dello spazio fra i margini
         const [vw, vh] = viewportSize();
-        const bw = Math.min(b.w, vw - 2 * edgeMargin(vw, vw > vh));
+        const bw = Math.min(b.w, vw - 2 * edgeMargin(vw, vh));
         const wpx = `${Math.round(bw)}px`;
         if (el.style.width !== wpx) el.style.width = wpx;
         let x = b.align === 'right' ? b.x - b.w : b.align === 'center' ? b.x - b.w / 2 : b.x;
@@ -225,7 +254,7 @@ export default function Experience() {
         const [cx, cy] = inside(centered ? r.x + r.w / 2 - cw / 2 : r.x, r.y + r.h + g, cw, el.offsetHeight, r.y + r.h + g);
         el.style.transform = `translate(${cx.toFixed(1)}px,${(cy + (1 - v) * 10).toFixed(1)}px)`;
       }
-      if (barRef.current) barRef.current.style.width = `${f.progress * 100}%`;
+      if (barRef.current) barRef.current.style.width = `${(words && sc ? menuLine(f.T, sc.menuSpans(), words) : f.progress) * 100}%`;
       place(coverHitRef.current, f.hit.cover);
       place(titleHitRef.current, f.hit.title);
       if (f.chapter !== lastChapter) setChapter((lastChapter = f.chapter));
@@ -241,6 +270,7 @@ export default function Experience() {
     }
     sceneRef.current = scene;
     return () => {
+      removeEventListener('resize', measureNav);
       scene.dispose();
       sceneRef.current = null;
     };
@@ -248,13 +278,11 @@ export default function Experience() {
 
   useEffect(() => () => void document.documentElement.style.removeProperty('--acc'), []);
 
-  // I lavori arrivano due volte: subito quelli di riserva, poi quelli di Sanity.
-  // Finché Sanity è in volo la scena aspetta, così non si vedono progetti di esempio.
+  // La scena nasce subito dalla copia salvata dei lavori; se Sanity ha novità arrivano durante il preloader
   useEffect(() => {
-    if (status === 'loading') return;
     // l'ultimo elemento è sempre il posto libero: la sua luna nasce ancora in formazione
     sceneRef.current?.setWorks(works.map((w, i) => ({ title: w.title, image: w.image, open: i === works.length - 1 })));
-  }, [works, status]);
+  }, [works]);
 
   useEffect(() => {
     const id = window.setInterval(() => setClock(romeTime()), 1000);
@@ -303,14 +331,14 @@ export default function Experience() {
   }, [isProject]);
   // il lavoro davanti: un progetto apre la sua scheda, "Il tuo progetto" apre la lettera in un modal
   activateRef.current = () => {
-    if (isProject) { sceneRef.current?.pulseFrom('work', 0.9); setOpen(work); }
-    else { sceneRef.current?.pulseFrom('work', 0.9); setLetter(true); }
+    sceneRef.current?.pulseFrom('work', 0.9);
+    if (isProject) push({ layer: 'sheet' }, pathOf(projects[work]));
+    else push({ layer: 'letter' });
   };
   const activate = (e: MouseEvent) => {
     e.preventDefault();
     activateRef.current();
   };
-  const closeLetter = useCallback(() => setLetter(false), []);
   openRef.current = open !== null || letter;
   useEffect(() => {
     sceneRef.current?.setDossier(open !== null || letter);
@@ -353,8 +381,26 @@ export default function Experience() {
     el.classList.toggle('is-loading', pre === 'load');
     return () => el.classList.remove('is-loading');
   }, [pre]);
-  const step = useCallback((d: number) => setOpen((i) => (i === null ? i : (i + d + projects.length) % projects.length)), [projects.length]);
-  const close = useCallback(() => setOpen(null), []);
+  // fra un progetto e l'altro l'indirizzo cambia ma la cronologia no: Indietro torna al sito, non a tutti quelli sfogliati
+  const step = useCallback(
+    (d: number) => { if (open !== null) swap(null, pathOf(projects[(open + d + projects.length) % projects.length])); },
+    [open, projects, swap],
+  );
+  // dietro il vetro la scena segue il progetto aperto: chiudendo ci si ritrova lì, con i suoi colori
+  const workRef = useRef(work);
+  workRef.current = work;
+  useEffect(() => {
+    const title = document.title;
+    if (open === null) return undefined;
+    document.title = `${projects[open].title}, Max Caggiano`;
+    const sc = sceneRef.current;
+    if (sc && preRef.current === 'done' && workRef.current !== open) sc.jump(sc.workTop(open));
+    return () => { document.title = title; };
+  }, [open, projects]);
+  // un indirizzo che non corrisponde a nessun progetto torna quello del sito
+  useEffect(() => {
+    if (pre === 'done' && layers.slug && found < 0) swap(null, '/');
+  }, [pre, layers.slug, found, swap]);
 
   return (
     <div ref={rootRef} className={[open !== null || letter ? 'has-dossier' : '', pre === 'load' ? 'pre-load' : ''].join(' ').trim() || undefined}>
@@ -372,12 +418,12 @@ export default function Experience() {
       <div className="hud hud-tl t-ui">
         <a href="#" onClick={go('top')}>Max Caggiano</a>
       </div>
-      <nav className="hud hud-nav t-ui" aria-label="Sezioni">
+      <nav ref={navRef} className="hud hud-nav t-ui" aria-label="Sezioni">
         {NAV.map((n) => (
           <Fragment key={n.target}>
             {/* il CV è una pagina sua; nel menu sta prima dei contatti, che chiudono sempre */}
             {n.target === 'contact' && <a href="/cv">CV</a>}
-            <a href="#" className={chapter === n.chapter ? 'on' : undefined} onClick={go(n.target)}>
+            <a href="#" data-nav className={chapter === n.chapter ? 'on' : undefined} onClick={go(n.target)}>
               {n.label}
             </a>
           </Fragment>
@@ -436,8 +482,8 @@ export default function Experience() {
         <h2 className="sr">Chi sono: progetto brand dal 2017</h2>
         <h2 className="sr">Avvia un progetto</h2>
       </main>
-      {open !== null && <ProjectDossier projects={projects} index={open} onClose={close} onStep={step} />}
-      {letter && <LetterModal note={note} onSubmit={submit} onInput={typed} onClose={closeLetter} />}
+      {open !== null && <ProjectDossier projects={projects} index={open} item={layers.item} tag={layers.tag} onItem={(item) => (layers.item === null ? push : swap)({ layer: 'view', item })} onTag={(tag) => push({ layer: 'view', tag })} onBack={back} onStep={step} />}
+      {letter && <LetterModal note={note} onSubmit={submit} onInput={typed} onClose={back} />}
       <div ref={curRef} className="cur" aria-hidden="true" />
       <div ref={ringRef} className="ring" data-label={isProject ? 'Apri' : 'Scrivimi'} aria-hidden="true" />
     </div>

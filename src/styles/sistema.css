@@ -41,7 +41,7 @@
  --body:400 18px/28px "MC Text",sans-serif;
  --ui:400 14px/20px "MC UI",sans-serif;--ui-tracking:.015em;
  --action:500 18px/1 "MC Text",sans-serif}
-@media (max-width:900px){:root{--display-s:28px;--h3:24px;--lead:500 20px/28px "MC Text",sans-serif;--body:400 16px/24px "MC Text",sans-serif;--action:500 16px/1 "MC Text",sans-serif}}
+@media (max-width:900px),(max-height:519px) and (min-aspect-ratio:1/1){:root{--display-s:28px;--h3:24px;--lead:500 20px/28px "MC Text",sans-serif;--body:400 16px/24px "MC Text",sans-serif;--action:500 16px/1 "MC Text",sans-serif}}
 .t-lead{font:var(--lead);letter-spacing:var(--lead-tracking)}
 .t-body{font:var(--body)}
 .t-ui{font:var(--ui);letter-spacing:var(--ui-tracking);font-feature-settings:"tnum"}
@@ -75,6 +75,8 @@ a{color:inherit;text-decoration:none}
 /* lo stesso margine dei testi della scena (edgeMargin in lib/scene/journey.ts): menu e testi su un'unica griglia */
 :root{--edge:96px}
 @media (max-aspect-ratio:1/1){:root{--edge:24px}}
+/* telefono in orizzontale (isShort in lib/scene/journey.ts) */
+@media (max-height:519px) and (min-aspect-ratio:1/1){:root{--edge:48px}}
 .hud{position:fixed;z-index:10}
 .hud-tl{top:22px;left:var(--edge)}
 .hud-tr{top:22px;right:var(--edge);text-align:right}
@@ -83,8 +85,31 @@ a{color:inherit;text-decoration:none}
 .hud-nav a{position:relative;padding:8px 2px;margin:-8px -2px}
 .hud-nav a::after{content:"";position:absolute;left:2px;right:2px;bottom:4px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:right;transition:transform .45s cubic-bezier(.6,0,.2,1)}
 .hud-nav a:hover::after,.hud-nav a.on::after{transform:scaleX(1);transform-origin:left}
+/* sul telefono il menu sta in basso, dove arriva il pollice: tutte le voci in vista, nessun pannello da aprire.
+   La linea di avanzamento gli fa da bordo e attraversa ogni voce mentre se ne percorre la sezione (menuLine.ts) */
+@media (max-width:900px) and (max-aspect-ratio:1/1){
+ :root{--nav-h:56px}
+ .hud-nav{top:auto;bottom:0;left:0;right:0;transform:none;justify-content:space-between;gap:0;height:var(--nav-h);padding:0 var(--edge);background:var(--bg)}
+ .hud-nav::before{content:"";position:absolute;left:var(--edge);right:var(--edge);top:0;height:1px;background:var(--ln)}
+ /* il fondo del menu sfuma verso l'alto: la polvere ci entra invece di essere tagliata */
+ .hud-nav::after{content:"";position:absolute;left:0;right:0;bottom:100%;height:24px;background:linear-gradient(transparent,var(--bg));pointer-events:none}
+ /* ogni voce è alta quanto il menu: si tocca senza mirare */
+ .hud-nav a{display:flex;align-items:center;margin:0 -14px;padding:0 14px;-webkit-tap-highlight-color:transparent}
+ .hud-nav a::after{left:14px;right:14px;bottom:16px}
+ .hud-nav a:active{opacity:.6}
+ /* mentre si scrive il menu si toglie: con la tastiera aperta coprirebbe la lettera */
+ :root:has(.letter input:focus) :is(.hud-nav,.bar){opacity:0;pointer-events:none;transition:opacity .2s}
+}
+/* telefono in orizzontale: il menu resta in alto, con voci alte abbastanza da toccare */
+@media (max-height:519px) and (min-aspect-ratio:1/1){
+ .hud-tl,.hud-tr{top:16px}
+ .hud-nav{top:16px;gap:24px}
+ .hud-nav a{padding:12px 4px;margin:-12px -4px}
+ .hud-nav a::after{left:4px;right:4px;bottom:8px}
+}
 .bar{position:fixed;left:var(--edge);right:var(--edge);bottom:0;height:1px;background:var(--ln);z-index:10}
 .bar i{display:block;height:1px;background:var(--ink);width:0}
+@media (max-width:900px) and (max-aspect-ratio:1/1){.bar{bottom:calc(var(--nav-h) - 1px);background:none}}
 a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:4px}
 
 /* ============ didascalie ============
@@ -123,7 +148,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 .sb-contact form{display:grid;gap:32px;justify-items:start}
 .letter{margin:0;text-wrap:pretty}
 .letter input{font:inherit;letter-spacing:inherit;color:var(--ink);background:transparent;border:0;border-bottom:1px solid var(--ln);padding:0 0 2px;margin:0 2px;outline:0;max-width:100%;text-align:inherit}
-.letter input::placeholder{color:var(--ink);opacity:.45}
+.letter input::placeholder{color:var(--ink);opacity:.62}
 .letter input:focus{border-bottom-color:var(--acc)}
 
 .send{justify-self:start;height:48px;padding:0 26px;background:var(--ink);color:var(--bg);border:0;cursor:pointer;margin-top:6px;transition:transform .3s cubic-bezier(.2,.7,.2,1)}
@@ -146,12 +171,14 @@ body.holding{user-select:none}
 .no-gl .sb{position:static;opacity:1;visibility:visible;transform:none!important;margin:0 max(5vw,16px) 48px;width:auto!important}
 .no-gl .wd{opacity:1}
 
-@media (max-width:900px){
- .hud-nav{display:none}
+@media (max-width:900px),(max-height:519px) and (min-aspect-ratio:1/1){
  .sb{gap:14px}
  /* sul telefono resta l'essenziale: il testo lungo è nella scheda del progetto */
- .sb .lines,.sb-work .t-body,.sb-contact .cl{display:none}
+ .sb .lines{display:none}
 }
+/* sotto un nome centrato anche il resto è centrato */
+@media (max-width:900px) and (max-aspect-ratio:1/1){.sb-work .t-body{display:none} .sb-work .sb-in{justify-items:center;text-align:center;text-wrap:balance} .sb-work .o-open{justify-self:center}}
+@media (max-height:519px) and (min-aspect-ratio:1/1){.sb-in{gap:14px}.sb-contact form{gap:20px}.send{margin-top:0}}
 @media (prefers-reduced-motion:reduce){.grain{animation:none}.wd{opacity:1}.on .wd{animation:none}.hud-nav a::after{transition:none}}
 
 /* ============ lavori cliccabili ============ */
@@ -216,6 +243,8 @@ body.holding{user-select:none}
 .ms-empty{display:grid;place-items:center;cursor:default}
 .ms-card{position:absolute;left:0;top:0;padding:0;border:0;background:#17171a;cursor:pointer;will-change:transform,opacity;transition:outline-color .2s;outline:1px solid transparent;outline-offset:4px}
 .ms-card:hover,.ms-card:focus-visible{outline-color:var(--ink)}
+/* la sfera ingrandisce le schede davanti di una volta e mezza: la scritta nasce piccola per leggersi a misura */
+.ms-film{position:absolute;left:0;bottom:0;padding:16px 6px 4px;font-size:9px;line-height:13px;right:0;text-align:left;color:var(--ink);background:linear-gradient(transparent,rgba(15,15,17,.72));pointer-events:none}
 .ms-card img,.ms-card video{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
 /* un elemento aperto: contenuto nello schermo, mai più grande di quanto serve */
 .d-view{position:fixed;inset:0;z-index:5;display:grid;grid-template-rows:minmax(0,1fr) auto;animation:d-in .3s ease both}

@@ -8,7 +8,8 @@
 // a ogni fotogramma tramite `onFrame`, senza passare per lo stato di React.
 
 import { clamp, cross3, dot3, lookAt, madd, mod, multiply, norm3, perspective, scale3, screenRect, ss, type Mat4, type ScreenRect, type Vec3 } from './math';
-import { ROUTE, RS, STATION_IDS, STOPS, cameraAt, margins, snapHolds, snapStops, coverH, chapterAt, local, makeLayout, makeTimeline, methodPhase, moonAt, moveAt, navTargets, nodeOf, routeAt, weightsAt, type Frame, type Layout, type Timeline, type Weights } from './journey';
+import { ROUTE, RS, STATION_IDS, STOPS, cameraAt, margins, snapHolds, snapStops, coverH, chapterAt, local, makeLayout, makeTimeline, methodPhase, moonAt, moveAt, navTargets, nodeOf, routeAt, weightsAt, workAt, type Frame, type Layout, type Timeline, type Weights } from './journey';
+import { menuSpans } from './menuLine';
 import { ATTRIBUTES, STRIDE, buildDust, buildMoons, buildPassing, buildRoute, buildScribes, buildSphere, type CoverSource, type PlacedTitle } from './particles';
 import { Pulses } from './pulses';
 import { HEART_WAIT, burstAt, heartbeat, rippleAt, stillStep } from './ripples';
@@ -76,7 +77,7 @@ const NAV_STATION: Record<NavTarget, string> = { works: 'work', method: 's0', ab
  */
 // display-s: 40 px sul desktop (display 64), 28 sul telefono (display 40)
 // sul telefono i nomi del tamburo a 24px: a 28 i più lunghi riempivano la riga fino ai margini
-const drumScale = (wide: boolean) => (wide ? 40 / 64 : 24 / 40);
+const drumScale = (lay: Layout) => (lay.short ? 28 / 36 : lay.wide ? 40 / 64 : 24 / 40);
 
 /** La vista della camera nell'ultimo fotogramma: serve a trovare il punto della sfera sotto un clic. */
 interface CameraView { eye: Vec3; x: Vec3; y: Vec3; z: Vec3; tanH: number; shift: number; shiftY: number }
@@ -274,6 +275,16 @@ export class Scene {
   /** Posizione di scroll, in pixel, di una voce del menu. */
   scrollTop(target: NavTarget): number {
     return navTargets(this.tl)[target] * this.H;
+  }
+
+  /** Posizione di scroll, in pixel, di un lavoro del tamburo: serve a chi arriva dal suo indirizzo. */
+  workTop(i: number): number {
+    return workAt(this.tl, i) * this.H;
+  }
+
+  /** Dove comincia e finisce ogni voce del menu, per la linea che le attraversa. */
+  menuSpans(): [number, number][] {
+    return menuSpans(this.tl);
   }
 
   /** Quanto è stato scritto nel modulo, da 0 a 1: la luna del posto libero si addensa di conseguenza. */
@@ -506,7 +517,7 @@ export class Scene {
     // titoli: prima le stazioni, poi un titolo per lavoro. I lavori hanno tutti la stessa misura:
     // la riga più lunga che entra nello spazio del tamburo decide dove andare a capo, non quanto rimpicciolire
     for (const t of this.tstate) if (t.tex) gl.deleteTexture(t.tex);
-    const drumH = lay.st.work.lineH * drumScale(lay.wide);
+    const drumH = lay.st.work.lineH * drumScale(lay);
     const wmax = (lay.st.work.maxW / drumH) * FPX * this.tok.leading;
     // il tamburo segue la composizione dei lavori: allineato a sinistra accanto alla sfera, al centro sotto
     const drumAlign = lay.st.work.left !== undefined ? 'left' : 'center';
@@ -1116,7 +1127,7 @@ export class Scene {
     if (w.work > 0.01) {
       const R = lay.drumR;
       const base = Math.floor(w.cur);
-      const gap = (lay.st.work.lineH * drumScale(lay.wide) * (this.drumLines + 0.5)) / R;
+      const gap = (lay.st.work.lineH * drumScale(lay) * (this.drumLines + 0.5)) / R;
       for (let j = -3; j <= 3; j++) {
         const kk = base + j;
         const d = kk - w.cur;
@@ -1133,8 +1144,9 @@ export class Scene {
         // ogni lavoro compare una volta sola: con pochi progetti il tamburo non ripete i titoli
         let op = w.work * Math.max(0, 1 - ad * 0.24) * (1 - ss(2.4, 3.2, ad)) * (1 - ss(M / 2 - 0.5, M / 2, ad)) * focusOp;
         // su schermi stretti resta solo il nome davanti: gli altri del tamburo finivano sotto il testo
-        // del lavoro o sopra la copertina. Il passaggio fra due lavori è una dissolvenza mentre il cilindro gira
-        if (!lay.wide) op *= 1 - ss(0.2, 0.55, ad);
+        // del lavoro o sopra la copertina. Il passaggio fra due lavori è una dissolvenza mentre il cilindro gira.
+        // Vale anche dove si tocca in orizzontale: lì il testo del lavoro è sempre visibile, non al passaggio del mouse
+        if (!lay.wide || !this.fine) op *= 1 - ss(0.2, 0.55, ad);
         // su schermi larghi le info del lavoro compaiono sotto il suo nome: intanto gli altri nomi si spengono
         else op *= 1 - this.iso * ss(0.3, 0.7, ad);
         plane(st.tex, pos, st.size, wf.r, tilt, op, 1 / st.upp, ad * 1.7, false);

@@ -1,0 +1,1540 @@
+[
+ {
+  "_id": "36b2b962-25be-4e53-a2cb-b9cfcf6f353e",
+  "brief": null,
+  "client": "FIIICO Creative srls",
+  "deliverables": [
+   "World building",
+   "Visual identity",
+   "Social strategy",
+   "Digital Marketing"
+  ],
+  "gallery": [
+   {
+    "_key": "597243247949",
+    "_type": "image",
+    "asset": {
+     "_ref": "image-8d79a64d39fba560806f23abfd3ca9cb1b760475-1080x1350-jpg",
+     "_type": "reference"
+    },
+    "height": 1350,
+    "mimeType": "image/jpeg",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/8d79a64d39fba560806f23abfd3ca9cb1b760475-1080x1350.jpg",
+    "width": 1080
+   },
+   {
+    "_key": "bd82dc5c1305",
+    "_type": "image",
+    "asset": {
+     "_ref": "image-46da9cdbfdb3f55f2825fccd216c1a8e4c98e7e3-2160x2880-jpg",
+     "_type": "reference"
+    },
+    "height": 2880,
+    "mimeType": "image/jpeg",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/46da9cdbfdb3f55f2825fccd216c1a8e4c98e7e3-2160x2880.jpg",
+    "width": 2160
+   },
+   {
+    "_key": "08228920a289",
+    "_type": "image",
+    "asset": {
+     "_ref": "image-72ad8abf5b1cc0d41e2c202c366ce865baddddde-1080x1440-jpg",
+     "_type": "reference"
+    },
+    "height": 1440,
+    "mimeType": "image/jpeg",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/72ad8abf5b1cc0d41e2c202c366ce865baddddde-1080x1440.jpg",
+    "width": 1080
+   },
+   {
+    "_key": "8db0b288e313",
+    "_type": "image",
+    "asset": {
+     "_ref": "image-c961cfc41bb3c7a1666d07e474c037df6a4b7ad2-2160x2880-jpg",
+     "_type": "reference"
+    },
+    "height": 2880,
+    "mimeType": "image/jpeg",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/c961cfc41bb3c7a1666d07e474c037df6a4b7ad2-2160x2880.jpg",
+    "width": 2160
+   },
+   {
+    "_key": "291d896b11e5",
+    "_type": "image",
+    "asset": {
+     "_ref": "image-adbd1014c8a7d950c0102de30262ea46055185a2-3240x4320-jpg",
+     "_type": "reference"
+    },
+    "height": 4320,
+    "mimeType": "image/jpeg",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/adbd1014c8a7d950c0102de30262ea46055185a2-3240x4320.jpg",
+    "width": 3240
+   },
+   {
+    "_key": "91cd487583f8",
+    "_type": "image",
+    "asset": {
+     "_ref": "image-1c1c89bf992c8e29bb7201e19e5d6832a8a246da-2160x2880-jpg",
+     "_type": "reference"
+    },
+    "height": 2880,
+    "mimeType": "image/jpeg",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/1c1c89bf992c8e29bb7201e19e5d6832a8a246da-2160x2880.jpg",
+    "width": 2160
+   },
+   {
+    "_key": "abc18c7f16ea",
+    "_type": "image",
+    "asset": {
+     "_ref": "image-9269c06f5c8c2c05f66196e78af21a493be6a821-8704x15472-jpg",
+     "_type": "reference"
+    },
+    "height": 15472,
+    "mimeType": "image/jpeg",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/9269c06f5c8c2c05f66196e78af21a493be6a821-8704x15472.jpg",
+    "width": 8704
+   },
+   {
+    "_key": "3c6934797cbd",
+    "_type": "image",
+    "asset": {
+     "_ref": "image-16b47c62cbef8cde6a082ef5c8fb886627b474a9-2176x3868-png",
+     "_type": "reference"
+    },
+    "height": 3868,
+    "mimeType": "image/png",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/16b47c62cbef8cde6a082ef5c8fb886627b474a9-2176x3868.png",
+    "width": 2176
+   },
+   {
+    "_key": "b01bb85a2570",
+    "_type": "image",
+    "asset": {
+     "_ref": "image-1c849824c48ff04927c38fff9c2c1855cb80f5c2-2176x3868-jpg",
+     "_type": "reference"
+    },
+    "height": 3868,
+    "mimeType": "image/jpeg",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/1c849824c48ff04927c38fff9c2c1855cb80f5c2-2176x3868.jpg",
+    "width": 2176
+   },
+   {
+    "_key": "41a090a72a36",
+    "_type": "image",
+    "asset": {
+     "_ref": "image-7a804d0e1f56024ac5b52139188999e17479bbc3-2000x1333-jpg",
+     "_type": "reference"
+    },
+    "height": 1333,
+    "mimeType": "image/jpeg",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/7a804d0e1f56024ac5b52139188999e17479bbc3-2000x1333.jpg",
+    "width": 2000
+   },
+   {
+    "_key": "3815de055323",
+    "_type": "image",
+    "asset": {
+     "_ref": "image-a741411feb100f97124e6cb436e16c5978de03b5-1080x720-jpg",
+     "_type": "reference"
+    },
+    "height": 720,
+    "mimeType": "image/jpeg",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/a741411feb100f97124e6cb436e16c5978de03b5-1080x720.jpg",
+    "width": 1080
+   },
+   {
+    "_key": "3ee6bc9bcd64",
+    "_type": "image",
+    "asset": {
+     "_ref": "image-fbc31c0e441508a9ebc5700593be7a975b1658de-2000x1334-jpg",
+     "_type": "reference"
+    },
+    "height": 1334,
+    "mimeType": "image/jpeg",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/fbc31c0e441508a9ebc5700593be7a975b1658de-2000x1334.jpg",
+    "width": 2000
+   },
+   {
+    "_key": "a135d3ff3d3e",
+    "_type": "image",
+    "asset": {
+     "_ref": "image-a8095b759370a4b993807d5cef046a501ac7be32-2000x1333-jpg",
+     "_type": "reference"
+    },
+    "height": 1333,
+    "mimeType": "image/jpeg",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/a8095b759370a4b993807d5cef046a501ac7be32-2000x1333.jpg",
+    "width": 2000
+   },
+   {
+    "_key": "31fd706fa9bb",
+    "_type": "file",
+    "asset": {
+     "_ref": "file-31fb74aed822b56b28fd5e2dfc799855f5e145dc-mp4",
+     "_type": "reference"
+    },
+    "height": null,
+    "mimeType": "video/mp4",
+    "url": "https://cdn.sanity.io/files/iu3awpfi/production/31fb74aed822b56b28fd5e2dfc799855f5e145dc.mp4",
+    "width": null
+   },
+   {
+    "_key": "ebf2e27f6c55",
+    "_type": "file",
+    "asset": {
+     "_ref": "file-6a80f7c0e836d7bcb425c80dd8794b8e1a9aa911-mp4",
+     "_type": "reference"
+    },
+    "height": null,
+    "mimeType": "video/mp4",
+    "url": "https://cdn.sanity.io/files/iu3awpfi/production/6a80f7c0e836d7bcb425c80dd8794b8e1a9aa911.mp4",
+    "width": null
+   },
+   {
+    "_key": "25a56cac543d",
+    "_type": "file",
+    "asset": {
+     "_ref": "file-dbcc7d97d24dea9c2c04764edcd5f518c018e37a-mp4",
+     "_type": "reference"
+    },
+    "height": null,
+    "mimeType": "video/mp4",
+    "url": "https://cdn.sanity.io/files/iu3awpfi/production/dbcc7d97d24dea9c2c04764edcd5f518c018e37a.mp4",
+    "width": null
+   },
+   {
+    "_key": "9c22885f5f1c",
+    "_type": "file",
+    "asset": {
+     "_ref": "file-24cebb7cd11226557ecba7d4bca34ff330fa224d-mp4",
+     "_type": "reference"
+    },
+    "height": null,
+    "mimeType": "video/mp4",
+    "url": "https://cdn.sanity.io/files/iu3awpfi/production/24cebb7cd11226557ecba7d4bca34ff330fa224d.mp4",
+    "width": null
+   },
+   {
+    "_key": "8701b8f8092c",
+    "_type": "file",
+    "asset": {
+     "_ref": "file-b611d4297f21f75d44899aa0d98a1dfdc3367975-mp4",
+     "_type": "reference"
+    },
+    "height": null,
+    "mimeType": "video/mp4",
+    "url": "https://cdn.sanity.io/files/iu3awpfi/production/b611d4297f21f75d44899aa0d98a1dfdc3367975.mp4",
+    "width": null
+   }
+  ],
+  "keyMetrics": [
+   {
+    "label": null,
+    "value": "350 partecipanti nel 2026"
+   },
+   {
+    "label": null,
+    "value": "250.000 view social"
+   },
+   {
+    "label": null,
+    "value": "25 agenzie di comunicazione coinvolte"
+   },
+   {
+    "label": null,
+    "value": "40.000€ di ritorno economico per il territorio"
+   }
+  ],
+  "kpi": null,
+  "liveUrl": "https://lifedesignfestival.it",
+  "mainImage": {
+   "_type": "image",
+   "asset": {
+    "_ref": "image-090c7da874c496bc83374599a23175347c482e26-2160x2880-jpg",
+    "_type": "reference"
+   }
+  },
+  "order": 1,
+  "processImages": [
+   {
+    "caption": "La storia Instagram da cui è nato Life: la provocazione che ha chiamato a raccolta i designer.",
+    "height": 1350,
+    "kind": "Riferimento",
+    "tag": "storia-instagram",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/8d79a64d39fba560806f23abfd3ca9cb1b760475-1080x1350.jpg",
+    "width": 1080
+   }
+  ],
+  "projectCode": "life_design_festival",
+  "role": "Creative Director & Founder",
+  "statement": "Un concept che ha risuonato con la community italiana di designer. Life nasce da una storia Instagram, una provocazione che raccoglie attorno a se professionisti della comunicazione visiva. [[storia-instagram]] Come le ife del micelio colonizzano il substrato così il design modella il territorio. Life è la visione di una regione che sa generare valore attraverso la cultura visiva, connette idee, persone e territori attraverso talk, workshop, mostre e stand che favoriscono il networking e contribuiscono a definire una cultura progettuale lucana. \n\nIl naming è una crasi tra \"Le\" e \"Ife\", quale immaginario migliore del mondo fungino in una regione rurale, dominata da boschi e verde incontaminato, come la Basilicata? L'identità visiva è di anno in anno in evoluzione, ma mantiene una componente di proliferazione sia nel logo che nell'approccio motion. \n\nCome Creative Director ho guidato un team di 12 designer attraverso la creazione di output visivi, con un approccio hands-on. Al mio fianco Michele Arleo sempre nella direzione creativa, Rossana Zaccagnino e Federico Luciani alla direzione artistica. Il primo anno (2025) i temi erano tre, \"Link\" (dedicato ad agenzie ed eventi creativi locali), \"Flow\" (dedicato a realtà che si occupano di UI/UX) ed \"Echo\" (dedicato a realtà che hanno avuto un impatto a livello nazionale): hanno definito le categorie entro le quali gli ospiti si sono cimentati in talk e workshop. Ho anche diretto il video promozionale, lavorato sul sound design dei post social di motion design, collaborato con Andrea Balì sul sound design dei 3d motion e con KENG~ sulla colonna sonora del video spot commerciale. Nel 2026 il tema è stato \"Traccia\", un concetto unico che ha coinvolto gli ospiti e gli speaker ingaggiandoli nella sfida di definire cosa ha prodotto o lasciato una segno nel loro percorso professionale. All'inizio del 2026 Grafica Magazine ha inserito Life Design Festival tra i 5 festival di design più influenti in Italia. A ottobre, alla Biennale Internazionale Grafica di Milano, Life è stato presentato tra le nove realtà della Rete dei Festival, promossa da AIAP, BIG, Desina e Graphic Days. Nel complesso le due edizioni hanno coinvolto agenzie come LePub (con Mauro Mazzei), RocketPanda, docenti accademici come Enrica D'aguanno (coordinatrice del corso di design della comunicazione presso l'Accademia di Belle Arti di Napoli), artisti visuali come Silvio Giordano e altri festival come Desina (con Nicola Feo), Pug Design Fest e Festival Città delle 100 scale con Donato Faurolo (docente di graphic design in ABA Foggia) e Visioni Verticali Festival con Attilio Giuliani.",
+  "statementLabel": null,
+  "story": null,
+  "tags": null,
+  "timeline": null,
+  "title": "Life Design Festival",
+  "year": "since september 2024"
+ },
+ {
+  "_id": "ee3986fb-878b-4f9b-a5d3-d02bfd48dc91",
+  "brief": null,
+  "client": "Potenza Basilicata Pride",
+  "deliverables": null,
+  "gallery": [
+   {
+    "_key": "2c2ae3652851",
+    "_type": "image",
+    "asset": {
+     "_ref": "image-2c350a1f05360426b4c5207a8e47c844a63eaf9d-2000x1714-jpg",
+     "_type": "reference"
+    },
+    "height": 1714,
+    "mimeType": "image/jpeg",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/2c350a1f05360426b4c5207a8e47c844a63eaf9d-2000x1714.jpg",
+    "width": 2000
+   },
+   {
+    "_key": "a5e7f707c8d6",
+    "_type": "image",
+    "asset": {
+     "_ref": "image-c3043404d484e6cd8511bea3bc415010f7964fa3-3429x2572-jpg",
+     "_type": "reference"
+    },
+    "height": 2572,
+    "mimeType": "image/jpeg",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/c3043404d484e6cd8511bea3bc415010f7964fa3-3429x2572.jpg",
+    "width": 3429
+   },
+   {
+    "_key": "17aa3987fd94",
+    "_type": "image",
+    "asset": {
+     "_ref": "image-fda64edc35d870bd57c867d22bab7716684a2b95-2000x1333-jpg",
+     "_type": "reference"
+    },
+    "height": 1333,
+    "mimeType": "image/jpeg",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/fda64edc35d870bd57c867d22bab7716684a2b95-2000x1333.jpg",
+    "width": 2000
+   },
+   {
+    "_key": "1eaec02e748b",
+    "_type": "file",
+    "asset": {
+     "_ref": "file-1298c93e7c94d03e56ef95bc34ac1d00f15b24c2-mp4",
+     "_type": "reference"
+    },
+    "height": null,
+    "mimeType": "video/mp4",
+    "url": "https://cdn.sanity.io/files/iu3awpfi/production/1298c93e7c94d03e56ef95bc34ac1d00f15b24c2.mp4",
+    "width": null
+   },
+   {
+    "_key": "627bc051478b",
+    "_type": "file",
+    "asset": {
+     "_ref": "file-ae6c2d0aeddab67169d0e9e876e7d075284bbac0-mp4",
+     "_type": "reference"
+    },
+    "height": null,
+    "mimeType": "video/mp4",
+    "url": "https://cdn.sanity.io/files/iu3awpfi/production/ae6c2d0aeddab67169d0e9e876e7d075284bbac0.mp4",
+    "width": null
+   },
+   {
+    "_key": "7af1b39c53ae",
+    "_type": "file",
+    "asset": {
+     "_ref": "file-336216c16fa0cf6e661e6021dd60faaf3af24852-mp4",
+     "_type": "reference"
+    },
+    "height": null,
+    "mimeType": "video/mp4",
+    "url": "https://cdn.sanity.io/files/iu3awpfi/production/336216c16fa0cf6e661e6021dd60faaf3af24852.mp4",
+    "width": null
+   },
+   {
+    "_key": "b84e75a7ab12",
+    "_type": "file",
+    "asset": {
+     "_ref": "file-5035c0f8940e1f7cd819da86609ba47ea9693952-mp4",
+     "_type": "reference"
+    },
+    "height": null,
+    "mimeType": "video/mp4",
+    "url": "https://cdn.sanity.io/files/iu3awpfi/production/5035c0f8940e1f7cd819da86609ba47ea9693952.mp4",
+    "width": null
+   },
+   {
+    "_key": "aa2d4b8755f6",
+    "_type": "file",
+    "asset": {
+     "_ref": "file-85a0245c4fa17857a05687dc9b7e574cef8cab3e-mp4",
+     "_type": "reference"
+    },
+    "height": null,
+    "mimeType": "video/mp4",
+    "url": "https://cdn.sanity.io/files/iu3awpfi/production/85a0245c4fa17857a05687dc9b7e574cef8cab3e.mp4",
+    "width": null
+   },
+   {
+    "_key": "bb9c86928f46",
+    "_type": "file",
+    "asset": {
+     "_ref": "file-9eb11a70a38b057aa27491e694ee27726c82e9ab-mp4",
+     "_type": "reference"
+    },
+    "height": null,
+    "mimeType": "video/mp4",
+    "url": "https://cdn.sanity.io/files/iu3awpfi/production/9eb11a70a38b057aa27491e694ee27726c82e9ab.mp4",
+    "width": null
+   },
+   {
+    "_key": "68a7575a2dfb",
+    "_type": "file",
+    "asset": {
+     "_ref": "file-98b3968e3c7a1cb930f62a941057d85bb1ffb419-mp4",
+     "_type": "reference"
+    },
+    "height": null,
+    "mimeType": "video/mp4",
+    "url": "https://cdn.sanity.io/files/iu3awpfi/production/98b3968e3c7a1cb930f62a941057d85bb1ffb419.mp4",
+    "width": null
+   },
+   {
+    "_key": "f4f96f2383d5",
+    "_type": "file",
+    "asset": {
+     "_ref": "file-9fe6d0cfb538b54301afe037780bc294dddbc5b7-mp4",
+     "_type": "reference"
+    },
+    "height": null,
+    "mimeType": "video/mp4",
+    "url": "https://cdn.sanity.io/files/iu3awpfi/production/9fe6d0cfb538b54301afe037780bc294dddbc5b7.mp4",
+    "width": null
+   },
+   {
+    "_key": "83fb03c73747",
+    "_type": "file",
+    "asset": {
+     "_ref": "file-7fcf411ac8f33c8b2ed15e230a9d3a5ee9f27f28-mp4",
+     "_type": "reference"
+    },
+    "height": null,
+    "mimeType": "video/mp4",
+    "url": "https://cdn.sanity.io/files/iu3awpfi/production/7fcf411ac8f33c8b2ed15e230a9d3a5ee9f27f28.mp4",
+    "width": null
+   },
+   {
+    "_key": "c3b5ce1c1f55",
+    "_type": "file",
+    "asset": {
+     "_ref": "file-5de3d193982f5490daadc2bfe88e51c97897d7fc-mov",
+     "_type": "reference"
+    },
+    "height": null,
+    "mimeType": "video/quicktime",
+    "url": "https://cdn.sanity.io/files/iu3awpfi/production/5de3d193982f5490daadc2bfe88e51c97897d7fc.mov",
+    "width": null
+   },
+   {
+    "_key": "5ceb62622d0c",
+    "_type": "image",
+    "asset": {
+     "_ref": "image-99f9acce69c59f91404c0975dc1a174222f7f9e7-5184x3456-jpg",
+     "_type": "reference"
+    },
+    "height": 3456,
+    "mimeType": "image/jpeg",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/99f9acce69c59f91404c0975dc1a174222f7f9e7-5184x3456.jpg",
+    "width": 5184
+   },
+   {
+    "_key": "b253e8b19a30",
+    "_type": "image",
+    "asset": {
+     "_ref": "image-8bb4522bc83fac4fccbf6bb737e7cbc84c702a7d-5184x3456-jpg",
+     "_type": "reference"
+    },
+    "height": 3456,
+    "mimeType": "image/jpeg",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/8bb4522bc83fac4fccbf6bb737e7cbc84c702a7d-5184x3456.jpg",
+    "width": 5184
+   }
+  ],
+  "keyMetrics": null,
+  "kpi": null,
+  "liveUrl": null,
+  "mainImage": {
+   "_type": "image",
+   "asset": {
+    "_ref": "image-a19da9c56393082d9c9850043645087094a31df2-1920x1440-jpg",
+    "_type": "reference"
+   }
+  },
+  "order": 2,
+  "processImages": null,
+  "projectCode": "potenza_basilicata_pride",
+  "role": "Art Director",
+  "statement": "Potenza Basilicata Pride nasce per portare un Pride a Potenza e in Basilicata, usando design e programmazione culturale per dare visibilità alla comunità LGBTQ+ e per contrastare lo spopolamento del territorio.\n\nL’identità visiva ruota attorno al concetto di “body-shapes”: il font Martian Grotesk, una palette vivace e tante forme in movimento, per tenere insieme carattere espressivo e chiarezza contemporanea. Con il team abbiamo lavorato in modo orizzontale e inclusivo, sia sulla comunicazione sia sulla curatela degli artisti, coerentemente con i valori di accessibilità e partecipazione collettiva. Il pittogramma del logo si ispira a Torre Guevara, uno dei simboli della città.\n\nLa comunicazione ha funzionato ben oltre la community già esistente: nei 30 giorni attorno all’evento l’account ha registrato oltre 221K visualizzazioni e 3,3K interazioni, e in 90 giorni ha raggiunto più di 241K visualizzazioni e quasi 4K interazioni. Quasi il 60% delle visualizzazioni dei 90 giorni arriva da chi non ci seguiva: identità visiva e strategia dei contenuti hanno fatto scoprire il Pride a un pubblico nuovo, ampliandone la portata.\n\nLa selezione musicale è stata pensata come un prolungamento dell’identità visiva e culturale del Pride: audace, festosa, senza mezze misure sull’inclusione. Il riferimento principale era “Bring Your Love” di Madonna e Sabrina Carpenter, attorno a cui abbiamo costruito un set che mescola icone del pop queer, classici italiani, sonorità latine e dance-pop di oggi. Da Raffaella Carrà, Loredana Bertè, Queen e Cher fino a Lady Gaga, Britney Spears, Beyoncé e Charli xcx, la scaletta metteva in dialogo generazioni e immaginari diversi e ha trasformato il corteo in una colonna sonora condivisa, riconoscibile al primo ascolto. Volutamente accessibile e ad alta energia, con un equilibrio tra nostalgia, camp e cultura club contemporanea.\n\nAll’evento hanno partecipato più di 500 persone: il corteo ha attraversato il centro storico di Potenza e si è concluso a Parco Baden Powell.",
+  "statementLabel": null,
+  "story": null,
+  "tags": null,
+  "timeline": null,
+  "title": "Potenza Basilicata Pride",
+  "year": "2026"
+ },
+ {
+  "_id": "nucleo-sonoro",
+  "brief": "Sala prove, studio di registrazione, mixing e mastering a Potenza: un marchio nato da una lettera e dai colori della stanza.",
+  "client": "Nucleo Sonoro",
+  "deliverables": [
+   "Brand identity",
+   "Visual design",
+   "Social strategy"
+  ],
+  "gallery": [
+   {
+    "_key": "g2",
+    "_type": "image",
+    "asset": {
+     "_ref": "image-dd005c2b201566667330d236302900f54347f673-2268x4032-jpg",
+     "_type": "reference"
+    },
+    "height": 4032,
+    "mimeType": "image/jpeg",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/dd005c2b201566667330d236302900f54347f673-2268x4032.jpg",
+    "width": 2268
+   },
+   {
+    "_key": "g3",
+    "_type": "image",
+    "asset": {
+     "_ref": "image-be03f0e442efb6db618fae15050e7089ff02d821-2174x3866-jpg",
+     "_type": "reference"
+    },
+    "height": 3866,
+    "mimeType": "image/jpeg",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/be03f0e442efb6db618fae15050e7089ff02d821-2174x3866.jpg",
+    "width": 2174
+   },
+   {
+    "_key": "g4",
+    "_type": "image",
+    "asset": {
+     "_ref": "image-2bc46fd49f65aeb47d9b61f91c95baab428eb5d1-2436x1762-png",
+     "_type": "reference"
+    },
+    "height": 1762,
+    "mimeType": "image/png",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/2bc46fd49f65aeb47d9b61f91c95baab428eb5d1-2436x1762.png",
+    "width": 2436
+   },
+   {
+    "_key": "g5",
+    "_type": "image",
+    "asset": {
+     "_ref": "image-c8e4cd6e31cd16f933f7093cd99d09385d8cf7f5-5289x3535-png",
+     "_type": "reference"
+    },
+    "height": 3535,
+    "mimeType": "image/png",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/c8e4cd6e31cd16f933f7093cd99d09385d8cf7f5-5289x3535.png",
+    "width": 5289
+   },
+   {
+    "_key": "g6",
+    "_type": "image",
+    "asset": {
+     "_ref": "image-7b85e30e1e4f445d8b85717e1557b21145c71390-8064x6048-jpg",
+     "_type": "reference"
+    },
+    "height": 6048,
+    "mimeType": "image/jpeg",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/7b85e30e1e4f445d8b85717e1557b21145c71390-8064x6048.jpg",
+    "width": 8064
+   }
+  ],
+  "keyMetrics": null,
+  "kpi": null,
+  "liveUrl": null,
+  "mainImage": {
+   "_type": "image",
+   "asset": {
+    "_ref": "image-a42f9b7754a2f75a3cd44e0615970336eeb45791-4000x3000-jpg",
+    "_type": "reference"
+   }
+  },
+  "order": 3,
+  "processImages": null,
+  "projectCode": "nucleo_sonoro",
+  "role": "Art Director",
+  "statement": null,
+  "statementLabel": null,
+  "story": [
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "Nucleo Sonoro è "
+     },
+     {
+      "marks": [
+       "strong"
+      ],
+      "text": "una sala prove"
+     },
+     {
+      "marks": [],
+      "text": ", uno studio di registrazione e una sala di mixing e mastering in Viale del Basento, a Potenza. Lo spazio era già attivo prima che esistesse il marchio, con un suo ritmo e una serie di pannelli acustici arancioni scelti per il trattamento del suono."
+     }
+    ],
+    "listItem": null,
+    "style": "normal"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "Ho creato il brand da zero: il nome, il segno, i colori, la tipografia e la scelta di dove farlo comparire, dai volantini ai manifesti, dai post social al merchandising. Doveva parlare a due pubblici insieme: i musicisti tra i 17 e i 25 anni e gli ascoltatori più adulti, che seguono la musica acustica da decenni."
+     }
+    ],
+    "listItem": null,
+    "style": "normal"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "Un segno che vibra"
+     }
+    ],
+    "listItem": null,
+    "style": "h3"
+   },
+   {
+    "children": [
+     {
+      "marks": [
+       "strong"
+      ],
+      "text": "Il marchio nasce dalla tipografia."
+     },
+     {
+      "marks": [],
+      "text": " Parte dalla "
+     },
+     {
+      "marks": [
+       "strong"
+      ],
+      "text": "“o” minuscola del Clash Display"
+     },
+     {
+      "marks": [],
+      "text": ", ruotata di 45 gradi. Dai quattro lati "
+     },
+     {
+      "marks": [
+       "strong"
+      ],
+      "text": "si irradiano degli archi"
+     },
+     {
+      "marks": [],
+      "text": ", che trasformano una lettera statica in qualcosa che suggerisce vibrazione e suono."
+     }
+    ],
+    "listItem": null,
+    "style": "normal"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "Poiché è costruito su un carattere tipografico, funziona a ogni dimensione, dal piccolo avatar di Instagram alla stampa grande su una tote bag. Con lo stesso principio ho costruito un sistema di pittogrammi scalabile, caldo e deciso, per Instagram e per le icone."
+     }
+    ],
+    "listItem": null,
+    "style": "normal"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "Un solo carattere tiene insieme il sistema: il Clash Display. Il logotipo usa il bold; titoli, testi e note usano semibold e regular."
+     }
+    ],
+    "listItem": null,
+    "style": "normal"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "I colori della stanza"
+     }
+    ],
+    "listItem": null,
+    "style": "h3"
+   },
+   {
+    "children": [
+     {
+      "marks": [
+       "strong"
+      ],
+      "text": "La palette viene dallo spazio."
+     },
+     {
+      "marks": [],
+      "text": " L’arancione è quello dei pannelli acustici dello studio, portato sulla stampa e sul digitale. Il giallo serve per le texture a mezzatinta e per una larga fascia che riprende la pianta dello studio. Il nero regge tutti i testi, su bianco o su carta naturale."
+     }
+    ],
+    "listItem": null,
+    "style": "normal"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "Due livelli di immagini"
+     }
+    ],
+    "listItem": null,
+    "style": "h3"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "Le grafiche di sfondo usano "
+     },
+     {
+      "marks": [
+       "strong"
+      ],
+      "text": "l’intelligenza artificiale come materia grezza di partenza"
+     },
+     {
+      "marks": [],
+      "text": ", poi vengono rielaborate a mano e passate in "
+     },
+     {
+      "marks": [
+       "strong"
+      ],
+      "text": "un retino a mezzatinta in stile risograph"
+     },
+     {
+      "marks": [],
+      "text": ". Il retino richiama la stampa degli anni Settanta, Ottanta e Novanta, grandi anni per la musica acustica, e porta quel riferimento in un sistema digitale del 2026."
+     }
+    ],
+    "listItem": null,
+    "style": "normal"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "Lo studio è invece documentato con fotografie reali e "
+     },
+     {
+      "marks": [
+       "strong"
+      ],
+      "text": "una direzione artistica precisa"
+     },
+     {
+      "marks": [],
+      "text": ": il fondatore, la strumentazione e i musicisti che ci suonano. La vita dello studio è mostrata così com’è."
+     }
+    ],
+    "listItem": null,
+    "style": "normal"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "Umani al centro"
+     }
+    ],
+    "listItem": null,
+    "style": "h3"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "I testi riflettono la storia del fondatore. Dopo anni passati a suonare a Bologna e a lavorare come fonico live e direttore tecnico, ha notato che le scuole di musica ci sono ancora, ma stanno scomparendo i luoghi informali dove i giovani musicisti si incontravano, sperimentavano e trovavano la propria voce. Lo studio nasce per colmare quel vuoto, con una sala prove e uno studio di registrazione aperti a chiunque abbia bisogno di uno spazio per lavorare."
+     }
+    ],
+    "listItem": null,
+    "style": "normal"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "Lo slogan condensa il metodo in tre verbi: “Sit, Relax, Record”. I manifesti hanno un tono più tagliente e colloquiale. “Umani al centro” prende posizione con un’impaginazione spezzata, mentre “Ti sei mai sentito ascoltato?” gioca sul doppio senso dell’ascolto, con la risposta: “Ehmmm, non troverai uno psicologo, ma orecchie molto allenate”."
+     }
+    ],
+    "listItem": null,
+    "style": "normal"
+   }
+  ],
+  "tags": null,
+  "timeline": null,
+  "title": "Nucleo Sonoro",
+  "year": "2026"
+ },
+ {
+  "_id": "basic-records",
+  "brief": "Dieci anni di musica elettronica in Basilicata: un’immagine che cambia a ogni serata e resta sempre BASIC.",
+  "client": "BASIC Records APS",
+  "deliverables": [
+   "Creative strategy",
+   "Visual design",
+   "Motion design",
+   "Social media"
+  ],
+  "gallery": [
+   {
+    "_key": "ma",
+    "_type": "image",
+    "asset": {
+     "_ref": "image-e6442c1a4e261d765f665cc983ec0cc10a4d161e-2400x1800-jpg",
+     "_type": "reference"
+    },
+    "height": 1800,
+    "mimeType": "image/jpeg",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/e6442c1a4e261d765f665cc983ec0cc10a4d161e-2400x1800.jpg",
+    "width": 2400
+   },
+   {
+    "_key": "g1",
+    "_type": "file",
+    "asset": {
+     "_ref": "file-c6556b8e1820daa200323b28fb45e7155370ee9e-mp4",
+     "_type": "reference"
+    },
+    "height": null,
+    "mimeType": "video/mp4",
+    "url": "https://cdn.sanity.io/files/iu3awpfi/production/c6556b8e1820daa200323b28fb45e7155370ee9e.mp4",
+    "width": null
+   },
+   {
+    "_key": "mc",
+    "_type": "image",
+    "asset": {
+     "_ref": "image-43873785ed37110a9c1a591bfad80cdc9ffdaf09-2400x1700-jpg",
+     "_type": "reference"
+    },
+    "height": 1700,
+    "mimeType": "image/jpeg",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/43873785ed37110a9c1a591bfad80cdc9ffdaf09-2400x1700.jpg",
+    "width": 2400
+   },
+   {
+    "_key": "mf",
+    "_type": "image",
+    "asset": {
+     "_ref": "image-02e54890e879ded8570156875a12ce285932d0f2-2400x1800-jpg",
+     "_type": "reference"
+    },
+    "height": 1800,
+    "mimeType": "image/jpeg",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/02e54890e879ded8570156875a12ce285932d0f2-2400x1800.jpg",
+    "width": 2400
+   },
+   {
+    "_key": "g4",
+    "_type": "file",
+    "asset": {
+     "_ref": "file-35e5891283cc6cd76cd649dc644a56037ddeb6ee-mp4",
+     "_type": "reference"
+    },
+    "height": null,
+    "mimeType": "video/mp4",
+    "url": "https://cdn.sanity.io/files/iu3awpfi/production/35e5891283cc6cd76cd649dc644a56037ddeb6ee.mp4",
+    "width": null
+   },
+   {
+    "_key": "me",
+    "_type": "image",
+    "asset": {
+     "_ref": "image-1f87c8c14a48bcfcd18ef6a24a18940656b3e033-2400x1906-jpg",
+     "_type": "reference"
+    },
+    "height": 1906,
+    "mimeType": "image/jpeg",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/1f87c8c14a48bcfcd18ef6a24a18940656b3e033-2400x1906.jpg",
+    "width": 2400
+   },
+   {
+    "_key": "md",
+    "_type": "image",
+    "asset": {
+     "_ref": "image-5ae718199dcb7edeaa0bb6335af86b92a3461b37-2400x1800-jpg",
+     "_type": "reference"
+    },
+    "height": 1800,
+    "mimeType": "image/jpeg",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/5ae718199dcb7edeaa0bb6335af86b92a3461b37-2400x1800.jpg",
+    "width": 2400
+   }
+  ],
+  "keyMetrics": null,
+  "kpi": null,
+  "liveUrl": "https://www.instagram.com/basicrecordsofficial/",
+  "mainImage": {
+   "_type": "image",
+   "asset": {
+    "_ref": "image-72128ecfe81271e94f8a5d1fd9ce13f1e10e14fb-2400x1599-jpg",
+    "_type": "reference"
+   }
+  },
+  "order": null,
+  "processImages": null,
+  "projectCode": "basic_records",
+  "role": "Creative strategist",
+  "statement": null,
+  "statementLabel": null,
+  "story": [
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "BASIC Records è un’etichetta e un’associazione di promozione sociale che dal 2015 porta in Basilicata la musica elettronica: serate, uscite discografiche, incontri. Ne curo "
+     },
+     {
+      "marks": [
+       "strong"
+      ],
+      "text": "la strategia creativa dal 2017"
+     },
+     {
+      "marks": [],
+      "text": ", e ci suono come Maktz."
+     }
+    ],
+    "listItem": null,
+    "style": "normal"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "Un sistema per la notte"
+     }
+    ],
+    "listItem": null,
+    "style": "h3"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "Ogni serata ha il suo mondo visivo, ma si riconosce subito che è BASIC. "
+     },
+     {
+      "marks": [
+       "strong"
+      ],
+      "text": "La griglia resta ferma"
+     },
+     {
+      "marks": [],
+      "text": ": data in alto, titolo grande al centro, nomi in colonna, luogo e marchio in basso. Cambia la materia: un liquido blu per Synapse, una goccia elettrica per Techlodic, un asteroide per Falling Stars."
+     }
+    ],
+    "listItem": null,
+    "style": "normal"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "Dalla locandina al movimento"
+     }
+    ],
+    "listItem": null,
+    "style": "h3"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "Le locandine nascono per muoversi. La stessa immagine diventa "
+     },
+     {
+      "marks": [
+       "strong"
+      ],
+      "text": "video per i social"
+     },
+     {
+      "marks": [],
+      "text": ", manifesto da stampare e copertina dell’evento. Synapse, il 5 gennaio 2026, è comparsa tra gli eventi popolari del Sud Italia su "
+     },
+     {
+      "marks": [
+       "strong"
+      ],
+      "text": "Resident Advisor"
+     },
+     {
+      "marks": [],
+      "text": "."
+     }
+    ],
+    "listItem": null,
+    "style": "normal"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "Fuori dal club"
+     }
+    ],
+    "listItem": null,
+    "style": "h3"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "BASIC lavora anche dove la musica elettronica di solito non arriva: una piazza, un birrificio, un centro commerciale la vigilia di Natale. Cura l’after party del Potenza Basilicata Pride e nel 2026 ha partecipato all’OFF_festival di LIFE."
+     }
+    ],
+    "listItem": null,
+    "style": "normal"
+   }
+  ],
+  "tags": null,
+  "timeline": null,
+  "title": "BASIC Records",
+  "year": "dal 2017"
+ },
+ {
+  "_id": "dido-adv",
+  "brief": "Un’identità che vive sui grandi formati e sugli schermi: un sistema scalabile per una concessionaria pubblicitaria del Sud Italia.",
+  "client": "Dido adv",
+  "deliverables": [
+   "Brand design",
+   "UX/UI design",
+   "Search Engine Optimization",
+   "Google & Meta ads"
+  ],
+  "gallery": [
+   {
+    "_key": "g2",
+    "_type": "image",
+    "asset": {
+     "_ref": "image-617f4c4815007b664f160d07ce63f53483b76b3e-1920x1280-jpg",
+     "_type": "reference"
+    },
+    "height": 1280,
+    "mimeType": "image/jpeg",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/617f4c4815007b664f160d07ce63f53483b76b3e-1920x1280.jpg",
+    "width": 1920
+   },
+   {
+    "_key": "g3",
+    "_type": "image",
+    "asset": {
+     "_ref": "image-ab8f08366e1844625bfae35751b1f90a6c12e51c-1920x1047-jpg",
+     "_type": "reference"
+    },
+    "height": 1047,
+    "mimeType": "image/jpeg",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/ab8f08366e1844625bfae35751b1f90a6c12e51c-1920x1047.jpg",
+    "width": 1920
+   },
+   {
+    "_key": "g4",
+    "_type": "image",
+    "asset": {
+     "_ref": "image-caf9e4350831396223b4a627de60f4cf786671f9-1920x1080-jpg",
+     "_type": "reference"
+    },
+    "height": 1080,
+    "mimeType": "image/jpeg",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/caf9e4350831396223b4a627de60f4cf786671f9-1920x1080.jpg",
+    "width": 1920
+   },
+   {
+    "_key": "g5",
+    "_type": "image",
+    "asset": {
+     "_ref": "image-2d5867960ecd54fcb08adde16126f6d46b796524-2700x1800-jpg",
+     "_type": "reference"
+    },
+    "height": 1800,
+    "mimeType": "image/jpeg",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/2d5867960ecd54fcb08adde16126f6d46b796524-2700x1800.jpg",
+    "width": 2700
+   },
+   {
+    "_key": "g6",
+    "_type": "image",
+    "asset": {
+     "_ref": "image-95bc93a64629ebaadf7505d5a9887c45c5f53df3-2700x1800-jpg",
+     "_type": "reference"
+    },
+    "height": 1800,
+    "mimeType": "image/jpeg",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/95bc93a64629ebaadf7505d5a9887c45c5f53df3-2700x1800.jpg",
+    "width": 2700
+   }
+  ],
+  "keyMetrics": null,
+  "kpi": null,
+  "liveUrl": null,
+  "mainImage": {
+   "_type": "image",
+   "asset": {
+    "_ref": "image-903f6f8f65610fe8a288131b1c47572a317ca883-1023x582-png",
+    "_type": "reference"
+   }
+  },
+  "order": null,
+  "processImages": null,
+  "projectCode": "dido_adv",
+  "role": "Visual designer, UX/UI designer, Copywriter, Digital strategist, SEO expert",
+  "statement": null,
+  "statementLabel": null,
+  "story": [
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "Dido adv è una concessionaria pubblicitaria che offre spazi ad alta visibilità a istituzioni e aziende del Sud Italia. Stampa in grande formato con tecnologie proprie, gestisce in autonomia tutta la produzione, dalle piccole alle grandi tirature, e realizza anche merchandising e abbigliamento personalizzato."
+     }
+    ],
+    "listItem": null,
+    "style": "normal"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "Quando un marchio vive insieme su strutture fisiche e interfacce digitali, la coerenza non può dipendere da grafiche fisse: serve un sistema. L’identità di Dido adv è pensata come una struttura scalabile, che si adatta a formati, processi produttivi e contesti d’uso diversi."
+     }
+    ],
+    "listItem": null,
+    "style": "normal"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "Il sistema d’identità"
+     }
+    ],
+    "listItem": null,
+    "style": "h3"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "Ho sviluppato "
+     },
+     {
+      "marks": [
+       "strong"
+      ],
+      "text": "l’intero sistema d’identità del marchio"
+     },
+     {
+      "marks": [],
+      "text": " e le sue linee guida operative, perché funzionasse sui supporti fisici di grande scala come sulle piattaforme digitali."
+     }
+    ],
+    "listItem": null,
+    "style": "normal"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "Ho disegnato "
+     },
+     {
+      "marks": [
+       "strong"
+      ],
+      "text": "il logo e il pittogramma"
+     },
+     {
+      "marks": [],
+      "text": ", definito "
+     },
+     {
+      "marks": [
+       "strong"
+      ],
+      "text": "un sistema di costruzione modulare basato su regole proporzionali"
+     },
+     {
+      "marks": [],
+      "text": " e sviluppato "
+     },
+     {
+      "marks": [
+       "strong"
+      ],
+      "text": "un logo responsive"
+     },
+     {
+      "marks": [],
+      "text": " per applicazioni digitali e fisiche. Ho curato in particolare la scalabilità: l’identità passa dai grandi cartelloni in esterna alle interfacce più piccole senza perdere forza."
+     }
+    ],
+    "listItem": null,
+    "style": "normal"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "Pensato per il mobile"
+     }
+    ],
+    "listItem": null,
+    "style": "h3"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "Accanto al marchio ho progettato "
+     },
+     {
+      "marks": [
+       "strong"
+      ],
+      "text": "UX e UI della piattaforma digitale dell’azienda"
+     },
+     {
+      "marks": [],
+      "text": ", con "
+     },
+     {
+      "marks": [
+       "strong"
+      ],
+      "text": "un approccio mobile-ready"
+     },
+     {
+      "marks": [],
+      "text": " in linea con le abitudini di navigazione di oggi."
+     }
+    ],
+    "listItem": null,
+    "style": "normal"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "La struttura semplifica la ricerca di "
+     },
+     {
+      "marks": [
+       "strong"
+      ],
+      "text": "posizioni, formati e specifiche tecniche degli impianti"
+     },
+     {
+      "marks": [],
+      "text": " e trasforma un’infrastruttura complessa in un’esperienza chiara e intuitiva."
+     }
+    ],
+    "listItem": null,
+    "style": "normal"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "Grazie a "
+     },
+     {
+      "marks": [
+       "strong"
+      ],
+      "text": "un sistema UI modulare"
+     },
+     {
+      "marks": [],
+      "text": ", a una navigazione ottimizzata e a una gerarchia delle informazioni curata, si possono consultare gli spazi disponibili e valutare le opportunità direttamente dal telefono."
+     }
+    ],
+    "listItem": null,
+    "style": "normal"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "Brand book e applicazione"
+     }
+    ],
+    "listItem": null,
+    "style": "h3"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "Il progetto si è concluso con "
+     },
+     {
+      "marks": [
+       "strong"
+      ],
+      "text": "un brand book completo"
+     },
+     {
+      "marks": [],
+      "text": ", che definisce le regole operative dell’identità."
+     }
+    ],
+    "listItem": null,
+    "style": "normal"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "Le linee guida stabiliscono come il sistema si adatta a "
+     },
+     {
+      "marks": [
+       "strong"
+      ],
+      "text": "grandi formati, web, stampati e merchandising"
+     },
+     {
+      "marks": [],
+      "text": ", con precisione tecnica e coerenza visiva in ogni contesto produttivo."
+     }
+    ],
+    "listItem": null,
+    "style": "normal"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "Più che un’identità visiva è "
+     },
+     {
+      "marks": [
+       "strong"
+      ],
+      "text": "un design system scalabile"
+     },
+     {
+      "marks": [],
+      "text": ", che sostiene tutta la comunicazione dell’azienda: dagli impianti in esterna alle piattaforme digitali, fino ai prodotti fisici."
+     }
+    ],
+    "listItem": null,
+    "style": "normal"
+   }
+  ],
+  "tags": null,
+  "timeline": null,
+  "title": "Dido adv",
+  "year": "2026"
+ },
+ {
+  "_id": "magnolia",
+  "brief": "Una “g” che fiorisce: l’identità di un B&B di Bologna con ambizioni internazionali.",
+  "client": "Magnolia Italian Hostings",
+  "deliverables": [
+   "Brand design",
+   "Type design"
+  ],
+  "gallery": [
+   {
+    "_key": "g2",
+    "_type": "image",
+    "asset": {
+     "_ref": "image-1c0d056407fc86fcabfb7ec40cebdbc0d7e06d24-4000x4000-jpg",
+     "_type": "reference"
+    },
+    "height": 4000,
+    "mimeType": "image/jpeg",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/1c0d056407fc86fcabfb7ec40cebdbc0d7e06d24-4000x4000.jpg",
+    "width": 4000
+   },
+   {
+    "_key": "g3",
+    "_type": "image",
+    "asset": {
+     "_ref": "image-d69d56e2e17f5ee6a20f21eaddc8f54dac8f5f6d-1080x1080-png",
+     "_type": "reference"
+    },
+    "height": 1080,
+    "mimeType": "image/png",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/d69d56e2e17f5ee6a20f21eaddc8f54dac8f5f6d-1080x1080.png",
+    "width": 1080
+   },
+   {
+    "_key": "g4",
+    "_type": "image",
+    "asset": {
+     "_ref": "image-09620dfd10965cd14e5a007417af855f72206bfc-1080x1080-jpg",
+     "_type": "reference"
+    },
+    "height": 1080,
+    "mimeType": "image/jpeg",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/09620dfd10965cd14e5a007417af855f72206bfc-1080x1080.jpg",
+    "width": 1080
+   },
+   {
+    "_key": "g5",
+    "_type": "image",
+    "asset": {
+     "_ref": "image-276d4e2f00bc42af4d3616c63e9725959eb93ad5-1080x1080-png",
+     "_type": "reference"
+    },
+    "height": 1080,
+    "mimeType": "image/png",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/276d4e2f00bc42af4d3616c63e9725959eb93ad5-1080x1080.png",
+    "width": 1080
+   },
+   {
+    "_key": "g6",
+    "_type": "image",
+    "asset": {
+     "_ref": "image-9f90b4675bf952e13aa450ce8df2673b58e31f4c-3000x2000-png",
+     "_type": "reference"
+    },
+    "height": 2000,
+    "mimeType": "image/png",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/9f90b4675bf952e13aa450ce8df2673b58e31f4c-3000x2000.png",
+    "width": 3000
+   }
+  ],
+  "keyMetrics": null,
+  "kpi": null,
+  "liveUrl": null,
+  "mainImage": {
+   "_type": "image",
+   "asset": {
+    "_ref": "image-2e75da96e316817ae63242b187ded6be8ce84404-5000x3500-jpg",
+    "_type": "reference"
+   }
+  },
+  "order": null,
+  "processImages": null,
+  "projectCode": "magnolia",
+  "role": "Art Director",
+  "statement": null,
+  "statementLabel": null,
+  "story": [
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "Magnolia Italian Hostings è un progetto di branding offline per un B&B di Bologna con ambizioni internazionali. Il marchio si rivolge a una clientela di fascia alta in cerca di soggiorni brevi e punta su un’ospitalità raffinata e un’esperienza premium."
+     }
+    ],
+    "listItem": null,
+    "style": "normal"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "Una lettera che diventa fiore"
+     }
+    ],
+    "listItem": null,
+    "style": "h3"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "L’identità trova il suo equilibrio tra "
+     },
+     {
+      "marks": [
+       "strong"
+      ],
+      "text": "una “g” disegnata su misura a forma di magnolia"
+     },
+     {
+      "marks": [],
+      "text": ", integrata nella tipografia del logo, e il logotipo "
+     },
+     {
+      "marks": [
+       "strong"
+      ],
+      "text": "Magnolia"
+     },
+     {
+      "marks": [],
+      "text": " per esteso, che trasmette "
+     },
+     {
+      "marks": [
+       "strong"
+      ],
+      "text": "lusso, eleganza e una raffinatezza discreta"
+     },
+     {
+      "marks": [],
+      "text": ". La soluzione tipografica è riconoscibile e insieme flessibile, così il marchio si adatta con naturalezza a contesti diversi."
+     }
+    ],
+    "listItem": null,
+    "style": "normal"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "Dall’insegna ai cuscini"
+     }
+    ],
+    "listItem": null,
+    "style": "h3"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "Il sistema visivo è pensato per essere scalabile e applicato con coerenza nei principali punti di contatto fisici: dalle insegne esterne al "
+     },
+     {
+      "marks": [
+       "strong"
+      ],
+      "text": "monogramma"
+     },
+     {
+      "marks": [],
+      "text": " ridotto dei biglietti da visita, fino agli elementi d’interni su misura, come i cuscini personalizzati."
+     }
+    ],
+    "listItem": null,
+    "style": "normal"
+   }
+  ],
+  "tags": null,
+  "timeline": null,
+  "title": "Magnolia",
+  "year": "2023"
+ }
+]

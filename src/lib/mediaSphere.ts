@@ -2,6 +2,8 @@
 // come la polvere della scena ma fatta di output. Qui solo la geometria, senza DOM:
 // dove sta ogni elemento, come ruota la sfera e come si porta un elemento davanti.
 
+import POSTERS from '@/data/posters.json';
+
 export type Dir = [number, number, number];
 
 /**
@@ -73,4 +75,11 @@ export const thumbOf = (url: string, w: number): string => {
   } catch {
     return url;
   }
+};
+
+/** La copertina di un video, se è già stata creata (npm run video:posters): formato e durata senza aprire il file. */
+export const posterOf = (url: string): { src: string; ratio: number; seconds: number } | null => {
+  const id = url.split('/').pop()?.replace(/\.\w+$/, '') ?? '';
+  const p = (POSTERS as Record<string, { ratio: number; seconds: number }>)[id];
+  return p ? { src: `/video/${id}.webp`, ...p } : null;
 };

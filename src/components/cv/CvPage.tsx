@@ -131,7 +131,7 @@ export default function CvPage() {
       const w = document.documentElement.clientWidth;
       const h = window.innerHeight;
       wide = w > h && w > 900;
-      const m = edgeMargin(w, w > h);
+      const m = edgeMargin(w, h);
       // su schermo largo la sfera accompagna il testo nel terzo a sinistra; sul telefono sta in alto a sinistra, come nel Metodo
       const r = wide ? Math.min((w * 0.36 - m) * 0.45, h * 0.34) : Math.min(w * 0.26, h * 0.115);
       scene.layout(w, h, wide ? { x: m + r * 1.04, y: h * 0.52, r } : { x: m + r * 1.1, y: h * 0.2, r });

@@ -256,6 +256,8 @@ export const coverH = (box: CoverBox, aspect: number): number => Math.min(box.h,
 
 export interface Layout {
   wide: boolean;
+  /** telefono in orizzontale */
+  short: boolean;
   st: Record<string, Station>;
   /** copertina dei lavori, in coordinate locali della stazione dei lavori */
   img: CoverBox;
@@ -302,17 +304,23 @@ const distFor = (rho: number) => RS / Math.sin(Math.atan(rho * TAN));
  * Margine dal bordo dello schermo, in pixel. Su desktop cresce con la larghezza: a 1440 px sono circa 120,
  * perché testi attaccati al bordo leggono come un errore, non come una scelta. Lo usa anche il DOM.
  */
-export const edgeMargin = (_W: number, wide: boolean): number => (wide ? 96 : 24);
+export const edgeMargin = (W: number, H: number): number => (isShort(W, H) ? 48 : W > H ? 96 : 24);
+
+/** Un telefono girato in orizzontale: largo, ma alto meno di metà di un portatile. Ha margini e corpi suoi. */
+export const isShort = (W: number, H: number): boolean => W > H && H < 520;
 
 /**
  * La regola dei margini, uguale per titoli 3D e testi, tutta in multipli di 8.
  * Schermi larghi: 96 px su tutti e quattro i lati, a metà fra 72 e 128: abbastanza aria a 1280, non troppa a 1920.
- * Telefono: 24 ai lati, 72 in alto per il menu, 48 in basso.
+ * Telefono: 24 ai lati, 72 in alto per il nome, 80 in basso per il menu, che sta dove arriva il pollice.
+ * Telefono in orizzontale: 48 ai lati, 60 in alto per il menu, 24 in basso.
  * `gap` è la distanza minima fra un titolo e il testo che lo accompagna: mai attaccati.
  */
 export const margins = (W: number, H: number) => {
+  const x = edgeMargin(W, H);
+  if (isShort(W, H)) return { x, top: 60, bottom: 24, gap: 16 };
   const wide = W > H;
-  return { x: edgeMargin(W, wide), top: wide ? 96 : 72, bottom: wide ? 96 : 48, gap: wide ? 48 : 32 };
+  return { x, top: wide ? 96 : 72, bottom: wide ? 96 : 80, gap: wide ? 48 : 32 };
 };
 
 /** I punti su cui lo scroll si ferma: ogni stazione, ogni progetto, ogni fase del metodo. In schermate. */
@@ -328,12 +336,17 @@ export const snapHolds = (tl: Timeline): [number, number][] => {
   return out;
 };
 
+/** Dove si ferma il lavoro k del tamburo, in schermate. */
+export const workAt = (tl: Timeline, k: number): number => {
+  const steps = Math.max(1, tl.works - 1);
+  const span = tl.workEnd - WORK_HOLD - tl.workStart;
+  return tl.workStart + (k * span) / steps + (k === steps ? WORK_HOLD / 2 : 0);
+};
+
 export const snapStops = (tl: Timeline): number[] => {
   const [heroEnd] = tl.transfers;
-  const steps = Math.max(1, tl.works - 1);
   const out = [0, heroEnd + TRANSFER];
-  const span = tl.workEnd - WORK_HOLD - tl.workStart;
-  for (let k = 0; k <= steps; k++) out.push(tl.workStart + (k * span) / steps + (k === steps ? WORK_HOLD / 2 : 0));
+  for (let k = 0; k <= Math.max(1, tl.works - 1); k++) out.push(workAt(tl, k));
   for (let j = 0; j < 4; j++) out.push(tl.method(j));
   out.push(tl.aboutStart, tl.total);
   return out;
@@ -341,9 +354,11 @@ export const snapStops = (tl: Timeline): number[] => {
 
 export const makeLayout = (asp: number, W: number, tl: Timeline, displaySize: number, displaySizeNarrow: number): Layout => {
   const wide = asp > 1;
-  const DS = wide ? displaySize : displaySizeNarrow;
+  const short = isShort(W, W / asp);
+  // in orizzontale su telefono il titolo usa il corpo del telefono, un filo più piccolo: l'altezza è la metà
+  const DS = short ? displaySizeNarrow * 0.9 : wide ? displaySize : displaySizeNarrow;
   // margine dal bordo, in coordinate normalizzate: −1 + m è il bordo sinistro del testo
-  const m = (2 * edgeMargin(W, wide)) / W;
+  const m = (2 * edgeMargin(W, W / asp)) / W;
   const L = -1 + m;
   // la colonna del telefono: da margine a margine, in frazione della larghezza. Prima era il 92%,
   // più larga dei margini, e titoli e testi arrivavano al bordo dello schermo
@@ -382,6 +397,16 @@ export const makeLayout = (asp: number, W: number, tl: Timeline, displaySize: nu
         about: C({ cx: -0.36, cy: 0.6, rho: 0.24, tx: L, ty: 0.14, tw: TW, align: 'left', bx: L, by: -0.08, bw: TW, ba: 'left' }),
         contact: C({ cx: -0.36, cy: 0.6, rho: 0.22, tx: L, ty: 0.14, tw: TW, align: 'left', bx: L, by: -0.08, bw: TW, ba: 'left' }),
       };
+  // telefono in orizzontale: la stessa pagina a due colonne, ma titolo e testo partono dal margine alto
+  // e la colonna è più larga. Prima titoli e modulo uscivano dallo schermo e non si potevano raggiungere
+  if (short) {
+    const col = (x: number): Partial<Comp> => ({ tx: x, ty: 0.9, tw: (1 - m - x) / 2, bx: x, by: 0.9, bw: (1 - m - x) / 2 });
+    // il nome sul tamburo non passa dalla regola dei margini: la sua quota va data già giusta
+    Object.assign(comps.work, col(0.1), { cx: -0.42, ty: 0.42 });
+    for (const id of ['s0', 's1', 's2', 's3']) Object.assign(comps[id], col(-0.04), { cx: -0.5 });
+    Object.assign(comps.about, col(-0.14), { cx: -0.58, rho: 0.56 });
+    Object.assign(comps.contact, col(L), { cx: 0.6, tw: 0.5, bw: 0.54 });
+  }
   const compOf = (id: string) => comps[id];
 
   const st: Record<string, Station> = {};
@@ -477,7 +502,7 @@ export const makeLayout = (asp: number, W: number, tl: Timeline, displaySize: nu
   at(tl.contactStart, 'contact');
   at(tl.total + 1, 'contact', 0.97);
 
-  return { wide, st, img, drumR: 2.6 * (wv.F / 4.6), berth, keys };
+  return { wide, short, st, img, drumR: 2.6 * (wv.F / 4.6), berth, keys };
 };
 
 export interface CameraState {

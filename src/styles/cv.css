@@ -85,11 +85,12 @@ video.cv-tall{aspect-ratio:9/16;max-width:240px}
  .cv-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
  .cv-stats dd{font-size:calc(var(--display-size-narrow) * 1px)}
  .cv-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 16px}
- .cv-end{min-height:64svh}
+ .cv-end{min-height:64svh;padding-bottom:var(--nav-h,0px)}
  .cv .grain,.cv .vig{z-index:4}
 }
 @media (max-width:900px){.cv-entry .lines{display:block}}
-@media (max-height:560px) and (max-width:900px){.cv-veil,.cv-gl{display:none}.cv-head{padding-top:88px}}
+/* telefono in orizzontale: la sfera non ci sta, resta solo il velo dietro al menu */
+@media (max-height:560px) and (max-width:900px){.cv-gl{display:none}.cv-veil{height:72px;background:linear-gradient(var(--bg) 70%,transparent)}.cv-head{padding-top:88px}}
 
 /* ============ carta ============ */
 .paper{display:none}
