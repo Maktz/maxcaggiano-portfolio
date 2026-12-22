@@ -26,8 +26,8 @@ const PULSES = 6;
 export const POINT_VS = `#version 300 es
 precision highp float;
 in vec3 aA; in vec3 aB; in vec3 aCol; in float aSize; in float aGroup; in float aRand; in float aTid;
-// i due mondi fra cui si passa nei lavori, uno per progetto (worlds.ts): posizione e ordine, tinta fasi e luce
-in vec4 aWA; in vec4 aWA2; in vec4 aWB; in vec4 aWB2;
+// i due loghi fra cui si passa nei lavori (marks.ts): x y ordine tinta. Tinta -1: il punto resta polvere
+in vec4 aWA; in vec4 aWB;
 uniform mat4 uView, uProj;
 uniform float uRead, uTime, uFocus, uAperture, uPx, uSurprise, uHold, uSet, uAspect, uMouseOn, uMaxPt, uRs, uRoute;
 uniform vec2 uMouse; uniform vec3 uInk;
@@ -55,19 +55,12 @@ uniform float uSpread;
 // onde che scolpiscono la forma: quanto (0–1) e l'ultimo tocco (xyz punto, w età in secondi, negativa: nessuno)
 uniform float uRipple; uniform vec4 uSplash;
 uniform vec3 uCamR, uCamU, uCamN, uGatherP;
-// i mondi dei lavori: quale e quale, a che punto è il passaggio, quanto sono presenti, quanto sono già nati
-uniform int uWA, uWB; uniform float uWM, uWK, uWIdle, uWGain; uniform vec2 uWBorn;
-// l'origine è il centro del mondo, gli assi quelli della stazione, l'unità è mezza altezza di schermo
-uniform vec3 uWO[2], uWX, uWY, uWZ; uniform float uWS;
-// sei tinte per mondo: quattro sue e due del marchio
-uniform vec3 uWC[12];
-// il marchio di ognuno dei due mondi: dove sta rispetto all'origine, mezza altezza, e quanto ha già lasciato posto alla copertina.
-// Più di quanto è girato: segue il cursore e dondola da solo, così si vede che è un oggetto
-uniform vec4 uMark[2]; uniform vec2 uSway; uniform float uMGain;
-// dove si legge: centro e mezze misure sullo schermo. Lì il mondo si abbassa e lascia parlare il testo
-uniform vec4 uQuiet;
-// le fasce del menu, in alto e in basso: fin dove arrivano, in coordinate dello schermo
-uniform vec2 uBars;
+// i loghi dei lavori: se ci sono, a che punto è il passaggio dall'uno all'altro, quanto sono presenti, quanto sono già nati
+uniform int uWA, uWB; uniform float uWM, uWK; uniform vec2 uWBorn;
+// il centro di ognuno, gli assi del piano su cui stanno, i due colori di ognuno
+uniform vec3 uWO[2], uWX, uWY; uniform vec3 uWC[4];
+// di ognuno: mezza altezza, quanto si è già sciolto per lasciare posto alla copertina, misura dei punti
+uniform vec3 uMark[2];
 uniform float uTW[${MAX_WEIGHTS}];
 uniform float uTL[${MAX_STATIONS}];
 // impulsi: xyz è il punto di partenza sulla sfera, w l'età in secondi (negativa: posto vuoto)
@@ -192,82 +185,10 @@ vec3 shapeSaturn(vec3 d, float lo, float rnd, out float lit){
   lit *= uRingGain;
   return inCam(p);
 }
-// il movimento di ogni mondo. g: posizione e ordine; h: tinta, fase a, fase b, luce. Tutti lenti: sono luoghi, non effetti
-// il marchio: la sua polvere, il movimento che gli dà il suo mondo e la luce che gli scorre sopra
-vec3 mark(int s, int k, vec4 g, vec4 h, out float lum, out float two){
-  vec3 p = g.xyz, n = vec3(h.yz, sqrt(max(0., 1. - dot(h.yz, h.yz))));
-  float t = uTime, glow = 0.; two = h.x - 2.;
-  if (k == 1) {                                       // LIFE: il nutrimento corre dentro le lettere, e ne porta il secondo colore
-    float s = fract(p.x * .27 + p.y * .06 - t * .09);
-    glow = exp(-pow((s - .5) / .07, 2.));
-    two = smoothstep(.35, .8, .5 + .5 * sin(p.x * 1.5 + p.y * .7 - t * .42));
-  } else if (k == 2) {                                // Pride: la torre balla sul posto, ferma ai piedi
-    float up = (p.y + 1.) * .5;
-    p.x += sin(t * .9 - up * 1.4) * .05 * up; p.z += sin(up * 5. - t * 1.2) * .05 * up;
-    glow = .5 * smoothstep(.6, 1., sin(up * 5. - t * 1.2));
-  } else if (k == 3) {                                // Nucleo: la membrana al centro spinge, gli archi si allontanano uno dopo l'altro
-    float r = length(p.xy), w = sin(r * 6.5 - t * 2.1);
-    p.xy *= 1. + .045 * w * smoothstep(.5, .8, r); p.z += .07 * w * (1. - smoothstep(.4, .62, r));
-    glow = .8 * smoothstep(.2, 1., w);
-  } else if (k == 4) {                                // BASIC: lettere liquide, tenute insieme dalla tensione
-    p.xy += vec2(sin(p.y * 2.6 + t * .8), cos(p.x * 1.9 - t * .7)) * .016;
-    p.z += .05 * sin(p.x * 1.7 - t * .9);
-    glow = .7 * smoothstep(.75, 1., sin(p.x * 1.7 - t * .9));
-  } else if (k == 5) {                                // Dido: l'insegna si accende di lato in lato
-    glow = 1.1 * exp(-pow((fract((p.x + p.y * .4) * .22 - t * .1) - .5) / .08, 2.));
-  } else if (k == 6) {                                // Magnolia: la lettera respira e il fiore, in fondo alla "g", si apre di più
-    float f = smoothstep(.1, 1.2, p.x);
-    p.z += .12 * f * sin(t * .6 + p.y * 1.5); p.xy *= 1. + .02 * f * sin(t * .6);
-    glow = .5 * f * smoothstep(.3, 1., sin(t * .6 + p.y * 1.5));
-  }
-  float cy = cos(uSway.x), sy = sin(uSway.x), cx = cos(uSway.y), sx = sin(uSway.y);
-  mat3 R = mat3(cy, 0., -sy, 0., 1., 0., sy, 0., cy) * mat3(1., 0., 0., 0., cx, sx, 0., -sx, cx);
-  p = R * p; n = R * n;
-  // la luce gira piano: i riflessi scorrono sul rilievo anche quando non si tocca niente
-  float d = max(dot(n, normalize(vec3(-.6 + .5 * sin(t * .27), .7, .5))), 0.);
-  lum = h.w * uMGain * (.62 + 1.35 * d * d + .9 * glow);
-  return uWO[s] + (uWX * (uMark[s].x + p.x * uMark[s].z) + uWY * (uMark[s].y + p.y * uMark[s].z) + uWZ * p.z * uMark[s].z) * uWS;
-}
-vec3 world(int s, int k, vec4 g, vec4 h, out float lum, out float size, out float two){
-  two = 0.; size = 1.;
-  if (h.x > 1.5) return mark(s, k, g, h, lum, two);
-  vec3 p = g.xyz; float t = uTime, m = 1. + .8 * uWIdle; lum = h.w;
-  if (k == 1) {                                       // micelio: ondeggia appena, e lungo le ife corre il nutrimento
-    p += vec3(sin(p.y * 1.7 + t * .5), cos(p.x * 1.9 - t * .43), sin(p.x * 1.3 + p.y + t * .37)) * .016 * m;
-    float s = fract(h.y * .62 - t * .085 + h.z * .37);
-    lum *= .7 + 2.4 * exp(-pow((s - .5) / .075, 2.));
-  } else if (k == 2) {                                // body-shapes: ogni forma dondola sul suo centro e respira, come chi balla sul posto
-    vec2 c = h.yz, d = p.xy - c;
-    float id = fract(c.x * 3.7 + c.y * 5.3), a = sin(t * (.13 + .06 * id) + id * 21.) * .55 * m;
-    float b = 1. + .05 * m * sin(t * .55 + id * 17.);
-    p.xy = c + mat2(cos(a), sin(a), -sin(a), cos(a)) * d * b + vec2(sin(t * .23 + id * 9.), cos(t * .19 + id * 13.)) * .035 * m;
-    lum *= .85 + .3 * sin(t * .55 + id * 17.);
-  } else if (k == 3) {                                // suono: l'aria va avanti e indietro lungo il raggio
-    float w = h.y * 5.2 - t * 1.5, s = sin(w), r = max(length(p.xy), 1e-3);
-    float A = exp(-h.y * .35) * m;
-    p.xy *= 1. + .05 * A * s / r;
-    p.z += .1 * A * cos(w);
-    lum *= .55 + 1.1 * smoothstep(-.2, 1., cos(w));
-  } else if (k == 4) {                                // liquido: la superficie scorre e si piega, la luce la attraversa
-    p.xy += vec2(sin(h.z * 2.1 + t * .42), cos(h.y * 1.8 - t * .36)) * .06 * m + vec2(sin(h.y * 4.3 - t * .6), sin(h.z * 3.9 + t * .52)) * .02 * m;
-    p.z += .14 * m * sin(h.y * 1.6 + h.z * 1.2 - t * .5);
-    lum *= .6 + 1.3 * smoothstep(.1, 1., sin(h.y * 1.9 - h.z * 1.1 - t * .55));
-  } else if (k == 5) {                                // moduli: una cella alla volta viene avanti, si ferma, torna al suo posto
-    float s = fract(t * .07 + h.y), f = smoothstep(0., .07, s) * (1. - smoothstep(.22, .32, s));
-    p.z += .3 * f * m;
-    lum *= .7 + 1.7 * f;
-  } else if (k == 6) {                                // fioritura: i petali si aprono e si richiudono, come un fiore fra giorno e notte
-    float o = sin(t * .38 - h.y * 1.1 + h.x * .8);
-    p.xy *= 1. + .045 * m * o * h.y;
-    p.z += .16 * m * o * h.y * h.y;
-    lum *= .8 + .5 * smoothstep(.2, 1., sin(h.y * 3.2 - t * .5 + h.z));
-  }
-  // le forme piene spargono i punti, i filamenti li raccolgono: ognuna ha la luce e la grana che le servono
-  if (k > 1) lum *= 1.9;
-  if (k > 4) { lum *= k == 5 ? 1.35 : 1.1; size = 1.3; }
-  // finché il marchio è solo il mondo aspetta: gli cresce intorno quando arriva la copertina
-  lum *= uWGain * mix(.4, 1., uMark[s].w);
-  return uWO[s] + (uWX * p.x + uWY * p.y + uWZ * p.z) * uWS * (1. + .06 * uWIdle);
+// un punto del logo: piatto, fermo al suo posto. Quando arriva la copertina si stacca e torna polvere
+vec3 logo(int s, vec4 g){
+  vec3 p = (uWX * g.x + uWY * g.y) * uMark[s].x;
+  return uWO[s] + p + flow(aA * 2.3) * uMark[s].x * .4 * uMark[s].y;
 }
 void main(){
   vec3 p; vec3 col = aCol; float alpha = 1.; float wsize = .0085; float keep = 0.; float cover = 0.; float inW = 0.;
@@ -400,26 +321,21 @@ void main(){
     if (uGather < 1.) alpha *= mix(.65, 1., ease(uGather * 1.7 - aRand * .7));
     // sulle creste i punti si fanno più grandi: le onde si leggono anche di fronte, non solo sul bordo
     wsize = .011 * aSize * (1. + .45 * min(pl, 1.)) * (1. + 1.1 * crest);
-    // nei lavori la polvere trova il mondo del progetto. Un punto su otto resta sciolto: è il cielo intorno
+    // nei lavori la polvere diventa il logo del progetto. Un punto su cinque resta sciolto: è il cielo intorno
     if (uWK > .001 && aGroup < .5) {
-      float la = 1., lb = 1., sa = 1., sb = 1., ta = 0., tb = 0.;
-      vec3 a = p, b = p;
-      float ia = 0., ib = 0.;
-      if (uWA > 0) { ia = ease(uWBorn.x * 1.7 - aWA.w * .7); a = mix(p, world(0, uWA, aWA, aWA2, la, sa, ta), ia); }
-      if (uWB > 0) { ib = ease(uWBorn.y * 1.7 - aWB.w * .7); b = mix(p, world(1, uWB, aWB, aWB2, lb, sb, tb), ib); }
-      float ob = uWB > 0 ? aWB.w : aRand, oa = uWA > 0 ? aWA.w : aRand;
-      // ognuno prende posto quando tocca a lui: il micelio cresce dalle radici, i moduli si montano, il fiore si apre
+      float ia = uWA > 0 && aWA.w > -.5 ? ease(uWBorn.x * 1.7 - aWA.z * .7) : 0.;
+      float ib = uWB > 0 && aWB.w > -.5 ? ease(uWBorn.y * 1.7 - aWB.z * .7) : 0.;
+      vec3 a = mix(p, logo(0, aWA), ia), b = mix(p, logo(1, aWB), ib);
+      float oa = uWA > 0 ? aWA.z : aRand, ob = uWB > 0 ? aWB.z : aRand;
       float e = ease(uWM * 1.8 - ob * .8);
       float k = ease(uWK * 1.7 - mix(oa, ob, step(.5, uWM)) * .7);
       float loose = sin(3.1416 * e);
-      p = mix(p, mix(a, b, e) + flow(aA * 2.3) * .09 * uWS * loose, k);
+      p = mix(p, mix(a, b, e) + flow(aA * 2.3) * .16 * loose, k);
       inW = mix(ia, ib, e) * k;
-      vec3 ca = aWA2.x > 1.5 ? mix(uWC[4], uWC[5], ta) : uWC[int(aWA2.x * 3. + .5)];
-      vec3 cb = aWB2.x > 1.5 ? mix(uWC[10], uWC[11], tb) : uWC[6 + int(aWB2.x * 3. + .5)];
-      tint = mix(tint, mix(ca, cb, e), inW);
-      tk = mix(tk, mix(.85, .97, step(1.5, mix(aWA2.x, aWB2.x, step(.5, e)))), inW);
-      alpha = mix(alpha, .95 * mix(la, lb, e) * (1. + .5 * loose), inW);
-      wsize = mix(wsize, .0105 * aSize * mix(sa, sb, e), inW);
+      tint = mix(tint, mix(aWA.w > .5 ? uWC[1] : uWC[0], aWB.w > .5 ? uWC[3] : uWC[2], e), inW);
+      tk = mix(tk, 1., inW);
+      alpha = mix(alpha, 4. * (1. - smoothstep(.15, .85, mix(uMark[0].y, uMark[1].y, e))), inW);
+      wsize = mix(wsize, uCoverW * mix(uMark[0].z, uMark[1].z, e), inW);
     }
   }
   // rotta e lune arrivano a sfera fatta
@@ -435,12 +351,6 @@ void main(){
     clip.xy = ndc * clip.w;
     touch = S == 1 ? 0. : nm * (1. - cover);
     tint = mix(tint, uAcc, touch); tk = max(tk, touch * .7);
-  }
-  if (inW > 0. && clip.w > 0.) {
-    vec2 n = clip.xy / clip.w, q = max(abs(n - uQuiet.xy) - uQuiet.zw, 0.) * vec2(uAspect, 1.);
-    float calm = uQuiet.z > 0. ? mix(.28 / uWGain, 1., smoothstep(0., .3 * min(1., uAspect * 1.1), length(q))) : 1.;
-    calm = min(calm, mix(.22, 1., 1. - max(smoothstep(uBars.x - .1, uBars.x, n.y), smoothstep(uBars.y - .1, uBars.y, -n.y))));
-    alpha *= mix(1., calm, inW);
   }
   gl_Position = clip;
   float zz = max(z, .06);
@@ -461,8 +371,8 @@ void main(){
   float dim = S == 1 || S == 3 || S == 5 ? 1. : mix(1. - (S == 2 ? .45 : .25) * uRead, 1., cover);
   vCol = vec4(mix(mix(dust, col, keep), tint, tk), alpha * energy * fog * near * .5 * dim * (1. + 1.2 * touch) * (1. + .4 * tk));
   gl_PointSize = s2;
-  // i granelli di un logo si coprono invece di sommarsi: sommato, un arancio pieno diventa giallo e il marchio perde il suo colore
-  vSolid = inW * mix(step(1.5, aWA2.x), step(1.5, aWB2.x), uWM);
+  // i punti di un logo si coprono invece di sommarsi: sommato, un arancio pieno diventa giallo e il logo perde il suo colore
+  vSolid = inW;
 }`;
 
 export const POINT_FS = `#version 300 es
@@ -470,7 +380,8 @@ precision mediump float;
 in vec4 vCol; in float vSoft; in float vSolid; out vec4 o;
 void main(){
   vec2 q = abs(gl_PointCoord - .5);
-  float r = mix(max(q.x, q.y), length(q), smoothstep(.1, .5, vSoft));   // a fuoco un pixel quadrato, fuori fuoco un disco
+  // a fuoco un pixel quadrato, fuori fuoco un disco; i punti di un logo sono sempre tondi
+  float r = mix(max(q.x, q.y), length(q), max(smoothstep(.1, .5, vSoft), vSolid));
   float a = 1. - smoothstep(.5 - mix(.1, .05, vSoft), .5, r);
   if (a <= .002) discard;
   // luce già pesata: alfa zero si somma come polvere, alfa piena copre come pigmento

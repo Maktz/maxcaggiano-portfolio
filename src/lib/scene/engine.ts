@@ -17,9 +17,8 @@ import { CHAPTER_ACCENT, STATION_ACCENT, readAccents } from './accents';
 import { coverColors, forScreen, toHex } from './coverColors';
 import { viewportSize } from '@/lib/viewport';
 import { slugOf } from '@/lib/projectPath';
-import { hasMark, markAspect } from './marks';
+import { MARK_STRIDE, buildMark, inkOf, markAspect, waveOf } from './marks';
 import { standOf, type Area, type Stand } from './stands';
-import { WORLDS, WORLD_STRIDE, buildWorld, markFor, markTints, tintsOf, worldsFor, type World, type WorldBox } from './worlds';
 import { BG, MAX_MOONS, MAX_STATIONS, MAX_WEIGHTS, PLANE_FS, PLANE_VS, POINT_FS, POINT_VS } from './shaders';
 import { CITIES } from '@/data/cities';
 import { MAX_BANDS, bandsOf, onRing, openAt, seatOf, tiltOf } from './rings';
@@ -97,11 +96,16 @@ const MAX_WORKS = 13;
 
 // idle dopo 18 secondi di quiete: con 7 arrivava mentre si stava ancora leggendo
 const IDLE_MS = 18000;
-const POINT_UNIFORMS = ['uView', 'uProj', 'uRead', 'uTime', 'uFocus', 'uAperture', 'uPx', 'uSurprise', 'uHold', 'uSet', 'uAspect', 'uMouseOn', 'uMaxPt', 'uRs', 'uMouse', 'uInk', 'uTW', 'uTL', 'uRoute', 'uPulse', 'uPulseK', 'uPulseC', 'uWaveC', 'uWave', 'uWaveK', 'uCoverW', 'uAcc', 'uMoon', 'uMoonC', 'uMoonR', 'uCoverBase', 'uForm', 'uPass', 'uGather', 'uShape', 'uBreath', 'uSpread', 'uRipple', 'uSplash', 'uCamR', 'uCamU', 'uCamN', 'uGatherP', 'uWA', 'uWB', 'uWM', 'uWK', 'uWIdle', 'uWBorn', 'uWO', 'uWX', 'uWY', 'uWZ', 'uWS', 'uWC', 'uQuiet', 'uBars', 'uWGain', 'uMark', 'uSway', 'uMGain', 'uBand', 'uBandO', 'uBandAny', 'uTilt', 'uRingGain'];
+const POINT_UNIFORMS = ['uView', 'uProj', 'uRead', 'uTime', 'uFocus', 'uAperture', 'uPx', 'uSurprise', 'uHold', 'uSet', 'uAspect', 'uMouseOn', 'uMaxPt', 'uRs', 'uMouse', 'uInk', 'uTW', 'uTL', 'uRoute', 'uPulse', 'uPulseK', 'uPulseC', 'uWaveC', 'uWave', 'uWaveK', 'uCoverW', 'uAcc', 'uMoon', 'uMoonC', 'uMoonR', 'uCoverBase', 'uForm', 'uPass', 'uGather', 'uShape', 'uBreath', 'uSpread', 'uRipple', 'uSplash', 'uCamR', 'uCamU', 'uCamN', 'uGatherP', 'uWA', 'uWB', 'uWM', 'uWK', 'uWBorn', 'uWO', 'uWX', 'uWY', 'uWC', 'uMark', 'uBand', 'uBandO', 'uBandAny', 'uTilt', 'uRingGain'];
 const PLANE_UNIFORMS = ['uView', 'uProj', 'uPos', 'uSize', 'uRight', 'uUp', 'uTex', 'uOp', 'uFocus', 'uAperture', 'uPx', 'uTexPerUnit', 'uBias', 'uImg', 'uInk'];
 const UP: Vec3 = [0, 1, 0];
-/** Secondi in cui il marchio resta solo, dopo che la pagina si è posata: il tempo di riconoscerlo, non di aspettare. */
-const MARK_ALONE = 1.1;
+/**
+ * La trama dei loghi: distanza fra i punti, in pixel della pagina. I punti quasi si toccano: da lontano il segno è pieno,
+ * da vicino è polvere. Su uno schermo basso o stretto i loghi sono piccoli e le scritte sottili: serve una grana più fine.
+ */
+const pitchOf = (w: number, h: number): number => clamp(Math.min(w, h) / 290, 2, 2.9);
+/** Secondi in cui il logo resta solo, dopo che la pagina si è posata: il tempo di riconoscerlo, non di aspettare. */
+const MARK_ALONE = 1.2;
 
 type Uniforms = Record<string, WebGLUniformLocation | null>;
 
@@ -120,19 +124,18 @@ export class Scene {
   /** le due tinte di ogni lavoro, prese dalla copertina */
   private workPal: ([Vec3, Vec3] | null)[] = [];
   private workHex: ([string, string] | null)[] = [];
-  /** le quattro tinte del mondo di ogni lavoro, in fila per lo shader */
-  private worldTint: number[][] = [];
-  /** il mondo di ogni lavoro: la sua geometria, e quanto è già nato da quando è pronta */
-  private worlds: { kind: number; buf: WebGLBuffer | null; born: number }[] = [];
-  /** il posto di marchio e copertina di ogni lavoro, e l'unità dei mondi: mezza altezza di schermo sul piano della copertina */
+  /** i due colori del logo di ogni lavoro, in fila per lo shader */
+  private markInk: number[][] = [];
+  /** il logo di ogni lavoro: i suoi punti, e quanto è già nato da quando sono pronti */
+  private marks: { buf: WebGLBuffer | null; born: number }[] = [];
+  /** il posto di logo e copertina di ogni lavoro */
   private stands: Stand[] = [];
-  private worldUnit = 1;
-  /** quanto il marchio ha già lasciato posto alla copertina, e da quanto la pagina è ferma su quel lavoro */
+  /** quanto il logo ha già lasciato posto alla copertina, e da quanto la pagina è ferma su quel lavoro */
   private stage: number[] = [];
   private dwell: number[] = [];
-  /** il mondo segue lo scroll con calma: cresce anche dopo che la pagina si è posata */
-  private worldCur = 0;
-  private worldK = 0;
+  /** il logo segue lo scroll con calma: finisce di comporsi dopo che la pagina si è posata */
+  private markCur = 0;
+  private markK = 0;
   private bound: [WebGLBuffer | null, WebGLBuffer | null] = [null, null];
   /** la tinta del momento e le due delle onde: sfumano verso le prossime mentre la camera vola */
   private acc: Vec3 = [...this.pal[CHAPTER_ACCENT[0]]] as Vec3;
@@ -433,7 +436,7 @@ export class Scene {
     if (this.flex.tex) gl.deleteTexture(this.flex.tex);
     this.flex = { ...this.flex, i: -1, tex: null };
     for (const im of this.images) if (im) gl.deleteTexture(im.tex);
-    for (const w of this.worlds) if (w.buf) gl.deleteBuffer(w.buf);
+    for (const w of this.marks) if (w.buf) gl.deleteBuffer(w.buf);
     for (const b of this.garbage.buffers) gl.deleteBuffer(b);
     for (const v of this.garbage.vaos) gl.deleteVertexArray(v);
     for (const p of [this.pointProg, this.planeProg]) if (p) gl.deleteProgram(p);
@@ -563,22 +566,17 @@ export class Scene {
     if (token !== this.buildToken) return; // nel frattempo sono arrivati altri dati o la scena è stata smontata
     for (const im of this.images) if (im) gl.deleteTexture(im.tex);
     this.images = els.map((el) => (el ? { el, tex: this.texture(el), aspect: el.naturalWidth / el.naturalHeight, width: el.naturalWidth } : null));
-    // i colori di ogni progetto: quelli della sua identità, se il suo mondo li conosce, altrimenti quelli della copertina.
+    // i colori di ogni progetto: quelli della sua identità, se si conoscono, altrimenti quelli della copertina.
     // Se ce n'è uno solo, il secondo è la tinta del sito più lontana
     const slugs = this.works.map((w) => (w.open ? null : slugOf(w.title)));
-    const kinds = worldsFor(slugs);
-    const tints = els.map((el, i) => (slugs[i] && tintsOf(slugs[i])) || (el && coverColors(el)) || null);
+    const tints = els.map((el, i) => waveOf(slugs[i]) || (el && coverColors(el)) || null);
     this.workPal = tints.map((c) => {
       if (!c) return null;
       const far = (p: Vec3) => Math.abs(p[0] - c[0][0]) + Math.abs(p[1] - c[0][1]) + Math.abs(p[2] - c[0][2]);
       const second = c.find((v) => far(v) > 0.3) ?? (far(this.pal[0]) > far(this.pal[1]) ? this.pal[0] : this.pal[1]);
       return [forScreen(c[0]), forScreen(second)];
     });
-    this.worldTint = tints.map((t, i) => {
-      const c = t ?? this.pal;
-      const slug = slugs[i];
-      return [...[0, 1, 2, 3].map((k) => c[k] ?? c[0]), ...((slug && markTints(slug)) || [c[0], c[0]])].flat();
-    });
+    this.markInk = slugs.map((slug) => (inkOf(slug) ?? [this.ink, this.ink]).flat());
     this.workHex = this.workPal.map((p) => (p ? [toHex(p[0]), toHex(p[1])] : null));
 
     // le stazioni con la colonna laterale si dispongono nello spazio che resta accanto
@@ -631,7 +629,7 @@ export class Scene {
     this.sets.route = this.sets.route ?? this.upload(buildRoute(ROUTE.map((id) => STOPS[id][0]), small));
     this.ready = true;
     this.doneToken = token;
-    void this.buildWorlds(kinds, slugs, token);
+    void this.buildMarks(slugs, token);
   }
 
   /**
@@ -652,38 +650,32 @@ export class Scene {
     const line = this.tstate[this.stations.length];
     const name = line && at(line.pos, [line.size[0] - 2 * PAD * line.upp, this.drumLines * FPX * this.tok.leading * line.upp]);
     const upp = o ? 1 / o.h : 1;
-    this.worldUnit = (this.H / 2) * upp;
     const m = margins(this.W, this.H);
     // da un margine al nome, e da sotto il menu a sopra i comandi in fondo
     const area: Area = lay.wide
       ? { x0: m.x, x1: (name?.x ?? this.W * 0.56) - Math.max(24, this.W * 0.035), y0: lay.short ? 48 : 88, y1: this.H - (lay.short ? 40 : 112), flag: true }
       : { x0: m.x, x1: this.W - m.x, y0: 58, y1: (name?.y ?? this.H * 0.56) - 18, flag: false };
-    this.stands = slugs.map((slug, i) => {
-      const mark = markAspect(slug);
-      const im = this.images[i];
-      if (mark === null || !im || !o) return { cover: lay.img, mark: null };
-      return standOf(area, mark, im.aspect, (x, y) => [(x - o.x - o.w / 2) * upp, (o.y + o.h / 2 - y) * upp], upp, z);
-    });
+    if (o) this.stands = slugs.map((slug, i) => standOf(area, this.images[i] ? markAspect(slug) : null, this.images[i]?.aspect ?? 0.8, (x, y) => [(x - o.x - o.w / 2) * upp, (o.y + o.h / 2 - y) * upp], upp, z));
     this.stage = slugs.map((_, i) => (this.stands[i].mark && !this.reduced ? 0 : 1));
     this.dwell = slugs.map(() => 0);
   }
 
-  /** Il centro del mondo di un lavoro: il posto del marchio, o la copertina se non ne ha uno. */
-  private worldPos(i: number): Vec3 {
+  /** Il centro del logo di un lavoro, o della copertina se non ne ha uno. */
+  private markPos(i: number): Vec3 {
     const s = this.stands[i];
-    const f = this.lay!.st.work.frame;
-    return s?.mark ? local(f, s.mark.seat.x, s.mark.seat.y, s.cover.z) : local(f, this.lay!.img.x, this.lay!.img.y, this.lay!.img.z);
+    const m = s.mark ?? s.cover;
+    return local(this.lay!.st.work.frame, m.x, m.y, s.cover.z);
   }
 
   /**
-   * I mondi si calcolano dopo, uno per volta e fra un fotogramma e l'altro: il primo progetto è lontano
-   * qualche secondo, e il preloader non deve aspettarli. Finché un mondo manca, lì c'è la polvere.
+   * I loghi si calcolano dopo, uno per volta e fra un fotogramma e l'altro: il primo progetto è lontano
+   * qualche secondo, e il preloader non deve aspettarli. Finché un logo manca, lì c'è la polvere.
    */
-  private async buildWorlds(kinds: World[], slugs: (string | null)[], token: number): Promise<void> {
+  private async buildMarks(slugs: (string | null)[], token: number): Promise<void> {
     const gl = this.gl!;
-    for (const w of this.worlds) if (w.buf) gl.deleteBuffer(w.buf);
+    for (const w of this.marks) if (w.buf) gl.deleteBuffer(w.buf);
     this.bound = [null, null];
-    this.worlds = kinds.map((k) => ({ kind: WORLDS[k], buf: null, born: 0 }));
+    this.marks = slugs.map(() => ({ buf: null, born: 0 }));
     const lay = this.lay!;
     const c = cameraAt(lay, this.tl.workStart);
     const proj = perspective((34 * Math.PI) / 180, this.W / this.H, 0.05, 120);
@@ -691,47 +683,35 @@ export class Scene {
     proj[9] = -c.sy;
     const f = lay.st.work.frame;
     const vp = multiply(proj, lookAt(c.e, c.l, UP));
-    const half = this.H / 2;
-    for (let i = 0; i < kinds.length; i++) {
+    for (let i = 0; i < slugs.length; i++) {
+      const slug = slugs[i], m = this.stands[i]?.mark;
+      if (!slug || !m) continue;
       await new Promise((res) => setTimeout(res, 30));
       if (token !== this.buildToken || !this.sets.sphere) return;
-      const at = screenRect(vp, this.worldPos(i), [0, 0], this.W, this.H, f.r, f.u);
-      if (!at) continue;
-      const asp = this.images[i]?.aspect ?? 0.8;
-      const h = coverH(lay.img, asp);
-      const seat = this.stands[i].mark?.seat;
-      const mark = seat && hasMark(slugs[i]) ? markFor(slugs[i]) : null;
-      const mh = seat ? seat.h / this.worldUnit : 0;
-      const box: WorldBox = {
-        l: -at.x / half, r: (this.W - at.x) / half, t: at.y / half, b: (at.y - this.H) / half,
-        cw: mark ? mh * mark.aspect : (h * asp) / 2 / this.worldUnit,
-        ch: mark ? mh : h / 2 / this.worldUnit,
-        rim: mark?.rim.map((p): Vec3 => [p[0] * mh, p[1] * mh, 0]),
-      };
-      const data = buildWorld(kinds[i], this.sets.sphere.n, box, mark);
+      // la trama ha lo stesso passo in pixel per tutti i loghi: è la grana del sito, non del singolo segno
+      const r = screenRect(vp, this.markPos(i), [m.h * 2, m.h * 2], this.W, this.H, f.r, f.u);
+      const data = r && buildMark(slug, this.sets.sphere.n, pitchOf(this.W, this.H) / (r.h / 2));
       if (!data) continue;
       const buf = gl.createBuffer()!;
       gl.bindBuffer(gl.ARRAY_BUFFER, buf);
       gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
-      this.worlds[i].buf = buf;
+      this.marks[i].buf = buf;
     }
   }
 
-  /** Aggancia ai punti della sfera i due mondi fra cui si sta passando. */
-  private bindWorlds(a: WebGLBuffer | null, b: WebGLBuffer | null): void {
+  /** Aggancia ai punti della sfera i due loghi fra cui si sta passando. */
+  private bindMarks(a: WebGLBuffer | null, b: WebGLBuffer | null): void {
     const gl = this.gl!;
     if (!this.sets.sphere || (this.bound[0] === a && this.bound[1] === b)) return;
     this.bound = [a, b];
     gl.bindVertexArray(this.sets.sphere.vao);
     ([[a, 'aWA'], [b, 'aWB']] as const).forEach(([buf, name]) => {
-      for (const [n, off] of [[name, 0], [`${name}2`, 16]] as const) {
-        const loc = gl.getAttribLocation(this.pointProg!, n);
-        if (loc < 0) continue;
-        if (!buf) { gl.disableVertexAttribArray(loc); continue; }
-        gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-        gl.enableVertexAttribArray(loc);
-        gl.vertexAttribPointer(loc, 4, gl.FLOAT, false, WORLD_STRIDE * 4, off);
-      }
+      const loc = gl.getAttribLocation(this.pointProg!, name);
+      if (loc < 0) return;
+      if (!buf) { gl.disableVertexAttribArray(loc); return; }
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.enableVertexAttribArray(loc);
+      gl.vertexAttribPointer(loc, 4, gl.FLOAT, false, MARK_STRIDE * 4, 0);
     });
     gl.bindVertexArray(null);
   }
@@ -1199,7 +1179,9 @@ export class Scene {
       // con un marchio la copertina aspetta: si sviluppa quando la pagina si è posata e il marchio si è letto.
       // In idle torna polvere, e il marchio resta solo sulla scena
       if (!this.stands[i]?.mark) continue;
-      const rest = dmin < 0.08 && w.work > 0.9 && this.idle < 0.35;
+      // il conto parte quando il segno è intero: chi arriva dal menu lo vede formarsi, e deve avere il tempo di leggerlo
+      const whole = !this.marks[i]?.buf || (this.marks[i].born > 0.95 && this.markK > 0.93 && Math.abs(this.markCur - w.cur) < 0.06);
+      const rest = dmin < 0.08 && w.work > 0.9 && this.idle < 0.35 && (whole || this.stage[i] > 0.5);
       this.dwell[i] = rest ? this.dwell[i] + dt : 0;
       const to = RM || (rest && this.dwell[i] > MARK_ALONE) ? 1 : 0;
       this.stage[i] = RM ? 1 : this.stage[i] + (to - this.stage[i]) * (1 - Math.exp(-dt * (to ? 2.4 : 5)));
@@ -1222,7 +1204,7 @@ export class Scene {
       const fi = front;
       const im = this.images[fi];
       const h = coverH(this.stands[fi]?.cover ?? lay.img, im ? im.aspect : 0.8);
-      this.hit.cover = this.withMark(fi, screenRect(vp, imgPos, [h * (im ? im.aspect : 0.8), h], this.W, this.H, wf.r, wf.u), vp);
+      this.hit.cover = this.workRect(fi, screenRect(vp, imgPos, [h * (im ? im.aspect : 0.8), h], this.W, this.H, wf.r, wf.u), vp);
       const ts = this.tstate[firstWork + fi];
       if (ts) {
         this.hit.title = screenRect(vp, ts.pos, [ts.size[0], ts.size[1] * 0.6], this.W, this.H, wf.r, wf.u);
@@ -1366,41 +1348,31 @@ export class Scene {
     gl.uniform1f(PU.uCoverBase, nT);
     gl.uniform1f(PU.uForm, RM ? this.formT : this.form);
     gl.uniform1f(PU.uGather, this.gather);
-    // il mondo del lavoro davanti. Fuori dai lavori si allinea subito, dentro segue con un po' di ritardo:
+    // il logo del lavoro davanti. Fuori dai lavori si allinea subito, dentro segue con un po' di ritardo:
     // è il tempo che serve a vedere le ife crescere e i moduli montarsi
     const calm = RM || this.settle;
-    if (calm || this.worldK < 0.01) this.worldCur = RM ? Math.round(w.cur) : w.cur;
-    else this.worldCur += (w.cur - this.worldCur) * (1 - Math.exp(-dt * 2.6));
+    if (calm || this.markK < 0.01) this.markCur = RM ? Math.round(w.cur) : w.cur;
+    else this.markCur += (w.cur - this.markCur) * (1 - Math.exp(-dt * 2.6));
     const wkT = (w.work ?? 0) * (1 - 0.65 * this.doss);
-    this.worldK = calm ? wkT : this.worldK + (wkT - this.worldK) * (1 - Math.exp(-dt * (wkT > this.worldK ? 1.9 : 4)));
-    const wa = Math.floor(this.worldCur + 1e-3), wb = Math.min(wa + 1, M - 1);
-    const A = this.worlds[mod(wa, M)], B = this.worlds[mod(wb, M)];
-    // arrivando dal menu, senza viaggio, il mondo nasce davanti a chi guarda invece di farsi trovare già fatto
+    this.markK = calm ? wkT : this.markK + (wkT - this.markK) * (1 - Math.exp(-dt * (wkT > this.markK ? 1.9 : 4)));
+    const wa = Math.floor(this.markCur + 1e-3), wb = Math.min(wa + 1, M - 1);
+    const A = this.marks[mod(wa, M)], B = this.marks[mod(wb, M)];
+    // arrivando dal menu, senza viaggio, il logo si compone davanti a chi guarda invece di farsi trovare già fatto
     for (const x of new Set([A, B])) if (x?.buf) x.born = RM ? 1 : this.settle ? 0 : Math.min(1, x.born + dt / 1.6);
-    this.bindWorlds(A?.buf ?? null, B?.buf ?? null);
-    gl.uniform1i(PU.uWA, A?.buf ? A.kind : 0);
-    gl.uniform1i(PU.uWB, B?.buf ? B.kind : 0);
-    gl.uniform1f(PU.uWM, clamp(this.worldCur - wa));
-    gl.uniform1f(PU.uWK, this.worldK);
-    gl.uniform1f(PU.uWIdle, RM ? 0 : this.idle);
+    this.bindMarks(A?.buf ?? null, B?.buf ?? null);
+    gl.uniform1i(PU.uWA, A?.buf ? 1 : 0);
+    gl.uniform1i(PU.uWB, B?.buf ? 1 : 0);
+    gl.uniform1f(PU.uWM, clamp(this.markCur - wa));
+    gl.uniform1f(PU.uWK, this.markK);
     gl.uniform2f(PU.uWBorn, A?.born ?? 0, B?.born ?? 0);
     const ab = [mod(wa, M), mod(wb, M)];
-    gl.uniform3fv(PU.uWO, ab.flatMap((i) => this.worldPos(i)));
-    gl.uniform4fv(PU.uMark, ab.flatMap((i) => this.markAt(i)));
-    gl.uniform2f(PU.uSway, RM ? 0 : 0.2 * Math.sin(t * 0.41) + s.mx * 0.26, RM ? 0 : 0.07 * Math.sin(t * 0.33) - s.my * 0.16);
-    gl.uniform1f(PU.uMGain, this.W < 700 ? 2.3 : 1.45);
-    gl.uniform3f(PU.uWX, ...wf.r);
-    gl.uniform3f(PU.uWY, ...wf.u);
-    gl.uniform3f(PU.uWZ, ...wf.n);
-    gl.uniform1f(PU.uWS, this.worldUnit);
-    const plain = [...this.pal, ...this.pal, ...this.pal].flat();
-    gl.uniform3fv(PU.uWC, [...(this.worldTint[mod(wa, M)] ?? plain), ...(this.worldTint[mod(wb, M)] ?? plain)]);
-    const q = this.quiet(lay);
-    gl.uniform4f(PU.uQuiet, q[0], q[1], q[2] * (1 - this.idle), q[3] * (1 - this.idle));
-    // il menu sta in alto su computer e in basso sul telefono, dove in alto resta il nome
-    gl.uniform2f(PU.uBars, 1 - 84 / this.H, lay.wide ? 2 : 1 - 130 / this.H);
-    // sul telefono i punti sono meno e più piccoli: più luce, o il mondo non si vede sotto il sole
-    gl.uniform1f(PU.uWGain, this.W < 700 ? 2.3 : 1);
+    gl.uniform3fv(PU.uWO, ab.flatMap((i) => this.markPos(i)));
+    gl.uniform3fv(PU.uMark, ab.flatMap((i) => [this.stands[i].mark?.h ?? 1, ss(0, 1, this.stage[i]), (pitchOf(this.W, this.H) * 1.02) / 1.6]));
+    // il piano del logo segue appena il cursore: è l'unico segno che sta nello spazio e non sulla pagina
+    const yaw = RM ? 0 : s.mx * 0.12, tip = RM ? 0 : -s.my * 0.08;
+    gl.uniform3f(PU.uWX, ...madd(scale3(wf.r, Math.cos(yaw)), wf.n, -Math.sin(yaw)));
+    gl.uniform3f(PU.uWY, ...madd(scale3(wf.u, Math.cos(tip)), wf.n, Math.sin(tip)));
+    gl.uniform3fv(PU.uWC, ab.flatMap((i) => this.markInk[i]));
     gl.uniform1f(PU.uPass, RM ? 0 : moveAt(T, this.tl));
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     const draw = (set: GPUSet | undefined, kind: number) => {
@@ -1546,35 +1518,12 @@ export class Scene {
     });
   }
 
-  /** Dove sta il marchio adesso, rispetto al centro del suo mondo e in mezze altezze di schermo: fra il posto da solo e quello con la copertina. */
-  private markAt(i: number): [number, number, number, number] {
+  /** L'area che apre il progetto: il logo, e poi la copertina che ne prende il posto. */
+  private workRect(i: number, cover: ScreenRect | null, vp: Mat4): ScreenRect | null {
     const m = this.stands[i]?.mark;
-    if (!m) return [0, 0, 0, 1];
-    const e = ss(0, 1, this.stage[i]), k = (1 - e) / this.worldUnit;
-    return [(m.solo.x - m.seat.x) * k, (m.solo.y - m.seat.y) * k, (m.solo.h + (m.seat.h - m.solo.h) * e) / this.worldUnit, e];
-  }
-
-  /** L'area che apre il progetto: la copertina e il marchio sopra, o il marchio da solo finché la copertina non c'è. */
-  private withMark(i: number, cover: ScreenRect | null, vp: Mat4): ScreenRect | null {
-    const m = this.stands[i]?.mark;
-    if (!m) return cover;
+    if (!m || this.stage[i] > 0.5) return cover;
     const f = this.lay!.st.work.frame;
-    const [x, y, h, e] = this.markAt(i);
-    const u = this.worldUnit, asp = markAspect(slugOf(this.works[i].title)) ?? 1;
-    const r = screenRect(vp, madd(madd(this.worldPos(i), f.r, x * u), f.u, y * u), [2 * h * u * asp, 2 * h * u], this.W, this.H, f.r, f.u);
-    if (!r || !cover || e < 0.5) return r ?? cover;
-    const x0 = Math.min(r.x, cover.x), y0 = Math.min(r.y, cover.y);
-    return { x: x0, y: y0, w: Math.max(r.x + r.w, cover.x + cover.w) - x0, h: Math.max(r.y + r.h, cover.y + cover.h) - y0 };
-  }
-
-  /** Dove si leggono i nomi dei lavori, in coordinate dello schermo da -1 a 1: centro e mezze misure. */
-  private quiet(lay: Layout): [number, number, number, number] {
-    const ink = this.hit.ink;
-    if (!ink) return [0, 0, 0, 0];
-    // su computer il tamburo dei nomi, e più in basso quando sotto compaiono le informazioni; sul telefono il nome, il ruolo e la frase che gli stanno sotto
-    const x0 = lay.wide ? ink.x - 24 : ink.x + ink.w / 2 - Math.max(ink.w / 2, Math.min(150, this.W / 2 - 24)), x1 = lay.wide ? Math.max(ink.x + ink.w, ink.x + this.W * 0.28) : this.W - x0;
-    const y0 = lay.wide ? ink.y - ink.h * 2.4 : ink.y - 4, y1 = lay.wide ? ink.y + ink.h * 3.4 + 130 * (this.fine ? this.iso : 1) : ink.y + ink.h + (this.H < 720 ? 90 : 140);
-    return [(x0 + x1) / this.W - 1, 1 - (y0 + y1) / this.H, (x1 - x0) / this.W, (y1 - y0) / this.H];
+    return screenRect(vp, this.markPos(i), [2 * m.h * (markAspect(slugOf(this.works[i].title)) ?? 1), 2 * m.h], this.W, this.H, f.r, f.u) ?? cover;
   }
 
   /** Cursore e anello che lo segue con un po' di ritardo. */

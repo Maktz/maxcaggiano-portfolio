@@ -1,7 +1,7 @@
 // I colori di un progetto, presi dalla sua copertina. Quando un lavoro è davanti alla camera
 // le punte di colore del sito lasciano il posto alle sue: le scintille nella polvere, l'onda,
 // la voce del menu, i dettagli della colonna e della scheda. Per un progetto nuovo nessuno li sceglie a mano:
-// basta caricare la copertina su Sanity. Chi ha già un mondo suo usa i colori della sua identità (worlds.ts).
+// basta caricare la copertina su Sanity. Chi ha già il logo usa i colori della sua identità (marks.ts).
 
 import type { Vec3 } from './math';
 

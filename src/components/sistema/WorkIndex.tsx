@@ -7,7 +7,7 @@ interface Props {
   /** l'indirizzo di ogni lavoro; null per il posto libero, che apre la lettera */
   paths: (string | null)[];
   current: number;
-  /** il lavoro indicato: dietro l'elenco la scena va da lui, con la sua copertina e il suo mondo */
+  /** il lavoro indicato: dietro l'elenco la scena va da lui, con il suo logo e la sua copertina */
   onPoint: (i: number) => void;
   onOpen: (i: number) => void;
   onClose: () => void;

@@ -1,122 +1,106 @@
-// Il marchio di un lavoro, fatto di polvere. Il disegno piatto diventa un rilievo: più un punto è lontano dal bordo
-// più sta in alto, come un tubo o un cuscino. Ogni granello conosce la sua normale, quindi la luce ci scorre sopra
-// e la forma si legge come un oggetto, non come una scritta.
+// Il logo di un lavoro, fatto con la polvere della nebulosa. Un gesto solo: la polvere si mette in ordine,
+// diventa il segno, poi si scioglie e lascia il posto alla copertina. Niente rilievo, riflessi o contorni:
+// un logo è già disegnato, e qualunque effetto sopra lo peggiora.
+//
+// Non ci sono punti in più: sono gli stessi della sfera, che trovano un altro posto dove stare.
+// Formato di un punto, 4 float: x y ordine tinta. x e y in mezze altezze del logo; l'ordine (0–1) dice quando
+// prende posto; la tinta è 0 o 1, il primo o il secondo colore, e -1 se il punto resta polvere.
 
 import { MARKS } from '@/data/marks';
-import { makeRandom, type Vec3 } from './math';
+import { clamp, makeRandom, type Vec3 } from './math';
 
-/** Lato lungo della griglia su cui si misura il disegno: basta per le lettere sottili di "RECORDS". */
-const GRID = 460;
-/** Spessore massimo del rilievo, in frazione del lato lungo: oltre, la superficie è piana. */
-const RELIEF = 0.075;
+export const MARK_STRIDE = 4;
 
-export interface MarkGrain {
-  /** posizione, in mezze altezze del marchio */
-  p: Vec3;
-  /** normale, senza la parte verso chi guarda: si ricava */
-  nx: number;
-  ny: number;
-  /** 1 dove il marchio ha il secondo colore */
-  second: number;
-  light: number;
-}
+/** Lato lungo della griglia su cui si legge il disegno: basta per le lettere sottili di "RECORDS". */
+const GRID = 900;
+/** Quanti punti della sfera formano il logo; gli altri restano polvere intorno. */
+const SHARE = 0.8;
 
-export interface Mark {
-  /** larghezza su altezza */
-  aspect: number;
-  /** punti sul bordo, in mezze altezze del marchio: da lì può partire quello che gli cresce intorno */
-  rim: Vec3[];
-  grain: (r: ReturnType<typeof makeRandom>) => MarkGrain;
-}
+/**
+ * I colori di ogni identità, dai file originali. Dalla copertina non si ricavano sempre: in una foto ambientata
+ * il muro pesa più del logo. `wave` è la coppia che accende il sito su quel lavoro, `ink` i due colori del logo
+ * nella sua versione per fondo scuro.
+ */
+const BRAND: Record<string, { wave: [Vec3, Vec3]; ink: [Vec3, Vec3] }> = {
+  'life-design-festival': { wave: [[0.89, 0.35, 0.22], [1, 0.46, 0.75]], ink: [[0.96, 0.93, 0.89], [0.96, 0.93, 0.89]] },
+  'potenza-basilicata-pride': { wave: [[0.93, 0.15, 0.41], [0.56, 0.26, 0.96]], ink: [[0.93, 0.15, 0.41], [0.96, 0.93, 0.89]] },
+  'nucleo-sonoro': { wave: [[0.96, 0.31, 0.2], [0.96, 0.72, 0.2]], ink: [[0.96, 0.31, 0.2], [0.96, 0.31, 0.2]] },
+  'basic-records': { wave: [[0.16, 0.5, 1], [0.94, 0.56, 0.34]], ink: [[0.97, 0.97, 0.97], [0.51, 0.65, 0.16]] },
+  'dido-adv': { wave: [[0.99, 0.35, 0.09], [1, 0.62, 0.42]], ink: [[0.99, 0.35, 0.09], [0.99, 0.35, 0.09]] },
+  magnolia: { wave: [[0.98, 0.56, 0.58], [0.96, 0.93, 0.86]], ink: [[0.96, 0.93, 0.86], [0.96, 0.93, 0.86]] },
+};
 
-export const hasMark = (slug: string | null): boolean => slug !== null && slug in MARKS;
+export const waveOf = (slug: string | null): Vec3[] | null => (slug && BRAND[slug]?.wave) || null;
+export const inkOf = (slug: string | null): [Vec3, Vec3] | null => (slug && BRAND[slug]?.ink) || null;
+
 /** Larghezza su altezza, senza costruire niente: serve alla composizione prima che la polvere sia pronta. */
 export const markAspect = (slug: string | null): number | null => {
   const b = slug === null ? undefined : MARKS[slug]?.box;
   return b ? b[2] / b[3] : null;
 };
 
-/** Distanza di ogni pixel dal bordo del disegno, in due passate. Fuori è zero. */
-const depthOf = (inside: Uint8Array, w: number, h: number): Float32Array => {
-  const d = new Float32Array(w * h);
-  for (let i = 0; i < d.length; i++) d[i] = inside[i] ? 1e6 : 0;
-  const S = Math.SQRT2;
-  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
-    const i = y * w + x;
-    if (d[i]) d[i] = Math.min(d[i], d[i - 1] + 1, d[i - w] + 1, d[i - w - 1] + S, d[i - w + 1] + S);
-  }
-  for (let y = h - 2; y > 0; y--) for (let x = w - 2; x > 0; x--) {
-    const i = y * w + x;
-    if (d[i]) d[i] = Math.min(d[i], d[i + 1] + 1, d[i + w] + 1, d[i + w + 1] + S, d[i + w - 1] + S);
-  }
-  return d;
+/** Intreccia i bit di x e y: punti vicini sulla pagina hanno numeri vicini. */
+const morton = (x: number, y: number): number => {
+  const sp = (v: number) => {
+    let a = clamp(Math.round((v + 4) * 128), 0, 1023);
+    a = (a | (a << 8)) & 0x00ff00ff;
+    a = (a | (a << 4)) & 0x0f0f0f0f;
+    a = (a | (a << 2)) & 0x33333333;
+    return (a | (a << 1)) & 0x55555555;
+  };
+  return sp(x) + sp(y) * 2;
 };
 
-export const buildMark = (slug: string): Mark | null => {
+/**
+ * Il logo in `n` punti. I punti stanno su una trama regolare, a `pitch` mezze altezze l'uno dall'altro:
+ * sparsi a caso farebbero macchie e buchi, e un logo così sembra sporco invece che fatto di polvere.
+ * L'ordine è comune a tutti i loghi: il granello numero k sta più o meno nello stesso punto in ognuno,
+ * così passando da un lavoro all'altro un segno diventa il successivo senza rimescolarsi.
+ */
+export const buildMark = (slug: string, n: number, pitch: number): Float32Array | null => {
   const m = MARKS[slug];
   if (!m) return null;
   const [bx, by, bw, bh] = m.box;
   const k = GRID / Math.max(bw, bh);
-  const pad = 4;
-  const w = Math.ceil(bw * k) + pad * 2, h = Math.ceil(bh * k) + pad * 2;
+  const w = Math.ceil(bw * k), h = Math.ceil(bh * k);
   const c = document.createElement('canvas');
   c.width = w;
   c.height = h;
   const g = c.getContext('2d', { willReadFrequently: true });
   if (!g) return null;
-  g.setTransform(k, 0, 0, k, pad - bx * k, pad - by * k);
+  g.setTransform(k, 0, 0, k, -bx * k, -by * k);
   // il canale rosso dice dov'è il primo colore, il verde dov'è il secondo
   for (const p of m.parts) {
     g.fillStyle = p.second ? 'rgb(0,255,0)' : 'rgb(255,0,0)';
     g.fill(new Path2D(p.d));
   }
   const px = g.getImageData(0, 0, w, h).data;
-  const inside = new Uint8Array(w * h);
-  for (let i = 0; i < inside.length; i++) inside[i] = px[i * 4 + 3] > 110 ? 1 : 0;
-  const d = depthOf(inside, w, h);
-  const fill: number[] = [], edge: number[] = [];
-  let deep = 0;
-  for (let i = 0; i < d.length; i++) {
-    if (!inside[i]) continue;
-    deep = Math.max(deep, d[i]);
-    fill.push(i);
-    if (d[i] < 1.8) edge.push(i);
-  }
-  const cap = Math.max(2, Math.min(deep, GRID * RELIEF));
-  const unit = 2 / (bh * k);
-  const at = (x: number, y: number): [number, number] => [(x - w / 2) * unit, (h / 2 - y) * unit];
-  // la pendenza si legge su più pixel: su uno solo la normale tremerebbe a ogni gradino del disegno
-  const slope = (i: number): [number, number] => {
-    let gx = 0, gy = 0;
-    for (const s of [1, 2, 3]) {
-      gx += (d[i + s] ?? 0) - (d[i - s] ?? 0);
-      gy += (d[i + s * w] ?? 0) - (d[i - s * w] ?? 0);
+  const unit = 2 / h; // da pixel del disegno a mezze altezze
+  const step = pitch / unit;
+  const r = makeRandom(401);
+  const site: number[] = [];
+  // righe sfalsate di mezzo passo: è la trama più fitta e nasconde le file
+  for (let j = 0, y = step / 2; y < h; j++, y += step * 0.866) {
+    for (let x = step * (j & 1 ? 0.75 : 0.25); x < w; x += step) {
+      const i = ((y | 0) * w + (x | 0)) * 4;
+      if (px[i + 3] > 127) site.push((x - w / 2) * unit, (h / 2 - y) * unit, px[i + 1] > 127 ? 1 : 0);
     }
-    const l = Math.hypot(gx, gy);
-    return l < 0.5 ? [0, 0] : [-gx / l, gy / l];
-  };
-  const step = Math.max(1, Math.floor(edge.length / 400));
-  return {
-    aspect: bw / bh,
-    rim: edge.filter((_, i) => i % step === 0).map((i): Vec3 => [...at(i % w, Math.floor(i / w)), 0]),
-    grain: (r) => {
-      const u = r.rnd();
-      const rimmed = u < 0.36;
-      const list = rimmed ? edge : fill;
-      const i = list[(r.rnd() * list.length) | 0];
-      const loose = u > 0.965; // un velo di polvere che non ha ancora trovato posto
-      const [x, y] = at((i % w) + r.rnd(), Math.floor(i / w) + r.rnd());
-      const e = Math.min(1, d[i] / cap);
-      const [sx, sy] = slope(i);
-      const j = loose ? 0.09 : 0.0025;
-      return {
-        p: [x + r.gauss() * j, y + r.gauss() * j, cap * unit * Math.sqrt(1 - (1 - e) * (1 - e)) + (loose ? r.gauss() * 0.12 : 0)],
-        nx: sx * (1 - e),
-        ny: sy * (1 - e),
-        second: px[i * 4 + 1] > 127 ? 1 : 0,
-        // sul bordo i granelli si sovrappongono: con troppa luce l'arancio e il rosso si brucerebbero in giallo
-        light: loose ? 0.3 : rimmed ? 0.72 : 1,
-      };
-    },
-  };
+  }
+  const count = site.length / 3;
+  const used = Math.round(n * SHARE);
+  const raw: { x: number; y: number; t: number; key: number }[] = [];
+  for (let q = 0; q < used; q++) {
+    // più punti che posti: qualcuno si sovrappone. Meno: si saltano a intervalli regolari
+    const s = (used >= count ? q % count : Math.floor((q * count) / used)) * 3;
+    raw.push({ x: site[s], y: site[s + 1], t: site[s + 2], key: morton((site[s] * 1.6 * h) / w, site[s + 1]) });
+  }
+  raw.sort((a, b) => a.key - b.key);
+  const out = new Float32Array(n * MARK_STRIDE);
+  for (let q = 0; q < n; q++) {
+    const p = raw[q];
+    // si compone da sinistra a destra, a folate e non in riga
+    if (p) out.set([p.x, p.y, clamp(0.12 + 0.38 * ((p.x * h) / w + 1) + (r.rnd() - 0.5) * 0.24), p.t], q * MARK_STRIDE);
+    else out.set([0, 0, r.rnd(), -1], q * MARK_STRIDE);
+  }
+  return out;
 };
