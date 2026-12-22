@@ -135,7 +135,7 @@ export const CV_SECTIONS: { title: string; rows: [string, string, CvMedia?][] }[
         href: 'https://www.instagram.com/p/DYotD00iGIE/',
       }],
       ['2026', 'Esperto di brand identity, Istituto Da Vinci Agherbino, Noci'],
-      ['2026', 'Curatore con Fiiico, hackathon Work/Life Balance, Università della Basilicata', {
+      ['2026', 'Curatore con Studio FIIICO, hackathon Work/Life Balance, Università della Basilicata', {
         src: '/cv-media/unibas.jpg',
         alt: 'Presentazione dell’hackathon Work/Life Balance all’Università della Basilicata, giugno 2026',
         href: 'https://www.instagram.com/p/DZvME3HNyak/',
