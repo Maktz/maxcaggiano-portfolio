@@ -57,9 +57,13 @@ uniform float uRipple; uniform vec4 uSplash;
 uniform vec3 uCamR, uCamU, uCamN, uGatherP;
 // i mondi dei lavori: quale e quale, a che punto è il passaggio, quanto sono presenti, quanto sono già nati
 uniform int uWA, uWB; uniform float uWM, uWK, uWIdle, uWGain; uniform vec2 uWBorn;
-// l'origine è il centro della copertina, gli assi quelli della stazione, l'unità è mezza altezza di schermo
-uniform vec3 uWO, uWX, uWY, uWZ; uniform float uWS;
-uniform vec3 uWC[8];
+// l'origine è il centro del mondo, gli assi quelli della stazione, l'unità è mezza altezza di schermo
+uniform vec3 uWO[2], uWX, uWY, uWZ; uniform float uWS;
+// sei tinte per mondo: quattro sue e due del marchio
+uniform vec3 uWC[12];
+// il marchio di ognuno dei due mondi: dove sta rispetto all'origine, mezza altezza, e quanto ha già lasciato posto alla copertina.
+// Più di quanto è girato: segue il cursore e dondola da solo, così si vede che è un oggetto
+uniform vec4 uMark[2]; uniform vec2 uSway; uniform float uMGain;
 // dove si legge: centro e mezze misure sullo schermo. Lì il mondo si abbassa e lascia parlare il testo
 uniform vec4 uQuiet;
 // le fasce del menu, in alto e in basso: fin dove arrivano, in coordinate dello schermo
@@ -70,7 +74,7 @@ uniform float uTL[${MAX_STATIONS}];
 uniform vec4 uPulse[${PULSES}];
 uniform float uPulseK[${PULSES}];
 uniform vec3 uPulseC[${PULSES}];
-out vec4 vCol; out float vSoft;
+out vec4 vCol; out float vSoft; out float vSolid;
 float ease(float t){ t = clamp(t, 0., 1.); return t*t*(3.-2.*t); }
 // tre sorgenti d'onda che girano piano sulla superficie: anelli concentrici che si incrociano,
 // e la forma si muove da sola anche senza scroll. h è l'altezza, g il suo gradiente (per la luce)
@@ -189,8 +193,45 @@ vec3 shapeSaturn(vec3 d, float lo, float rnd, out float lit){
   return inCam(p);
 }
 // il movimento di ogni mondo. g: posizione e ordine; h: tinta, fase a, fase b, luce. Tutti lenti: sono luoghi, non effetti
-vec3 world(int k, vec4 g, vec4 h, out float lum, out float size){
-  vec3 p = g.xyz; float t = uTime, m = 1. + .8 * uWIdle; lum = h.w; size = 1.;
+// il marchio: la sua polvere, il movimento che gli dà il suo mondo e la luce che gli scorre sopra
+vec3 mark(int s, int k, vec4 g, vec4 h, out float lum, out float two){
+  vec3 p = g.xyz, n = vec3(h.yz, sqrt(max(0., 1. - dot(h.yz, h.yz))));
+  float t = uTime, glow = 0.; two = h.x - 2.;
+  if (k == 1) {                                       // LIFE: il nutrimento corre dentro le lettere, e ne porta il secondo colore
+    float s = fract(p.x * .27 + p.y * .06 - t * .09);
+    glow = exp(-pow((s - .5) / .07, 2.));
+    two = smoothstep(.35, .8, .5 + .5 * sin(p.x * 1.5 + p.y * .7 - t * .42));
+  } else if (k == 2) {                                // Pride: la torre balla sul posto, ferma ai piedi
+    float up = (p.y + 1.) * .5;
+    p.x += sin(t * .9 - up * 1.4) * .05 * up; p.z += sin(up * 5. - t * 1.2) * .05 * up;
+    glow = .5 * smoothstep(.6, 1., sin(up * 5. - t * 1.2));
+  } else if (k == 3) {                                // Nucleo: la membrana al centro spinge, gli archi si allontanano uno dopo l'altro
+    float r = length(p.xy), w = sin(r * 6.5 - t * 2.1);
+    p.xy *= 1. + .045 * w * smoothstep(.5, .8, r); p.z += .07 * w * (1. - smoothstep(.4, .62, r));
+    glow = .8 * smoothstep(.2, 1., w);
+  } else if (k == 4) {                                // BASIC: lettere liquide, tenute insieme dalla tensione
+    p.xy += vec2(sin(p.y * 2.6 + t * .8), cos(p.x * 1.9 - t * .7)) * .016;
+    p.z += .05 * sin(p.x * 1.7 - t * .9);
+    glow = .7 * smoothstep(.75, 1., sin(p.x * 1.7 - t * .9));
+  } else if (k == 5) {                                // Dido: l'insegna si accende di lato in lato
+    glow = 1.1 * exp(-pow((fract((p.x + p.y * .4) * .22 - t * .1) - .5) / .08, 2.));
+  } else if (k == 6) {                                // Magnolia: la lettera respira e il fiore, in fondo alla "g", si apre di più
+    float f = smoothstep(.1, 1.2, p.x);
+    p.z += .12 * f * sin(t * .6 + p.y * 1.5); p.xy *= 1. + .02 * f * sin(t * .6);
+    glow = .5 * f * smoothstep(.3, 1., sin(t * .6 + p.y * 1.5));
+  }
+  float cy = cos(uSway.x), sy = sin(uSway.x), cx = cos(uSway.y), sx = sin(uSway.y);
+  mat3 R = mat3(cy, 0., -sy, 0., 1., 0., sy, 0., cy) * mat3(1., 0., 0., 0., cx, sx, 0., -sx, cx);
+  p = R * p; n = R * n;
+  // la luce gira piano: i riflessi scorrono sul rilievo anche quando non si tocca niente
+  float d = max(dot(n, normalize(vec3(-.6 + .5 * sin(t * .27), .7, .5))), 0.);
+  lum = h.w * uMGain * (.62 + 1.35 * d * d + .9 * glow);
+  return uWO[s] + (uWX * (uMark[s].x + p.x * uMark[s].z) + uWY * (uMark[s].y + p.y * uMark[s].z) + uWZ * p.z * uMark[s].z) * uWS;
+}
+vec3 world(int s, int k, vec4 g, vec4 h, out float lum, out float size, out float two){
+  two = 0.; size = 1.;
+  if (h.x > 1.5) return mark(s, k, g, h, lum, two);
+  vec3 p = g.xyz; float t = uTime, m = 1. + .8 * uWIdle; lum = h.w;
   if (k == 1) {                                       // micelio: ondeggia appena, e lungo le ife corre il nutrimento
     p += vec3(sin(p.y * 1.7 + t * .5), cos(p.x * 1.9 - t * .43), sin(p.x * 1.3 + p.y + t * .37)) * .016 * m;
     float s = fract(h.y * .62 - t * .085 + h.z * .37);
@@ -224,8 +265,9 @@ vec3 world(int k, vec4 g, vec4 h, out float lum, out float size){
   // le forme piene spargono i punti, i filamenti li raccolgono: ognuna ha la luce e la grana che le servono
   if (k > 1) lum *= 1.9;
   if (k > 4) { lum *= k == 5 ? 1.35 : 1.1; size = 1.3; }
-  lum *= uWGain;
-  return uWO + (uWX * p.x + uWY * p.y + uWZ * p.z) * uWS * (1. + .06 * uWIdle);
+  // finché il marchio è solo il mondo aspetta: gli cresce intorno quando arriva la copertina
+  lum *= uWGain * mix(.4, 1., uMark[s].w);
+  return uWO[s] + (uWX * p.x + uWY * p.y + uWZ * p.z) * uWS * (1. + .06 * uWIdle);
 }
 void main(){
   vec3 p; vec3 col = aCol; float alpha = 1.; float wsize = .0085; float keep = 0.; float cover = 0.; float inW = 0.;
@@ -360,11 +402,11 @@ void main(){
     wsize = .011 * aSize * (1. + .45 * min(pl, 1.)) * (1. + 1.1 * crest);
     // nei lavori la polvere trova il mondo del progetto. Un punto su otto resta sciolto: è il cielo intorno
     if (uWK > .001 && aGroup < .5) {
-      float la = 1., lb = 1., sa = 1., sb = 1.;
+      float la = 1., lb = 1., sa = 1., sb = 1., ta = 0., tb = 0.;
       vec3 a = p, b = p;
       float ia = 0., ib = 0.;
-      if (uWA > 0) { ia = ease(uWBorn.x * 1.7 - aWA.w * .7); a = mix(p, world(uWA, aWA, aWA2, la, sa), ia); }
-      if (uWB > 0) { ib = ease(uWBorn.y * 1.7 - aWB.w * .7); b = mix(p, world(uWB, aWB, aWB2, lb, sb), ib); }
+      if (uWA > 0) { ia = ease(uWBorn.x * 1.7 - aWA.w * .7); a = mix(p, world(0, uWA, aWA, aWA2, la, sa, ta), ia); }
+      if (uWB > 0) { ib = ease(uWBorn.y * 1.7 - aWB.w * .7); b = mix(p, world(1, uWB, aWB, aWB2, lb, sb, tb), ib); }
       float ob = uWB > 0 ? aWB.w : aRand, oa = uWA > 0 ? aWA.w : aRand;
       // ognuno prende posto quando tocca a lui: il micelio cresce dalle radici, i moduli si montano, il fiore si apre
       float e = ease(uWM * 1.8 - ob * .8);
@@ -372,8 +414,10 @@ void main(){
       float loose = sin(3.1416 * e);
       p = mix(p, mix(a, b, e) + flow(aA * 2.3) * .09 * uWS * loose, k);
       inW = mix(ia, ib, e) * k;
-      tint = mix(tint, mix(uWC[int(aWA2.x * 3. + .5)], uWC[4 + int(aWB2.x * 3. + .5)], e), inW);
-      tk = mix(tk, .85, inW);
+      vec3 ca = aWA2.x > 1.5 ? mix(uWC[4], uWC[5], ta) : uWC[int(aWA2.x * 3. + .5)];
+      vec3 cb = aWB2.x > 1.5 ? mix(uWC[10], uWC[11], tb) : uWC[6 + int(aWB2.x * 3. + .5)];
+      tint = mix(tint, mix(ca, cb, e), inW);
+      tk = mix(tk, mix(.85, .97, step(1.5, mix(aWA2.x, aWB2.x, step(.5, e)))), inW);
       alpha = mix(alpha, .95 * mix(la, lb, e) * (1. + .5 * loose), inW);
       wsize = mix(wsize, .0105 * aSize * mix(sa, sb, e), inW);
     }
@@ -417,17 +461,21 @@ void main(){
   float dim = S == 1 || S == 3 || S == 5 ? 1. : mix(1. - (S == 2 ? .45 : .25) * uRead, 1., cover);
   vCol = vec4(mix(mix(dust, col, keep), tint, tk), alpha * energy * fog * near * .5 * dim * (1. + 1.2 * touch) * (1. + .4 * tk));
   gl_PointSize = s2;
+  // i granelli di un logo si coprono invece di sommarsi: sommato, un arancio pieno diventa giallo e il marchio perde il suo colore
+  vSolid = inW * mix(step(1.5, aWA2.x), step(1.5, aWB2.x), uWM);
 }`;
 
 export const POINT_FS = `#version 300 es
 precision mediump float;
-in vec4 vCol; in float vSoft; out vec4 o;
+in vec4 vCol; in float vSoft; in float vSolid; out vec4 o;
 void main(){
   vec2 q = abs(gl_PointCoord - .5);
   float r = mix(max(q.x, q.y), length(q), smoothstep(.1, .5, vSoft));   // a fuoco un pixel quadrato, fuori fuoco un disco
   float a = 1. - smoothstep(.5 - mix(.1, .05, vSoft), .5, r);
   if (a <= .002) discard;
-  o = vec4(vCol.rgb, vCol.a * a);
+  // luce già pesata: alfa zero si somma come polvere, alfa piena copre come pigmento
+  float l = min(vCol.a * a, 1.);
+  o = vec4(vCol.rgb * l, l * vSolid);
 }`;
 
 // titoli e immagini sono piani nello stesso spazio della polvere, con la stessa messa a fuoco

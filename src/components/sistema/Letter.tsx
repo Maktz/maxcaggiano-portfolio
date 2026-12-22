@@ -7,10 +7,12 @@ interface LetterProps {
   note: string;
   onSubmit: (e: FormEvent) => void;
   onInput: (e: FormEvent<HTMLFormElement>) => void;
+  /** apre il calendario; manca finché non c'è un calendario da aprire */
+  onCall?: () => void;
 }
 
 /** Il modulo è una lettera da completare: tre spazi bianchi dentro una frase, invece di tre caselle. */
-export function Letter({ id, note, onSubmit, onInput }: LetterProps) {
+export function Letter({ id, note, onSubmit, onInput, onCall }: LetterProps) {
   return (
     <form onSubmit={onSubmit} onInput={onInput}>
       <p className="t-lead letter">
@@ -19,9 +21,12 @@ export function Letter({ id, note, onSubmit, onInput }: LetterProps) {
         <span><input id={`${id}-p`} aria-label="Il progetto" placeholder="il progetto, in due parole" size={24} />.</span> Rispondimi a{' '}
         <span><input id={`${id}-e`} aria-label="Email" placeholder="la tua email" type="email" autoComplete="email" size={18} />.</span>
       </p>
-      <button className="send t-action" type="submit">
-        Invia
-      </button>
+      <div className="l-go">
+        <button className="send t-action" type="submit">
+          Invia
+        </button>
+        {onCall && <button className="o-open t-action" type="button" onClick={onCall}>Prenota una call</button>}
+      </div>
       <p className="t-body note" role="status">
         {note}
       </p>

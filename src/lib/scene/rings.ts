@@ -64,8 +64,14 @@ export interface Seat {
  * I posti sono calcolati perché nessun pulsante finisca sopra un altro né sul pianeta: aggiungendo
  * una città vanno ricontrollati, soprattutto sul telefono.
  */
-const WIDE: Seat[] = [{ a: 0.5, left: false }, { a: 5.5, left: false }, { a: 4.2, left: true }, { a: 3.4, left: false }, { a: 1.3, left: false }];
-const SMALL: Seat[] = [{ a: 2.9, left: true }, { a: 5.8, left: false }, { a: 5.2, left: true }, { a: 4.1, left: true }, { a: 1.2, left: false }];
+const WIDE: Seat[] = [
+  { a: 0.4, left: false }, { a: 4, left: true }, { a: 3.2, left: true },
+  { a: 2.3, left: true }, { a: 5.3, left: true }, { a: 5.4, left: false },
+];
+const SMALL: Seat[] = [
+  { a: 3.9, left: true }, { a: 2.2, left: true }, { a: 0.3, left: false },
+  { a: 1.7, left: false }, { a: 5.5, left: false }, { a: 5.1, left: true },
+];
 export const seatOf = (i: number, small: boolean): Seat => (small ? SMALL : WIDE)[i % WIDE.length];
 
 /** Quanto è aperta la fascia `i` dopo `t` secondi dall'arrivo: escono dal pianeta una alla volta, da Potenza in fuori. */

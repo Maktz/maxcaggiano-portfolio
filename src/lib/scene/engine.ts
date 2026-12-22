@@ -8,8 +8,8 @@
 // a ogni fotogramma tramite `onFrame`, senza passare per lo stato di React.
 
 import { clamp, cross3, dot3, lookAt, madd, mod, multiply, norm3, perspective, scale3, screenRect, ss, type Mat4, type ScreenRect, type Vec3 } from './math';
-import { ROUTE, RS, STATION_IDS, STOPS, cameraAt, margins, snapHolds, snapStops, coverH, chapterAt, local, makeLayout, makeTimeline, methodPhase, moonAt, moveAt, navTargets, nodeOf, routeAt, weightsAt, workAt, type Frame, type Layout, type Timeline, type Weights } from './journey';
-import { menuSpans } from './menuLine';
+import { ROUTE, RS, STATION_IDS, STOPS, cameraAt, margins, snapStops, coverH, chapterAt, local, makeLayout, makeTimeline, methodPhase, moonAt, moveAt, navTargets, nodeOf, routeAt, weightsAt, workAt, type Frame, type Layout, type Timeline, type Weights } from './journey';
+import { WheelReader, dragShare, keyStep, ownTouch, swiped, wheelPixels } from './gestures';
 import { ATTRIBUTES, STRIDE, buildDust, buildMoons, buildPassing, buildRoute, buildScribes, buildSphere, type CoverSource, type PlacedTitle } from './particles';
 import { Pulses } from './pulses';
 import { HEART_WAIT, burstAt, heartbeat, rippleAt, stillStep } from './ripples';
@@ -17,7 +17,9 @@ import { CHAPTER_ACCENT, STATION_ACCENT, readAccents } from './accents';
 import { coverColors, forScreen, toHex } from './coverColors';
 import { viewportSize } from '@/lib/viewport';
 import { slugOf } from '@/lib/projectPath';
-import { WORLDS, WORLD_STRIDE, buildWorld, tintsOf, worldsFor, type World, type WorldBox } from './worlds';
+import { hasMark, markAspect } from './marks';
+import { standOf, type Area, type Stand } from './stands';
+import { WORLDS, WORLD_STRIDE, buildWorld, markFor, markTints, tintsOf, worldsFor, type World, type WorldBox } from './worlds';
 import { BG, MAX_MOONS, MAX_STATIONS, MAX_WEIGHTS, PLANE_FS, PLANE_VS, POINT_FS, POINT_VS } from './shaders';
 import { CITIES } from '@/data/cities';
 import { MAX_BANDS, bandsOf, onRing, openAt, seatOf, tiltOf } from './rings';
@@ -52,7 +54,6 @@ export interface FrameInfo {
   chapter: number;
   /** indice del lavoro davanti alla camera */
   work: number;
-  progress: number;
   /** dove sono sullo schermo la copertina e il titolo del lavoro davanti: lì l'interfaccia mette i pulsanti */
   hit: { cover: ScreenRect | null; title: ScreenRect | null; ink?: ScreenRect | null };
   /** dove sta sullo schermo il testo di ogni titolo visibile: le didascalie si appoggiano sotto */
@@ -96,9 +97,11 @@ const MAX_WORKS = 13;
 
 // idle dopo 18 secondi di quiete: con 7 arrivava mentre si stava ancora leggendo
 const IDLE_MS = 18000;
-const POINT_UNIFORMS = ['uView', 'uProj', 'uRead', 'uTime', 'uFocus', 'uAperture', 'uPx', 'uSurprise', 'uHold', 'uSet', 'uAspect', 'uMouseOn', 'uMaxPt', 'uRs', 'uMouse', 'uInk', 'uTW', 'uTL', 'uRoute', 'uPulse', 'uPulseK', 'uPulseC', 'uWaveC', 'uWave', 'uWaveK', 'uCoverW', 'uAcc', 'uMoon', 'uMoonC', 'uMoonR', 'uCoverBase', 'uForm', 'uPass', 'uGather', 'uShape', 'uBreath', 'uSpread', 'uRipple', 'uSplash', 'uCamR', 'uCamU', 'uCamN', 'uGatherP', 'uWA', 'uWB', 'uWM', 'uWK', 'uWIdle', 'uWBorn', 'uWO', 'uWX', 'uWY', 'uWZ', 'uWS', 'uWC', 'uQuiet', 'uBars', 'uWGain', 'uBand', 'uBandO', 'uBandAny', 'uTilt', 'uRingGain'];
+const POINT_UNIFORMS = ['uView', 'uProj', 'uRead', 'uTime', 'uFocus', 'uAperture', 'uPx', 'uSurprise', 'uHold', 'uSet', 'uAspect', 'uMouseOn', 'uMaxPt', 'uRs', 'uMouse', 'uInk', 'uTW', 'uTL', 'uRoute', 'uPulse', 'uPulseK', 'uPulseC', 'uWaveC', 'uWave', 'uWaveK', 'uCoverW', 'uAcc', 'uMoon', 'uMoonC', 'uMoonR', 'uCoverBase', 'uForm', 'uPass', 'uGather', 'uShape', 'uBreath', 'uSpread', 'uRipple', 'uSplash', 'uCamR', 'uCamU', 'uCamN', 'uGatherP', 'uWA', 'uWB', 'uWM', 'uWK', 'uWIdle', 'uWBorn', 'uWO', 'uWX', 'uWY', 'uWZ', 'uWS', 'uWC', 'uQuiet', 'uBars', 'uWGain', 'uMark', 'uSway', 'uMGain', 'uBand', 'uBandO', 'uBandAny', 'uTilt', 'uRingGain'];
 const PLANE_UNIFORMS = ['uView', 'uProj', 'uPos', 'uSize', 'uRight', 'uUp', 'uTex', 'uOp', 'uFocus', 'uAperture', 'uPx', 'uTexPerUnit', 'uBias', 'uImg', 'uInk'];
 const UP: Vec3 = [0, 1, 0];
+/** Secondi in cui il marchio resta solo, dopo che la pagina si è posata: il tempo di riconoscerlo, non di aspettare. */
+const MARK_ALONE = 1.1;
 
 type Uniforms = Record<string, WebGLUniformLocation | null>;
 
@@ -121,7 +124,12 @@ export class Scene {
   private worldTint: number[][] = [];
   /** il mondo di ogni lavoro: la sua geometria, e quanto è già nato da quando è pronta */
   private worlds: { kind: number; buf: WebGLBuffer | null; born: number }[] = [];
-  private worldBox: { box: WorldBox; unit: number; pos: Vec3 } | null = null;
+  /** il posto di marchio e copertina di ogni lavoro, e l'unità dei mondi: mezza altezza di schermo sul piano della copertina */
+  private stands: Stand[] = [];
+  private worldUnit = 1;
+  /** quanto il marchio ha già lasciato posto alla copertina, e da quanto la pagina è ferma su quel lavoro */
+  private stage: number[] = [];
+  private dwell: number[] = [];
   /** il mondo segue lo scroll con calma: cresce anche dopo che la pagina si è posata */
   private worldCur = 0;
   private worldK = 0;
@@ -246,9 +254,15 @@ export class Scene {
     addEventListener('pointerup', this.onUp);
     document.addEventListener('mouseleave', this.onLeave);
     for (const ev of ['wheel', 'keydown', 'touchstart', 'scroll', 'pointerdown'] as const) addEventListener(ev, this.onAny, { passive: true });
-    addEventListener('scroll', this.onSnapScroll, { passive: true });
-    for (const ev of ['wheel', 'touchstart'] as const) addEventListener(ev, this.onSnapInput, { passive: true });
-    addEventListener('touchend', this.onSnapTouchEnd, { passive: true });
+    // senza WebGL la pagina è un documento normale e scorre da sola
+    if (this.ok) {
+      addEventListener('scroll', this.onScroll, { passive: true });
+      addEventListener('wheel', this.onWheel, { passive: false });
+      addEventListener('keydown', this.onKey);
+      addEventListener('touchstart', this.onTouchStart, { passive: true });
+      addEventListener('touchmove', this.onTouchMove, { passive: false });
+      for (const ev of ['touchend', 'touchcancel'] as const) addEventListener(ev, this.onTouchEnd, { passive: true });
+    }
     this.lastInput = performance.now();
     // il titolo si misura con il font vero: aspettarlo evita un primo disegno con il font di riserva.
     // Safari risolve load() appena fallisce la prima sorgente (i file RG non sono nel repository):
@@ -289,11 +303,10 @@ export class Scene {
     const root = document.documentElement;
     const land = () => {
       clearTimeout(this.snapTimer);
-      this.snapTo = -1;
+      this.trip = null;
       window.scrollTo({ top, behavior: 'instant' as ScrollBehavior });
       this.s.sy = scrollY;
       this.s.sv = 0;
-      this.snapFrom = scrollY;
       this.settle = true;
       this.lastInput = performance.now();
       requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('is-jump')));
@@ -312,11 +325,6 @@ export class Scene {
   /** Posizione di scroll, in pixel, di un lavoro del tamburo: serve a chi arriva dal suo indirizzo. */
   workTop(i: number): number {
     return workAt(this.tl, i) * this.H;
-  }
-
-  /** Dove comincia e finisce ogni voce del menu, per la linea che le attraversa. */
-  menuSpans(): [number, number][] {
-    return menuSpans(this.tl);
   }
 
   /** Quanto è stato scritto nel modulo, da 0 a 1: la luna del posto libero si addensa di conseguenza. */
@@ -339,9 +347,8 @@ export class Scene {
   /** Dall'indice: la scena corre fino al lavoro `i` senza spegnersi, e le copertine si passano la polvere. */
   glide(i: number): void {
     clearTimeout(this.snapTimer);
-    this.snapTo = -1;
+    this.trip = null;
     window.scrollTo({ top: this.workTop(i), behavior: 'instant' as ScrollBehavior });
-    this.snapFrom = scrollY;
   }
 
   /** La città scelta sull'anello: la sua fascia si accende, le altre si abbassano. -1 per nessuna. */
@@ -405,9 +412,13 @@ export class Scene {
     removeEventListener('pointerup', this.onUp);
     document.removeEventListener('mouseleave', this.onLeave);
     for (const ev of ['wheel', 'keydown', 'touchstart', 'scroll', 'pointerdown'] as const) removeEventListener(ev, this.onAny);
-    removeEventListener('scroll', this.onSnapScroll);
-    for (const ev of ['wheel', 'touchstart'] as const) removeEventListener(ev, this.onSnapInput);
-    removeEventListener('touchend', this.onSnapTouchEnd);
+    removeEventListener('scroll', this.onScroll);
+    removeEventListener('wheel', this.onWheel);
+    removeEventListener('keydown', this.onKey);
+    removeEventListener('touchstart', this.onTouchStart);
+    removeEventListener('touchmove', this.onTouchMove);
+    this.dropTouch();
+    for (const ev of ['touchend', 'touchcancel'] as const) removeEventListener(ev, this.onTouchEnd);
     document.fonts.removeEventListener('loadingdone', this.onFontsLoaded);
     clearTimeout(this.snapTimer);
     clearTimeout(this.jumpTimer);
@@ -563,9 +574,10 @@ export class Scene {
       const second = c.find((v) => far(v) > 0.3) ?? (far(this.pal[0]) > far(this.pal[1]) ? this.pal[0] : this.pal[1]);
       return [forScreen(c[0]), forScreen(second)];
     });
-    this.worldTint = tints.map((t) => {
+    this.worldTint = tints.map((t, i) => {
       const c = t ?? this.pal;
-      return [0, 1, 2, 3].flatMap((k) => c[k] ?? c[0]);
+      const slug = slugs[i];
+      return [...[0, 1, 2, 3].map((k) => c[k] ?? c[0]), ...((slug && markTints(slug)) || [c[0], c[0]])].flat();
     });
     this.workHex = this.workPal.map((p) => (p ? [toHex(p[0]), toHex(p[1])] : null));
 
@@ -609,47 +621,94 @@ export class Scene {
     });
 
     // una luna per lavoro, nell'ordine di Sanity: a ogni elenco nuovo le lune si ricostruiscono
-    const covers: CoverSource[] = this.images.map((im, i) => ({ image: im?.el ?? null, aspect: im?.aspect ?? 0.8, open: !!this.works[i]?.open }));
+    this.placeStands(slugs);
+    const covers: CoverSource[] = this.images.map((im, i) => ({ image: im?.el ?? null, aspect: im?.aspect ?? 0.8, open: !!this.works[i]?.open, box: this.stands[i].cover }));
     this.sets.sphere = this.sets.sphere ?? this.upload(buildSphere(small));
-    this.sets.moons = this.upload(buildMoons(covers, lay.st.work.frame, lay.img, this.titles.length, small), this.sets.moons);
+    this.sets.moons = this.upload(buildMoons(covers, lay.st.work.frame, this.titles.length, small), this.sets.moons);
     this.sets.passing = this.sets.passing ?? this.upload(buildPassing(small));
     this.sets.scribe = this.upload(buildScribes(placed, small), this.sets.scribe);
     this.sets.dust = this.sets.dust ?? this.upload(buildDust(small));
     this.sets.route = this.sets.route ?? this.upload(buildRoute(ROUTE.map((id) => STOPS[id][0]), small));
     this.ready = true;
     this.doneToken = token;
-    void this.buildWorlds(kinds, small, token);
+    void this.buildWorlds(kinds, slugs, token);
+  }
+
+  /**
+   * Dove stanno marchio e copertina. La pagina si guarda com'è a camera ferma sui lavori: quanto vale un pixel
+   * e dove cade il centro. Un lavoro senza marchio tiene la copertina grande al centro, com'era.
+   */
+  private placeStands(slugs: (string | null)[]): void {
+    const lay = this.lay!;
+    const c = cameraAt(lay, this.tl.workStart);
+    const proj = perspective((34 * Math.PI) / 180, this.W / this.H, 0.05, 120);
+    proj[8] = -c.sx;
+    proj[9] = -c.sy;
+    const f = lay.st.work.frame;
+    const vp = multiply(proj, lookAt(c.e, c.l, UP));
+    const at = (p: Vec3, size: [number, number]) => screenRect(vp, p, size, this.W, this.H, f.r, f.u);
+    const z = lay.img.z;
+    const o = at(local(f, 0, 0, z), [1, 1]);
+    const line = this.tstate[this.stations.length];
+    const name = line && at(line.pos, [line.size[0] - 2 * PAD * line.upp, this.drumLines * FPX * this.tok.leading * line.upp]);
+    const upp = o ? 1 / o.h : 1;
+    this.worldUnit = (this.H / 2) * upp;
+    const m = margins(this.W, this.H);
+    // da un margine al nome, e da sotto il menu a sopra i comandi in fondo
+    const area: Area = lay.wide
+      ? { x0: m.x, x1: (name?.x ?? this.W * 0.56) - Math.max(24, this.W * 0.035), y0: lay.short ? 48 : 88, y1: this.H - (lay.short ? 40 : 112), flag: true }
+      : { x0: m.x, x1: this.W - m.x, y0: 58, y1: (name?.y ?? this.H * 0.56) - 18, flag: false };
+    this.stands = slugs.map((slug, i) => {
+      const mark = markAspect(slug);
+      const im = this.images[i];
+      if (mark === null || !im || !o) return { cover: lay.img, mark: null };
+      return standOf(area, mark, im.aspect, (x, y) => [(x - o.x - o.w / 2) * upp, (o.y + o.h / 2 - y) * upp], upp, z);
+    });
+    this.stage = slugs.map((_, i) => (this.stands[i].mark && !this.reduced ? 0 : 1));
+    this.dwell = slugs.map(() => 0);
+  }
+
+  /** Il centro del mondo di un lavoro: il posto del marchio, o la copertina se non ne ha uno. */
+  private worldPos(i: number): Vec3 {
+    const s = this.stands[i];
+    const f = this.lay!.st.work.frame;
+    return s?.mark ? local(f, s.mark.seat.x, s.mark.seat.y, s.cover.z) : local(f, this.lay!.img.x, this.lay!.img.y, this.lay!.img.z);
   }
 
   /**
    * I mondi si calcolano dopo, uno per volta e fra un fotogramma e l'altro: il primo progetto è lontano
    * qualche secondo, e il preloader non deve aspettarli. Finché un mondo manca, lì c'è la polvere.
    */
-  private async buildWorlds(kinds: World[], small: boolean, token: number): Promise<void> {
+  private async buildWorlds(kinds: World[], slugs: (string | null)[], token: number): Promise<void> {
     const gl = this.gl!;
     for (const w of this.worlds) if (w.buf) gl.deleteBuffer(w.buf);
     this.bound = [null, null];
     this.worlds = kinds.map((k) => ({ kind: WORLDS[k], buf: null, born: 0 }));
     const lay = this.lay!;
-    // la pagina com'è a camera ferma sui lavori: quanto vale un'unità e dove cade il centro della copertina
     const c = cameraAt(lay, this.tl.workStart);
     const proj = perspective((34 * Math.PI) / 180, this.W / this.H, 0.05, 120);
     proj[8] = -c.sx;
     proj[9] = -c.sy;
     const f = lay.st.work.frame;
-    const pos = local(f, lay.img.x, lay.img.y, lay.img.z);
-    const r = screenRect(multiply(proj, lookAt(c.e, c.l, UP)), pos, [1, 1], this.W, this.H, f.r, f.u);
-    if (!r) return;
+    const vp = multiply(proj, lookAt(c.e, c.l, UP));
     const half = this.H / 2;
-    const x = r.x + r.w / 2, y = r.y + r.h / 2, unit = half / r.h;
     for (let i = 0; i < kinds.length; i++) {
       await new Promise((res) => setTimeout(res, 30));
       if (token !== this.buildToken || !this.sets.sphere) return;
+      const at = screenRect(vp, this.worldPos(i), [0, 0], this.W, this.H, f.r, f.u);
+      if (!at) continue;
       const asp = this.images[i]?.aspect ?? 0.8;
       const h = coverH(lay.img, asp);
-      const box: WorldBox = { l: -x / half, r: (this.W - x) / half, t: y / half, b: (y - this.H) / half, cw: (h * asp) / 2 / unit, ch: h / 2 / unit };
-      this.worldBox = { box, unit, pos };
-      const data = buildWorld(kinds[i], this.sets.sphere.n, box);
+      const seat = this.stands[i].mark?.seat;
+      const mark = seat && hasMark(slugs[i]) ? markFor(slugs[i]) : null;
+      const mh = seat ? seat.h / this.worldUnit : 0;
+      const box: WorldBox = {
+        l: -at.x / half, r: (this.W - at.x) / half, t: at.y / half, b: (at.y - this.H) / half,
+        cw: mark ? mh * mark.aspect : (h * asp) / 2 / this.worldUnit,
+        ch: mark ? mh : h / 2 / this.worldUnit,
+        rim: mark?.rim.map((p): Vec3 => [p[0] * mh, p[1] * mh, 0]),
+      };
+      const data = buildWorld(kinds[i], this.sets.sphere.n, box, mark);
       if (!data) continue;
       const buf = gl.createBuffer()!;
       gl.bindBuffer(gl.ARRAY_BUFFER, buf);
@@ -735,52 +794,153 @@ export class Scene {
     this.splash = { p: o, t: now / 1000 };
   }
 
-  // scroll magnetico: la forma della nebulosa è fluida e a metà di un passaggio non dice niente.
-  // Quando lo scroll si ferma, la pagina si posa sulla stazione: avanti se il gesto è stato deciso, indietro se no
+  // le tappe: la forma della nebulosa è fluida e a metà di un passaggio non dice niente, quindi la pagina
+  // si ferma solo sulle stazioni e ogni gesto porta a quella accanto, mai oltre (gestures.ts)
+  private wheel = new WheelReader();
+  private trip: { from: number; to: number; t0: number; dur: number } | null = null;
+  private touch: { x: number; y: number; at: number; base: number; dir: number; live: boolean; v: number; ly: number; lt: number } | null = null;
   private snapTimer = 0;
-  private snapFrom = 0;
-  private snapTo = -1;
-  private touching = false;
-  private onSnapInput = (e: Event): void => {
-    if (e.type === 'touchstart') this.touching = true;
-    if (this.snapTo >= 0) { this.snapTo = -1; this.snapFrom = scrollY; }
-  };
-  private onSnapTouchEnd = (): void => {
-    this.touching = false;
-    this.armSnap();
-  };
-  private onSnapScroll = (): void => {
-    if (this.snapTo >= 0) {
-      if (Math.abs(scrollY - this.snapTo) < 2) { this.snapFrom = this.snapTo; this.snapTo = -1; }
-      return;
-    }
-    this.armSnap();
-  };
-  private armSnap(): void {
-    clearTimeout(this.snapTimer);
-    this.snapTimer = window.setTimeout(this.snap, 160);
+
+  /** Le tappe, in pixel di scroll. */
+  private stopsPx(): number[] {
+    const max = document.documentElement.scrollHeight - this.H;
+    return snapStops(this.tl).map((s) => Math.min(max, Math.round(s * this.H)));
   }
-  private snap = (): void => {
-    if (this.touching || this.dossT > 0 || !this.released) return;
-    const stops = snapStops(this.tl).map((s) => Math.round(s * this.H));
-    const from = this.snapFrom, cur = scrollY;
-    // dentro il tratto fermo di una stazione la pagina è già posata: il magnete tirava indietro
-    // a ogni piccolo sorpasso (su Atterriamo e misuriamo soprattutto, la rotella col suo slancio ci finisce dentro)
-    if (snapHolds(this.tl).some(([a, b]) => cur >= a * this.H - 2 && cur <= b * this.H + 2)) { this.snapFrom = cur; return; }
-    const moved = cur - from;
-    const near = (list: number[]) => list.reduce((a, b) => (Math.abs(b - cur) < Math.abs(a - cur) ? b : a), list[0]);
-    let target: number;
-    if (Math.abs(moved) < this.H * 0.12) target = stops.reduce((a, s) => (Math.abs(s - from) < Math.abs(a - from) ? s : a), stops[0]);
-    else {
-      const ahead = stops.filter((s) => (moved > 0 ? s > from + 2 : s < from - 2));
-      target = ahead.length ? near(ahead) : near(stops);
+
+  /** Le tappe, in schermate: servono alla barra del percorso. */
+  stops(): number[] {
+    return snapStops(this.tl);
+  }
+
+  /** La tappa su cui si è, o verso cui si sta già andando: un secondo gesto deciso parte da lì. */
+  private stopNow(stops: number[]): number {
+    const y = this.trip?.to ?? scrollY;
+    return stops.reduce((a, s, i) => (Math.abs(s - y) < Math.abs(stops[a] - y) ? i : a), 0);
+  }
+
+  /** La pagina si può muovere: niente aperto sopra, caricamento finito. */
+  private get free(): boolean { return this.dossT === 0 && this.indexT === 0 && this.released; }
+
+  private travel(to: number): void {
+    clearTimeout(this.snapTimer);
+    const from = scrollY;
+    if (Math.abs(to - from) < 1) { this.trip = null; return; }
+    if (this.reduced) { this.trip = null; window.scrollTo({ top: to, behavior: 'instant' as ScrollBehavior }); return; }
+    // più la tappa è lontana più il viaggio è lungo, ma poco: chi scorre non deve aspettare
+    this.trip = { from, to, t0: performance.now(), dur: 420 + 230 * Math.min(2.4, Math.abs(to - from) / this.H) };
+  }
+
+  private advance(now: number): void {
+    const p = this.trip;
+    if (!p) return;
+    const k = ss(0, 1, (now - p.t0) / p.dur);
+    window.scrollTo({ top: p.from + (p.to - p.from) * k, behavior: 'instant' as ScrollBehavior });
+    if (now - p.t0 >= p.dur) this.trip = null;
+  }
+
+  /** Avanti o indietro di una tappa. */
+  private step(dir: number): void {
+    const stops = this.stopsPx();
+    const i = this.stopNow(stops) + dir;
+    if (i >= 0 && i < stops.length) this.travel(stops[i]);
+  }
+
+  /** Dalla barra: la tappa accanto si raggiunge viaggiando, una lontana subito, come dal menu. */
+  goTo(i: number): void {
+    const stops = this.stopsPx();
+    if (stops[i] === undefined) return;
+    if (Math.abs(i - this.stopNow(stops)) <= 1) this.travel(stops[i]);
+    else this.jump(stops[i]);
+  }
+
+  private onWheel = (e: WheelEvent): void => {
+    // con ctrl è lo zoom della pagina, di lato non è scroll; su una finestra aperta scorre lei
+    if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY) || !this.free) return;
+    e.preventDefault();
+    const d = this.wheel.read(wheelPixels(e), e.timeStamp);
+    if (d) this.step(d);
+  };
+
+  private onKey = (e: KeyboardEvent): void => {
+    if (!this.free) return;
+    const k = keyStep(e);
+    if (k === null) return;
+    e.preventDefault();
+    const stops = this.stopsPx();
+    if (k === 'start') this.jump(0);
+    else if (k === 'end') this.jump(stops[stops.length - 1]);
+    else if (!e.repeat) this.step(k);
+  };
+
+  private onTouchStart = (e: TouchEvent): void => {
+    const f = e.touches[0];
+    const zoomed = (window.visualViewport?.scale ?? 1) > 1.01;
+    if (!this.free || e.touches.length > 1 || zoomed || ownTouch(e.target as Element | null)) { this.touch = null; return; }
+    const stops = this.stopsPx();
+    const at = this.stopNow(stops);
+    this.touch = { x: f.clientX, y: f.clientY, at, base: scrollY, dir: 0, live: false, v: 0, ly: f.clientY, lt: e.timeStamp };
+    // il testo sotto il dito cambia con il lavoro, e un elemento tolto dalla pagina si tiene i suoi eventi:
+    // si ascolta anche lui, altrimenti il gesto resterebbe a metà
+    this.dropTouch();
+    this.held = e.target;
+    this.held?.addEventListener('touchmove', this.onTouchMove as EventListener, { passive: false });
+    for (const ev of ['touchend', 'touchcancel'] as const) this.held?.addEventListener(ev, this.onTouchEnd as EventListener);
+  };
+
+  private held: EventTarget | null = null;
+  private dropTouch(): void {
+    this.held?.removeEventListener('touchmove', this.onTouchMove as EventListener);
+    for (const ev of ['touchend', 'touchcancel'] as const) this.held?.removeEventListener(ev, this.onTouchEnd as EventListener);
+    this.held = null;
+  }
+
+  private onTouchMove = (e: TouchEvent): void => {
+    const g = this.touch;
+    // lo stesso evento arriva prima dall'elemento e poi dalla finestra: vale una volta
+    if (!g || (g.live && e.timeStamp === g.lt)) { if (g?.live && e.cancelable) e.preventDefault(); return; }
+    if (e.touches.length > 1 || !e.cancelable) { this.touch = null; return; }
+    const f = e.touches[0];
+    const dy = g.y - f.clientY;
+    if (!g.live) {
+      // di lato è il gesto del browser; tirando giù dall'inizio si ricarica la pagina, e deve restare così
+      if (Math.abs(f.clientX - g.x) > Math.abs(dy) || (g.at === 0 && dy < 0)) { this.touch = null; return; }
+      g.live = true;
+      this.trip = null;
     }
-    target = Math.min(target, document.documentElement.scrollHeight - this.H);
-    if (Math.abs(target - cur) < 2) { this.snapFrom = cur; return; }
-    this.snapTo = target;
-    window.scrollTo({ top: target, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-    // se il browser interrompe l'animazione, non restare in attesa per sempre
-    window.setTimeout(() => { if (this.snapTo === target) { this.snapTo = -1; this.snapFrom = scrollY; } }, 1600);
+    e.preventDefault();
+    const dt = Math.max(1, e.timeStamp - g.lt);
+    g.v = g.v * 0.5 + ((g.ly - f.clientY) / dt) * 0.5;
+    g.ly = f.clientY;
+    g.lt = e.timeStamp;
+    g.dir = Math.sign(dy);
+    const stops = this.stopsPx();
+    const to = stops[g.at + g.dir];
+    // la pagina segue il dito da dove si trovava; in fondo e in cima non c'è altro e resta ferma
+    if (to !== undefined) window.scrollTo({ top: g.base + (to - g.base) * dragShare(dy, this.H), behavior: 'instant' as ScrollBehavior });
+  };
+
+  private onTouchEnd = (e: TouchEvent): void => {
+    const g = this.touch;
+    this.touch = null;
+    this.dropTouch();
+    if (!g?.live) return;
+    // un dito che si ferma prima di alzarsi non sta lanciando niente
+    const v = e.timeStamp - g.lt > 90 ? 0 : g.v;
+    const dy = g.y - g.ly;
+    const stops = this.stopsPx();
+    const go = swiped(dy, v, this.H) && (v === 0 || Math.sign(v) === Math.sign(dy) || Math.abs(v) < 0.2);
+    this.travel(stops[g.at + (go ? g.dir : 0)] ?? stops[g.at]);
+  };
+
+  /** Resta uno scroll che non passa da qui: la barra laterale trascinata, una ricerca nella pagina. Finito, ci si posa sulla tappa più vicina. */
+  private onScroll = (): void => {
+    if (this.trip || this.touch) return;
+    clearTimeout(this.snapTimer);
+    this.snapTimer = window.setTimeout(() => {
+      if (!this.free || this.touch || this.trip) return;
+      const stops = this.stopsPx();
+      this.travel(stops[this.stopNow(stops)]);
+    }, 220);
   };
 
   private onMove = (e: PointerEvent): void => {
@@ -845,6 +1005,7 @@ export class Scene {
     const dt = Math.min(0.05, (now - s.last) / 1000);
     s.last = now;
     const t = now / 1000;
+    this.advance(now);
     // scroll morbido: una molla smorzata al punto critico, non un semplice inseguimento. L'inseguimento
     // parte a piena velocità a ogni scatto della rotella; la molla accelera e frena, e non oscilla mai
     if (RM) { s.sy = scrollY; s.sv = 0; }
@@ -929,7 +1090,6 @@ export class Scene {
       weights: w,
       chapter,
       work,
-      progress: clamp(scrollY / (this.tl.total * this.H)),
       hit: this.hit,
       anchors: this.anchors,
       aligns: this.aligns,
@@ -1036,6 +1196,14 @@ export class Scene {
       tw[firstWork + i] = w.work * clamp(1 - dmin * 2.2);
       // la condensazione delle copertine ha una finestra più ampia dei titoli: si vede la polvere che prende forma
       tw[nT + i] = w.work * clamp(1 - dmin * 1.35) * (1 - this.doss);
+      // con un marchio la copertina aspetta: si sviluppa quando la pagina si è posata e il marchio si è letto.
+      // In idle torna polvere, e il marchio resta solo sulla scena
+      if (!this.stands[i]?.mark) continue;
+      const rest = dmin < 0.08 && w.work > 0.9 && this.idle < 0.35;
+      this.dwell[i] = rest ? this.dwell[i] + dt : 0;
+      const to = RM || (rest && this.dwell[i] > MARK_ALONE) ? 1 : 0;
+      this.stage[i] = RM ? 1 : this.stage[i] + (to - this.stage[i]) * (1 - Math.exp(-dt * (to ? 2.4 : 5)));
+      tw[nT + i] *= ss(0.1, 0.9, this.stage[i]);
     }
     let read = w.work;
     for (let i = 0; i < firstWork; i++) read = Math.max(read, tw[i]);
@@ -1044,15 +1212,17 @@ export class Scene {
     const out = new Array<number>(MAX_STATIONS).fill(0);
     for (let i = 0; i < Math.min(firstWork, MAX_STATIONS); i++) out[i] = w[`out_${this.titles[i].id}`] ?? 0;
     const wf = lay.st.work.frame;
-    const imgPos = local(wf, lay.img.x, lay.img.y, lay.img.z);
+    const coverPos = (i: number): Vec3 => { const b = this.stands[i]?.cover ?? lay.img; return local(wf, b.x, b.y, b.z); };
+    const front = mod(Math.round(w.cur), M);
+    const imgPos = coverPos(front);
 
     // zone cliccabili del lavoro davanti alla camera, solo quando la stazione dei lavori è a fuoco
     this.hit = { cover: null, title: null };
     if (w.work > 0.6) {
-      const fi = mod(Math.round(w.cur), M);
+      const fi = front;
       const im = this.images[fi];
-      const h = coverH(lay.img, im ? im.aspect : 0.8);
-      this.hit.cover = screenRect(vp, imgPos, [h * (im ? im.aspect : 0.8), h], this.W, this.H, wf.r, wf.u);
+      const h = coverH(this.stands[fi]?.cover ?? lay.img, im ? im.aspect : 0.8);
+      this.hit.cover = this.withMark(fi, screenRect(vp, imgPos, [h * (im ? im.aspect : 0.8), h], this.W, this.H, wf.r, wf.u), vp);
       const ts = this.tstate[firstWork + fi];
       if (ts) {
         this.hit.title = screenRect(vp, ts.pos, [ts.size[0], ts.size[1] * 0.6], this.W, this.H, wf.r, wf.u);
@@ -1180,7 +1350,7 @@ export class Scene {
       let p = moonAt(30 + (i * 360) / M + (RM ? 0 : t * 2.4));
       let k = 1;
       const fly = ss(0, 0.6, tw[nT + i]);
-      p = madd(scale3(p, 1 - fly), imgPos, fly);
+      p = madd(scale3(p, 1 - fly), coverPos(i), fly);
       if (this.works[i]?.open) {
         const at = ss(0.3, 1, w.contact ?? 0);
         p = madd(scale3(p, 1 - at), lay.berth, at);
@@ -1211,15 +1381,19 @@ export class Scene {
     gl.uniform1i(PU.uWA, A?.buf ? A.kind : 0);
     gl.uniform1i(PU.uWB, B?.buf ? B.kind : 0);
     gl.uniform1f(PU.uWM, clamp(this.worldCur - wa));
-    gl.uniform1f(PU.uWK, this.worldBox ? this.worldK : 0);
+    gl.uniform1f(PU.uWK, this.worldK);
     gl.uniform1f(PU.uWIdle, RM ? 0 : this.idle);
     gl.uniform2f(PU.uWBorn, A?.born ?? 0, B?.born ?? 0);
-    gl.uniform3f(PU.uWO, ...(this.worldBox?.pos ?? imgPos));
+    const ab = [mod(wa, M), mod(wb, M)];
+    gl.uniform3fv(PU.uWO, ab.flatMap((i) => this.worldPos(i)));
+    gl.uniform4fv(PU.uMark, ab.flatMap((i) => this.markAt(i)));
+    gl.uniform2f(PU.uSway, RM ? 0 : 0.2 * Math.sin(t * 0.41) + s.mx * 0.26, RM ? 0 : 0.07 * Math.sin(t * 0.33) - s.my * 0.16);
+    gl.uniform1f(PU.uMGain, this.W < 700 ? 2.3 : 1.45);
     gl.uniform3f(PU.uWX, ...wf.r);
     gl.uniform3f(PU.uWY, ...wf.u);
     gl.uniform3f(PU.uWZ, ...wf.n);
-    gl.uniform1f(PU.uWS, this.worldBox?.unit ?? 1);
-    const plain = [...this.pal, ...this.pal].flat();
+    gl.uniform1f(PU.uWS, this.worldUnit);
+    const plain = [...this.pal, ...this.pal, ...this.pal].flat();
     gl.uniform3fv(PU.uWC, [...(this.worldTint[mod(wa, M)] ?? plain), ...(this.worldTint[mod(wb, M)] ?? plain)]);
     const q = this.quiet(lay);
     gl.uniform4f(PU.uQuiet, q[0], q[1], q[2] * (1 - this.idle), q[3] * (1 - this.idle));
@@ -1228,7 +1402,7 @@ export class Scene {
     // sul telefono i punti sono meno e più piccoli: più luce, o il mondo non si vede sotto il sole
     gl.uniform1f(PU.uWGain, this.W < 700 ? 2.3 : 1);
     gl.uniform1f(PU.uPass, RM ? 0 : moveAt(T, this.tl));
-    gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     const draw = (set: GPUSet | undefined, kind: number) => {
       if (!set || !set.n) return;
       gl.uniform1f(PU.uSet, kind);
@@ -1274,8 +1448,8 @@ export class Scene {
     if (w.work > 0.01) {
       this.images.forEach((im, i) => {
         if (!im) return;
-        const h = coverH(lay.img, im.aspect);
-        plane(im.tex, imgPos, [h * im.aspect, h], wf.r, wf.u, ss(0.9, 1, tw[nT + i]), im.width / (h * im.aspect), 0, true);
+        const h = coverH(this.stands[i]?.cover ?? lay.img, im.aspect);
+        plane(im.tex, coverPos(i), [h * im.aspect, h], wf.r, wf.u, ss(0.9, 1, tw[nT + i]), im.width / (h * im.aspect), 0, true);
       });
     }
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
@@ -1370,6 +1544,27 @@ export class Scene {
       const at = screenRect(vp, madd(madd(scale3(r, p[0]), u, p[1]), n, p[2]), [0, 0], this.W, this.H, r, u);
       this.seats.push({ x: at?.x ?? 0, y: at?.y ?? 0, open: at ? open : 0, left: seat.left });
     });
+  }
+
+  /** Dove sta il marchio adesso, rispetto al centro del suo mondo e in mezze altezze di schermo: fra il posto da solo e quello con la copertina. */
+  private markAt(i: number): [number, number, number, number] {
+    const m = this.stands[i]?.mark;
+    if (!m) return [0, 0, 0, 1];
+    const e = ss(0, 1, this.stage[i]), k = (1 - e) / this.worldUnit;
+    return [(m.solo.x - m.seat.x) * k, (m.solo.y - m.seat.y) * k, (m.solo.h + (m.seat.h - m.solo.h) * e) / this.worldUnit, e];
+  }
+
+  /** L'area che apre il progetto: la copertina e il marchio sopra, o il marchio da solo finché la copertina non c'è. */
+  private withMark(i: number, cover: ScreenRect | null, vp: Mat4): ScreenRect | null {
+    const m = this.stands[i]?.mark;
+    if (!m) return cover;
+    const f = this.lay!.st.work.frame;
+    const [x, y, h, e] = this.markAt(i);
+    const u = this.worldUnit, asp = markAspect(slugOf(this.works[i].title)) ?? 1;
+    const r = screenRect(vp, madd(madd(this.worldPos(i), f.r, x * u), f.u, y * u), [2 * h * u * asp, 2 * h * u], this.W, this.H, f.r, f.u);
+    if (!r || !cover || e < 0.5) return r ?? cover;
+    const x0 = Math.min(r.x, cover.x), y0 = Math.min(r.y, cover.y);
+    return { x: x0, y: y0, w: Math.max(r.x + r.w, cover.x + cover.w) - x0, h: Math.max(r.y + r.h, cover.y + cover.h) - y0 };
   }
 
   /** Dove si leggono i nomi dei lavori, in coordinate dello schermo da -1 a 1: centro e mezze misure. */

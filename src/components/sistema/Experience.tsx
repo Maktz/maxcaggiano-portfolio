@@ -6,13 +6,16 @@ import { useProjects } from '@/hooks/useProjects';
 import { pathOf, projectOf, slugOf } from '@/lib/projectPath';
 import type { ScreenRect } from '@/lib/scene/math';
 import { edgeMargin, margins } from '@/lib/scene/journey';
-import { menuLine } from '@/lib/scene/menuLine';
+import { routeLine, stepsOf } from '@/lib/scene/steps';
 import { viewportSize } from '@/lib/viewport';
 import { CITIES } from '@/data/cities';
 import CityLabels from './CityLabels';
 import ProjectDossier from './ProjectDossier';
+import RouteBar from './RouteBar';
 import WorkIndex from './WorkIndex';
 import LetterModal, { Letter } from './Letter';
+import CallModal from './CallModal';
+import { CAL_LINK } from '@/lib/booking';
 
 const NAV: { label: string; target: NavTarget; chapter: number }[] = [
   { label: 'Lavori', target: 'works', chapter: 2 },
@@ -24,8 +27,8 @@ const NAV: { label: string; target: NavTarget; chapter: number }[] = [
 /** Gli indirizzi diretti alle sezioni, usati dalle altre pagine: /#contatti apre il sito già lì. */
 const HASH: Record<string, NavTarget> = { '#lavori': 'works', '#metodo': 'method', '#chi-sono': 'about', '#contatti': 'contact' };
 
-/** Dove il menu scende in basso, a portata di pollice: la stessa soglia del foglio di stile. */
-const PHONE = '(max-width: 900px) and (max-aspect-ratio: 1/1)';
+/** Le fasi del metodo, con i nomi che hanno nei titoli della scena. */
+const PHASES = STATIONS.filter((s) => /^s\d$/.test(s.id)).map((s) => s.wide.join(' '));
 
 const romeTime = () => new Date().toLocaleTimeString('it-IT', { timeZone: 'Europe/Rome', hour: '2-digit', minute: '2-digit' });
 
@@ -77,6 +80,7 @@ export default function Experience() {
   statusRef.current = status;
   const countRef = useRef<HTMLSpanElement>(null);
   const works = useMemo(() => toWorkEntries(projects), [projects]);
+  const steps = useMemo(() => stepsOf(works.map((w) => w.title), PHASES), [works]);
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
@@ -85,7 +89,6 @@ export default function Experience() {
   const ringRef = useRef<HTMLDivElement>(null);
   const isProjectRef = useRef(true);
   const barRef = useRef<HTMLElement>(null);
-  const navRef = useRef<HTMLElement>(null);
   const sceneRef = useRef<Scene | null>(null);
   const coverHitRef = useRef<HTMLButtonElement>(null);
   const typedRef = useRef(0);
@@ -103,6 +106,7 @@ export default function Experience() {
 
   const [chapter, setChapter] = useState(0);
   const [work, setWork] = useState(0);
+  const [stop, setStop] = useState(0);
   const [clock, setClock] = useState(romeTime);
   const [noGL, setNoGL] = useState(false);
   // l'anello delle città: quella scelta resta accesa, quella sotto il cursore si affaccia soltanto
@@ -115,6 +119,7 @@ export default function Experience() {
   // finché il preloader raccoglie la polvere non si apre niente: chi arriva da un link vede prima il sito nascere
   const open = pre !== 'load' && found >= 0 ? found : null;
   const letter = pre !== 'load' && layers.letter;
+  const call = pre !== 'load' && layers.call && !!CAL_LINK;
   const index = pre !== 'load' && layers.index;
   const foundRef = useRef(found);
   foundRef.current = found;
@@ -155,22 +160,6 @@ export default function Experience() {
       const cy = Math.min(Math.max(y, top), Math.max(top, H - bottom - h));
       return [Math.min(Math.max(x, m), Math.max(m, W - m - w)), Math.max(cy, minY)];
     };
-    // sul telefono la linea di avanzamento passa sotto le voci del menu: servono i loro bordi, da 0 a 1
-    let words: [number, number][] | null = null;
-    const measureNav = () => {
-      const line = barRef.current?.parentElement?.getBoundingClientRect();
-      words = !line || !line.width || !matchMedia(PHONE).matches
-        ? null
-        : Array.from(navRef.current?.querySelectorAll('[data-nav]') ?? [], (a) => {
-            // la parola, senza lo spazio in più che serve al dito
-            const r = a.getBoundingClientRect();
-            const pad = parseFloat(getComputedStyle(a).paddingLeft);
-            return [(r.left + pad - line.left) / line.width, (r.right - pad - line.left) / line.width];
-          });
-    };
-    measureNav();
-    addEventListener('resize', measureNav);
-    void document.fonts?.ready.then(measureNav);
     let revealV = 0;
     let loadV = 0;
     const born = performance.now();
@@ -180,6 +169,7 @@ export default function Experience() {
     let lastRing = false;
     let lastChapter = -1;
     let lastWork = -1;
+    let lastStop = -1;
     let lastAccent = '';
     const onFrame = (f: FrameInfo) => {
       const now = performance.now();
@@ -285,7 +275,12 @@ export default function Experience() {
         });
       }
       if (allRef.current) show(allRef.current, f.weights.work ?? 0);
-      if (barRef.current) barRef.current.style.width = `${(words && sc ? menuLine(f.T, sc.menuSpans(), words) : f.progress) * 100}%`;
+      // la testa della linea è sempre fra due tappe, e quella più vicina è dove ci si trova
+      const stops = scene.stops();
+      const x = routeLine(f.T, stops);
+      if (barRef.current) barRef.current.style.width = `${(x * 100).toFixed(3)}%`;
+      const at = Math.round(x * (stops.length - 1));
+      if (at !== lastStop) setStop((lastStop = at));
       place(coverHitRef.current, f.hit.cover);
       place(titleHitRef.current, f.hit.title);
       if (f.chapter !== lastChapter) setChapter((lastChapter = f.chapter));
@@ -301,7 +296,6 @@ export default function Experience() {
     }
     sceneRef.current = scene;
     return () => {
-      removeEventListener('resize', measureNav);
       scene.dispose();
       sceneRef.current = null;
     };
@@ -370,7 +364,7 @@ export default function Experience() {
     e.preventDefault();
     activateRef.current();
   };
-  openRef.current = open !== null || letter || index;
+  openRef.current = open !== null || letter || call || index;
   const openWork = (i: number) => {
     if (i < projects.length) swap({ layer: 'sheet' }, pathOf(projects[i]));
     else { sceneRef.current?.glide(i); swap({ layer: 'letter' }); }
@@ -402,7 +396,7 @@ export default function Experience() {
     else cityTimer.current = window.setTimeout(() => setPeek(null), 320);
   };
   // chiusa l'ultima finestra il fuoco torna sul lavoro da cui era partita, anche se si era arrivati da un link diretto
-  const layered = open !== null || letter || index;
+  const layered = open !== null || letter || call || index;
   const wasLayered = useRef(false);
   useEffect(() => {
     if (layered || !wasLayered.current) { wasLayered.current = layered; return undefined; }
@@ -483,7 +477,7 @@ export default function Experience() {
   }, [pre, layers.slug, found, swap]);
 
   return (
-    <div ref={rootRef} className={[open !== null || letter ? 'has-dossier' : '', index ? 'has-index' : '', pre === 'load' ? 'pre-load' : ''].join(' ').trim() || undefined}>
+    <div ref={rootRef} className={[open !== null || letter || call ? 'has-dossier' : '', index ? 'has-index' : '', pre === 'load' ? 'pre-load' : ''].join(' ').trim() || undefined}>
       {pre !== 'done' && (
         <div className={pre === 'out' ? 'pre out' : 'pre'} aria-hidden="true">
           <span ref={countRef} className="pre-n">0</span>
@@ -499,12 +493,12 @@ export default function Experience() {
       <div className="hud hud-tl t-ui">
         <a href="#" onClick={go('top')}>Max Caggiano</a>
       </div>
-      <nav ref={navRef} className="hud hud-nav t-ui" aria-label="Sezioni">
+      <nav className="hud hud-nav t-ui" aria-label="Sezioni">
         {NAV.map((n) => (
           <Fragment key={n.target}>
             {/* il CV è una pagina sua; nel menu sta prima dei contatti, che chiudono sempre */}
             {n.target === 'contact' && <a href="/cv">CV</a>}
-            <a href="#" data-nav className={chapter === n.chapter ? 'on' : undefined} onClick={go(n.target)}>
+            <a href="#" className={chapter === n.chapter ? 'on' : undefined} onClick={go(n.target)}>
               {n.label}
             </a>
           </Fragment>
@@ -514,9 +508,7 @@ export default function Experience() {
         Potenza <time>{clock}</time>
       </div>
       </header>
-      <div className="bar" aria-hidden="true">
-        <i ref={barRef} />
-      </div>
+      <RouteBar ref={barRef} steps={steps} active={stop} onGo={(i) => sceneRef.current?.goTo(i)} />
 
       <main>
       <button ref={coverHitRef} type="button" className="hit" aria-label={isProject ? `Apri ${current.title}` : 'Vai ai contatti'} onClick={activate} onFocus={(e) => { if (e.currentTarget.matches(':focus-visible')) reveal(true)(); }} onBlur={reveal(false)} />
@@ -575,7 +567,7 @@ export default function Experience() {
           <a href="/cv" className="o-open t-action">Leggi il CV</a>
         </div>
         <div className="sb sb-contact" data-w="contact">
-          <Letter id="f" note={note} onSubmit={submit} onInput={typed} />
+          <Letter id="f" note={note} onSubmit={submit} onInput={typed} onCall={CAL_LINK ? () => push({ layer: 'call' }) : undefined} />
         </div>
       </section>
 
@@ -593,7 +585,8 @@ export default function Experience() {
       </main>
       {open !== null && <ProjectDossier projects={projects} index={open} item={layers.item} tag={layers.tag} onItem={(item) => (layers.item === null ? push : swap)({ layer: 'view', item })} onTag={(tag) => push({ layer: 'view', tag })} onBack={back} onStep={step} />}
       {index && <WorkIndex works={works} paths={works.map((_, i) => (projects[i] ? pathOf(projects[i]) : null))} current={work} onPoint={(i) => sceneRef.current?.glide(i)} onOpen={openWork} onClose={back} />}
-      {letter && <LetterModal note={note} onSubmit={submit} onInput={typed} onClose={back} />}
+      {letter && <LetterModal note={note} onSubmit={submit} onInput={typed} onCall={CAL_LINK ? () => swap({ layer: 'call' }) : undefined} onClose={back} />}
+      {call && <CallModal onClose={back} />}
       <div ref={curRef} className="cur" aria-hidden="true" />
       <div ref={ringRef} className="ring" data-label={isProject ? 'Apri' : 'Scrivimi'} aria-hidden="true" />
     </div>

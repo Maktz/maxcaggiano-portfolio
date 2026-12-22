@@ -3,12 +3,12 @@ import { slugIn } from '@/lib/projectPath';
 
 /**
  * Cosa sta aperto sopra la scena, letto dalla cronologia del browser: la scheda di un progetto (nell'indirizzo),
- * l'indice dei lavori, la lettera, una grafica in grande. Ogni apertura è un passo della cronologia, quindi il tasto Indietro
+ * l'indice dei lavori, la lettera, il calendario delle call, una grafica in grande. Ogni apertura è un passo della cronologia, quindi il tasto Indietro
  * e il gesto del telefono chiudono l'ultima cosa aperta invece di far uscire dal sito.
  */
 interface Mark {
   /** segna i passi creati dal sito: solo quelli si possono annullare con history.back() */
-  layer?: 'sheet' | 'letter' | 'view' | 'index';
+  layer?: 'sheet' | 'letter' | 'call' | 'view' | 'index';
   /** l'elemento della sfera aperto in grande */
   item?: number;
   /** la grafica di processo aperta in grande */
@@ -18,6 +18,7 @@ interface Mark {
 export interface Layers {
   slug: string | null;
   letter: boolean;
+  call: boolean;
   index: boolean;
   item: number | null;
   tag: string | null;
@@ -26,7 +27,7 @@ export interface Layers {
 const mark = (): Mark => (history.state as Mark | null) ?? {};
 const read = (): Layers => {
   const m = mark();
-  return { slug: slugIn(location.pathname), letter: m.layer === 'letter', index: m.layer === 'index', item: m.item ?? null, tag: m.tag ?? null };
+  return { slug: slugIn(location.pathname), letter: m.layer === 'letter', call: m.layer === 'call', index: m.layer === 'index', item: m.item ?? null, tag: m.tag ?? null };
 };
 
 export const useLayers = () => {

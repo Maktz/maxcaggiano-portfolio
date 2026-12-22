@@ -1,6 +1,6 @@
 import { useEffect, type RefObject } from 'react';
 
-const STOPS = 'a[href],button:not([tabindex="-1"]),input,video[controls]';
+const STOPS = 'a[href],button:not([tabindex="-1"]),input,video[controls],iframe';
 
 /** Ciò che ogni finestra sopra la scena deve fare: fermare la pagina, chiudersi con Esc, tenere il Tab al suo interno. */
 export const useModal = (ref: RefObject<HTMLElement>, onClose: () => void): void => {

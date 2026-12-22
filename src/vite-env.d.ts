@@ -9,6 +9,8 @@ interface ImportMetaEnv {
   readonly VITE_SANITY_PROJECT_ID: string;
   /** Dataset Sanity da cui leggere, es. "production". */
   readonly VITE_SANITY_DATASET: string;
+  /** L'evento Cal.com da prenotare, es. "nome/call-30". Vuoto: l'invito a prenotare non compare. */
+  readonly VITE_CAL_LINK?: string;
 }
 
 interface ImportMeta {

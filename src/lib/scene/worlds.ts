@@ -8,8 +8,13 @@
 //
 // Formato di un punto, 8 float: x y z ordine | tinta faseA faseB luce
 // L'ordine (0–1) dice quando il punto prende posto: è lì che ogni mondo nasce a modo suo.
+//
+// Al centro di ogni mondo c'è il marchio del progetto (marks.ts), fatto con più di metà dei granelli:
+// il mondo è quello che gli cresce intorno. Un granello del marchio si riconosce dalla tinta, che parte da 2;
+// le sue coordinate sono in mezze altezze del marchio e le due fasi sono la normale.
 
-import { clamp, makeRandom, type Vec3 } from './math';
+import { buildMark, type Mark } from './marks';
+import { clamp, makeRandom, ss, type Vec3 } from './math';
 
 export const WORLD_STRIDE = 8;
 
@@ -20,21 +25,23 @@ export type World = keyof typeof WORLDS;
 /**
  * Il mondo di ogni progetto, scelto dalla sua idea e non dal suo settore, con i colori della sua identità.
  * Dalla copertina non si ricavano sempre: in una foto ambientata il muro pesa più del marchio.
- * La prima tinta è quella che comanda; se ne contano fino a quattro.
+ * La prima tinta è quella che comanda; se ne contano fino a quattro. `mark` sono le due del marchio,
+ * dai file originali: sul fondo scuro si usa la versione chiara. Il verde di rossi e aranci è più basso del vero,
+ * perché i granelli si sommano: col valore esatto dove si addensano diventerebbero gialli.
  */
-const CHOSEN: Record<string, { world: World; tints: Vec3[] }> = {
+const CHOSEN: Record<string, { world: World; tints: Vec3[]; mark: [Vec3, Vec3] }> = {
   // "come le ife del micelio colonizzano il substrato"
-  'life-design-festival': { world: 'mycelium', tints: [[0.96, 0.4, 0.22], [1, 0.48, 0.8], [0.5, 0.5, 1]] },
+  'life-design-festival': { world: 'mycelium', tints: [[0.89, 0.35, 0.22], [1, 0.46, 0.75], [0.46, 0.47, 0.96]], mark: [[0.52, 0.53, 1], [1, 0.46, 0.75]] },
   // le body-shapes dei manifesti, che si sovrappongono
-  'potenza-basilicata-pride': { world: 'bodies', tints: [[0.95, 0.12, 0.34], [0.56, 0.26, 0.96], [0.27, 0.82, 0.92], [0.14, 0.72, 0.4]] },
+  'potenza-basilicata-pride': { world: 'bodies', tints: [[0.93, 0.15, 0.41], [0.56, 0.26, 0.96], [0.42, 0.91, 0.94], [0.14, 0.72, 0.4]], mark: [[0.93, 0.15, 0.41], [0.93, 0.15, 0.41]] },
   // gli archi che si irradiano dai quattro lati della "o"
-  'nucleo-sonoro': { world: 'sound', tints: [[0.98, 0.29, 0.16], [0.98, 0.29, 0.16], [0.96, 0.72, 0.2]] },
+  'nucleo-sonoro': { world: 'sound', tints: [[0.96, 0.31, 0.2], [0.96, 0.31, 0.2], [0.96, 0.72, 0.2]], mark: [[0.96, 0.31, 0.2], [0.96, 0.31, 0.2]] },
   // cambia la materia: un liquido blu, con il rame di Synapse
-  'basic-records': { world: 'liquid', tints: [[0.16, 0.5, 1], [0.24, 0.8, 1], [0.2, 0.42, 0.98], [0.94, 0.56, 0.34]] },
+  'basic-records': { world: 'liquid', tints: [[0.16, 0.5, 1], [0.24, 0.8, 1], [0.2, 0.42, 0.98], [0.94, 0.56, 0.34]], mark: [[0.97, 0.97, 0.97], [0.6, 0.8, 0.16]] },
   // un sistema modulare che cresce di scala
-  'dido-adv': { world: 'modules', tints: [[0.98, 0.43, 0.24], [1, 0.62, 0.42]] },
+  'dido-adv': { world: 'modules', tints: [[0.99, 0.35, 0.09], [1, 0.62, 0.42]], mark: [[0.99, 0.35, 0.09], [0.99, 0.35, 0.09]] },
   // una lettera che diventa fiore: avorio, con un'ombra di rosa all'attacco dei petali
-  magnolia: { world: 'bloom', tints: [[0.98, 0.56, 0.58], [0.98, 0.78, 0.72], [0.96, 0.93, 0.86]] },
+  magnolia: { world: 'bloom', tints: [[0.98, 0.56, 0.58], [0.98, 0.78, 0.72], [0.96, 0.93, 0.86]], mark: [[0.98, 0.94, 0.88], [0.98, 0.7, 0.68]] },
 };
 const POOL: World[] = ['mycelium', 'sound', 'liquid', 'modules', 'bodies', 'bloom'];
 
@@ -43,6 +50,7 @@ const POOL: World[] = ['mycelium', 'sound', 'liquid', 'modules', 'bodies', 'bloo
  * partendo da un punto che dipende dal nome, così non cambia da una visita all'altra.
  */
 export const tintsOf = (slug: string): Vec3[] | null => CHOSEN[slug]?.tints ?? null;
+export const markTints = (slug: string): [Vec3, Vec3] | null => CHOSEN[slug]?.mark ?? null;
 
 export const worldsFor = (slugs: (string | null)[]): World[] => {
   const out = slugs.map((s) => (s === null ? 'dust' : CHOSEN[s]?.world ?? null)) as (World | null)[];
@@ -58,8 +66,14 @@ export const worldsFor = (slugs: (string | null)[]): World[] => {
   });
 };
 
-/** La pagina vista dal centro della copertina: bordi dello schermo e mezze misure della copertina. */
-export interface WorldBox { l: number; r: number; t: number; b: number; cw: number; ch: number }
+/**
+ * La pagina vista dal centro del mondo: bordi dello schermo e mezze misure di ciò che sta in mezzo,
+ * il marchio o, se il progetto non ne ha uno, la copertina. `rim` sono punti sul bordo del marchio.
+ */
+export interface WorldBox { l: number; r: number; t: number; b: number; cw: number; ch: number; rim?: Vec3[] }
+
+/** Quanti granelli formano il marchio; gli altri fanno il mondo intorno. */
+const MARK_SHARE = 0.64;
 
 type Rand = ReturnType<typeof makeRandom>;
 type Put = (p: Vec3, order: number, tone: number, a: number, b: number, light: number) => void;
@@ -100,7 +114,8 @@ const mycelium = (n: number, box: WorldBox, r: Rand, put: Put): void => {
     // punti lungo il bordo della copertina, a distanza irregolare
     const s = ((k + r.rnd() * 0.7) / roots) * 4;
     const side = Math.floor(s), f = (s - side) * 2 - 1;
-    const p: Vec3 = side === 0 ? [f * box.cw, box.ch, 0] : side === 1 ? [box.cw, f * box.ch, 0] : side === 2 ? [-f * box.cw, -box.ch, 0] : [-box.cw, -f * box.ch, 0];
+    // dal marchio le ife partono dalle lettere, ovunque ci sia un bordo
+    const p: Vec3 = box.rim?.length ? box.rim[Math.floor(((k + r.rnd() * 0.7) / roots) * box.rim.length)] : side === 0 ? [f * box.cw, box.ch, 0] : side === 1 ? [box.cw, f * box.ch, 0] : side === 2 ? [-f * box.cw, -box.ch, 0] : [-box.cw, -f * box.ch, 0];
     add(p, -1, k);
   }
   const STEP = 0.036, REACH = 0.75, KILL = 0.075;
@@ -230,7 +245,8 @@ const bodies = (n: number, box: WorldBox, r: Rand, put: Put): void => {
  */
 const sound = (n: number, box: WorldBox, r: Rand, put: Put): void => {
   const far = Math.max(Math.hypot(box.l, box.t), Math.hypot(box.r, box.t), Math.hypot(box.l, box.b), Math.hypot(box.r, box.b));
-  const first = 0.34, gap = 0.235, band = 0.115;
+  // gli archi cominciano dove finisce il marchio: è lui che suona
+  const first = box.rim ? Math.max(box.cw, box.ch) * 1.32 : 0.34, gap = 0.235, band = 0.115;
   const N = Math.ceil((far - first) / gap);
   let got = 0;
   for (let tries = 0; got < n && tries < n * 14; tries++) {
@@ -412,24 +428,45 @@ const morton = (x: number, y: number): number => {
 
 /**
  * I punti di un mondo, in un ordine comune a tutti: il granello numero k sta più o meno nello stesso posto
- * della pagina in ogni mondo. Passando da un progetto all'altro la polvere si riorganizza, non si rimescola.
+ * della pagina in ogni mondo. Passando da un progetto all'altro la polvere si riorganizza, non si rimescola:
+ * i granelli di un marchio diventano il marchio dopo, e il mondo diventa l'altro mondo.
  */
-export const buildWorld = (world: World, n: number, box: WorldBox): Float32Array | null => {
+export const buildWorld = (world: World, n: number, box: WorldBox, mark: Mark | null = null): Float32Array | null => {
   const make = BUILD[world];
   if (!make) return null;
   const raw = new Float32Array(n * WORLD_STRIDE);
+  const r = makeRandom(401 + WORLDS[world] * 97);
+  const split = Math.round(n * MARK_SHARE);
   let k = 0;
-  make(n, box, makeRandom(401 + WORLDS[world] * 97), (p, order, tone, a, b, light) => {
+  const put: Put = (p, order, tone, a, b, light) => {
     if (k >= n) return;
     raw.set([p[0], p[1], p[2], clamp(order), tone, a, b, light], k++ * WORLD_STRIDE);
-  });
-  const keys = new Float64Array(n);
-  for (let i = 0; i < n; i++) keys[i] = morton(raw[i * WORLD_STRIDE], raw[i * WORLD_STRIDE + 1]) * 65536 + i;
-  keys.sort();
+  };
+  if (mark) {
+    while (k < split) {
+      const g = mark.grain(r);
+      // si scrive da sinistra a destra, ma non in riga: la polvere arriva a folate
+      put(g.p, 0.12 + 0.38 * (g.p[0] / mark.aspect + 1) + (r.rnd() - 0.5) * 0.24, 2 + g.second, g.nx, g.ny, g.light);
+    }
+    // vicino al marchio il mondo si spegne: si deve leggere prima lui
+    make(n - split, box, r, (p, order, tone, a, b, light) => {
+      const d = Math.hypot(Math.max(0, Math.abs(p[0]) - box.cw), Math.max(0, Math.abs(p[1]) - box.ch));
+      put(p, order, tone, a, b, light * (0.05 + 1.1 * ss(0, 0.32, d)));
+    });
+  } else make(n, box, r, put);
   const out = new Float32Array(raw.length);
-  for (let i = 0; i < n; i++) {
-    const j = keys[i] % 65536;
-    out.set(raw.subarray(j * WORLD_STRIDE, (j + 1) * WORLD_STRIDE), i * WORLD_STRIDE);
+  // i due gruppi si ordinano ciascuno per conto suo. Il marchio si misura su sé stesso: la sua sinistra va sulla sinistra dell'altro
+  for (const [from, to] of [[0, split], [split, n]]) {
+    const own = mark && from === 0 ? 1.6 / mark.aspect : 1;
+    const keys = new Float64Array(to - from);
+    for (let i = from; i < to; i++) keys[i - from] = morton(raw[i * WORLD_STRIDE] * own, raw[i * WORLD_STRIDE + 1]) * 65536 + i;
+    keys.sort();
+    for (let i = from; i < to; i++) {
+      const j = keys[i - from] % 65536;
+      out.set(raw.subarray(j * WORLD_STRIDE, (j + 1) * WORLD_STRIDE), i * WORLD_STRIDE);
+    }
   }
   return out;
 };
+
+export const markFor = (slug: string | null): Mark | null => (slug ? buildMark(slug) : null);

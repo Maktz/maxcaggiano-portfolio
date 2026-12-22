@@ -97,6 +97,8 @@ export interface CoverSource {
   aspect: number;
   /** il posto libero, "Il tuo progetto qui": una luna ancora in formazione */
   open: boolean;
+  /** dove si forma: ogni lavoro ha il suo posto, perché sopra può esserci il marchio (stands.ts) */
+  box: CoverBox;
 }
 
 /**
@@ -107,11 +109,9 @@ export interface CoverSource {
  * nella copertina (B) prendendone i colori. Un progetto senza immagine diventa una cornice vuota.
  * Il posto libero a riposo è un disco rado, che si addensa ai contatti mentre scrivi.
  */
-export const buildMoons = (covers: CoverSource[], frame: Frame, img: CoverBox, firstWeight: number, small: boolean): Float32Array => {
+export const buildMoons = (covers: CoverSource[], frame: Frame, firstWeight: number, small: boolean): Float32Array => {
   const r = makeRandom(77);
   const out: number[] = [];
-  // un punto della copertina, in coordinate locali della stazione dei lavori
-  const at = (x: number, y: number, dz = 0): Vec3 => local(frame, img.x + x, img.y + y, img.z + 0.05 + dz);
   // un punto della luna: una palla dal bordo morbido, o un disco schiacciato per il posto libero
   const body = (open: boolean): Vec3 => {
     const d = norm3([r.gauss(), r.gauss(), r.gauss()]);
@@ -128,6 +128,9 @@ export const buildMoons = (covers: CoverSource[], frame: Frame, img: CoverBox, f
 
   covers.forEach((cov, i) => {
     const tid = firstWeight + i;
+    const img = cov.box;
+    // un punto della copertina, in coordinate locali della stazione dei lavori
+    const at = (x: number, y: number, dz = 0): Vec3 => local(frame, img.x + x, img.y + y, img.z + 0.05 + dz);
     if (cov.image && sg) {
       const cw = 220;
       const ch = Math.max(1, Math.round(cw / cov.aspect));
