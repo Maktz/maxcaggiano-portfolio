@@ -19,7 +19,7 @@ export const MISSION_HEADLINE = 'Progetto universi tra pixel e inchiostro';
 
 export const MISSION_PARAGRAPHS = [
   "Sono Max, creative director e brand designer. Prendo un marchio e gli costruisco attorno un mondo: identità, sistemi visivi, strategia. Tutto coerente, tutto riconoscibile.",
-  "Nel 2024 ho fondato, con altri, LIFE Design Festival: il primo festival della Basilicata dedicato al design della comunicazione. Sono delegato ADCI per la Basilicata.",
+  "Nel 2024 ho fondato LIFE Design Festival: il primo festival della Basilicata dedicato al design della comunicazione. Sono delegato ADCI per la Basilicata.",
 ] as const;
 
 /** L'etichetta in alto alla scheda: una sola scheda, quindi un solo numero. */

@@ -36,7 +36,7 @@ export const CAPTIONS: Record<string, string> = {
  */
 export const SIDE = {
   about: {
-    body: "Segni, voce, luoghi e le regole che li tengono insieme: è questo che progetto quando progetto un brand. L'ho fatto per Dido ADV, il Potenza Basilicata Pride, uno studio legale di Potenza, un ostello a Bologna. Il più grande finora è LIFE Design Festival, fondato con altri nel 2024: nel 2026, 350 persone e 25 speaker.",
+    body: "Segni, voce, luoghi e le regole che li tengono insieme: è questo che progetto quando progetto un brand. L'ho fatto per Dido ADV, il Potenza Basilicata Pride, uno studio legale di Potenza, un ostello a Bologna. Il più grande finora è LIFE Design Festival, di cui sono founder: nato da una mia idea nel 2024, nel 2026 ha riunito 350 persone e 25 speaker.",
   },
   contact: { lead: 'Scrivimi anche se per ora hai solo un nome e una scadenza.' },
 };
