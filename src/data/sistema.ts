@@ -52,7 +52,7 @@ export const METHOD_COPY: string[] = [
 export const ABOUT_FACTS: string[] = [
   'Delegato ADCI per la Basilicata',
   'Per Grafica Magazine LIFE è tra i 10 festival di design più influenti in Italia',
-  'Accademia di Belle Arti di Napoli',
+  'Diplomato all’Accademia di Belle Arti di Napoli',
 ];
 
 /** Un elemento del tamburo dei lavori: titolo, copertina e il testo della colonna laterale. */

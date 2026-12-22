@@ -2,6 +2,13 @@
 // Vengono dal CV del 26/11/2026 e dal profilo LinkedIn. Dove i due non coincidono vale LinkedIn,
 // che ha mese di inizio e di fine.
 
+/** Un'immagine del CV, in public/cv-media: 3:2 per le esperienze, 4:5 per i talk. `href` porta al post da cui viene. */
+export interface CvMedia {
+  src: string;
+  alt: string;
+  href?: string;
+}
+
 export interface CvEntry {
   id: string;
   /** Mesi in forma "AAAA-MM": decidono quanta polvere porta l'esperienza. Senza `end` è ancora in corso. */
@@ -13,6 +20,7 @@ export interface CvEntry {
   role: string;
   place?: string;
   body: string;
+  media?: CvMedia;
   points?: string[];
   /** Committenti: nome, cosa, quando e dove. */
   clients?: [string, string][];
@@ -28,6 +36,7 @@ export const CV_ENTRIES: CvEntry[] = [
     role: 'Brand e visual designer',
     place: 'Italia e Svizzera',
     body: 'Identità, packaging e sistemi visivi digitali, seguiti dal primo incontro ai file di stampa.',
+    media: { src: '/cv-media/freelance.jpg', alt: 'Immagine coordinata di Magnolia Italian Hostings: carta intestata, scatole e cartellini' },
     clients: [
       ['Studio Legale De Bonis', 'Brand, Potenza, 2024'],
       ['Luci e Forme', 'Identità digitale, Potenza, 2024'],
@@ -47,6 +56,7 @@ export const CV_ENTRIES: CvEntry[] = [
     org: 'BASIC Records',
     role: 'Creative strategist',
     body: 'Strategia creativa per l’associazione di promozione sociale.',
+    media: { src: '/cv-media/basic.jpg', alt: 'Serata BASIC Records a Oppido Lucano, vista dalla console' },
   },
   {
     id: 'pride',
@@ -56,6 +66,7 @@ export const CV_ENTRIES: CvEntry[] = [
     role: 'Art director',
     place: 'Potenza',
     body: 'Il sistema d’identità, digitale e stampato, e la cura artistica con musicisti e performer del territorio. Seguo anche una parte dei rapporti con la stampa.',
+    media: { src: '/cv-media/pride.jpg', alt: 'Manifesti del Potenza Basilicata Pride 2026' },
     points: ['Oltre 500 partecipanti e 7 live', 'Circa 250.000 visualizzazioni sui social', 'Colori e testi accessibili, WCAG AA'],
   },
   {
@@ -66,6 +77,7 @@ export const CV_ENTRIES: CvEntry[] = [
     role: 'Co-fondatore e creative director',
     place: 'Potenza',
     body: 'Il primo festival di design della comunicazione in Basilicata. Dirigo identità, comunicazione e contenuti dal vivo, coordino 12 designer e curo i rapporti con istituzioni e stampa.',
+    media: { src: '/cv-media/life.jpg', alt: 'Il gruppo di LIFE Design Festival sul palco, alla chiusura del 2026' },
     points: [
       '2025: oltre 140 partecipanti, 20 speaker, 17 partner',
       '2026: oltre 350 partecipanti, 25 speaker, 22 partner',
@@ -81,6 +93,7 @@ export const CV_ENTRIES: CvEntry[] = [
     role: 'Visual e UX/UI designer',
     place: 'Potenza',
     body: 'Contenuti social, siti, campagne Google e Meta e file di stampa per cinque clienti dell’agenzia, tra cui Busami Beauty, Fiera del Cicloturismo e Orienta Sport.',
+    media: { src: '/cv-media/nextbe.jpg', alt: 'Il marchio dell’agenzia Next Be' },
   },
   {
     id: 'dido',
@@ -90,6 +103,7 @@ export const CV_ENTRIES: CvEntry[] = [
     role: 'Art director',
     place: 'Potenza',
     body: 'Il rebranding completo: identità, brand book, architettura UX/UI, sito e un sistema modulare per la comunicazione digitale.',
+    media: { src: '/cv-media/dido.jpg', alt: 'Il brand book di Dido ADV aperto' },
   },
   {
     id: 'nucleo',
@@ -99,6 +113,7 @@ export const CV_ENTRIES: CvEntry[] = [
     org: 'Nucleo Sonoro',
     role: 'Art director',
     body: 'Marchio, manuale d’identità e strategia social. Immagini create con strumenti di AI e rifinite in retino.',
+    media: { src: '/cv-media/nucleo.jpg', alt: 'Tre manifesti di Nucleo Sonoro' },
   },
 ];
 
@@ -109,16 +124,32 @@ export const CV_INTRO = {
 };
 
 /** Le righe brevi dopo le esperienze: a sinistra il quando o il cosa, a destra il resto. */
-export const CV_SECTIONS: { title: string; rows: [string, string][] }[] = [
+export const CV_SECTIONS: { title: string; rows: [string, string, CvMedia?][] }[] = [
   {
     title: 'Talk e docenze',
     rows: [
-      ['2026', 'Esperto di brand identity, Accademia di Belle Arti di Napoli'],
+      ['2026', 'Esperto esterno, Accademia di Belle Arti di Bari', {
+        src: '/cv-media/bari.jpg',
+        alt: 'Locandina dell’incontro all’Accademia di Belle Arti di Bari, 25 maggio 2026',
+        href: 'https://www.instagram.com/p/DYotD00iGIE/',
+      }],
       ['2026', 'Esperto di brand identity, Istituto Da Vinci Alberghino, Noci'],
       ['2026', 'Speaker, workshop Work Life Balance all’UNIBAS'],
-      ['2025', 'Speaker, PUG! Design Fest'],
-      ['2025', 'Speaker, Festival Città delle 100 Scale'],
-      ['2024', 'Speaker, Festival delle Opportunità'],
+      ['2025', 'Speaker, PUG! Design Fest', {
+        src: '/cv-media/pug.jpg',
+        alt: 'Grafica di LIFE ospite del PUG! Design Fest',
+        href: 'https://www.instagram.com/p/DOGPZUmiKuR/',
+      }],
+      ['2025', 'Speaker, Festival Città delle 100 Scale', {
+        src: '/cv-media/cento-scale.jpg',
+        alt: 'Locandina di Vibrazioni Urbane al Festival Città delle 100 Scale',
+        href: 'https://www.instagram.com/p/DQHFmHwCLB7/',
+      }],
+      ['2024', 'Speaker, Festival delle Opportunità', {
+        src: '/cv-media/opportunita.jpg',
+        alt: 'Max Caggiano parla al Festival delle Opportunità',
+        href: 'https://www.instagram.com/reel/DAJQhtDsFpf/',
+      }],
     ],
   },
   {

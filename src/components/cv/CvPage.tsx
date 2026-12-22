@@ -21,6 +21,7 @@ function Entry({ e }: { e: CvEntry }) {
       <h3 className="t-display cv-org">{e.org}</h3>
       <p className="t-lead">{e.role}</p>
       <p className="t-body">{e.body}</p>
+      {e.media && <img className="cv-media" src={e.media.src} alt={e.media.alt} width={1240} height={827} loading="lazy" />}
       {e.points && <ul className="lines t-body">{e.points.map((p) => <li key={p}>{p}</li>)}</ul>}
       {e.clients && (
         <dl className="cv-rows t-body">
@@ -135,7 +136,19 @@ export default function CvPage() {
             <section key={s.title} className="cv-sec">
               <h2 className="t-display cv-org">{s.title}</h2>
               <dl className="cv-rows cv-rows-s t-body">
-                {s.rows.map(([k, v]) => <div key={k + v}><dt>{k}</dt><dd>{v}</dd></div>)}
+                {s.rows.map(([k, v, m]) => (
+                  <div key={k + v}>
+                    <dt>{k}</dt>
+                    <dd className={m && 'cv-shot'}>
+                      <span>{v}</span>
+                      {m && (
+                        <a href={m.href} target="_blank" rel="noreferrer">
+                          <img className="cv-media" src={m.src} alt={m.alt} width={480} height={600} loading="lazy" />
+                        </a>
+                      )}
+                    </dd>
+                  </div>
+                ))}
               </dl>
             </section>
           ))}
