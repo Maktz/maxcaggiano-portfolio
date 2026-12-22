@@ -9,6 +9,7 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit -p tsconfig.app.json",
+    "cv:pdf": "node scripts/cv-pdf.mjs",
     "studio": "cd studio && npx sanity dev"
   },
   "dependencies": {

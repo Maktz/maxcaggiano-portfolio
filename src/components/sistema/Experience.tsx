@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type MouseEvent } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type MouseEvent } from 'react';
 import { Scene, type FrameInfo, type NavTarget } from '@/lib/scene/engine';
 import { ABOUT_FACTS, CAPTIONS, METHOD_COPY, SIDE, STATIONS, toWorkEntries } from '@/data/sistema';
 import { useProjects } from '@/hooks/useProjects';
@@ -14,6 +14,9 @@ const NAV: { label: string; target: NavTarget; chapter: number }[] = [
   { label: 'Chi sono', target: 'about', chapter: 4 },
   { label: 'Contatti', target: 'contact', chapter: 5 },
 ];
+
+/** Gli indirizzi diretti alle sezioni, usati dalle altre pagine: /#contatti apre il sito già lì. */
+const HASH: Record<string, NavTarget> = { '#lavori': 'works', '#metodo': 'method', '#chi-sono': 'about', '#contatti': 'contact' };
 
 const romeTime = () => new Date().toLocaleTimeString('it-IT', { timeZone: 'Europe/Rome', hour: '2-digit', minute: '2-digit' });
 
@@ -160,6 +163,8 @@ export default function Experience() {
           preRef.current = 'out';
           sc.release();
           setPre('out');
+          const to = HASH[location.hash];
+          if (to) sc.jump(sc.scrollTop(to));
           window.setTimeout(() => { preRef.current = 'done'; setPre('done'); }, RM_ ? 200 : 1300);
         }
       }
@@ -369,9 +374,13 @@ export default function Experience() {
       </div>
       <nav className="hud hud-nav t-ui" aria-label="Sezioni">
         {NAV.map((n) => (
-          <a key={n.target} href="#" className={chapter === n.chapter ? 'on' : undefined} onClick={go(n.target)}>
-            {n.label}
-          </a>
+          <Fragment key={n.target}>
+            {/* il CV è una pagina sua; nel menu sta prima dei contatti, che chiudono sempre */}
+            {n.target === 'contact' && <a href="/cv">CV</a>}
+            <a href="#" className={chapter === n.chapter ? 'on' : undefined} onClick={go(n.target)}>
+              {n.label}
+            </a>
+          </Fragment>
         ))}
       </nav>
       <div className="hud hud-tr t-ui">
@@ -412,6 +421,7 @@ export default function Experience() {
         <div className="sb sb-about" data-w="about">
           <Words className="t-body" text={SIDE.about.body} />
           <Lines rows={ABOUT_FACTS} />
+          <a href="/cv" className="o-open t-action">Leggi il CV</a>
         </div>
         <div className="sb sb-contact" data-w="contact">
           <Letter id="f" note={note} onSubmit={submit} onInput={typed} />

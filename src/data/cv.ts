@@ -1,0 +1,150 @@
+// I contenuti del CV, una fonte sola per la pagina e per il PDF.
+// Vengono dal CV del 26/11/2026 e dal profilo LinkedIn. Dove i due non coincidono vale LinkedIn,
+// che ha mese di inizio e di fine.
+
+export interface CvEntry {
+  id: string;
+  /** Mesi in forma "AAAA-MM": decidono quanta polvere porta l'esperienza. Senza `end` è ancora in corso. */
+  start: string;
+  end?: string;
+  /** Il periodo come si legge: dove il mese non è noto resta il solo anno. */
+  period: string;
+  org: string;
+  role: string;
+  place?: string;
+  body: string;
+  points?: string[];
+  /** Committenti: nome, cosa, quando e dove. */
+  clients?: [string, string][];
+}
+
+/** In ordine di inizio: la nebulosa si forma dal 2017 a oggi. Il PDF li legge al contrario. */
+export const CV_ENTRIES: CvEntry[] = [
+  {
+    id: 'freelance',
+    start: '2017-03',
+    period: 'Marzo 2017, in corso',
+    org: 'Freelance',
+    role: 'Brand e visual designer',
+    place: 'Italia e Svizzera',
+    body: 'Identità, packaging e sistemi visivi digitali, seguiti dal primo incontro ai file di stampa.',
+    clients: [
+      ['Studio Legale De Bonis', 'Brand, Potenza, 2024'],
+      ['Luci e Forme', 'Identità digitale, Potenza, 2024'],
+      ['Magnolia Italian Hostings', 'Brand, Bologna, 2023'],
+      ['DolceLupo', 'Packaging, Tito, 2023'],
+      ['Pipistrello Pub', 'Identità digitale, Potenza, 2022–2025'],
+      ['Halos', 'Identità digitale, Milano, 2022'],
+      ['Taste of Italy', 'Packaging, Volketswil, 2021'],
+      ['Biohima', 'Identità digitale, Milano, 2020–2022'],
+      ['Glove', 'Identità digitale, Potenza, 2020–2022'],
+    ],
+  },
+  {
+    id: 'basic',
+    start: '2017-03',
+    period: '2017, in corso',
+    org: 'BASIC Records',
+    role: 'Creative strategist',
+    body: 'Strategia creativa per l’associazione di promozione sociale.',
+  },
+  {
+    id: 'pride',
+    start: '2024-08',
+    period: 'Agosto 2024, in corso',
+    org: 'Potenza Basilicata Pride',
+    role: 'Art director',
+    place: 'Potenza',
+    body: 'Il sistema d’identità, digitale e stampato, e la cura artistica con musicisti e performer del territorio. Seguo anche una parte dei rapporti con la stampa.',
+    points: ['Oltre 500 partecipanti e 7 live', 'Circa 250.000 visualizzazioni sui social', 'Colori e testi accessibili, WCAG AA'],
+  },
+  {
+    id: 'life',
+    start: '2024-09',
+    period: 'Settembre 2024, in corso',
+    org: 'LIFE Design Festival',
+    role: 'Co-fondatore e creative director',
+    place: 'Potenza',
+    body: 'Il primo festival di design della comunicazione in Basilicata. Dirigo identità, comunicazione e contenuti dal vivo, coordino 12 designer e curo i rapporti con istituzioni e stampa.',
+    points: [
+      '2025: oltre 140 partecipanti, 20 speaker, 17 partner',
+      '2026: oltre 350 partecipanti, 25 speaker, 22 partner',
+      'Tra i 10 festival di design più influenti in Italia per Grafica Magazine',
+    ],
+  },
+  {
+    id: 'nextbe',
+    start: '2024-10',
+    end: '2025-12',
+    period: 'Ottobre 2024 – dicembre 2025',
+    org: 'Next Be',
+    role: 'Visual e UX/UI designer',
+    place: 'Potenza',
+    body: 'Contenuti social, siti, campagne Google e Meta e file di stampa per cinque clienti dell’agenzia, tra cui Busami Beauty, Fiera del Cicloturismo e Orienta Sport.',
+  },
+  {
+    id: 'dido',
+    start: '2026-01',
+    period: 'Gennaio 2026, in corso',
+    org: 'Dido ADV',
+    role: 'Art director',
+    place: 'Potenza',
+    body: 'Il rebranding completo: identità, brand book, architettura UX/UI, sito e un sistema modulare per la comunicazione digitale.',
+  },
+  {
+    id: 'nucleo',
+    start: '2026-01',
+    end: '2026-12',
+    period: '2026',
+    org: 'Nucleo Sonoro',
+    role: 'Art director',
+    body: 'Marchio, manuale d’identità e strategia social. Immagini create con strumenti di AI e rifinite in retino.',
+  },
+];
+
+export const CV_INTRO = {
+  name: 'Max Caggiano',
+  role: 'Creative director e brand designer, tra Milano e Potenza.',
+  body: 'Costruisco identità, sistemi visivi e strategie creative per aziende, festival e istituzioni. Seguo un progetto da solo, dall’idea ai file di stampa, o guido il team che lo realizza.',
+};
+
+/** Le righe brevi dopo le esperienze: a sinistra il quando o il cosa, a destra il resto. */
+export const CV_SECTIONS: { title: string; rows: [string, string][] }[] = [
+  {
+    title: 'Talk e docenze',
+    rows: [
+      ['2026', 'Esperto di brand identity, Accademia di Belle Arti di Napoli'],
+      ['2026', 'Esperto di brand identity, Istituto Da Vinci Alberghino, Noci'],
+      ['2026', 'Speaker, workshop Work Life Balance all’UNIBAS'],
+      ['2025', 'Speaker, PUG! Design Fest'],
+      ['2025', 'Speaker, Festival Città delle 100 Scale'],
+      ['2024', 'Speaker, Festival delle Opportunità'],
+    ],
+  },
+  {
+    title: 'Formazione',
+    rows: [
+      ['2022', 'Accademia di Belle Arti di Napoli, diploma di secondo livello in Design della comunicazione pubblica e d’impresa, 110/110'],
+      ['2019', 'Accademia di Belle Arti di Napoli, diploma di primo livello in Nuove tecnologie dell’arte'],
+    ],
+  },
+  {
+    title: 'Certificazioni',
+    rows: [
+      ['2023', 'Social media manager e digital marketing specialist, Humangest'],
+      ['2023', 'Patentino drone A1/A3, EASA'],
+    ],
+  },
+  {
+    title: 'In breve',
+    rows: [
+      ['Associazioni', 'Delegato ADCI per la Basilicata'],
+      ['Faccio', 'Direzione creativa, brand identity, brand book, editoria, packaging, motion 2D, UX/UI, strategia social'],
+      ['Uso', 'Photoshop, Illustrator, InDesign, Premiere Pro, Figma, Cavalry, Resolume Arena, WordPress, Google Ads, Meta Business Suite, Claude, ChatGPT, Firefly'],
+      ['Parlo', 'Italiano, madrelingua. Inglese, B2'],
+    ],
+  },
+];
+
+export const LINKEDIN_URL = 'https://www.linkedin.com/in/max-caggiano-8572911a0/';
+export const CV_PDF = '/max-caggiano-cv.pdf';

@@ -1,0 +1,41 @@
+import type { RefObject } from 'react';
+import { CV_ENTRIES, CV_INTRO, CV_SECTIONS, LINKEDIN_URL } from '@/data/cv';
+
+/**
+ * Lo stesso CV su carta: compare solo in stampa e nel PDF. Stessi dati della pagina, ma dal più recente,
+ * come lo legge chi seleziona.
+ */
+export default function CvPaper({ imageRef }: { imageRef: RefObject<HTMLImageElement> }) {
+  return (
+    <div className="paper">
+      <header className="paper-head">
+        <div>
+          <h1>{CV_INTRO.name}</h1>
+          <p className="paper-role">{CV_INTRO.role}</p>
+          <p>{CV_INTRO.body}</p>
+          <p className="paper-links"><a href="https://maxcaggiano.it">maxcaggiano.it</a><a href={LINKEDIN_URL}>LinkedIn</a></p>
+        </div>
+        <img ref={imageRef} alt="" />
+      </header>
+      <h2>Esperienze</h2>
+      {[...CV_ENTRIES].reverse().map((e) => (
+        <article key={e.id}>
+          <p className="paper-when">{e.period}</p>
+          <div>
+            <h3>{e.org}</h3>
+            <p className="paper-role">{e.role}{e.place && `, ${e.place}`}</p>
+            <p>{e.body}</p>
+            {e.points && <p>{e.points.join('. ')}.</p>}
+            {e.clients && <p>{e.clients.map(([who, what]) => `${who} (${what})`).join('; ')}.</p>}
+          </div>
+        </article>
+      ))}
+      {CV_SECTIONS.map((s) => (
+        <section key={s.title}>
+          <h2>{s.title}</h2>
+          {s.rows.map(([k, v]) => <div className="paper-row" key={k + v}><span>{k}</span><span>{v}</span></div>)}
+        </section>
+      ))}
+    </div>
+  );
+}

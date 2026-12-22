@@ -1,0 +1,151 @@
+import { useEffect, useRef } from 'react';
+import { CV_ENTRIES, CV_INTRO, CV_PDF, CV_SECTIONS, LINKEDIN_URL, type CvEntry } from '@/data/cv';
+import { arrival, readingIndex, shares } from '@/lib/cv/mass';
+import { MassScene } from '@/lib/cv/massScene';
+import { edgeMargin } from '@/lib/scene/journey';
+import { reducedMotion } from '@/lib/motionPreference';
+import CvPaper from './CvPaper';
+
+const NAV = [
+  ['Lavori', '/#lavori'],
+  ['Metodo', '/#metodo'],
+  ['Chi sono', '/#chi-sono'],
+  ['CV', '/cv'],
+  ['Contatti', '/#contatti'],
+];
+
+function Entry({ e }: { e: CvEntry }) {
+  return (
+    <article className="cv-entry" data-entry>
+      <p className="t-ui">{e.period}</p>
+      <h3 className="t-display cv-org">{e.org}</h3>
+      <p className="t-lead">{e.role}</p>
+      <p className="t-body">{e.body}</p>
+      {e.points && <ul className="lines t-body">{e.points.map((p) => <li key={p}>{p}</li>)}</ul>}
+      {e.clients && (
+        <dl className="cv-rows t-body">
+          {e.clients.map(([who, what]) => <div key={who}><dt>{who}</dt><dd>{what}</dd></div>)}
+        </dl>
+      )}
+    </article>
+  );
+}
+
+/**
+ * Il CV: la nebulosa si forma con la carriera. A sinistra la sfera, a destra le esperienze dal 2017 a oggi;
+ * ognuna porta la sua polvere quando la si legge. I testi ci sono da subito, l'animazione non li trattiene.
+ */
+export default function CvPage() {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+  const endRef = useRef<HTMLElement>(null);
+  const paperRef = useRef<HTMLImageElement>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const list = listRef.current;
+    if (!canvas || !list) return undefined;
+    const scene = new MassScene(canvas, shares(CV_ENTRIES, new Date()), reducedMotion);
+    if (!scene.ok) {
+      document.documentElement.classList.add('no-gl');
+      return () => { scene.dispose(); document.documentElement.classList.remove('no-gl'); };
+    }
+    const entries = Array.from(list.querySelectorAll<HTMLElement>('[data-entry]'));
+    let mouse: [number, number] | null = null;
+    let wide = true;
+
+    const read = () => {
+      const H = window.innerHeight;
+      const rects = entries.map((el) => el.getBoundingClientRect());
+      scene.setArrivals(rects.map((r) => arrival(r.top, H)));
+      // con il mouse si accende la voce sotto il cursore; sul telefono quella che si sta leggendo
+      // la voce si cerca a ogni scroll: la pagina si muove sotto un cursore fermo
+      const [mx, my] = mouse ?? [-1, -1];
+      const under = rects.findIndex((r) => mx >= r.left && mx <= r.right && my >= r.top && my <= r.bottom);
+      scene.setFocus(wide ? under : readingIndex(rects, H * 0.6));
+      const end = endRef.current?.getBoundingClientRect();
+      scene.setBeat(!!end && end.top < H * 0.75);
+    };
+    const place = () => {
+      const w = document.documentElement.clientWidth;
+      const h = window.innerHeight;
+      wide = w > h && w > 900;
+      const m = edgeMargin(w, w > h);
+      // su schermo largo la sfera riempie la metà sinistra; sul telefono sta in alto a sinistra, come nel Metodo
+      const r = wide ? Math.min((w * 0.5 - m) * 0.46, h * 0.34) : Math.min(w * 0.26, h * 0.115);
+      scene.layout(w, h, wide ? { x: m + r * 1.12, y: h * 0.52, r } : { x: m + r * 1.1, y: h * 0.2, r });
+      read();
+    };
+    const over = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') return;
+      mouse = [e.clientX, e.clientY];
+      scene.setMouse(...mouse);
+      read();
+    };
+    const leave = () => { mouse = null; scene.setMouse(-1e4, -1e4); read(); };
+    // la stampa e il PDF ricevono la sfera finita, ferma, in inchiostro
+    const print = () => { if (paperRef.current) paperRef.current.src = scene.paper(900); };
+
+    place();
+    addEventListener('scroll', read, { passive: true });
+    addEventListener('resize', place);
+    addEventListener('pointermove', over, { passive: true });
+    document.addEventListener('pointerleave', leave);
+    addEventListener('beforeprint', print);
+    return () => {
+      removeEventListener('scroll', read);
+      removeEventListener('resize', place);
+      removeEventListener('pointermove', over);
+      document.removeEventListener('pointerleave', leave);
+      removeEventListener('beforeprint', print);
+      scene.dispose();
+    };
+  }, []);
+
+  return (
+    <>
+      <div className="cv">
+        <div className="cv-veil" aria-hidden="true" />
+        <canvas ref={canvasRef} className="cv-gl" aria-hidden="true" />
+        <div className="vig" aria-hidden="true" />
+        <div className="grain" aria-hidden="true" />
+        <div className="hud hud-tl t-ui"><a href="/">Max Caggiano</a></div>
+        <nav className="hud hud-nav t-ui" aria-label="Sezioni">
+          {NAV.map(([label, href]) => (
+            <a key={href} href={href} className={href === '/cv' ? 'on' : undefined} aria-current={href === '/cv' ? 'page' : undefined}>{label}</a>
+          ))}
+        </nav>
+        <div className="hud hud-tr t-ui"><a href={CV_PDF} download>Scarica il CV</a></div>
+
+        <main className="cv-main">
+          <header className="cv-head">
+            <h1 className="t-display cv-h1">{CV_INTRO.name}</h1>
+            <p className="t-lead">{CV_INTRO.role}</p>
+            <p className="t-body">{CV_INTRO.body}</p>
+            <p className="cv-act">
+              <a className="send t-action" href={CV_PDF} download>Scarica il CV</a>
+              <a className="o-open t-action" href={LINKEDIN_URL} target="_blank" rel="noreferrer">LinkedIn</a>
+            </p>
+          </header>
+          <section aria-label="Esperienze">
+            <h2 className="sr">Esperienze</h2>
+            <div ref={listRef} className="cv-list">{CV_ENTRIES.map((e) => <Entry key={e.id} e={e} />)}</div>
+          </section>
+          {CV_SECTIONS.map((s) => (
+            <section key={s.title} className="cv-sec">
+              <h2 className="t-display cv-org">{s.title}</h2>
+              <dl className="cv-rows cv-rows-s t-body">
+                {s.rows.map(([k, v]) => <div key={k + v}><dt>{k}</dt><dd>{v}</dd></div>)}
+              </dl>
+            </section>
+          ))}
+          <section ref={endRef} className="cv-end">
+            <h2 className="t-display cv-h1">Avvia un progetto</h2>
+            <a className="send t-action" href="/#contatti">Scrivimi</a>
+          </section>
+        </main>
+      </div>
+      <CvPaper imageRef={paperRef} />
+    </>
+  );
+}
