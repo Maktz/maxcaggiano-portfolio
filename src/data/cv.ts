@@ -131,11 +131,15 @@ export const CV_SECTIONS: { title: string; rows: [string, string, CvMedia?][] }[
     rows: [
       ['2026', 'Esperto esterno, Accademia di Belle Arti di Bari', {
         src: '/cv-media/bari.jpg',
-        alt: 'Locandina dell’incontro all’Accademia di Belle Arti di Bari, 25 maggio 2026',
+        alt: 'Intervento sul metodo fiiico per progettare un festival del design, Accademia di Belle Arti di Bari',
         href: 'https://www.instagram.com/p/DYotD00iGIE/',
       }],
-      ['2026', 'Esperto di brand identity, Istituto Da Vinci Alberghino, Noci'],
-      ['2026', 'Speaker, workshop Work Life Balance all’UNIBAS'],
+      ['2026', 'Esperto di brand identity, Istituto Da Vinci Agherbino, Noci'],
+      ['2026', 'Curatore con Fiiico, hackathon Work/Life Balance, Università della Basilicata', {
+        src: '/cv-media/unibas.jpg',
+        alt: 'Presentazione dell’hackathon Work/Life Balance all’Università della Basilicata, giugno 2026',
+        href: 'https://www.instagram.com/p/DZvME3HNyak/',
+      }],
       ['2025', 'Speaker, PUG! Design Fest', {
         src: '/cv-media/pug.jpg',
         alt: 'Grafica di LIFE ospite del PUG! Design Fest',
