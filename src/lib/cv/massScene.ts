@@ -102,6 +102,8 @@ export class MassScene {
       this.canvas.height = H;
     }
     this.place = place;
+    // subito, senza aspettare il ciclo: ridimensionare il canvas lo svuota e il primo fotogramma può tardare
+    this.draw(false);
   }
 
   /** Quanto è arrivata ogni esperienza. Con il movimento ridotto la sfera è intera da subito. */
