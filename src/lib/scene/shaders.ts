@@ -21,6 +21,8 @@ const PULSES = 6;
 export const POINT_VS = `#version 300 es
 precision highp float;
 in vec3 aA; in vec3 aB; in vec3 aCol; in float aSize; in float aGroup; in float aRand; in float aTid;
+// i due mondi fra cui si passa nei lavori, uno per progetto (worlds.ts): posizione e ordine, tinta fasi e luce
+in vec4 aWA; in vec4 aWA2; in vec4 aWB; in vec4 aWB2;
 uniform mat4 uView, uProj;
 uniform float uRead, uTime, uFocus, uAperture, uPx, uSurprise, uHold, uSet, uAspect, uMouseOn, uMaxPt, uRs, uRoute;
 uniform vec2 uMouse; uniform vec3 uInk;
@@ -46,6 +48,15 @@ uniform float uSpread;
 // onde che scolpiscono la forma: quanto (0–1) e l'ultimo tocco (xyz punto, w età in secondi, negativa: nessuno)
 uniform float uRipple; uniform vec4 uSplash;
 uniform vec3 uCamR, uCamU, uCamN, uGatherP;
+// i mondi dei lavori: quale e quale, a che punto è il passaggio, quanto sono presenti, quanto sono già nati
+uniform int uWA, uWB; uniform float uWM, uWK, uWIdle, uWGain; uniform vec2 uWBorn;
+// l'origine è il centro della copertina, gli assi quelli della stazione, l'unità è mezza altezza di schermo
+uniform vec3 uWO, uWX, uWY, uWZ; uniform float uWS;
+uniform vec3 uWC[8];
+// dove si legge: centro e mezze misure sullo schermo. Lì il mondo si abbassa e lascia parlare il testo
+uniform vec4 uQuiet;
+// le fasce del menu, in alto e in basso: fin dove arrivano, in coordinate dello schermo
+uniform vec2 uBars;
 uniform float uTW[${MAX_WEIGHTS}];
 uniform float uTL[${MAX_STATIONS}];
 // impulsi: xyz è il punto di partenza sulla sfera, w l'età in secondi (negativa: posto vuoto)
@@ -140,8 +151,47 @@ vec3 shapeRings(float lo, float la){
   float c = .5;                                        // girati di tre quarti: si vede che passano uno dentro l'altro
   return inCam(vec3(p.x * cos(c) + p.z * sin(c), p.y, -p.x * sin(c) + p.z * cos(c)));
 }
+// il movimento di ogni mondo. g: posizione e ordine; h: tinta, fase a, fase b, luce. Tutti lenti: sono luoghi, non effetti
+vec3 world(int k, vec4 g, vec4 h, out float lum, out float size){
+  vec3 p = g.xyz; float t = uTime, m = 1. + .8 * uWIdle; lum = h.w; size = 1.;
+  if (k == 1) {                                       // micelio: ondeggia appena, e lungo le ife corre il nutrimento
+    p += vec3(sin(p.y * 1.7 + t * .5), cos(p.x * 1.9 - t * .43), sin(p.x * 1.3 + p.y + t * .37)) * .016 * m;
+    float s = fract(h.y * .62 - t * .085 + h.z * .37);
+    lum *= .7 + 2.4 * exp(-pow((s - .5) / .075, 2.));
+  } else if (k == 2) {                                // body-shapes: ogni forma dondola sul suo centro e respira, come chi balla sul posto
+    vec2 c = h.yz, d = p.xy - c;
+    float id = fract(c.x * 3.7 + c.y * 5.3), a = sin(t * (.13 + .06 * id) + id * 21.) * .55 * m;
+    float b = 1. + .05 * m * sin(t * .55 + id * 17.);
+    p.xy = c + mat2(cos(a), sin(a), -sin(a), cos(a)) * d * b + vec2(sin(t * .23 + id * 9.), cos(t * .19 + id * 13.)) * .035 * m;
+    lum *= .85 + .3 * sin(t * .55 + id * 17.);
+  } else if (k == 3) {                                // suono: l'aria va avanti e indietro lungo il raggio
+    float w = h.y * 5.2 - t * 1.5, s = sin(w), r = max(length(p.xy), 1e-3);
+    float A = exp(-h.y * .35) * m;
+    p.xy *= 1. + .05 * A * s / r;
+    p.z += .1 * A * cos(w);
+    lum *= .55 + 1.1 * smoothstep(-.2, 1., cos(w));
+  } else if (k == 4) {                                // liquido: la superficie scorre e si piega, la luce la attraversa
+    p.xy += vec2(sin(h.z * 2.1 + t * .42), cos(h.y * 1.8 - t * .36)) * .06 * m + vec2(sin(h.y * 4.3 - t * .6), sin(h.z * 3.9 + t * .52)) * .02 * m;
+    p.z += .14 * m * sin(h.y * 1.6 + h.z * 1.2 - t * .5);
+    lum *= .6 + 1.3 * smoothstep(.1, 1., sin(h.y * 1.9 - h.z * 1.1 - t * .55));
+  } else if (k == 5) {                                // moduli: una cella alla volta viene avanti, si ferma, torna al suo posto
+    float s = fract(t * .07 + h.y), f = smoothstep(0., .07, s) * (1. - smoothstep(.22, .32, s));
+    p.z += .3 * f * m;
+    lum *= .7 + 1.7 * f;
+  } else if (k == 6) {                                // fioritura: i petali si aprono e si richiudono, come un fiore fra giorno e notte
+    float o = sin(t * .38 - h.y * 1.1 + h.x * .8);
+    p.xy *= 1. + .045 * m * o * h.y;
+    p.z += .16 * m * o * h.y * h.y;
+    lum *= .8 + .5 * smoothstep(.2, 1., sin(h.y * 3.2 - t * .5 + h.z));
+  }
+  // le forme piene spargono i punti, i filamenti li raccolgono: ognuna ha la luce e la grana che le servono
+  if (k > 1) lum *= 1.9;
+  if (k > 4) { lum *= k == 5 ? 1.35 : 1.1; size = 1.3; }
+  lum *= uWGain;
+  return uWO + (uWX * p.x + uWY * p.y + uWZ * p.z) * uWS * (1. + .06 * uWIdle);
+}
 void main(){
-  vec3 p; vec3 col = aCol; float alpha = 1.; float wsize = .0085; float keep = 0.; float cover = 0.;
+  vec3 p; vec3 col = aCol; float alpha = 1.; float wsize = .0085; float keep = 0.; float cover = 0.; float inW = 0.;
   // tint e tk: la tinta che il punto prende e quanto. Il colore arriva solo dalle onde e dalle azioni
   vec3 tint = uAcc; float tk = 0.; vec3 pc;
   // 0 sfera, 1 titoli che si sciolgono, 2 polvere di fondo, 3 rotta, 4 lune, 5 polvere di passaggio
@@ -265,6 +315,25 @@ void main(){
     if (uGather < 1.) alpha *= mix(.65, 1., ease(uGather * 1.7 - aRand * .7));
     // sulle creste i punti si fanno più grandi: le onde si leggono anche di fronte, non solo sul bordo
     wsize = .011 * aSize * (1. + .45 * min(pl, 1.)) * (1. + 1.1 * crest);
+    // nei lavori la polvere trova il mondo del progetto. Un punto su otto resta sciolto: è il cielo intorno
+    if (uWK > .001 && aGroup < .5) {
+      float la = 1., lb = 1., sa = 1., sb = 1.;
+      vec3 a = p, b = p;
+      float ia = 0., ib = 0.;
+      if (uWA > 0) { ia = ease(uWBorn.x * 1.7 - aWA.w * .7); a = mix(p, world(uWA, aWA, aWA2, la, sa), ia); }
+      if (uWB > 0) { ib = ease(uWBorn.y * 1.7 - aWB.w * .7); b = mix(p, world(uWB, aWB, aWB2, lb, sb), ib); }
+      float ob = uWB > 0 ? aWB.w : aRand, oa = uWA > 0 ? aWA.w : aRand;
+      // ognuno prende posto quando tocca a lui: il micelio cresce dalle radici, i moduli si montano, il fiore si apre
+      float e = ease(uWM * 1.8 - ob * .8);
+      float k = ease(uWK * 1.7 - mix(oa, ob, step(.5, uWM)) * .7);
+      float loose = sin(3.1416 * e);
+      p = mix(p, mix(a, b, e) + flow(aA * 2.3) * .09 * uWS * loose, k);
+      inW = mix(ia, ib, e) * k;
+      tint = mix(tint, mix(uWC[int(aWA2.x * 3. + .5)], uWC[4 + int(aWB2.x * 3. + .5)], e), inW);
+      tk = mix(tk, .85, inW);
+      alpha = mix(alpha, .95 * mix(la, lb, e) * (1. + .5 * loose), inW);
+      wsize = mix(wsize, .0105 * aSize * mix(sa, sb, e), inW);
+    }
   }
   // rotta e lune arrivano a sfera fatta
   if (S == 3 || S == 4) alpha *= smoothstep(.85, 1., uGather);
@@ -279,6 +348,12 @@ void main(){
     clip.xy = ndc * clip.w;
     lit = S == 1 ? 0. : nm * (1. - cover);
     tint = mix(tint, uAcc, lit); tk = max(tk, lit * .7);
+  }
+  if (inW > 0. && clip.w > 0.) {
+    vec2 n = clip.xy / clip.w, q = max(abs(n - uQuiet.xy) - uQuiet.zw, 0.) * vec2(uAspect, 1.);
+    float calm = uQuiet.z > 0. ? mix(.28, 1., smoothstep(0., .3 * min(1., uAspect * 1.1), length(q))) : 1.;
+    calm = min(calm, mix(.22, 1., 1. - max(smoothstep(uBars.x - .1, uBars.x, n.y), smoothstep(uBars.y - .1, uBars.y, -n.y))));
+    alpha *= mix(1., calm, inW);
   }
   gl_Position = clip;
   float zz = max(z, .06);

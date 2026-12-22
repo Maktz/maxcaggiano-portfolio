@@ -1,7 +1,7 @@
 // I colori di un progetto, presi dalla sua copertina. Quando un lavoro è davanti alla camera
 // le punte di colore del sito lasciano il posto alle sue: le scintille nella polvere, l'onda,
-// la voce del menu, i dettagli della colonna e della scheda. Nessuno li sceglie a mano:
-// basta caricare la copertina su Sanity.
+// la voce del menu, i dettagli della colonna e della scheda. Per un progetto nuovo nessuno li sceglie a mano:
+// basta caricare la copertina su Sanity. Chi ha già un mondo suo usa i colori della sua identità (worlds.ts).
 
 import type { Vec3 } from './math';
 
@@ -32,7 +32,7 @@ const fromHsl = ([h, s, l]: Vec3): Vec3 => {
  * Porta una tinta a una luce che regge sul grafite: satura quanto basta e chiara abbastanza
  * da superare 4:1 sul fondo, così vale anche come bordo di focus.
  */
-const forScreen = (c: Vec3): Vec3 => {
+export const forScreen = (c: Vec3): Vec3 => {
   const [h, s, l] = toHsl(c);
   return fromHsl([h, Math.min(0.9, Math.max(0.55, s)), Math.min(0.72, Math.max(0.6, l))]);
 };
@@ -43,11 +43,11 @@ const hueGap = (a: number, b: number) => {
 };
 
 /**
- * Le due tinte principali dell'immagine: la più presente fra i colori vivi, e la più presente
- * fra quelle lontane almeno quaranta gradi dalla prima. I grigi, i neri e i bianchi non contano.
+ * Le tinte principali dell'immagine, fino a tre: la più presente fra i colori vivi, poi quelle
+ * lontane almeno quaranta gradi dalle precedenti. I grigi, i neri e i bianchi non contano.
  * Se la copertina non ha colori vivi restituisce null e il progetto tiene quelli del sito.
  */
-export const coverColors = (im: HTMLImageElement): [Vec3, Vec3 | null] | null => {
+export const coverColors = (im: HTMLImageElement): Vec3[] | null => {
   const S = 48;
   const cv = document.createElement('canvas');
   cv.width = S;
@@ -82,8 +82,12 @@ export const coverColors = (im: HTMLImageElement): [Vec3, Vec3 | null] | null =>
   // meno di un pixel su cinquanta di colore vivo: la copertina è in bianco e nero
   if (weight[first] < (S * S) / 50 * 0.3) return null;
   const mean = (b: number): Vec3 => sum[b].map((v) => v / weight[b]) as Vec3;
-  const second = order.find((b) => hueGap(b, first) >= 2 && weight[b] > weight[first] * 0.12);
-  return [forScreen(mean(first)), second === undefined ? null : forScreen(mean(second))];
+  const picked = [first];
+  for (const b of order) {
+    // la seconda deve avere un certo peso; la terza può essere un accento più piccolo
+    if (picked.length < 3 && weight[b] > weight[first] * (picked.length === 1 ? 0.12 : 0.05) && picked.every((p) => hueGap(b, p) >= 2)) picked.push(b);
+  }
+  return picked.map((b) => forScreen(mean(b)));
 };
 
 export const toHex = (c: Vec3): string =>

@@ -14,8 +14,10 @@ import { ATTRIBUTES, STRIDE, buildDust, buildMoons, buildPassing, buildRoute, bu
 import { Pulses } from './pulses';
 import { HEART_WAIT, burstAt, heartbeat, rippleAt, stillStep } from './ripples';
 import { CHAPTER_ACCENT, STATION_ACCENT, readAccents } from './accents';
-import { coverColors, toHex } from './coverColors';
+import { coverColors, forScreen, toHex } from './coverColors';
 import { viewportSize } from '@/lib/viewport';
+import { slugOf } from '@/lib/projectPath';
+import { WORLDS, WORLD_STRIDE, buildWorld, tintsOf, worldsFor, type World, type WorldBox } from './worlds';
 import { BG, MAX_MOONS, MAX_STATIONS, MAX_WEIGHTS, PLANE_FS, PLANE_VS, POINT_FS, POINT_VS } from './shaders';
 import { FPX, PAD, drawTitle, fitLines, makeTitle, readDisplayTokens, readInk, type DisplayTokens, type Title } from './titles';
 
@@ -90,7 +92,7 @@ const MAX_WORKS = 13;
 
 // idle dopo 18 secondi di quiete: con 7 arrivava mentre si stava ancora leggendo
 const IDLE_MS = 18000;
-const POINT_UNIFORMS = ['uView', 'uProj', 'uRead', 'uTime', 'uFocus', 'uAperture', 'uPx', 'uSurprise', 'uHold', 'uSet', 'uAspect', 'uMouseOn', 'uMaxPt', 'uRs', 'uMouse', 'uInk', 'uTW', 'uTL', 'uRoute', 'uPulse', 'uPulseK', 'uPulseC', 'uWaveC', 'uWave', 'uWaveK', 'uCoverW', 'uAcc', 'uMoon', 'uMoonC', 'uMoonR', 'uCoverBase', 'uForm', 'uPass', 'uGather', 'uShape', 'uBreath', 'uSpread', 'uRipple', 'uSplash', 'uCamR', 'uCamU', 'uCamN', 'uGatherP'];
+const POINT_UNIFORMS = ['uView', 'uProj', 'uRead', 'uTime', 'uFocus', 'uAperture', 'uPx', 'uSurprise', 'uHold', 'uSet', 'uAspect', 'uMouseOn', 'uMaxPt', 'uRs', 'uMouse', 'uInk', 'uTW', 'uTL', 'uRoute', 'uPulse', 'uPulseK', 'uPulseC', 'uWaveC', 'uWave', 'uWaveK', 'uCoverW', 'uAcc', 'uMoon', 'uMoonC', 'uMoonR', 'uCoverBase', 'uForm', 'uPass', 'uGather', 'uShape', 'uBreath', 'uSpread', 'uRipple', 'uSplash', 'uCamR', 'uCamU', 'uCamN', 'uGatherP', 'uWA', 'uWB', 'uWM', 'uWK', 'uWIdle', 'uWBorn', 'uWO', 'uWX', 'uWY', 'uWZ', 'uWS', 'uWC', 'uQuiet', 'uBars', 'uWGain'];
 const PLANE_UNIFORMS = ['uView', 'uProj', 'uPos', 'uSize', 'uRight', 'uUp', 'uTex', 'uOp', 'uFocus', 'uAperture', 'uPx', 'uTexPerUnit', 'uBias', 'uImg', 'uInk'];
 const UP: Vec3 = [0, 1, 0];
 
@@ -111,6 +113,15 @@ export class Scene {
   /** le due tinte di ogni lavoro, prese dalla copertina */
   private workPal: ([Vec3, Vec3] | null)[] = [];
   private workHex: ([string, string] | null)[] = [];
+  /** le quattro tinte del mondo di ogni lavoro, in fila per lo shader */
+  private worldTint: number[][] = [];
+  /** il mondo di ogni lavoro: la sua geometria, e quanto è già nato da quando è pronta */
+  private worlds: { kind: number; buf: WebGLBuffer | null; born: number }[] = [];
+  private worldBox: { box: WorldBox; unit: number; pos: Vec3 } | null = null;
+  /** il mondo segue lo scroll con calma: cresce anche dopo che la pagina si è posata */
+  private worldCur = 0;
+  private worldK = 0;
+  private bound: [WebGLBuffer | null, WebGLBuffer | null] = [null, null];
   /** la tinta del momento e le due delle onde: sfumano verso le prossime mentre la camera vola */
   private acc: Vec3 = [...this.pal[CHAPTER_ACCENT[0]]] as Vec3;
   private waveC: [Vec3, Vec3] = [[...this.pal[0]] as Vec3, [...this.pal[1]] as Vec3];
@@ -370,6 +381,7 @@ export class Scene {
     for (const s of Object.values(this.sets)) if (s) { gl.deleteVertexArray(s.vao); gl.deleteBuffer(s.buf); }
     for (const t of this.tstate) if (t.tex) gl.deleteTexture(t.tex);
     for (const im of this.images) if (im) gl.deleteTexture(im.tex);
+    for (const w of this.worlds) if (w.buf) gl.deleteBuffer(w.buf);
     for (const b of this.garbage.buffers) gl.deleteBuffer(b);
     for (const v of this.garbage.vaos) gl.deleteVertexArray(v);
     for (const p of [this.pointProg, this.planeProg]) if (p) gl.deleteProgram(p);
@@ -499,12 +511,20 @@ export class Scene {
     if (token !== this.buildToken) return; // nel frattempo sono arrivati altri dati o la scena è stata smontata
     for (const im of this.images) if (im) gl.deleteTexture(im.tex);
     this.images = els.map((el) => (el ? { el, tex: this.texture(el), aspect: el.naturalWidth / el.naturalHeight, width: el.naturalWidth } : null));
-    // i colori di ogni progetto: se la copertina ne ha uno solo, il secondo è la tinta del sito più lontana
-    this.workPal = els.map((el) => {
-      const c = el ? coverColors(el) : null;
+    // i colori di ogni progetto: quelli della sua identità, se il suo mondo li conosce, altrimenti quelli della copertina.
+    // Se ce n'è uno solo, il secondo è la tinta del sito più lontana
+    const slugs = this.works.map((w) => (w.open ? null : slugOf(w.title)));
+    const kinds = worldsFor(slugs);
+    const tints = els.map((el, i) => (slugs[i] && tintsOf(slugs[i])) || (el && coverColors(el)) || null);
+    this.workPal = tints.map((c) => {
       if (!c) return null;
       const far = (p: Vec3) => Math.abs(p[0] - c[0][0]) + Math.abs(p[1] - c[0][1]) + Math.abs(p[2] - c[0][2]);
-      return [c[0], c[1] ?? (far(this.pal[0]) > far(this.pal[1]) ? this.pal[0] : this.pal[1])];
+      const second = c.find((v) => far(v) > 0.3) ?? (far(this.pal[0]) > far(this.pal[1]) ? this.pal[0] : this.pal[1]);
+      return [forScreen(c[0]), forScreen(second)];
+    });
+    this.worldTint = tints.map((t) => {
+      const c = t ?? this.pal;
+      return [0, 1, 2, 3].flatMap((k) => c[k] ?? c[0]);
     });
     this.workHex = this.workPal.map((p) => (p ? [toHex(p[0]), toHex(p[1])] : null));
 
@@ -556,6 +576,63 @@ export class Scene {
     this.sets.route = this.sets.route ?? this.upload(buildRoute(ROUTE.map((id) => STOPS[id][0]), small));
     this.ready = true;
     this.doneToken = token;
+    void this.buildWorlds(kinds, small, token);
+  }
+
+  /**
+   * I mondi si calcolano dopo, uno per volta e fra un fotogramma e l'altro: il primo progetto è lontano
+   * qualche secondo, e il preloader non deve aspettarli. Finché un mondo manca, lì c'è la polvere.
+   */
+  private async buildWorlds(kinds: World[], small: boolean, token: number): Promise<void> {
+    const gl = this.gl!;
+    for (const w of this.worlds) if (w.buf) gl.deleteBuffer(w.buf);
+    this.bound = [null, null];
+    this.worlds = kinds.map((k) => ({ kind: WORLDS[k], buf: null, born: 0 }));
+    const lay = this.lay!;
+    // la pagina com'è a camera ferma sui lavori: quanto vale un'unità e dove cade il centro della copertina
+    const c = cameraAt(lay, this.tl.workStart);
+    const proj = perspective((34 * Math.PI) / 180, this.W / this.H, 0.05, 120);
+    proj[8] = -c.sx;
+    proj[9] = -c.sy;
+    const f = lay.st.work.frame;
+    const pos = local(f, lay.img.x, lay.img.y, lay.img.z);
+    const r = screenRect(multiply(proj, lookAt(c.e, c.l, UP)), pos, [1, 1], this.W, this.H, f.r, f.u);
+    if (!r) return;
+    const half = this.H / 2;
+    const x = r.x + r.w / 2, y = r.y + r.h / 2, unit = half / r.h;
+    for (let i = 0; i < kinds.length; i++) {
+      await new Promise((res) => setTimeout(res, 30));
+      if (token !== this.buildToken || !this.sets.sphere) return;
+      const asp = this.images[i]?.aspect ?? 0.8;
+      const h = coverH(lay.img, asp);
+      const box: WorldBox = { l: -x / half, r: (this.W - x) / half, t: y / half, b: (y - this.H) / half, cw: (h * asp) / 2 / unit, ch: h / 2 / unit };
+      this.worldBox = { box, unit, pos };
+      const data = buildWorld(kinds[i], this.sets.sphere.n, box);
+      if (!data) continue;
+      const buf = gl.createBuffer()!;
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+      this.worlds[i].buf = buf;
+    }
+  }
+
+  /** Aggancia ai punti della sfera i due mondi fra cui si sta passando. */
+  private bindWorlds(a: WebGLBuffer | null, b: WebGLBuffer | null): void {
+    const gl = this.gl!;
+    if (!this.sets.sphere || (this.bound[0] === a && this.bound[1] === b)) return;
+    this.bound = [a, b];
+    gl.bindVertexArray(this.sets.sphere.vao);
+    ([[a, 'aWA'], [b, 'aWB']] as const).forEach(([buf, name]) => {
+      for (const [n, off] of [[name, 0], [`${name}2`, 16]] as const) {
+        const loc = gl.getAttribLocation(this.pointProg!, n);
+        if (loc < 0) continue;
+        if (!buf) { gl.disableVertexAttribArray(loc); continue; }
+        gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+        gl.enableVertexAttribArray(loc);
+        gl.vertexAttribPointer(loc, 4, gl.FLOAT, false, WORLD_STRIDE * 4, off);
+      }
+    });
+    gl.bindVertexArray(null);
   }
 
   /* ---------------------------------------------------------------- input */
@@ -1060,6 +1137,37 @@ export class Scene {
     gl.uniform1f(PU.uCoverBase, nT);
     gl.uniform1f(PU.uForm, RM ? this.formT : this.form);
     gl.uniform1f(PU.uGather, this.gather);
+    // il mondo del lavoro davanti. Fuori dai lavori si allinea subito, dentro segue con un po' di ritardo:
+    // è il tempo che serve a vedere le ife crescere e i moduli montarsi
+    const calm = RM || this.settle;
+    if (calm || this.worldK < 0.01) this.worldCur = RM ? Math.round(w.cur) : w.cur;
+    else this.worldCur += (w.cur - this.worldCur) * (1 - Math.exp(-dt * 2.6));
+    const wkT = (w.work ?? 0) * (1 - 0.65 * this.doss);
+    this.worldK = calm ? wkT : this.worldK + (wkT - this.worldK) * (1 - Math.exp(-dt * (wkT > this.worldK ? 1.9 : 4)));
+    const wa = Math.floor(this.worldCur + 1e-3), wb = Math.min(wa + 1, M - 1);
+    const A = this.worlds[mod(wa, M)], B = this.worlds[mod(wb, M)];
+    // arrivando dal menu, senza viaggio, il mondo nasce davanti a chi guarda invece di farsi trovare già fatto
+    for (const x of new Set([A, B])) if (x?.buf) x.born = RM ? 1 : this.settle ? 0 : Math.min(1, x.born + dt / 1.6);
+    this.bindWorlds(A?.buf ?? null, B?.buf ?? null);
+    gl.uniform1i(PU.uWA, A?.buf ? A.kind : 0);
+    gl.uniform1i(PU.uWB, B?.buf ? B.kind : 0);
+    gl.uniform1f(PU.uWM, clamp(this.worldCur - wa));
+    gl.uniform1f(PU.uWK, this.worldBox ? this.worldK : 0);
+    gl.uniform1f(PU.uWIdle, RM ? 0 : this.idle);
+    gl.uniform2f(PU.uWBorn, A?.born ?? 0, B?.born ?? 0);
+    gl.uniform3f(PU.uWO, ...(this.worldBox?.pos ?? imgPos));
+    gl.uniform3f(PU.uWX, ...wf.r);
+    gl.uniform3f(PU.uWY, ...wf.u);
+    gl.uniform3f(PU.uWZ, ...wf.n);
+    gl.uniform1f(PU.uWS, this.worldBox?.unit ?? 1);
+    const plain = [...this.pal, ...this.pal].flat();
+    gl.uniform3fv(PU.uWC, [...(this.worldTint[mod(wa, M)] ?? plain), ...(this.worldTint[mod(wb, M)] ?? plain)]);
+    const q = this.quiet(lay);
+    gl.uniform4f(PU.uQuiet, q[0], q[1], q[2] * (1 - this.idle), q[3] * (1 - this.idle));
+    // il menu sta in alto su computer e in basso sul telefono, dove in alto resta il nome
+    gl.uniform2f(PU.uBars, 1 - 84 / this.H, lay.wide ? 2 : 1 - 130 / this.H);
+    // sul telefono i punti sono meno e più piccoli: più luce, o il mondo non si vede sotto il sole
+    gl.uniform1f(PU.uWGain, this.W < 700 ? 2.3 : 1);
     gl.uniform1f(PU.uPass, RM ? 0 : moveAt(T, this.tl));
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
     const draw = (set: GPUSet | undefined, kind: number) => {
@@ -1152,6 +1260,16 @@ export class Scene {
         plane(st.tex, pos, st.size, wf.r, tilt, op, 1 / st.upp, ad * 1.7, false);
       }
     }
+  }
+
+  /** Dove si leggono i nomi dei lavori, in coordinate dello schermo da -1 a 1: centro e mezze misure. */
+  private quiet(lay: Layout): [number, number, number, number] {
+    const ink = this.hit.ink;
+    if (!ink) return [0, 0, 0, 0];
+    // su computer il tamburo dei nomi, e più in basso quando sotto compaiono le informazioni; sul telefono solo il nome e il pulsante che gli sta sotto
+    const x0 = lay.wide ? ink.x - 24 : ink.x + ink.w / 2 - Math.max(ink.w / 2, 70), x1 = lay.wide ? Math.max(ink.x + ink.w, ink.x + this.W * 0.28) : this.W - x0;
+    const y0 = lay.wide ? ink.y - ink.h * 2.4 : ink.y - 4, y1 = lay.wide ? ink.y + ink.h * 3.4 + 130 * (this.fine ? this.iso : 1) : ink.y + ink.h + 60;
+    return [(x0 + x1) / this.W - 1, 1 - (y0 + y1) / this.H, (x1 - x0) / this.W, (y1 - y0) / this.H];
   }
 
   /** Cursore e anello che lo segue con un po' di ritardo. */
