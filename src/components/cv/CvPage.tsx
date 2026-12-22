@@ -48,7 +48,7 @@ function Peek({ m }: { m: CvMedia }) {
     return () => io.disconnect();
   }, []);
   if (!m.video) return <img className="cv-peek" src={m.src} alt={m.alt} width={900} height={600} loading="lazy" />;
-  return <video ref={ref} className="cv-peek" src={m.video} poster={m.src} aria-label={m.alt} width={1080} height={608} muted loop playsInline preload="none" />;
+  return <video ref={ref} className={m.tall ? 'cv-peek cv-tall' : 'cv-peek'} src={m.video} poster={m.src} aria-label={m.alt} width={m.tall ? 540 : 1080} height={m.tall ? 960 : 608} muted loop playsInline preload="none" />;
 }
 
 function Entry({ e }: { e: CvEntry }) {

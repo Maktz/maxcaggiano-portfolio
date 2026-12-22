@@ -9,6 +9,8 @@ export interface CvMedia {
   href?: string;
   /** Video muto da mostrare al posto dell'immagine: `src` ne resta la copertina. */
   video?: string;
+  /** Il video è verticale, 9:16. */
+  tall?: boolean;
 }
 
 export interface CvEntry {
@@ -121,8 +123,9 @@ export const CV_ENTRIES: CvEntry[] = [
     body: 'Identità, packaging e sistemi visivi digitali, seguiti dal primo incontro ai file di stampa.',
     media: { src: '/cv-media/freelance.jpg', alt: 'Immagine coordinata di Magnolia Italian Hostings: carta intestata, scatole e cartellini' },
     clients: [
-      ['Consulte studentesche', 'Identità per il 30° anniversario, Potenza, 2026', { src: '/cv-media/freelance-consulte.jpg', alt: 'Marchio e locandina per il 30° anniversario delle consulte studentesche' }],
-      ['BeQui Smart Café', 'Grafica social, art direction di Michele Arleo, 2026', { src: '/cv-media/freelance-bequi.jpg', alt: 'Grafica “1 maggio apeeeerti” per BeQui Smart Café' }],
+      ['Cosmico', 'WanderWork, eventi e video, Potenza, 2025–2026', { src: '/cv-media/freelance-cosmico.jpg', video: '/cv-media/freelance-cosmico.mp4', tall: true, alt: 'Video del primo WanderWork in Basilicata, con Cosmico e LIFE' }],
+      ['Consulte studentesche', 'Logo per il 30° anniversario, Potenza, 2026', { src: '/cv-media/freelance-consulte.jpg', alt: 'Marchio e locandina per il 30° anniversario delle consulte studentesche' }],
+      ['BeQui Smart Café', 'Grafiche e menu, art direction di Michele Arleo, 2026', { src: '/cv-media/freelance-bequi.jpg', alt: 'Grafiche per BeQui Smart Café: menu del giorno, buoni pasto e Sit-in Coffee' }],
       ['Studio Legale De Bonis', 'Brand, Potenza, 2024', { src: '/cv-media/freelance-de-bonis.jpg', alt: 'Marchio dello Studio Legale De Bonis' }],
       ['Luci e Forme', 'Identità digitale, foto e video, Potenza, 2024–2025', { src: '/cv-media/freelance-luci-e-forme.jpg', alt: 'Lampade a sospensione dorate fotografate per Luci e Forme' }],
       ['Magnolia Italian Hostings', 'Brand, Bologna, 2023', { src: '/cv-media/freelance-magnolia.jpg', alt: 'Insegna di Magnolia Italian Hostings' }],

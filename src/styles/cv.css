@@ -33,6 +33,7 @@
 .cv-rows dd{margin:0}
 .cv-peek{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;margin-top:12px}
 video.cv-peek{aspect-ratio:16/9}
+video.cv-tall{aspect-ratio:9/16;max-width:240px}
 /* con il mouse il lavoro appare passando sulla riga; al tocco non c'è hover e resta sotto il testo */
 @media (hover:hover) and (pointer:fine){
  .cv-peek{display:none;position:fixed;left:0;top:0;width:min(400px,34vw);margin:0;z-index:5;pointer-events:none;opacity:0;transition:opacity .25s}
