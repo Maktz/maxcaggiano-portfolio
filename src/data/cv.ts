@@ -200,5 +200,70 @@ export const CV_SECTIONS: { title: string; rows: [string, string, CvMedia?][] }[
   },
 ];
 
+/** Un'intervista o un servizio: la testata, quando, il titolo, e il fotogramma che porta al video o all'articolo. */
+export interface PressItem {
+  outlet: string;
+  when: string;
+  title: string;
+  media: CvMedia & { href: string };
+}
+
+/** Frasi testuali, copiate dagli articoli: non si riscrivono. */
+export const PRESS_QUOTES: { text: string; source: string; about: string; href: string }[] = [
+  {
+    text: 'Un punto di riferimento culturale non solo per la Basilicata, ma per l’intero Mezzogiorno',
+    source: 'Basilicata Digital Channel',
+    about: 'su LIFE Design Festival, giugno 2026',
+    href: 'https://www.basilicatadigitalchannel.com/news/interviste/25876-potenza-il-life-design-festival-raddoppia-i-numeri-e-traccia-il-futuro.html',
+  },
+  {
+    text: 'Il Palazzo di Città sarà illuminato con i colori viola, verde, azzurro e magenta, richiamando la grafica del Potenza Basilicata Pride 2026',
+    source: 'Comune di Potenza',
+    about: 'sull’identità del Pride, agosto 2026',
+    href: 'https://www.sassilive.it/cronaca/istituzioni-cronaca/potenza-basilicata-pride-2026-comune-di-potenza-illumina-il-municipio/',
+  },
+];
+
+/** Dalle storie in evidenza di Instagram. */
+export const PRESS: PressItem[] = [
+  {
+    outlet: 'TGR Basilicata, Rai',
+    when: 'Giugno 2026',
+    title: 'In studio a Buongiorno Regione per LIFE Design Festival 2026',
+    media: { src: '/cv-media/stampa-tgr-life.jpg', alt: 'Max Caggiano nello studio di Buongiorno Regione', href: 'https://www.instagram.com/reel/DZCxo0ki-Xj/' },
+  },
+  {
+    outlet: 'Basilicata Digital Channel',
+    when: 'Giugno 2026',
+    title: 'Potenza, il LIFE Design Festival raddoppia i numeri e traccia il futuro',
+    media: { src: '/cv-media/stampa-bdc-bilancio.jpg', alt: 'Max Caggiano intervistato al Terminal Gallitello, alla fine del festival', href: 'https://www.basilicatadigitalchannel.com/news/interviste/25876-potenza-il-life-design-festival-raddoppia-i-numeri-e-traccia-il-futuro.html' },
+  },
+  {
+    outlet: 'Basilicata Digital Channel',
+    when: 'Giugno 2026',
+    title: 'Al via il LIFE Festival 2026 tra identità lucana e connessioni globali',
+    media: { src: '/cv-media/stampa-bdc-apertura.jpg', alt: 'Max Caggiano presenta l’edizione 2026 del festival', href: 'https://www.basilicatadigitalchannel.com/news/interviste/25615-al-via-il-life-festival-2026-tra-identita-lucana-e-connessioni-globali.html' },
+  },
+  {
+    outlet: 'TGR, Rai',
+    when: 'Agosto 2026',
+    title: 'Servizio sul Potenza Basilicata Pride 2026',
+    // il servizio non ha una pagina pubblica: si apre la storia in evidenza
+    media: { src: '/cv-media/stampa-tgr-pride.jpg', alt: 'Max Caggiano parla al TGR davanti alla Torre Guevara', href: 'https://www.instagram.com/s/aGlnaGxpZ2h0OjE4MDkzNjM1NzUwNDA4NDYw?story_media_id=3972534830494835097' },
+  },
+  {
+    outlet: 'Basilicata Digital Channel',
+    when: 'Agosto 2026',
+    title: '“Tutte le forme dei corpi”: a Potenza il Pride che abbatte le barriere',
+    media: { src: '/cv-media/stampa-bdc-pride.jpg', alt: 'Max Caggiano intervistato al Potenza Basilicata Pride 2026', href: 'https://www.basilicatadigitalchannel.com/news/interviste/29053-tutte-le-forme-dei-corpi-a-potenza-il-pride-che-abbatte-le-barriere.html' },
+  },
+  {
+    outlet: 'Le Cronache',
+    when: 'Agosto 2026',
+    title: 'Alla Torre Guevara il Gay Pride',
+    media: { src: '/cv-media/stampa-cronache.jpg', alt: 'Max Caggiano intervistato alla partenza del Pride', href: 'https://www.instagram.com/reel/DcWYpdLkZGo/' },
+  },
+];
+
 export const LINKEDIN_URL = 'https://www.linkedin.com/in/max-caggiano-8572911a0/';
 export const CV_PDF = '/max-caggiano-cv.pdf';

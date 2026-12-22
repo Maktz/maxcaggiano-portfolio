@@ -1,5 +1,5 @@
 import { useEffect, useRef, type PointerEvent } from 'react';
-import { CV_ENTRIES, CV_INTRO, CV_PDF, CV_SECTIONS, LINKEDIN_URL, type CvEntry, type CvMedia } from '@/data/cv';
+import { CV_ENTRIES, CV_INTRO, CV_PDF, CV_SECTIONS, LINKEDIN_URL, PRESS, PRESS_QUOTES, type CvEntry, type CvMedia } from '@/data/cv';
 import { arrival, readingIndex, shares } from '@/lib/cv/mass';
 import { MassScene } from '@/lib/cv/massScene';
 import { edgeMargin } from '@/lib/scene/journey';
@@ -183,6 +183,28 @@ export default function CvPage() {
           <section aria-label="Esperienze">
             <h2 className="sr">Esperienze</h2>
             <div ref={listRef} className="cv-list">{CV_ENTRIES.map((e) => <Entry key={e.id} e={e} />)}</div>
+          </section>
+          <section id="dicono-di-me" className="cv-sec cv-press">
+            <h2 className="t-display cv-h1">Dicono di me</h2>
+            <div className="cv-quotes">
+              {PRESS_QUOTES.map((q) => (
+                <figure key={q.source}>
+                  <blockquote className="t-lead" cite={q.href}>«{q.text}»</blockquote>
+                  <figcaption className="t-body"><a href={q.href} target="_blank" rel="noreferrer">{q.source}</a>, {q.about}</figcaption>
+                </figure>
+              ))}
+            </div>
+            <ul className="cv-cards">
+              {PRESS.map((p) => (
+                <li key={p.media.src}>
+                  <a href={p.media.href} target="_blank" rel="noreferrer">
+                    <img className="cv-media" src={p.media.src} alt={p.media.alt} width={960} height={540} loading="lazy" />
+                    <span className="t-ui cv-when"><span>{p.outlet}</span><span>{p.when}</span></span>
+                    <span className="t-body">{p.title}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
           </section>
           <div className="cv-secs">
             {CV_SECTIONS.map((s) => (s.rows.some((r) => r[2]) ? (
