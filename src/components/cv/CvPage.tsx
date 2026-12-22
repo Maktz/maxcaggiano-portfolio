@@ -1,5 +1,5 @@
 import { useEffect, useRef, type PointerEvent } from 'react';
-import { CV_ENTRIES, CV_INTRO, CV_PDF, CV_SECTIONS, LINKEDIN_URL, type CvEntry } from '@/data/cv';
+import { CV_ENTRIES, CV_INTRO, CV_PDF, CV_SECTIONS, LINKEDIN_URL, type CvEntry, type CvMedia } from '@/data/cv';
 import { arrival, readingIndex, shares } from '@/lib/cv/mass';
 import { MassScene } from '@/lib/cv/massScene';
 import { edgeMargin } from '@/lib/scene/journey';
@@ -22,6 +22,33 @@ function follow(e: PointerEvent<HTMLDivElement>) {
   const x = Math.max(16, e.currentTarget.getBoundingClientRect().left - w - 28);
   const y = Math.min(window.innerHeight - h - 16, Math.max(16, e.clientY - h / 2));
   img.style.transform = `translate(${x}px, ${y}px)`;
+}
+
+/** Il lavoro in anteprima. Un video parte con la sua riga: al passaggio del mouse, o quando è in vista dove si tocca. */
+function Peek({ m }: { m: CvMedia }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const v = ref.current;
+    const row = v?.closest('.cv-has');
+    // con il moto ridotto resta la copertina
+    if (!v || !row || reducedMotion) return;
+    // se il browser rifiuta l'avvio, resta la copertina
+    const play = () => { v.play().catch(() => {}); };
+    const stop = () => v.pause();
+    if (window.matchMedia('(hover:hover) and (pointer:fine)').matches) {
+      row.addEventListener('pointerenter', play);
+      row.addEventListener('pointerleave', stop);
+      return () => {
+        row.removeEventListener('pointerenter', play);
+        row.removeEventListener('pointerleave', stop);
+      };
+    }
+    const io = new IntersectionObserver(([i]) => (i.isIntersecting ? play() : stop()), { threshold: 0.5 });
+    io.observe(v);
+    return () => io.disconnect();
+  }, []);
+  if (!m.video) return <img className="cv-peek" src={m.src} alt={m.alt} width={900} height={600} loading="lazy" />;
+  return <video ref={ref} className="cv-peek" src={m.video} poster={m.src} aria-label={m.alt} width={1080} height={608} muted loop playsInline preload="none" />;
 }
 
 function Entry({ e }: { e: CvEntry }) {
@@ -47,7 +74,7 @@ function Entry({ e }: { e: CvEntry }) {
               <dt>{who}</dt>
               <dd>
                 {what}
-                {m && <img className="cv-peek" src={m.src} alt={m.alt} width={900} height={600} loading="lazy" />}
+                {m && <Peek m={m} />}
               </dd>
             </div>
           ))}
