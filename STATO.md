@@ -1,7 +1,7 @@
-# Stato
-- Ultimo blocco: foto dei lavori in alta risoluzione (originali di Max in `public/foto/`, ritaglio e densità giusti per ogni schermo) e barra in basso unica, che fa da toolbar.
-- Interazioni nuove: barra trascinabile, foto che si affaccia passando sui nomi, increspature sotto il cursore, foto che si raccoglie tenendo premuto e si apre lasciando.
-- File: `src/lib/scene/{bar,photos,engine,gestures,steps,journey}.ts`, `src/components/sistema/{RouteBar,Experience,MediaSphere,ProjectDossier}.tsx`, `src/data/stage.ts`, `src/styles/sistema.css`. Tolto `WorksBar.tsx`.
-- Foto cambiate perché le vecchie non esistono più grandi: LIFE da computer e BASIC. Dido è la stessa insegna, dall'originale.
-- Il carattere (Overused Grotesk) non convince Max: resta finché non lo riapre lui.
-- Aspettano Max: link Cal, email dei contatti, dati legali, dominio, città di Busami, numeri di Nucleo/BASIC/Dido/Magnolia, autore della foto di BASIC.
+# Stato — 23/12/2026
+- Ultimo blocco: foto dei lavori in alta risoluzione (originali di Max in `public/foto/`, scelte in `src/data/stage.ts`, ritaglio e densità in `photos.ts`; i campi `stageWide`/`stageTall` su Sanity vincono) e barra in basso unica che fa da toolbar (`RouteBar.tsx`, `src/lib/scene/bar.ts`): si trascina, affaccia la foto indicata; sulle foto increspature e pressione. LIFE da computer e BASIC hanno una foto diversa: le vecchie non esistono più grandi.
+- CV: contenuti in `src/data/cv.ts`, codice in `src/lib/cv/` e `src/components/cv/`; dopo ogni modifica ai testi `npm run cv:pdf`. Manca la foto di Noci. Il budget di Busami non va pubblicato (deciso da Max).
+- Scena WebGL in `src/lib/scene/`; UI in `src/components/sistema/Experience.tsx`; testi `src/data/sistema.ts`. Un solo carattere, Overused Grotesk Regular (OFL): a Max non piace ancora, ma ha detto di andare avanti.
+- Flusso: commit su `design/sistema-unico` → ff-merge in `main` → push → Vercel, sempre dopo ogni commit (Max verifica solo sul sito).
+- Aperti: modulo contatti non invia; calendario Cal.com nascosto (`CallModal.tsx`), si accende con `VITE_CAL_LINK` in `.env.production`; SEO in pausa tranne founder. Un progetto nuovo vuole logo in `marks.ts` e foto su Sanity, una grafica nuova la descrizione in `mediaAlt.json`, una città nuova un posto in `rings.ts`.
+- Prossimo passo, servono da Max: link Cal, email e dati del titolare per modulo, privacy e cookie, poi il dominio maxcaggiano.it (oggi punta a Framer), città di Busami Beauty, autore della foto di BASIC, numeri di Nucleo, BASIC, Dido e Magnolia, logo vettoriale di Magnolia (ora ricalcato da un JPG).
