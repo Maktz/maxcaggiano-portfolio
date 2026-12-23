@@ -1,7 +1,6 @@
-// I colori di un progetto, presi dalla sua copertina. Quando un lavoro è davanti alla camera
-// le punte di colore del sito lasciano il posto alle sue: le scintille nella polvere, l'onda,
-// la voce del menu, i dettagli della colonna e della scheda. Per un progetto nuovo nessuno li sceglie a mano:
-// basta caricare la copertina su Sanity. Chi ha già il logo usa i colori della sua identità (marks.ts).
+// I colori di un progetto, presi dalla sua foto. Aperta la scheda, la nebulosa dietro il vetro porta i suoi.
+// Per un progetto nuovo nessuno li sceglie a mano: basta la foto su Sanity.
+// Quelli di cui si conosce l'identità hanno i loro (accents.ts).
 
 import type { Vec3 } from './math';
 
@@ -45,9 +44,9 @@ const hueGap = (a: number, b: number) => {
 /**
  * Le tinte principali dell'immagine, fino a tre: la più presente fra i colori vivi, poi quelle
  * lontane almeno quaranta gradi dalle precedenti. I grigi, i neri e i bianchi non contano.
- * Se la copertina non ha colori vivi restituisce null e il progetto tiene quelli del sito.
+ * Se l'immagine non ha colori vivi restituisce null e il progetto tiene quelli del sito.
  */
-export const coverColors = (im: HTMLImageElement): Vec3[] | null => {
+export const coverColors = (im: CanvasImageSource): Vec3[] | null => {
   const S = 48;
   const cv = document.createElement('canvas');
   cv.width = S;
@@ -79,7 +78,7 @@ export const coverColors = (im: HTMLImageElement): Vec3[] | null => {
   }
   const order = Array.from({ length: BINS }, (_, b) => b).sort((a, b) => weight[b] - weight[a]);
   const first = order[0];
-  // meno di un pixel su cinquanta di colore vivo: la copertina è in bianco e nero
+  // meno di un pixel su cinquanta di colore vivo: l'immagine è in bianco e nero
   if (weight[first] < (S * S) / 50 * 0.3) return null;
   const mean = (b: number): Vec3 => sum[b].map((v) => v / weight[b]) as Vec3;
   const picked = [first];

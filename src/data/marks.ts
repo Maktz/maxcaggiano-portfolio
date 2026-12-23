@@ -1,7 +1,6 @@
-// I marchi dei lavori, dai file originali di Max: la polvere ne prende la forma (src/lib/scene/marks.ts).
-// Nucleo Sonoro e Dido adv hanno un simbolo che basta da solo: il nome è già scritto accanto. La torre del Pride no,
-// senza il nome non si riconosce: c'è il logo intero.
-// Magnolia non aveva un vettoriale: è ricalcata dal monogramma in grande. Un progetto senza marchio qui mostra subito la copertina.
+// I marchi dei lavori, dai file originali di Max: stanno sulla foto a tutto schermo, piatti e in una tinta sola (WorkMark).
+// Un progetto senza marchio qui mostra il nome.
+// Magnolia non aveva un vettoriale: è ricalcata dal monogramma in grande.
 
 export interface MarkData {
   /** x, y, larghezza e altezza del disegno, nelle sue unità */

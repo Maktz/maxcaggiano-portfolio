@@ -4,7 +4,6 @@ import { ABOUT_FACTS, CAPTIONS, METHOD_COPY, SIDE, STATIONS, toWorkEntries } fro
 import { useLayers } from '@/hooks/useLayers';
 import { useProjects } from '@/hooks/useProjects';
 import { pathOf, projectOf, slugOf } from '@/lib/projectPath';
-import type { ScreenRect } from '@/lib/scene/math';
 import { edgeMargin, margins } from '@/lib/scene/journey';
 import { routeLine, stepsOf } from '@/lib/scene/steps';
 import { viewportSize } from '@/lib/viewport';
@@ -13,6 +12,8 @@ import CityLabels from './CityLabels';
 import ProjectDossier from './ProjectDossier';
 import RouteBar from './RouteBar';
 import WorkIndex from './WorkIndex';
+import WorkMark from './WorkMark';
+import WorksBar from './WorksBar';
 import LetterModal, { Letter } from './Letter';
 import CallModal from './CallModal';
 import { CAL_LINK } from '@/lib/booking';
@@ -66,7 +67,7 @@ function Lines({ rows }: { rows: string[] }) {
 }
 
 /**
- * Il sito come un unico spazio: la scena WebGL disegna polvere, titoli e copertine,
+ * Il sito come un unico spazio: la scena WebGL disegna polvere, titoli e foto dei lavori,
  * questo componente tiene l'interfaccia HTML ai bordi e i testi brevi di ogni stazione.
  * Le opacità dei testi seguono la scena fotogramma per fotogramma, senza passare per lo stato.
  */
@@ -87,26 +88,22 @@ export default function Experience() {
   const rootRef = useRef<HTMLDivElement>(null);
   const curRef = useRef<HTMLDivElement>(null);
   const ringRef = useRef<HTMLDivElement>(null);
-  const isProjectRef = useRef(true);
   const barRef = useRef<HTMLElement>(null);
   const sceneRef = useRef<Scene | null>(null);
-  const coverHitRef = useRef<HTMLButtonElement>(null);
+  /** "Apri il progetto": chiusa una scheda, il fuoco della tastiera torna qui */
+  const actRef = useRef<HTMLAnchorElement>(null);
+  const workRowRef = useRef<HTMLDivElement>(null);
+  const hitRef = useRef<HTMLButtonElement>(null);
   const typedRef = useRef(0);
-  const titleHitRef = useRef<HTMLButtonElement>(null);
   const citiesRef = useRef<HTMLUListElement>(null);
-  const allRef = useRef<HTMLButtonElement>(null);
   const cityTimer = useRef(0);
-  const revealRef = useRef(0);
-  const hideRef = useRef(0);
-  const workWRef = useRef(0);
   const openRef = useRef(false);
-  const activateRef = useRef<() => void>(() => {});
-  // le info all'hover hanno senso solo con un puntatore vero; sul telefono restano sempre visibili
   const fineRef = useRef(typeof matchMedia !== 'undefined' && matchMedia('(hover: hover) and (pointer: fine)').matches);
 
   const [chapter, setChapter] = useState(0);
   const [work, setWork] = useState(0);
   const [stop, setStop] = useState(0);
+  const [tall, setTall] = useState(() => { const [w, h] = viewportSize(); return h > w; });
   const [clock, setClock] = useState(romeTime);
   const [noGL, setNoGL] = useState(false);
   // l'anello delle città: quella scelta resta accesa, quella sotto il cursore si affaccia soltanto
@@ -139,19 +136,6 @@ export default function Experience() {
       const on = v > 0.5;
       if (on !== el.classList.contains('on')) el.classList.toggle('on', on);
     };
-    // un pulsante HTML vero sopra la copertina e il titolo disegnati nella scena
-    const place = (el: HTMLElement | null, r: ScreenRect | null) => {
-      if (!el) return;
-      if (!r || r.w < 8 || r.h < 8) {
-        if (el.style.display !== 'none') ringRef.current?.classList.remove('open');
-        el.style.display = 'none';
-        return;
-      }
-      el.style.display = 'block';
-      el.style.transform = `translate(${r.x}px,${r.y}px)`;
-      el.style.width = `${r.w}px`;
-      el.style.height = `${r.h}px`;
-    };
     // dentro i margini: in alto sotto il menu, in basso sopra la linea di avanzamento
     const inside = (x: number, y: number, w: number, h: number, minY = 0): [number, number] => {
       const [W, H] = viewportSize();
@@ -160,24 +144,20 @@ export default function Experience() {
       const cy = Math.min(Math.max(y, top), Math.max(top, H - bottom - h));
       return [Math.min(Math.max(x, m), Math.max(m, W - m - w)), Math.max(cy, minY)];
     };
-    let revealV = 0;
     let loadV = 0;
     const born = performance.now();
     const RM_ = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let lastT = performance.now();
-    let lastT2 = lastT;
+    let lastT = born;
     let lastRing = false;
+    let lastTall: boolean | null = null;
     let lastChapter = -1;
     let lastWork = -1;
     let lastStop = -1;
     let lastAccent = '';
+    const flag = (name: string, on: boolean) => { if (document.documentElement.classList.contains(name) !== on) document.documentElement.classList.toggle(name, on); };
     const onFrame = (f: FrameInfo) => {
       const now = performance.now();
-      const k = 1 - Math.exp(-Math.min(0.1, (now - lastT) / 1000) * 9);
-      lastT = now;
-      revealV = RM_ ? revealRef.current : revealV + (revealRef.current - revealV) * k;
-      workWRef.current = f.weights.work ?? 0;
-      // il preloader segue il caricamento vero: font, progetti da Sanity, copertine. Il numero non torna mai
+      // il preloader segue il caricamento vero: font, progetti da Sanity, prima foto. Il numero non torna mai
       // indietro e non corre più veloce di così, perché la polvere abbia il tempo di raccogliersi
       const sc = sceneRef.current;
       if (preRef.current === 'load' && sc) {
@@ -185,7 +165,7 @@ export default function Experience() {
         const live = statusRef.current !== 'loading';
         const done = (ls.ready && live) || now - born > 8000;
         const target = done ? 1 : Math.min(0.96, 0.08 + (ls.fonts ? 0.22 : 0) + (live ? 0.2 + 0.5 * ls.images : 0));
-        loadV = Math.max(loadV, Math.min(target, loadV + Math.min(0.1, (now - lastT2) / 1000) * (RM_ ? 4 : 0.75)));
+        loadV = Math.max(loadV, Math.min(target, loadV + Math.min(0.1, (now - lastT) / 1000) * (RM_ ? 4 : 0.75)));
         sc.setLoad(loadV);
         if (countRef.current) countRef.current.textContent = String(Math.round(loadV * 100));
         if (loadV >= 1) {
@@ -198,19 +178,24 @@ export default function Experience() {
           window.setTimeout(() => { preRef.current = 'done'; setPre('done'); }, RM_ ? 200 : 1300);
         }
       }
-      lastT2 = now;
+      lastT = now;
       // nei lavori un clic ovunque apre la scheda: il cursore lo dice in ogni punto, non solo sopra il nome
-      const ring = fineRef.current && workWRef.current > 0.9 && !openRef.current;
+      const ring = fineRef.current && f.inWorks && !openRef.current;
       if (ring !== lastRing) ringRef.current?.classList.toggle('open', (lastRing = ring));
+      // ai lavori l'interfaccia lascia spazio alla foto, e dove la foto è chiara diventa scura
+      flag('in-works', f.inWorks);
+      flag('pale-top', f.pale.top);
+      flag('pale-low', f.pale.low);
+      if (workRowRef.current) { show(workRowRef.current, f.workText); workRowRef.current.inert = f.workText < 0.5; }
+      if (hitRef.current) hitRef.current.style.display = f.inWorks ? 'block' : 'none';
+      const [W, H] = viewportSize();
+      if (H > W !== lastTall) setTall((lastTall = H > W));
       // ogni blocco di testo sta dove la sua sezione lo aggancia, e si sposta con la camera:
       // la sfera cambia posto da una sezione all'altra e il testo la segue nello spazio libero
       for (const el of overlays) {
         const id = el.dataset.w ?? '';
         const b = f.blocks[id];
-        let v = b ? f.weights[id] ?? 0 : 0;
-        // su schermi larghi le info del lavoro compaiono solo quando il cursore è sul suo nome
-        // il posto libero non ha nulla da nascondere: il suo invito resta sempre visibile
-        if (id === 'work' && fineRef.current && isProjectRef.current) v *= revealV;
+        const v = b ? f.weights[id] ?? 0 : 0;
         show(el, v);
         el.inert = v < 0.5;
         if (!b) continue;
@@ -219,20 +204,12 @@ export default function Experience() {
         const bw = Math.min(b.w, vw - 2 * edgeMargin(vw, vh));
         const wpx = `${Math.round(bw)}px`;
         if (el.style.width !== wpx) el.style.width = wpx;
-        let x = b.align === 'right' ? b.x - b.w : b.align === 'center' ? b.x - b.w / 2 : b.x;
+        const x = b.align === 'right' ? b.x - b.w : b.align === 'center' ? b.x - b.w / 2 : b.x;
         let y = b.y;
         // una regola sola per tutti: se il testo sta sotto il suo titolo, ne resta staccato di `gap`.
         // Accanto al titolo, in un'altra colonna, può partire alla sua stessa altezza
         const { gap } = margins(vw, vh);
         let minY = 0;
-        // il testo del lavoro segue il suo nome, anche sul telefono: a una quota fissa finiva sopra il tamburo
-        const tr = id === 'work' ? f.hit.ink : null;
-        if (tr && tr.h > 8) {
-          // accanto alla sfera il testo parte dal bordo del nome; sul telefono il nome è centrato e il testo resta sul margine
-          if (vw > vh) x = tr.x;
-          // sul telefono il ruolo sta attaccato al nome: si leggono come una cosa sola
-          y = minY = tr.y + tr.h + (vw > vh ? gap : 12);
-        }
         const ar = f.anchors[id];
         if (ar && ar.h > 8 && x < ar.x + ar.w + gap && x + bw > ar.x - gap) {
           minY = ar.y + ar.h + gap;
@@ -246,7 +223,8 @@ export default function Experience() {
       for (const el of caps) {
         const id = el.dataset.w ?? '';
         const r = f.anchors[id];
-        const v = r ? f.weights[id] ?? 0 : 0;
+        // la prima foto copre la polvere: la sua frase se ne va prima che l'onda arrivi in cima
+        const v = r ? (f.weights[id] ?? 0) * Math.max(0, 1 - f.veil * 4) : 0;
         show(el, v);
         if (!r) continue;
         const centered = f.aligns[id] === 'center';
@@ -274,15 +252,12 @@ export default function Experience() {
           li.style.transform = `translate(${(left ? s.x - li.offsetWidth : s.x).toFixed(1)}px,${s.y.toFixed(1)}px) translateY(-50%)`;
         });
       }
-      if (allRef.current) show(allRef.current, f.weights.work ?? 0);
       // la testa della linea è sempre fra due tappe, e quella più vicina è dove ci si trova
       const stops = scene.stops();
       const x = routeLine(f.T, stops);
       if (barRef.current) barRef.current.style.width = `${(x * 100).toFixed(3)}%`;
       const at = Math.round(x * (stops.length - 1));
       if (at !== lastStop) setStop((lastStop = at));
-      place(coverHitRef.current, f.hit.cover);
-      place(titleHitRef.current, f.hit.title);
       if (f.chapter !== lastChapter) setChapter((lastChapter = f.chapter));
       if (f.work !== lastWork) setWork((lastWork = f.work));
       // la tinta del momento sale sulla radice: serve al bordo del fuoco e alla selezione del testo
@@ -301,12 +276,14 @@ export default function Experience() {
     };
   }, []);
 
-  useEffect(() => () => void document.documentElement.style.removeProperty('--acc'), []);
+  useEffect(() => () => {
+    document.documentElement.style.removeProperty('--acc');
+    document.documentElement.classList.remove('in-works', 'pale-top', 'pale-low');
+  }, []);
 
   // La scena nasce subito dalla copia salvata dei lavori; se Sanity ha novità arrivano durante il preloader
   useEffect(() => {
-    // l'ultimo elemento è sempre il posto libero: la sua luna nasce ancora in formazione
-    sceneRef.current?.setWorks(works.map((w, i) => ({ title: w.title, image: w.image, open: i === works.length - 1 })));
+    sceneRef.current?.setWorks(works.map((w) => ({ title: w.title, shots: w.shots })), Math.max(0, foundRef.current));
   }, [works]);
 
   useEffect(() => {
@@ -329,17 +306,12 @@ export default function Experience() {
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    sceneRef.current?.setForm(1);
     sceneRef.current?.surprise(500);
     sceneRef.current?.pulseFrom('contact', 1.4);
     setNote('Il modulo non è ancora collegato: il messaggio non è partito.');
   };
-  // ogni tasto nel modulo è un piccolo segnale che parte dal punto dei contatti, e la luna
-  // del posto libero si addensa con quello che hai scritto: a 160 caratteri è formata
-  const typed = (e: FormEvent<HTMLFormElement>) => {
-    const f = e.currentTarget;
-    const n = Array.from(f.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input, textarea')).reduce((s, el) => s + el.value.length, 0);
-    sceneRef.current?.setForm(n / 160);
+  // ogni tasto nel modulo è un piccolo segnale che parte dal punto dei contatti
+  const typed = () => {
     const now = performance.now();
     if (now - typedRef.current < 110) return;
     typedRef.current = now;
@@ -348,21 +320,11 @@ export default function Experience() {
 
   const current = works[work] ?? works[0];
   const isProject = work < projects.length;
-  isProjectRef.current = isProject;
-  // il posto libero mostra sempre il suo invito: gli altri nomi del tamburo si spengono,
-  // come al passaggio del mouse sui progetti, così non gli passano sotto
-  useEffect(() => {
-    sceneRef.current?.setIsolate(!isProject || revealRef.current === 1);
-  }, [isProject]);
   // il lavoro davanti: un progetto apre la sua scheda, "Il tuo progetto" apre la lettera in un modal
-  activateRef.current = () => {
-    sceneRef.current?.pulseFrom('work', 0.9);
-    if (isProject) push({ layer: 'sheet' }, pathOf(projects[work]));
-    else push({ layer: 'letter' });
-  };
   const activate = (e: MouseEvent) => {
     e.preventDefault();
-    activateRef.current();
+    if (isProject) push({ layer: 'sheet' }, pathOf(projects[work]));
+    else push({ layer: 'letter' });
   };
   openRef.current = open !== null || letter || call || index;
   const openWork = (i: number) => {
@@ -403,11 +365,11 @@ export default function Experience() {
     wasLayered.current = false;
     let raf = 0;
     let tries = 0;
-    // la zona cliccabile del lavoro ricompare al primo fotogramma utile della scena
+    // il testo del lavoro ricompare al primo fotogramma utile della scena
     const seek = () => {
-      const el = coverHitRef.current;
+      const el = actRef.current;
       if (document.activeElement && document.activeElement !== document.body) return;
-      if (el && el.style.display === 'block') el.focus({ preventScroll: true });
+      if (el && !workRowRef.current?.inert) el.focus({ preventScroll: true });
       else if (tries++ < 60) raf = requestAnimationFrame(seek);
     };
     raf = requestAnimationFrame(seek);
@@ -416,34 +378,6 @@ export default function Experience() {
   useEffect(() => {
     sceneRef.current?.setDossier(open !== null || letter);
   }, [open, letter]);
-  // un attimo di tolleranza: dal nome alle sue info il cursore passa nel vuoto fra i due
-  const reveal = (on: boolean) => () => {
-    clearTimeout(hideRef.current);
-    const set = (v: boolean) => { revealRef.current = v ? 1 : 0; sceneRef.current?.setIsolate(v || !isProjectRef.current); };
-    if (on) set(true);
-    else hideRef.current = window.setTimeout(() => set(false), 240);
-  };
-  // nei lavori un clic in qualunque punto apre il lavoro davanti; link, pulsanti e campi restano loro
-  useEffect(() => {
-    if (!fineRef.current) return;
-    // una pressione lunga è il gesto del respiro sulla sfera, non un clic: non apre niente
-    let down = 0;
-    const onDown = () => (down = performance.now());
-    const onClick = (e: globalThis.MouseEvent) => {
-      if (openRef.current || workWRef.current < 0.9 || performance.now() - down > 350) return;
-      const el = e.target as Element | null;
-      if (el?.closest('a,button,input,textarea,select,label,.hud')) return;
-      // il clic che chiude una scheda o la lettera arriva qui dopo che React l'ha già tolta: non deve riaprirla
-      if (!el?.isConnected || el.closest('.dossier')) return;
-      activateRef.current();
-    };
-    addEventListener('pointerdown', onDown);
-    addEventListener('click', onClick);
-    return () => {
-      removeEventListener('pointerdown', onDown);
-      removeEventListener('click', onClick);
-    };
-  }, []);
   // durante il caricamento la pagina sta ferma in cima: si parte sempre dall'apertura
   useEffect(() => {
     const el = document.documentElement;
@@ -509,10 +443,11 @@ export default function Experience() {
       </div>
       </header>
       <RouteBar ref={barRef} steps={steps} active={stop} onGo={(i) => sceneRef.current?.goTo(i)} />
+      <WorksBar works={works.map((w) => w.title)} active={work} onGo={(i) => sceneRef.current?.goTo(i + 2)} />
 
       <main>
-      <button ref={coverHitRef} type="button" className="hit" aria-label={isProject ? `Apri ${current.title}` : 'Vai ai contatti'} onClick={activate} onFocus={(e) => { if (e.currentTarget.matches(':focus-visible')) reveal(true)(); }} onBlur={reveal(false)} />
-      <button ref={titleHitRef} type="button" className="hit" tabIndex={-1} aria-hidden="true" onClick={activate} onMouseEnter={reveal(true)} onMouseLeave={reveal(false)} />
+      {/* nei lavori tutta la foto si clicca, o si tocca: per la tastiera c'è il link accanto al nome */}
+      <button ref={hitRef} type="button" className="hit" tabIndex={-1} aria-hidden="true" onClick={activate} />
 
       {/* Didascalie: una frase sotto il titolo, nell'apertura e nella polvere */}
       {CAPS.map((c) => (
@@ -521,22 +456,18 @@ export default function Experience() {
         </div>
       ))}
 
-      {/* Il ponte fra la polvere e i lavori: c'è solo all'arrivo sul primo progetto */}
-
       {/* I testi delle sezioni: blocchi sciolti, ognuno agganciato alla scena */}
       <section className="blocks" aria-label="Testo della sezione">
-        <div className="sb sb-work" data-w="work" onMouseEnter={reveal(true)} onMouseLeave={reveal(false)}>
-          <div key={work} className="sb-in">
-            {current.role && <p className="w-role t-body">{current.role}</p>}
-            {current.brief && <Words className={isProject ? 't-body' : 't-lead invite'} text={current.brief} />}
-            {current.facts.length > 0 && <Lines rows={current.facts} />}
-            <div className="w-acts">
-              <a href="#" className="o-open t-action" onClick={activate}>
-                {isProject ? 'Apri il progetto' : 'Scrivimi'}
-              </a>
-              {/* sul telefono l'indice sta accanto; su computer è fisso in basso, perché questo testo compare solo al passaggio */}
-              <button type="button" className="w-all-in o-open t-action" onClick={() => push({ layer: 'index' })}>Tutti i lavori</button>
-            </div>
+        <div ref={workRowRef} className="sb-work">
+          <WorkMark work={current} tall={tall} />
+          {current.brief && <p className="w-brief t-body">{current.brief}</p>}
+          <div className="w-row t-body">
+            {current.role && <p>{current.role}</p>}
+            <a ref={actRef} href={isProject ? pathOf(projects[work]) : '#'} className="o-open" onClick={activate}>
+              {isProject ? 'Apri il progetto' : 'Scrivimi'}
+            </a>
+            {/* solo dove la barra non ha spazio per i nomi */}
+            <button type="button" className="w-all o-open" onClick={() => push({ layer: 'index' })}>Tutti i lavori</button>
           </div>
         </div>
         {METHOD_COPY.map((text, j) => (
@@ -572,7 +503,6 @@ export default function Experience() {
       </section>
 
       <CityLabels ref={citiesRef} active={city} onHover={peekAt} onPick={(i) => { setPicked(picked === i ? null : i); setPeek(null); }} />
-      <button ref={allRef} type="button" className="w-all o-open t-action" onClick={() => push({ layer: 'index' })}>Tutti i lavori</button>
 
       <div ref={trackRef} className="track">
         <h1 className="sr">Ogni brand merita il suo universo</h1>

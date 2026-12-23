@@ -74,7 +74,7 @@ export interface ScreenRect { x: number; y: number; w: number; h: number }
 
 /**
  * Rettangolo sullo schermo, in pixel CSS, che contiene un piano della scena.
- * Serve a mettere un pulsante HTML vero sopra una copertina o un titolo disegnati in WebGL.
+ * Serve a mettere un pulsante HTML vero sopra un titolo disegnato in WebGL.
  */
 export const screenRect = (
   vp: Mat4, center: Vec3, size: [number, number], W: number, H: number,

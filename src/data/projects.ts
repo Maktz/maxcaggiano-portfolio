@@ -1,3 +1,5 @@
+import type { Shot } from './stage';
+
 export interface GalleryItem {
   tipo: 'immagine' | 'video';
   url: string;
@@ -38,6 +40,8 @@ export interface Project {
   story?: StoryBlock[];
   processFigures?: ProcessFigure[];
   galleryImages: GalleryItem[];
+  /** Le foto a tutto schermo nei lavori, se scelte su Sanity: una per gli schermi larghi, una per il telefono. */
+  stage?: { wide?: Shot; tall?: Shot };
   liveUrl: string;
   metrics: { label: string; value: string }[];
 }

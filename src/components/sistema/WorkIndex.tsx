@@ -7,7 +7,7 @@ interface Props {
   /** l'indirizzo di ogni lavoro; null per il posto libero, che apre la lettera */
   paths: (string | null)[];
   current: number;
-  /** il lavoro indicato: dietro l'elenco la scena va da lui, con il suo logo e la sua copertina */
+  /** il lavoro indicato: dietro l'elenco la scena va da lui */
   onPoint: (i: number) => void;
   onOpen: (i: number) => void;
   onClose: () => void;
@@ -15,7 +15,7 @@ interface Props {
 
 /**
  * L'indice dei lavori: tutti i nomi insieme, per chi ne cerca uno e non vuole attraversare gli altri.
- * Non è una pagina a parte: la scena resta viva accanto, e passando sui nomi cambia universo.
+ * Serve dove la barra in basso non ha posto per i nomi: telefoni, tablet, finestre strette.
  */
 export default function WorkIndex({ works, paths, current, onPoint, onOpen, onClose }: Props) {
   const ref = useRef<HTMLDivElement>(null);

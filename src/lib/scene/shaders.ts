@@ -1,21 +1,15 @@
-// Shader della scena. Tutto è luce calda su fondo grafite: la polvere e i titoli si sommano,
-// solo le foto dei lavori coprono ciò che hanno dietro. Niente scie e niente bagliori a schermo intero:
+// Shader della scena. Tutto è luce calda su fondo grafite: la polvere e i titoli si sommano.
+// Le foto dei lavori hanno il loro (photos.ts). Niente scie e niente bagliori a schermo intero:
 // la luce sta nei punti, e la sfocatura resta grana. Il colore non è mai un dettaglio appoggiato:
 // sono onde che attraversano la sfera e impulsi che rispondono alle azioni.
 
 import { MAX_BANDS, PLANET, PLANET_SHARE, ROLL } from './rings';
-
-/** Massimo di pesi per titoli e copertine: 8 stazioni + 13 lavori + 13 copertine, con margine. */
-export const MAX_WEIGHTS = 48;
 
 // grafite in tutto il sito, la stessa di --bg in sistema.css
 export const BG: [number, number, number] = [0.094, 0.094, 0.106];
 
 /** Quante stazioni hanno un titolo che si scioglie in polvere. */
 export const MAX_STATIONS = 16;
-
-/** Quante lune al massimo: una per lavoro, posto libero compreso. */
-export const MAX_MOONS = 16;
 
 /** Un numero come lo vuole GLSL: con il punto anche se è intero. */
 const fl = (v: number) => v.toFixed(4);
@@ -26,8 +20,6 @@ const PULSES = 6;
 export const POINT_VS = `#version 300 es
 precision highp float;
 in vec3 aA; in vec3 aB; in vec3 aCol; in float aSize; in float aGroup; in float aRand; in float aTid;
-// i due loghi fra cui si passa nei lavori (marks.ts): x y ordine tinta. Tinta -1: il punto resta polvere
-in vec4 aWA; in vec4 aWB;
 uniform mat4 uView, uProj;
 uniform float uRead, uTime, uFocus, uAperture, uPx, uSurprise, uHold, uSet, uAspect, uMouseOn, uMaxPt, uRs, uRoute;
 uniform vec2 uMouse; uniform vec3 uInk;
@@ -35,13 +27,6 @@ uniform vec2 uMouse; uniform vec3 uInk;
 uniform vec3 uWaveC[2]; uniform vec3 uAcc;
 // la fase delle onde, che scorre col tempo e accelera con lo scroll, e quanto colorano
 uniform float uWave, uWaveK;
-// misura dei punti quando formano una copertina: resta la stessa a ogni distanza della camera
-uniform float uCoverW;
-// le lune: centro e scala di ognuna (calcolati a ogni fotogramma), le sue due tinte, il raggio,
-// l'indice del primo peso delle copertine e quanto si è formato il posto libero
-uniform vec4 uMoon[${MAX_MOONS}];
-uniform vec3 uMoonC[${MAX_MOONS * 2}];
-uniform float uMoonR, uCoverBase, uForm;
 // quanto la camera è in viaggio: accende la polvere di passaggio
 uniform float uPass;
 // il preloader: quanto la polvere si è raccolta nella sfera (0 sparsa nello spazio, 1 sfera intera)
@@ -54,20 +39,13 @@ uniform float uBreath;
 uniform float uSpread;
 // onde che scolpiscono la forma: quanto (0–1) e l'ultimo tocco (xyz punto, w età in secondi, negativa: nessuno)
 uniform float uRipple; uniform vec4 uSplash;
-uniform vec3 uCamR, uCamU, uCamN, uGatherP;
-// i loghi dei lavori: se ci sono, a che punto è il passaggio dall'uno all'altro, quanto sono presenti, quanto sono già nati
-uniform int uWA, uWB; uniform float uWM, uWK; uniform vec2 uWBorn;
-// il centro di ognuno, gli assi del piano su cui stanno, i due colori di ognuno
-uniform vec3 uWO[2], uWX, uWY; uniform vec3 uWC[4];
-// di ognuno: mezza altezza, quanto si è già sciolto per lasciare posto alla copertina, misura dei punti
-uniform vec3 uMark[2];
-uniform float uTW[${MAX_WEIGHTS}];
+uniform vec3 uCamR, uCamU, uCamN;
 uniform float uTL[${MAX_STATIONS}];
 // impulsi: xyz è il punto di partenza sulla sfera, w l'età in secondi (negativa: posto vuoto)
 uniform vec4 uPulse[${PULSES}];
 uniform float uPulseK[${PULSES}];
 uniform vec3 uPulseC[${PULSES}];
-out vec4 vCol; out float vSoft; out float vSolid;
+out vec4 vCol; out float vSoft;
 float ease(float t){ t = clamp(t, 0., 1.); return t*t*(3.-2.*t); }
 // tre sorgenti d'onda che girano piano sulla superficie: anelli concentrici che si incrociano,
 // e la forma si muove da sola anche senza scroll. h è l'altezza, g il suo gradiente (per la luce)
@@ -185,16 +163,11 @@ vec3 shapeSaturn(vec3 d, float lo, float rnd, out float lit){
   lit *= uRingGain;
   return inCam(p);
 }
-// un punto del logo: piatto, fermo al suo posto. Quando arriva la copertina si stacca e torna polvere
-vec3 logo(int s, vec4 g){
-  vec3 p = (uWX * g.x + uWY * g.y) * uMark[s].x;
-  return uWO[s] + p + flow(aA * 2.3) * uMark[s].x * .4 * uMark[s].y;
-}
 void main(){
-  vec3 p; vec3 col = aCol; float alpha = 1.; float wsize = .0085; float keep = 0.; float cover = 0.; float inW = 0.;
+  vec3 p; vec3 col = aCol; float alpha = 1.; float wsize = .0085;
   // tint e tk: la tinta che il punto prende e quanto. Il colore arriva solo dalle onde e dalle azioni
   vec3 tint = uAcc; float tk = 0.; vec3 pc;
-  // 0 sfera, 1 titoli che si sciolgono, 2 polvere di fondo, 3 rotta, 4 lune, 5 polvere di passaggio
+  // 0 sfera, 1 titoli che si sciolgono, 2 polvere di fondo, 3 rotta, 5 polvere di passaggio
   int S = int(uSet + .5);
   if (S == 2) {                                       // polvere di fondo, rada e neutra
     p = aA + flow(aA * .4) * .35 + drift(aRand, .05);
@@ -223,40 +196,16 @@ void main(){
     p = mix(s, aA + drift(aRand, .006), e);
     alpha = .8 * smoothstep(0., .06, L) * (1. - smoothstep(.45, 1., L));
     wsize = mix(.008, .006, e) * aSize;
-  } else if (S == 4) {                                // una luna: palla di polvere in orbita che si apre nella copertina
-    int mi = int(aTid - uCoverBase + .5);
-    vec4 m = uMoon[mi];
-    float w = uTW[int(aTid + .5)];
-    cover = ease(w * 1.45 - aRand * .45);
-    // ogni luna ruota su sé stessa con il suo passo; il posto libero è un disco ancora largo e rado
-    float sp = uTime * (.3 + .07 * float(mi)), cs = cos(sp), sn = sin(sp);
-    vec3 o = vec3(aA.x * cs + aA.z * sn, aA.y, -aA.x * sn + aA.z * cs);
-    float open = step(.5, aGroup);
-    // niente più lune in orbita: a riposo i punti della copertina sono polvere sparsa dentro la nebulosa,
-    // invisibili. Quando il progetto arriva si accendono e volano a formare l'immagine
-    vec3 rest = normalize(aA + vec3(fract(aRand * 3.1), fract(aRand * 5.7), fract(aRand * 9.3)) - .5) * uRs * (.75 + .35 * fract(aRand * 7.7)) + drift(aRand, .015);
-    p = mix(rest, aB + drift(aRand, .006), cover);
-    keep = cover;
-    // a riposo la luna porta le due tinte del suo progetto; nella copertina prende quelle dei pixel
-    tint = aRand < .5 ? uMoonC[mi * 2] : uMoonC[mi * 2 + 1];
-    tk = .7 * (1. - cover);
-    // a riposo si vede solo una parte dei punti: la luna è polvere rada, non una palla piena.
-    // Gli altri compaiono mentre si apre nella copertina; il posto libero si accende un punto dopo l'altro mentre scrivi
-    float rest0 = mix(.22, mix(.08, .5, uForm), open);
-    float shown = smoothstep(aRand - .06, aRand, mix(rest0, 1., cover));
-    // la polvere lascia il posto alla foto vera; il posto libero non ha foto, quindi la sua cornice resta accesa
-    alpha = .95 * (1. - .92 * smoothstep(.86, 1., w) * (1. - open)) * (1. + .6 * open) * smoothstep(0., .25, cover) * shown;
-    wsize = mix(.0085 * aSize, uCoverW * aSize, cover);
   } else {                                            // la sfera: un guscio di polvere che respira e gira piano
     float tt = uTime * .22;
-    // la sfera non gira più da sola sotto la rotta: sfera, rotta e lune sono un corpo unico.
+    // la sfera non gira più da sola sotto la rotta: sfera e rotta sono un corpo unico.
     // Quando gira, gira tutto, perché è la camera a muoversi
     vec3 d0 = normalize(aA);
     float ws = 0.;
     for (int i = 0; i < 6; i++) ws += uShape[i];
     float lo = atan(d0.z, d0.x) + 3.1416, la = asin(clamp(d0.y, -1., 1.));
     vec3 q = aA * max(0., 1. - ws)
-           // nei lavori la nube si allarga fino a riempire tutta la pagina, attorno alle copertine
+           // attorno a "Il tuo progetto qui" la nube si allarga oltre la sfera: deve ancora prendere forma
            + shapeCloud(d0, aRand) * (1. + uSpread * (.45 + .75 * fract(aRand * 7.31))) * uShape[0] + shapeTorus(lo, la) * uShape[1]
            + shapeSpiral(lo, la, aRand) * uShape[2] + shapeCube(d0, aRand) * uShape[3]
            + shapeKnot(lo, la) * uShape[4];
@@ -321,25 +270,9 @@ void main(){
     if (uGather < 1.) alpha *= mix(.65, 1., ease(uGather * 1.7 - aRand * .7));
     // sulle creste i punti si fanno più grandi: le onde si leggono anche di fronte, non solo sul bordo
     wsize = .011 * aSize * (1. + .45 * min(pl, 1.)) * (1. + 1.1 * crest);
-    // nei lavori la polvere diventa il logo del progetto. Un punto su cinque resta sciolto: è il cielo intorno
-    if (uWK > .001 && aGroup < .5) {
-      float ia = uWA > 0 && aWA.w > -.5 ? ease(uWBorn.x * 1.7 - aWA.z * .7) : 0.;
-      float ib = uWB > 0 && aWB.w > -.5 ? ease(uWBorn.y * 1.7 - aWB.z * .7) : 0.;
-      vec3 a = mix(p, logo(0, aWA), ia), b = mix(p, logo(1, aWB), ib);
-      float oa = uWA > 0 ? aWA.z : aRand, ob = uWB > 0 ? aWB.z : aRand;
-      float e = ease(uWM * 1.8 - ob * .8);
-      float k = ease(uWK * 1.7 - mix(oa, ob, step(.5, uWM)) * .7);
-      float loose = sin(3.1416 * e);
-      p = mix(p, mix(a, b, e) + flow(aA * 2.3) * .16 * loose, k);
-      inW = mix(ia, ib, e) * k;
-      tint = mix(tint, mix(aWA.w > .5 ? uWC[1] : uWC[0], aWB.w > .5 ? uWC[3] : uWC[2], e), inW);
-      tk = mix(tk, 1., inW);
-      alpha = mix(alpha, 4. * (1. - smoothstep(.15, .85, mix(uMark[0].y, uMark[1].y, e))), inW);
-      wsize = mix(wsize, uCoverW * mix(uMark[0].z, uMark[1].z, e), inW);
-    }
   }
-  // rotta e lune arrivano a sfera fatta
-  if (S == 3 || S == 4) alpha *= smoothstep(.85, 1., uGather);
+  // la rotta arriva a sfera fatta
+  if (S == 3) alpha *= smoothstep(.85, 1., uGather);
   vec4 mv = uView * vec4(p, 1.);
   float z = -mv.z;
   vec4 clip = uProj * mv;
@@ -349,7 +282,7 @@ void main(){
     float nm = smoothstep(.22, 0., L);
     ndc += (d / max(L, 1e-4)) * nm * .05 / vec2(uAspect, 1.);
     clip.xy = ndc * clip.w;
-    touch = S == 1 ? 0. : nm * (1. - cover);
+    touch = S == 1 ? 0. : nm;
     tint = mix(tint, uAcc, touch); tk = max(tk, touch * .7);
   }
   gl_Position = clip;
@@ -363,33 +296,29 @@ void main(){
   float near = smoothstep(.3, 1.3, z);
   // la nebbia parte da dove guarda la camera: l'emisfero lontano della sfera è più scuro, si legge la profondità
   float fog = exp(-max(z - uFocus - 3., 0.) * .05);
-  // la polvere prende il bianco caldo del testo, un gradino sotto; le lune a riposo hanno il tono
-  // della sfera, non quello dei pixel della loro copertina
-  float lum = S == 4 ? .9 : dot(col, vec3(.333));
+  // la polvere prende il bianco caldo del testo, un gradino sotto
+  float lum = dot(col, vec3(.333));
   vec3 dust = uInk * .84 * lum;
-  // quando c'è da leggere sfera, polvere e lune si abbassano; la copertina che prende forma no
-  float dim = S == 1 || S == 3 || S == 5 ? 1. : mix(1. - (S == 2 ? .45 : .25) * uRead, 1., cover);
-  vCol = vec4(mix(mix(dust, col, keep), tint, tk), alpha * energy * fog * near * .5 * dim * (1. + 1.2 * touch) * (1. + .4 * tk));
+  // quando c'è da leggere sfera e polvere si abbassano
+  float dim = S == 1 || S == 3 || S == 5 ? 1. : 1. - (S == 2 ? .45 : .25) * uRead;
+  vCol = vec4(mix(dust, tint, tk), alpha * energy * fog * near * .5 * dim * (1. + 1.2 * touch) * (1. + .4 * tk));
   gl_PointSize = s2;
-  // i punti di un logo si coprono invece di sommarsi: sommato, un arancio pieno diventa giallo e il logo perde il suo colore
-  vSolid = inW;
 }`;
 
 export const POINT_FS = `#version 300 es
 precision mediump float;
-in vec4 vCol; in float vSoft; in float vSolid; out vec4 o;
+in vec4 vCol; in float vSoft; out vec4 o;
 void main(){
   vec2 q = abs(gl_PointCoord - .5);
-  // a fuoco un pixel quadrato, fuori fuoco un disco; i punti di un logo sono sempre tondi
-  float r = mix(max(q.x, q.y), length(q), max(smoothstep(.1, .5, vSoft), vSolid));
+  // a fuoco un pixel quadrato, fuori fuoco un disco
+  float r = mix(max(q.x, q.y), length(q), smoothstep(.1, .5, vSoft));
   float a = 1. - smoothstep(.5 - mix(.1, .05, vSoft), .5, r);
   if (a <= .002) discard;
-  // luce già pesata: alfa zero si somma come polvere, alfa piena copre come pigmento
-  float l = min(vCol.a * a, 1.);
-  o = vec4(vCol.rgb * l, l * vSolid);
+  // luce già pesata: alfa zero, si somma
+  o = vec4(vCol.rgb * min(vCol.a * a, 1.), 0.);
 }`;
 
-// titoli e immagini sono piani nello stesso spazio della polvere, con la stessa messa a fuoco
+// i titoli sono piani nello stesso spazio della polvere, con la stessa messa a fuoco
 export const PLANE_VS = `#version 300 es
 precision highp float;
 in vec2 aQ;
@@ -405,11 +334,10 @@ void main(){
 export const PLANE_FS = `#version 300 es
 precision highp float;
 in vec2 vUv; in float vZ;
-uniform sampler2D uTex; uniform float uOp, uFocus, uAperture, uPx, uTexPerUnit, uBias, uImg; uniform vec3 uInk;
+uniform sampler2D uTex; uniform float uOp, uFocus, uAperture, uPx, uTexPerUnit, uBias; uniform vec3 uInk;
 out vec4 o;
 void main(){
   float z = max(vZ, .06);
-  if (uImg > .5) { float l = max(log2(max(uTexPerUnit * z / uPx, 1e-3)) - .35, 0.); o = vec4(textureLod(uTex, vUv, l).rgb, uOp); return; }
   float coc = max(uAperture * abs(vZ - uFocus) / z * uPx - 3., 0.);   // sotto i 3 px di scarto il titolo resta nitido
   float tpp = uTexPerUnit * z / uPx;
   float soft = log2(max(coc * tpp, 1.)) + uBias;

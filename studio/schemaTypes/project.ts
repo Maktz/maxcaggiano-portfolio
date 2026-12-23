@@ -14,6 +14,25 @@ const missingImages = (text: string, d: Doc | undefined): string | true => {
   return missing.length ? `Nessuna grafica di processo con questo nome: ${missing.map((t) => `[[${t}]]`).join(', ')}` : true;
 };
 
+// Una foto a tutto schermo nei lavori. L'hotspot dice cosa tenere in vista quando lo schermo la ritaglia.
+const stagePhoto = (name: string, title: string, description: string) =>
+  defineField({
+    name,
+    title,
+    type: 'image',
+    description,
+    options: { hotspot: true, accept: 'image/jpeg,image/png,image/webp' },
+    fields: [
+      defineField({
+        name: 'named',
+        title: 'Il logo si vede già nella foto',
+        type: 'boolean',
+        description: 'Se è attivo, sotto compare il nome del progetto invece del logo, che altrimenti si vedrebbe due volte.',
+        initialValue: false,
+      }),
+    ],
+  });
+
 // Schema del documento "project".
 //
 // I nomi dei campi devono combaciare ESATTAMENTE con le proiezioni di
@@ -64,6 +83,7 @@ export const project = defineType({
       name: 'role',
       title: 'Ruolo',
       type: 'string',
+      description: 'Se sono più di uno, separali con una virgola: nei lavori si vedono i primi due, nella scheda tutti.',
     }),
     defineField({
       name: 'timeline',
@@ -111,7 +131,7 @@ export const project = defineType({
       title: 'Brief',
       type: 'text',
       description:
-        'Una o due frasi: compare sotto il nome del progetto nei lavori e in cima alla scheda. Se è vuoto esce l’inizio del testo, tagliato.',
+        'Una o due frasi: compare in cima alla scheda. Se è vuoto esce l’inizio del testo, tagliato.',
     }),
     defineField({
       name: 'statementLabel',
@@ -138,11 +158,21 @@ export const project = defineType({
         'La posizione nei lavori: 1 = primo. Compilalo sempre: senza, la posizione è casuale.',
       validation: (Rule) => Rule.integer().positive().custom((v) => (v === undefined ? 'Senza un ordine la posizione nei lavori è casuale.' : true)).warning(),
     }),
+    stagePhoto(
+      'stageWide',
+      'Immagine a tutto schermo',
+      'La foto che riempie lo schermo nei lavori. Orizzontale, lato lungo di almeno 2400 px. In basso a sinistra ci va il logo: meglio se lì è tranquilla. Sposta il cerchio dell’hotspot sul soggetto. Se è vuota resta quella scelta nel sito.',
+    ),
+    stagePhoto(
+      'stageTall',
+      'Immagine a tutto schermo, telefono',
+      'Facoltativa: la versione verticale, lato lungo di almeno 2000 px. Se è vuota resta quella scelta nel sito, oppure si usa quella orizzontale ritagliata sull’hotspot.',
+    ),
     defineField({
       name: 'mainImage',
       title: 'Immagine principale',
       type: 'image',
-      description: 'La copertina che si forma dalla polvere nei lavori, e la prima immagine della sfera. Si vede intera: lato lungo di almeno 2000 px.',
+      description: 'La prima immagine della sfera nella scheda. Si vede intera: lato lungo di almeno 2000 px.',
     }),
     defineField({
       name: 'gallery',

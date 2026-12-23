@@ -36,6 +36,16 @@ export interface SanityStoryBlock {
   children?: { text?: string | null; marks?: string[] | null }[] | null;
 }
 
+/** Una foto a tutto schermo: il punto da tenere in vista e il ritaglio si scelgono nello Studio. */
+export interface SanityStageImage {
+  url?: string | null;
+  width?: number | null;
+  height?: number | null;
+  hotspot?: { x?: number; y?: number } | null;
+  crop?: { top?: number; bottom?: number; left?: number; right?: number } | null;
+  named?: boolean | null;
+}
+
 /** Grafica di processo: richiamata nel testo con [[tag]]. */
 export interface SanityProcessImage {
   tag?: string | null;
@@ -70,6 +80,8 @@ export interface SanityProject {
   brief?: string | null;
   story?: SanityStoryBlock[] | null;
   mainImage?: SanityImageSource | null;
+  stageWide?: SanityStageImage | null;
+  stageTall?: SanityStageImage | null;
   gallery?: SanityGalleryItem[] | null;
   processImages?: SanityProcessImage[] | null;
   keyMetrics?: SanityKeyMetric[] | null;
@@ -108,6 +120,8 @@ export const PROJECTS_QUERY = /* groq */ `
     kpi,
     brief,
     mainImage,
+    "stageWide": stageWide{ "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height, hotspot, crop, named },
+    "stageTall": stageTall{ "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height, hotspot, crop, named },
     "gallery": gallery[]{ ..., "url": asset->url, "mimeType": asset->mimeType, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height },
     "processImages": processImages[]{ tag, caption, kind, "url": image.asset->url, "width": image.asset->metadata.dimensions.width, "height": image.asset->metadata.dimensions.height },
     keyMetrics[] { value, label }
@@ -139,6 +153,8 @@ export const PROJECT_BY_ID_QUERY = /* groq */ `
     kpi,
     brief,
     mainImage,
+    "stageWide": stageWide{ "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height, hotspot, crop, named },
+    "stageTall": stageTall{ "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height, hotspot, crop, named },
     "gallery": gallery[]{ ..., "url": asset->url, "mimeType": asset->mimeType, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height },
     "processImages": processImages[]{ tag, caption, kind, "url": image.asset->url, "width": image.asset->metadata.dimensions.width, "height": image.asset->metadata.dimensions.height },
     keyMetrics[] { value, label }

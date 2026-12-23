@@ -4,7 +4,7 @@
 // La regia, sezione per sezione:
 // - apertura: la sfera è liscia. Dal primo scroll le onde crescono fino a strapparla:
 //   l'esplosione parziale della nube nasce dalle onde, non arriva da sola;
-// - polvere e lavori: un filo d'onda, le copertine vanno lette;
+// - polvere e "Il tuo progetto qui": un filo d'onda;
 // - metodo: liscio, tranne il cubo (costruisco, poi aggiustiamo), che resta increspato sempre.
 //   Le altre forme del metodo sono geometrie nette: le onde le confondevano, anche in idle;
 // - chi sono: liscio, le onde tornano solo in idle;

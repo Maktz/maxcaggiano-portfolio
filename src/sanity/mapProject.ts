@@ -1,7 +1,8 @@
 import type { GalleryItem, Project } from '@/data/projects';
+import type { Shot } from '@/data/stage';
 import { imageUrlBuilder } from './client';
 import { keepParagraphs, stripTags, toFigures, toStory } from '@/lib/storyText';
-import type { SanityKeyMetric, SanityProject } from './queries';
+import type { SanityKeyMetric, SanityProject, SanityStageImage } from './queries';
 
 // NORMALIZZAZIONE: SANITY -> Project.
 //
@@ -194,6 +195,18 @@ const toGallery = (project: SanityProject): GalleryItem[] => {
   return items;
 };
 
+/** Una foto a tutto schermo: il ritaglio dello Studio va nell'indirizzo, il punto d'interesse diventa quello da tenere in vista. */
+const toShot = (s: SanityStageImage | null | undefined): Shot | undefined => {
+  if (!s?.url || !s.width || !s.height) return undefined;
+  const { top = 0, bottom = 0, left = 0, right = 0 } = s.crop ?? {};
+  const w = 1 - left - right;
+  const h = 1 - top - bottom;
+  const cut = w < 0.999 || h < 0.999;
+  const rect = [left * s.width, top * s.height, w * s.width, h * s.height].map(Math.round).join(',');
+  const at = (v: number | undefined, from: number, size: number) => Math.min(1, Math.max(0, ((v ?? 0.5) - from) / size));
+  return { url: cut ? `${s.url}?rect=${rect}` : s.url, focus: [at(s.hotspot?.x, left, w), at(s.hotspot?.y, top, h)], named: !!s.named };
+};
+
 // ---------------------------------------------------------------------------
 // Documento -> Project
 // ---------------------------------------------------------------------------
@@ -230,6 +243,7 @@ export const toProject = (source: SanityProject, fallbackCode: string): Project 
     story: toStory(source.story),
     processFigures: toFigures(source.processImages),
     galleryImages: toGallery(source),
+    stage: { wide: toShot(source.stageWide), tall: toShot(source.stageTall) },
     liveUrl: text(source.liveUrl),
     metrics: toMetrics(rawMetrics),
   };

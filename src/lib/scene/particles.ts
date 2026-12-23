@@ -1,11 +1,10 @@
 // Le particelle sono una sola materia: lo stesso tipo di punto forma la sfera, i titoli
-// che si sciolgono, le lune dei progetti e la polvere. Ogni punto ha due posizioni, A (dove vive)
-// e B (dove si raduna), e la scena decide quanto stare fra le due. Ogni progetto è una luna
-// che gira attorno alla sfera: quando lo raggiungi, la luna si apre nella sua copertina.
+// che si sciolgono e la polvere. Ogni punto ha due posizioni, A (dove vive) e B (dove si raduna),
+// e la scena decide quanto stare fra le due.
 //
 // Formato di un punto, 13 float: A(3) B(3) colore(3) misura gruppo casuale titolo
 
-import { ROUTE_R, RS, coverH, dirAt, local, orbitLat, type CoverBox, type Frame } from './journey';
+import { ROUTE_R, RS, dirAt, orbitLat, type Frame } from './journey';
 import { madd, makeRandom, norm3, scale3, type Vec3 } from './math';
 
 export const ATTRIBUTES: [string, number][] = [
@@ -86,94 +85,6 @@ export const buildScribes = (titles: PlacedTitle[], small: boolean): Float32Arra
       const p = madd(madd(madd(t.pos, f.r, (x / c.width - 0.5) * t.size[0]), f.u, -(y / c.height - 0.5) * t.size[1]), f.n, (r.rnd() - 0.5) * 0.02);
       out.push(...p, ...surfacePoint(r, f, 0.22), 1, 1, 1, 0.85 + r.rnd() * 0.4, 0, r.rnd(), ti);
       got++;
-    }
-  });
-  return new Float32Array(out);
-};
-
-export interface CoverSource {
-  /** immagine già caricata, o null se il progetto non ne ha */
-  image: HTMLImageElement | null;
-  aspect: number;
-  /** il posto libero, "Il tuo progetto qui": una luna ancora in formazione */
-  open: boolean;
-  /** dove si forma: ogni lavoro ha il suo posto, perché sopra può esserci il marchio (stands.ts) */
-  box: CoverBox;
-}
-
-/**
- * Le lune: una per progetto, nell'ordine in cui arrivano da Sanity. Un progetto nuovo è una luna in più,
- * e spostarlo nell'ordine sposta la sua luna sull'orbita. A riposo ogni luna è una piccola palla
- * di polvere (A, in coordinate della luna: la posizione nello spazio la dà la scena a ogni fotogramma).
- * Quando il progetto è davanti, la luna vola davanti alla sfera e i suoi punti si dispongono
- * nella copertina (B) prendendone i colori. Un progetto senza immagine diventa una cornice vuota.
- * Il posto libero a riposo è un disco rado, che si addensa ai contatti mentre scrivi.
- */
-export const buildMoons = (covers: CoverSource[], frame: Frame, firstWeight: number, small: boolean): Float32Array => {
-  const r = makeRandom(77);
-  const out: number[] = [];
-  // un punto della luna: una palla dal bordo morbido, o un disco schiacciato per il posto libero
-  const body = (open: boolean): Vec3 => {
-    const d = norm3([r.gauss(), r.gauss(), r.gauss()]);
-    const rad = open ? 0.55 + 0.45 * Math.sqrt(r.rnd()) : Math.cbrt(r.rnd()) * (0.85 + r.gauss() * 0.08);
-    return [d[0] * rad, d[1] * rad * (open ? 0.18 : 1), d[2] * rad];
-  };
-  const push = (a: Vec3, b: Vec3, c: Vec3, open: boolean, tid: number) =>
-    out.push(...a, ...b, ...c, (0.7 + r.rnd() * 0.6) * (small ? 1.2 : 1), open ? 1 : 0, r.rnd(), tid);
-  const withImage = covers.filter((c) => c.image).length || 1;
-  const perCover = Math.round(Math.min(small ? 2600 : 4200, (small ? 6000 : 11000) / withImage));
-  const frameN = small ? 900 : 1500;
-  const sampler = document.createElement('canvas');
-  const sg = sampler.getContext('2d', { willReadFrequently: true });
-
-  covers.forEach((cov, i) => {
-    const tid = firstWeight + i;
-    const img = cov.box;
-    // un punto della copertina, in coordinate locali della stazione dei lavori
-    const at = (x: number, y: number, dz = 0): Vec3 => local(frame, img.x + x, img.y + y, img.z + 0.05 + dz);
-    if (cov.image && sg) {
-      const cw = 220;
-      const ch = Math.max(1, Math.round(cw / cov.aspect));
-      sampler.width = cw;
-      sampler.height = ch;
-      let d: Uint8ClampedArray | null = null;
-      try {
-        sg.drawImage(cov.image, 0, 0, cw, ch);
-        d = sg.getImageData(0, 0, cw, ch).data;
-      } catch {
-        // immagine senza permesso CORS: il canvas è "sporco" e non si può leggere. La luna resta, senza copertina di polvere
-      }
-      const Hc = coverH(img, cov.aspect);
-      const Wd = Hc * cov.aspect;
-      for (let k = 0; k < perCover; k++) {
-        const u = r.rnd();
-        const v = r.rnd();
-        const px = Math.min(cw - 1, (u * cw) | 0);
-        const py = Math.min(ch - 1, (v * ch) | 0);
-        const o = (py * cw + px) * 4;
-        const c: Vec3 = d ? [d[o] / 255, d[o + 1] / 255, d[o + 2] / 255] : [0.9, 0.9, 0.9];
-        push(body(false), at((u - 0.5) * Wd, -(v - 0.5) * Hc, (r.rnd() - 0.5) * 0.03), c, cov.open, tid);
-      }
-      return;
-    }
-    // senza immagine: una cornice che aspetta, con un segno + al centro
-    const H0 = coverH(img, 0.8);
-    const Wd = H0 * 0.8;
-    for (let k = 0; k < frameN; k++) {
-      let x: number;
-      let y: number;
-      if (r.rnd() < 0.82) {
-        const s = r.rnd() * 2 * (Wd + H0);
-        if (s < Wd) { x = s - Wd / 2; y = H0 / 2; }
-        else if (s < Wd + H0) { x = Wd / 2; y = H0 / 2 - (s - Wd); }
-        else if (s < 2 * Wd + H0) { x = Wd / 2 - (s - Wd - H0); y = -H0 / 2; }
-        else { x = -Wd / 2; y = -H0 / 2 + (s - 2 * Wd - H0); }
-      } else {
-        const a = (r.rnd() - 0.5) * H0 * 0.16;
-        if (r.rnd() < 0.5) { x = a; y = 0; } else { x = 0; y = a; }
-      }
-      const tone = 0.86 + r.rnd() * 0.1;
-      push(body(cov.open), at(x, y), [tone, tone, tone], cov.open, tid);
     }
   });
   return new Float32Array(out);

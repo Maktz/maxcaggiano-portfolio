@@ -103,14 +103,13 @@ video.cv-tall{aspect-ratio:9/16;max-width:240px}
  :root{color-scheme:light;--bg:#fff;--ink:#18181B}
  html,body{background:#fff;color:#18181B}
  .cv{display:none}
- .paper{display:block;font:400 9.2pt/1.42 "MC Text",sans-serif}
+ .paper{display:block;font:400 9.2pt/1.42 "MC",sans-serif}
  .paper p,.paper h1,.paper h2,.paper h3{margin:0}
  .paper-head{display:grid;grid-template-columns:1fr 46mm;gap:12mm;align-items:center}
  .paper-head img{width:46mm;height:46mm;display:block}
- .paper h1{font:700 30pt/1 "MC Display",sans-serif;letter-spacing:-.03em;margin-bottom:3mm}
- .paper h2{font:700 13pt/1.1 "MC Display",sans-serif;letter-spacing:-.02em;margin:7mm 0 2.5mm;break-after:avoid}
- .paper h3{font:700 10.5pt/1.3 "MC Text",sans-serif}
- .paper-role{font-weight:500}
+ .paper h1{font:400 30pt/1 "MC",sans-serif;letter-spacing:-.035em;margin-bottom:3mm}
+ .paper h2{font:400 15pt/1.1 "MC",sans-serif;letter-spacing:-.02em;margin:7mm 0 2.5mm;break-after:avoid}
+ .paper h3{font:400 11.5pt/1.3 "MC",sans-serif}
  .paper-head .paper-role{font-size:11pt;margin-bottom:2mm}
  .paper-links{display:flex;gap:6mm;padding-top:2.5mm}
  .paper-links a{text-decoration:underline;text-underline-offset:2px}

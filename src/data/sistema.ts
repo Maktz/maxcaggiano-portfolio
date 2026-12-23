@@ -1,5 +1,8 @@
 import type { StationTitle } from '@/lib/scene/engine';
 import type { Project } from '@/data/projects';
+// percorsi relativi: questo file lo legge anche vite.config.ts (scripts/static.ts), che non conosce l'alias @/
+import { SHOTS, type Shot, type Shots } from './stage';
+import { slugOf } from '../lib/projectPath';
 
 // Testi della scena. I titoli delle stazioni sono spezzati a mano, per senso:
 // `wide` per gli schermi orizzontali, `narrow` per il telefono.
@@ -57,36 +60,43 @@ export const ABOUT_FACTS: string[] = [
   'Diplomato all’Accademia di Belle Arti di Napoli',
 ];
 
-/** Un elemento del tamburo dei lavori: titolo, copertina e il testo della colonna laterale. */
+/** Un lavoro come si vede a tutto schermo: le sue foto, il nome o il marchio, cosa ho fatto io. */
 export interface WorkEntry {
   title: string;
-  brief: string;
-  /** cliente e anno, poi il ruolo: righe senza etichetta */
-  facts: string[];
-  /** cosa ho fatto io, in breve: sul telefono è la prima cosa sotto il nome */
+  /** in breve: l'elenco intero dei ruoli è nella scheda */
   role: string;
-  image: string | null;
+  /** solo per il posto libero: l'invito */
+  brief: string;
+  shots: Shots | null;
 }
 
-/** "Il tuo progetto qui" chiude sempre il tamburo: è un posto libero fra i lavori, e l'invito a prenderlo. */
+/** "Il tuo progetto qui" chiude sempre la fila: è un posto libero fra i lavori, e l'invito a prenderlo. */
 export const YOUR_PROJECT: WorkEntry = {
   title: 'Il tuo progetto qui',
-  brief: 'Vuoi che anche il tuo progetto finisca tra questi lavori? Scrivimi e ne parliamo.',
-  facts: [],
   role: '',
-  image: null,
+  brief: 'Vuoi che anche il tuo progetto finisca tra questi lavori? Scrivimi e ne parliamo.',
+  shots: null,
 };
 
 const clean = (s?: string) => (s ?? '').trim();
 
+/** Le foto di un lavoro: quelle scelte su Sanity, poi le scelte di partenza (stage.ts), poi la sua prima immagine. */
+const shotsOf = (p: Project): Shots | null => {
+  const base = SHOTS[slugOf(p.title)];
+  const first = p.galleryImages.find((g) => g.tipo === 'immagine')?.url;
+  const plain: Shot | undefined = first ? { url: first.split('?')[0], focus: [0.5, 0.5] } : undefined;
+  const wide = p.stage?.wide ?? base?.wide ?? p.stage?.tall ?? plain;
+  const tall = p.stage?.tall ?? base?.tall ?? p.stage?.wide ?? plain;
+  return wide && tall ? { wide, tall } : null;
+};
+
 export const toWorkEntries = (projects: Project[]): WorkEntry[] => [
   ...projects.map((p) => ({
     title: p.title,
-    brief: p.brief,
-    facts: [[clean(p.client), clean(p.year)].filter(Boolean).join(', '), clean(p.role)].filter(Boolean),
-    // chi ha fatto cinque cose ne dice due: l'elenco intero è nella scheda
+    // chi ha fatto cinque cose ne dice due
     role: clean(p.role).split(/\s*,\s*/).slice(0, 2).join(', '),
-    image: p.galleryImages.find((g) => g.tipo === 'immagine')?.url ?? null,
+    brief: '',
+    shots: shotsOf(p),
   })),
   YOUR_PROJECT,
 ];

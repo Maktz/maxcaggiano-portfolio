@@ -95,7 +95,7 @@ export class LostScene {
     cv.height = 320;
     const g = cv.getContext('2d', { willReadFrequently: true });
     if (!g) return;
-    g.font = '700 320px "MC Display", sans-serif';
+    g.font = '400 320px "MC", sans-serif';
     g.textAlign = 'center';
     g.textBaseline = 'middle';
     const wide = g.measureText('404').width;

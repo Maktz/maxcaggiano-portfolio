@@ -1,11 +1,9 @@
 /* ============ font ============
-   Due famiglie libere (OFL), perché il repository è pubblico. Science Gothic per i titoli: larghezza variabile
-   da 50 a 200, qui ferma a 118; la scena parte più stretta e la apre mentre il titolo si mette a fuoco (titles.ts).
-   Google Sans Flex per tutto il testo da leggere: accanto a titoli così squadrati serve una forma quieta.
-   Il peso 700 chiede il 650 del font: più nero, a queste larghezze, chiude gli occhielli */
-@font-face{font-family:"MC Display";src:url(/fonts/science-gothic/science-gothic-latin-wdth-wght.woff2) format("woff2");font-weight:650;font-stretch:118%;font-display:block}
-@font-face{font-family:"MC Text";src:url(/fonts/google-sans-flex/google-sans-flex-latin-wght.woff2) format("woff2");font-weight:400 700;font-display:block}
-@font-face{font-family:"MC UI";src:url(/fonts/google-sans-flex/google-sans-flex-latin-wght.woff2) format("woff2");font-weight:400;font-display:block}
+   Un carattere solo per tutto il sito, titoli e testi, in un peso solo: Overused Grotesk Regular, libero (OFL)
+   perché il repository è pubblico. La gerarchia la fa la misura. Con un font solo il browser non deve mai
+   inventarsi un neretto che non c'è */
+@font-face{font-family:"MC";src:url(/fonts/overused-grotesk/overused-grotesk-latin-400.woff2) format("woff2");font-weight:400;font-display:block}
+:root{font-synthesis:none}
 
 /* ============ colore ============
    Il testo è un bianco sporco con un filo di giallo, come carta vecchia sotto una luce calda.
@@ -15,7 +13,7 @@
 
 /* ============ colore ============
    Due tinte, vermiglio e oltremare, che vivono nella scena: onde che attraversano la sfera.
-   Ai lavori lasciano il posto alle due del progetto, prese dalla copertina. L'interfaccia non ha
+   Ai lavori lasciano il posto alle due del progetto, quelle della sua identità. L'interfaccia non ha
    dettagli colorati: la tinta del momento (--acc, scritta dalla scena) serve solo al bordo
    del fuoco e alla selezione del testo. Ogni tinta supera 4:1 sul fondo */
 @property --acc{syntax:"<color>";inherits:true;initial-value:#5868FF}
@@ -24,24 +22,24 @@
 
 /* ============ tipografia: un ruolo per funzione, una sola fonte di verità ============
    Una scala sola, in pixel, con le interlinee sulla griglia di 4. Desktop / telefono:
-   display    64 / 40   titoli delle stazioni, nella scena. Science Gothic, interlinea 1
-   display-s  40 / 28   nomi dei lavori sul tamburo e titolo della scheda (0,6 del display)
+   display    64 / 40   titoli delle stazioni, nella scena. Interlinea 1
+   display-s  40 / 28   nomi nell'elenco dei lavori e titolo della scheda (0,6 del display)
    h3         32 / 24   titoletti e citazioni dentro il racconto di un progetto
-   lead       24 / 20   la frase che accompagna un titolo. Medium, interlinea 32 / 28
-   body       18 / 16   testi da leggere e campi del modulo. Regular, interlinea 28 / 24
-   ui         14 / 14   strumenti: navigazione, orario, dati, etichette. Regular, interlinea 20
+   lead       24 / 20   la frase che accompagna un titolo. Interlinea 32 / 28
+   body       18 / 16   testi da leggere e campi del modulo. Interlinea 28 / 24
+   ui         14 / 14   strumenti: navigazione, orario, dati, etichette. Interlinea 20
    Nessun'altra misura: un testo nuovo prende uno di questi ruoli
-   La gerarchia la fanno larghezza e peso: titoli larghi e neri, testo normale, Medium solo per ciò che si tocca o apre.
+   La gerarchia la fa la misura: un peso solo, e ciò che si tocca è sottolineato.
    Regole: niente corsivi, niente maiuscolo spaziato, niente parole di un altro stile dentro una riga */
 :root{
- --display-family:"MC Display";--display-weight:700;--display-tracking:-.03;--display-leading:1;
+ --display-family:"MC";--display-weight:400;--display-tracking:-.035;--display-leading:1;
  --display-size:64;--display-size-narrow:40;
  --display-s:40px;--h3:32px;
- --lead:500 24px/32px "MC Text",sans-serif;--lead-tracking:-.01em;
- --body:400 18px/28px "MC Text",sans-serif;
- --ui:400 14px/20px "MC UI",sans-serif;--ui-tracking:.015em;
- --action:500 18px/1 "MC Text",sans-serif}
-@media (max-width:900px),(max-height:519px) and (min-aspect-ratio:1/1){:root{--display-s:28px;--h3:24px;--lead:500 20px/28px "MC Text",sans-serif;--body:400 16px/24px "MC Text",sans-serif;--action:500 16px/1 "MC Text",sans-serif}}
+ --lead:400 24px/32px "MC",sans-serif;--lead-tracking:-.01em;
+ --body:400 18px/28px "MC",sans-serif;
+ --ui:400 14px/20px "MC",sans-serif;--ui-tracking:.01em;
+ --action:400 18px/1 "MC",sans-serif}
+@media (max-width:900px),(max-height:519px) and (min-aspect-ratio:1/1){:root{--display-s:28px;--h3:24px;--lead:400 20px/28px "MC",sans-serif;--body:400 16px/24px "MC",sans-serif;--action:400 16px/1 "MC",sans-serif}}
 .t-lead{font:var(--lead);letter-spacing:var(--lead-tracking)}
 .t-body{font:var(--body)}
 .t-ui{font:var(--ui);letter-spacing:var(--ui-tracking);font-feature-settings:"tnum"}
@@ -148,7 +146,6 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 .blocks{position:fixed;inset:0;z-index:8;pointer-events:none}
 .sb{position:absolute;left:0;top:0;display:grid;gap:20px;align-content:start;opacity:0;visibility:hidden;pointer-events:auto;will-change:opacity,transform}
 .sb p{margin:0}
-.sb-in{display:grid;gap:18px}
 /* fatti in righe: niente etichette, una linea sottile fra l'uno e l'altro */
 .lines{list-style:none;margin:0;padding:0}
 .lines li{padding:10px 0;border-top:1px solid var(--ln)}
@@ -157,13 +154,6 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 .facts div{display:grid;grid-template-columns:7.5em 1fr;gap:14px;padding:10px 0;border-top:1px solid var(--ln)}
 .facts div:last-child{border-bottom:1px solid var(--ln)}
 .facts dd{margin:0}
-/* il ruolo da solo serve dove i dati del lavoro non ci stanno: telefoni e schermi bassi */
-.w-role{display:none}
-@media (min-aspect-ratio:1/1) and (max-height:760px){.w-role{display:block}}
-/* il testo del lavoro: tre righe al massimo, il racconto intero sta nella scheda */
-@media (min-aspect-ratio:1/1){.sb-work .t-body:not(.lines):not(.w-role){display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}}
-/* su schermi bassi i dati del lavoro lasciano il posto: restano nella scheda */
-@media (min-aspect-ratio:1/1) and (max-height:760px){.sb-work .lines,.sb-about .lines{display:none}}
 /* con quattro righe "Leggi il CV" uscirebbe dallo schermo: sotto queste altezze restano nel CV */
 @media (min-aspect-ratio:1/1) and (max-height:880px){.sb-about .lines{display:none}}
 /* niente parola sola sull'ultima riga */
@@ -195,7 +185,7 @@ body.holding{user-select:none}
 /* senza WebGL i titoli tornano testo normale, in colonna */
 .no-gl .gl{display:none}
 .no-gl .track{z-index:1;height:auto!important;padding:96px max(5vw,16px)}
-.no-gl .sr{position:static;width:auto;height:auto;clip:auto;white-space:normal;font:700 clamp(34px,6vw,72px)/1 "MC Display",sans-serif;letter-spacing:-.03em;margin:0 0 48px}
+.no-gl .sr{position:static;width:auto;height:auto;clip:auto;white-space:normal;font:400 clamp(34px,6vw,72px)/1 "MC",sans-serif;letter-spacing:-.035em;margin:0 0 48px}
 .no-gl .blocks{position:static}
 .no-gl .cap{position:static;opacity:1;visibility:visible;transform:none!important;margin:0 max(5vw,16px) 32px;max-width:60ch;text-align:left}
 .no-gl .sb{position:static;opacity:1;visibility:visible;transform:none!important;margin:0 max(5vw,16px) 48px;width:auto!important}
@@ -206,11 +196,7 @@ body.holding{user-select:none}
  /* sul telefono resta l'essenziale: il testo lungo è nella scheda del progetto */
  .sb .lines{display:none}
 }
-/* sotto un nome centrato anche il resto è centrato */
-@media (max-width:900px) and (max-aspect-ratio:1/1){.sb-work .w-role{display:block} .sb-work .sb-in{justify-items:center;text-align:center;text-wrap:balance;gap:12px} .sb-work .w-acts{justify-content:center;margin-top:8px}}
-/* sui telefoni più bassi restano nome, ruolo e pulsante */
-@media (max-width:900px) and (max-aspect-ratio:1/1) and (max-height:719px){.sb-work .t-body:not(.w-role):not(.lines){display:none}}
-@media (max-height:519px) and (min-aspect-ratio:1/1){.sb-in{gap:14px}.sb-contact form{gap:20px}.send{margin-top:0}}
+@media (max-height:519px) and (min-aspect-ratio:1/1){.sb-contact form{gap:20px}.send{margin-top:0}}
 @media (prefers-reduced-motion:reduce){.grain{animation:none}.wd{opacity:1}.on .wd{animation:none}.hud-nav a::after{transition:none}}
 
 /* ============ l'anello delle città ============
@@ -239,45 +225,88 @@ body.holding{user-select:none}
 
 /* ============ solo testo ============
    I testi già scritti nella pagina (scripts/static.ts): si leggono soltanto se JavaScript non parte */
-.st{max-width:42em;margin:0 auto;padding:48px var(--edge) 96px;font:400 var(--body,18px)/1.5 "MC Text",sans-serif;color:var(--ink)}
+.st{max-width:42em;margin:0 auto;padding:48px var(--edge) 96px;font:400 var(--body,18px)/1.5 "MC",sans-serif;color:var(--ink)}
 .st :is(h1,h2,h3){margin:1.6em 0 .5em;line-height:1.1}
-.st :is(h1,h2){font-family:"MC Display",sans-serif}
+.st :is(h1,h2,h3){font-weight:400}
 .st a{text-decoration:underline 1px;text-underline-offset:4px}
 .js .st{position:fixed;visibility:hidden;pointer-events:none;height:0;overflow:hidden}
 
-/* ============ indice dei lavori ============
-   Tutti i nomi in colonna dove di solito gira il tamburo; accanto, la copertina e il mondo del lavoro indicato.
-   Il nome sotto il cursore si allarga: è lo stesso asse del font con cui i titoli entrano in scena */
-@font-face{font-family:"MC Flex";src:url(/fonts/science-gothic/science-gothic-latin-wdth-wght.woff2) format("woff2");font-weight:100 900;font-stretch:50% 200%;font-display:block}
-.w-acts{display:flex;flex-wrap:wrap;gap:8px 28px}
-.w-all,.w-all-in{border:0;padding:0 0 6px;background-color:transparent;color:inherit;cursor:pointer}
-.w-all.o-open{position:fixed;left:var(--edge);bottom:58px;z-index:9;opacity:0;visibility:hidden}
-.w-all-in{display:none}
-.wi{position:fixed;inset:0;z-index:20;display:grid;grid-template-rows:auto minmax(0,1fr);cursor:default;animation:d-in .35s ease both}
-.wi-bar{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px var(--edge) 0 56vw}
-.wi-list{align-self:center;margin:0;padding:8px var(--edge) 24px 56vw;list-style:none;max-height:100%;overflow-y:auto;scrollbar-width:none}
-.wi-list a{display:grid;gap:2px;padding:10px 0;transition:opacity .35s;outline-offset:2px}
-.wi-name{font:650 var(--display-s)/1 "MC Flex",sans-serif;font-stretch:86%;letter-spacing:calc(var(--display-tracking) * 1em);transition:font-stretch .5s cubic-bezier(.2,.7,.2,1);text-wrap:balance}
-.wi-list a[aria-current] .wi-name{font-stretch:112%}
-@media (hover:hover){.wi-list a:not([aria-current]){opacity:.6}}
-.has-index :is(.hud,.bar,.blocks,.cap,.hit,.w-all,.cur+.ring){opacity:0!important;visibility:hidden!important}
-.has-index .gl{filter:brightness(.82)}
-@media (max-width:900px),(max-aspect-ratio:1/1){
- .w-all{display:none}
- .w-all-in{display:block}
- .wi-bar{padding:14px var(--edge) 0}
- .wi-list{padding:8px var(--edge) 24px}
- /* qui l'elenco sta sopra la copertina: la scena si abbassa, ma i colori del mondo restano */
- .has-index .gl{filter:blur(10px) brightness(.4)}
- .city button{height:44px}
+/* ============ lavori a tutto schermo ============
+   La foto riempie lo schermo e il resto si fa da parte: in basso a sinistra chi è e cosa ho fatto, sotto i lavori,
+   tutti in vista. Il testo sta sul margine del sito, sopra la barra; dove la foto è chiara diventa scuro */
+.sb-work{position:absolute;left:var(--edge);right:var(--edge);bottom:148px;color:var(--ink);opacity:0;visibility:hidden}
+.sb-work :is(a,button){pointer-events:auto}
+.sb-work p{margin:0}
+.w-mark{display:block;height:var(--mh);max-width:100%;fill:currentColor}
+.w-name{font-size:clamp(44px,5vw,80px);margin-left:-.04em;text-wrap:balance}
+.w-brief{max-width:34em;padding-top:20px;text-wrap:pretty}
+.w-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 32px;margin-top:28px}
+.w-row button{border:0;background-color:transparent;color:inherit;font:inherit;padding:0 0 6px;cursor:pointer}
+.w-all{display:none}
+.works{position:fixed;left:var(--edge);right:var(--edge);bottom:44px;z-index:10;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:16px;color:var(--ink);opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
+.works button{position:relative;padding:12px 0 10px;border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.works button span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.works button::before,.works button::after{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:currentColor;opacity:.4}
+.works button::after{opacity:1;transform:scaleX(0);transform-origin:right;transition:transform .45s cubic-bezier(.6,0,.2,1)}
+.works button:is([aria-current],:hover)::after{transform:scaleX(1);transform-origin:left}
+.in-works .works{opacity:1;visibility:visible;transition:opacity .3s}
+.in-works .bar{opacity:0;visibility:hidden}
+/* la grana e l'ombra ai bordi sono della nebulosa: sopra una foto la sporcano */
+.vig,.grain{transition:opacity .3s}
+.in-works :is(.vig,.grain){opacity:0}
+.hud{color:var(--ink);transition:opacity .35s,color .3s}
+.pale-top .hud{--ink:#18181B;--ln:rgba(24,24,27,.3)}
+.pale-low :is(.sb-work,.works){--ink:#18181B}
+/* sotto questa larghezza i nomi si taglierebbero: restano i trattini, e l'elenco si apre da "Tutti i lavori" */
+@media (max-width:1100px){
+ .works{gap:6px;bottom:28px}
+ .works button{height:32px;padding:0}
+ .works button::before,.works button::after{top:15px}
+ .works button span{position:absolute;width:1px;height:1px;clip-path:inset(50%)}
+ .w-all{display:block}
+ .sb-work{bottom:92px}
+ .w-mark{height:calc(var(--mh) * .8)}
 }
-@media (max-height:519px) and (min-aspect-ratio:1/1){.wi-list{display:grid;grid-template-columns:1fr 1fr;gap:0 24px;padding-left:var(--edge)}.wi-bar{padding-left:var(--edge)}.wi-list a{padding:6px 0}.has-index .gl{filter:blur(10px) brightness(.4)}}
-@media (prefers-reduced-motion:reduce){.wi,.city-in{animation:none}.wi-name,.city button::before,.city span{transition:none}}
+@media (max-width:900px) and (max-aspect-ratio:1/1){
+ .works{bottom:calc(var(--nav-h) + 8px)}
+ .sb-work{bottom:calc(var(--nav-h) + 64px)}
+ .w-name{font-size:44px}
+ .w-row{margin-top:20px;gap:4px 24px}
+ .w-row p{flex-basis:100%}
+ /* il menu sta sulla foto, senza il suo fondo */
+ .in-works .hud-nav{background:none}
+ .in-works .hud-nav::before,.in-works .hud-nav::after{opacity:0}
+ .pale-top .hud-nav{--ink:#ECE4CF}
+ .pale-low .hud-nav{--ink:#18181B}
+}
+@media (max-height:519px) and (min-aspect-ratio:1/1){
+ .works{bottom:4px}
+ .sb-work{bottom:48px}
+ .w-mark{height:calc(var(--mh) * .55)}
+ .w-name{font-size:36px}
+ .w-brief{padding-top:10px}
+ .w-row{margin-top:14px}
+}
+.no-gl .works{display:none}
+.no-gl .sb-work{position:static;opacity:1;visibility:visible;margin:0 max(5vw,16px) 48px}
+.no-gl .w-all{display:block}
 
-/* ============ lavori cliccabili ============ */
+/* l'elenco intero, sopra la foto del lavoro indicato */
+.wi{position:fixed;inset:0;z-index:20;display:grid;grid-template-rows:auto minmax(0,1fr);cursor:default;animation:d-in .35s ease both}
+.wi-bar{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px var(--edge) 0}
+.wi-list{align-self:center;margin:0;padding:8px var(--edge) 24px;list-style:none;max-height:100%;overflow-y:auto;scrollbar-width:none}
+.wi-list a{display:grid;gap:2px;padding:10px 0;transition:opacity .35s;outline-offset:2px}
+.wi-name{font:var(--display-weight) var(--display-s)/1.05 var(--display-family),sans-serif;letter-spacing:calc(var(--display-tracking) * 1em);text-wrap:balance}
+@media (hover:hover){.wi-list a:not([aria-current]){opacity:.6}}
+.has-index :is(.hud,.bar,.blocks,.cap,.hit,.works,.cur+.ring){opacity:0!important;visibility:hidden!important}
+.has-index .gl{filter:blur(10px) brightness(.4)}
+@media (max-width:900px),(max-aspect-ratio:1/1){.city button{height:44px}}
+@media (max-height:519px) and (min-aspect-ratio:1/1){.wi-list{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}.wi-list a{padding:6px 0}}
+@media (prefers-reduced-motion:reduce){.wi,.city-in{animation:none}.city button::before,.city span,.works button::after{transition:none}}
+
 .t-display{font-family:var(--display-family),sans-serif;font-weight:var(--display-weight);line-height:var(--display-leading);letter-spacing:calc(var(--display-tracking) * 1em)}
-.hit{position:fixed;left:0;top:0;display:none;z-index:9;padding:0;border:0;background:transparent;cursor:pointer}
-.hit:focus-visible{outline:2px solid var(--acc);outline-offset:6px}
+/* il clic su tutta la foto. Sta sotto testi, menu e barra */
+.hit{position:fixed;inset:0;display:none;z-index:7;padding:0;border:0;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent}
 /* i link d'azione: sottolineati, la linea si ritira e torna al passaggio */
 .o-open,.d-link{justify-self:start;position:relative;padding-bottom:6px;background:linear-gradient(currentColor,currentColor) 0 100%/100% 1px no-repeat;transition:background-size .5s cubic-bezier(.6,0,.2,1)}
 .o-open:hover,.d-link:hover{background-size:0 1px;background-position:100% 100%}
@@ -285,22 +314,22 @@ body.holding{user-select:none}
 .ring::after{content:attr(data-label);position:absolute;inset:0;display:grid;place-items:center;font:var(--ui);color:#fff;opacity:0;transition:opacity .25s}
 .ring.open::after{opacity:1}
 /* sulla barra, sul menu e sui pulsanti il cursore torna piccolo: "Apri" coprirebbe il nome di ciò che si sta scegliendo */
-body:has(.bar button:hover,.hud :is(a,button):hover,.w-all:hover) .ring.open{width:34px;height:34px;margin:-17px 0 0 -17px}
-body:has(.bar button:hover,.hud :is(a,button):hover,.w-all:hover) .ring.open::after{opacity:0}
+body:has(:is(.bar,.works,.hud,.sb-work) :is(a,button):hover) .ring.open{width:34px;height:34px;margin:-17px 0 0 -17px}
+body:has(:is(.bar,.works,.hud,.sb-work) :is(a,button):hover) .ring.open::after{opacity:0}
 
 /* ============ scheda progetto ============
    la scena resta viva dietro un vetro sfocato; a sinistra i dati fermi, a destra la galleria che scorre */
 .dossier{position:fixed;inset:0;z-index:20;animation:d-in .45s ease both}
 .d-back{position:absolute;inset:0;background:rgba(15,15,17,.72);backdrop-filter:blur(44px) saturate(.8);-webkit-backdrop-filter:blur(44px) saturate(.8)}
 /* con la scheda aperta l'interfaccia della scena si ritira: resta solo il vetro */
-.hud,.bar{transition:opacity .35s}
+.bar{transition:opacity .35s}
 /* la scena dietro si sfoca e si abbassa anche dove il vetro non è supportato */
 .gl{transition:filter .5s,opacity .5s ease}
 /* salto dal menu: la scena si spegne in un attimo, la pagina salta, si riaccende già sulla sezione */
 .is-jump .gl{opacity:0;transition:filter .5s,opacity .2s ease}
 .is-jump .cap,.is-jump .blocks,.is-jump .cities{filter:opacity(0);transition:filter .2s ease}
 .has-dossier .gl{filter:blur(14px) brightness(.45)}
-.has-dossier .hud,.has-dossier .bar,.has-dossier .blocks,.has-dossier .cap,.has-dossier .hit,.has-dossier .cities,.has-dossier .w-all{opacity:0!important;visibility:hidden!important}
+.has-dossier .hud,.has-dossier .bar,.has-dossier .blocks,.has-dossier .cap,.has-dossier .hit,.has-dossier .cities,.has-dossier .works{opacity:0!important;visibility:hidden!important}
 .d-sheet{position:absolute;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr);pointer-events:none}
 .d-sheet>*{pointer-events:auto}
 .d-bar{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 24px}
@@ -401,4 +430,3 @@ body:has(.bar button:hover,.hud :is(a,button):hover,.w-all:hover) .ring.open::af
 .is-solo .cap,.is-solo .blocks,.is-solo .hud-tr{filter:opacity(calc(1 - var(--solo)));transition:none}
 
 
-/* il ponte verso i lavori: in basso a sinistra, sui margini, lontano dai titoli del tamburo */

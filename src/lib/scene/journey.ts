@@ -59,7 +59,7 @@ export const STOPS: Record<string, [number, number]> = {
 };
 
 export interface Timeline {
-  /** numero di elementi nel tamburo dei lavori, "Il tuo progetto" compreso */
+  /** quanti lavori, "Il tuo progetto" compreso */
   works: number;
   workStart: number;
   workEnd: number;
@@ -80,7 +80,7 @@ export const makeTimeline = (works: number): Timeline => {
   const manStart = heroEnd + TRANSFER;
   const manEnd = manStart + 0.55;
   const workStart = manEnd + TRANSFER;
-  // ogni progetto ha tre quarti di schermata: abbastanza per vedere la polvere che prende forma
+  // ogni progetto ha tre quarti di schermata
   // in fondo un tratto fermo: l'ultimo elemento (il tuo progetto) resta intero prima che la camera riparta
   const workEnd = workStart + Math.max(1.4, steps * 0.75) + WORK_HOLD;
   const methodStart = workEnd + TRANSFER;
@@ -204,13 +204,6 @@ export const routeAt = (T: number, tl: Timeline): number =>
 export const moveAt = (T: number, tl: Timeline): number =>
   tl.moves.reduce((m, t0) => Math.max(m, ss(t0, t0 + FAR_IN, T) * (1 - ss(t0 + FAR_OUT, t0 + TRANSFER, T))), 0);
 
-/**
- * Le lune dei progetti girano sulla stessa orbita inclinata della rotta, un po' più in alto:
- * sfiorano la sfera come satelliti bassi. `deg` è la loro longitudine.
- */
-export const MOON_ORBIT = RS * 1.24;
-export const moonAt = (deg: number): Vec3 => scale3(dirAt(deg, orbitLat(deg)), MOON_ORBIT);
-
 /** Un punto in coordinate locali di una stazione: x verso destra, y verso l'alto, z verso l'esterno. */
 export const local = (f: Frame, x: number, y: number, z = 0): Vec3 => madd(madd(madd(f.o, f.r, x), f.u, y), f.n, z);
 
@@ -248,23 +241,11 @@ interface Key {
   ap: number;
 }
 
-/** Lo spazio della copertina dei lavori, in coordinate locali della stazione: centro, altezza e larghezza massime. */
-export interface CoverBox { x: number; y: number; z: number; h: number; w: number }
-
-/** L'altezza di una copertina con questo rapporto: piena in verticale, ridotta se in larghezza non entra. */
-export const coverH = (box: CoverBox, aspect: number): number => Math.min(box.h, box.w / aspect);
-
 export interface Layout {
   wide: boolean;
   /** telefono in orizzontale */
   short: boolean;
   st: Record<string, Station>;
-  /** copertina dei lavori, in coordinate locali della stazione dei lavori */
-  img: CoverBox;
-  /** raggio del tamburo dei titoli dei lavori, in unità della scena */
-  drumR: number;
-  /** dove si ferma la luna del posto libero ai contatti: accanto alla sfera, verso il centro dello schermo */
-  berth: Vec3;
   keys: Key[];
 }
 
@@ -323,11 +304,22 @@ export const margins = (W: number, H: number) => {
   return { x, top: wide ? 96 : 72, bottom: wide ? 96 : 80, gap: wide ? 48 : 32 };
 };
 
-/** Dove si ferma il lavoro k del tamburo, in schermate. */
+/** Dove si ferma il lavoro k, in schermate. */
 export const workAt = (tl: Timeline, k: number): number => {
   const steps = Math.max(1, tl.works - 1);
   const span = tl.workEnd - WORK_HOLD - tl.workStart;
   return tl.workStart + (k * span) / steps + (k === steps ? WORK_HOLD / 2 : 0);
+};
+
+/**
+ * Dove si è nella fila dei lavori: 0 il primo, 1 il secondo, e così via; -1 è la nebulosa da cui si arriva.
+ * È la posizione della pagina, senza molle: l'onda fra due foto segue il gesto (photos.ts).
+ */
+export const photoAt = (T: number, tl: Timeline): number => {
+  const from = tl.transfers[0] + TRANSFER + 0.08;
+  if (T < tl.workStart) return clamp((T - from) / (tl.workStart - from)) - 1;
+  const steps = Math.max(1, tl.works - 1);
+  return clamp((T - tl.workStart) / (tl.workEnd - WORK_HOLD - tl.workStart)) * steps;
 };
 
 /** Le tappe: i punti su cui la pagina si ferma. Ogni stazione, ogni progetto, ogni fase del metodo, in schermate. */
@@ -357,7 +349,8 @@ export const makeLayout = (asp: number, W: number, tl: Timeline, displaySize: nu
     ? {
         hero: C({ cx: 0, cy: 0, rho: 0.78, tx: 0, ty: 0.03, tw: 0.78, align: 'center' }),
         man: C({ cx: 0.4, cy: -0.02, rho: 0.84, tx: L, ty: 0.12, tw: 0.5, align: 'left' }),
-        work: C({ cx: -0.36, cy: 0, rho: 0.74, tx: 0.12, ty: 0.2, tw: 0.36, align: 'left', bx: 0.12, by: 0, bw: 0.26, ba: 'left' }),
+        // ai lavori la nebulosa si vede solo dietro "Il tuo progetto qui", l'ultimo: il testo è in basso a sinistra, lei a destra
+        work: C({ cx: 0.4, cy: 0.06, rho: 0.74, tx: L, ty: -0.4, tw: 0.4, align: 'left' }),
         // metodo: la forma a sinistra, titolo e testo a destra su un solo bordo a bandiera, come in Chi sono.
         // La sfera è più piccola che altrove perché anello e nodo escono dal suo raggio: così restano nei margini
         // Prima titolo in alto a sinistra e testo in basso a destra: tre punti d'attacco, la pagina si scomponeva
@@ -377,8 +370,8 @@ export const makeLayout = (asp: number, W: number, tl: Timeline, displaySize: nu
         // la forma piccola in alto a sinistra, sotto il titolo a bandiera e il suo testo, sempre alla stessa quota
         hero: C({ cx: 0, cy: 0.04, rho: 0.44, tx: 0, ty: 0.04, tw: TW, align: 'center' }),
         man: C({ cx: 0, cy: 0.04, rho: 0.44, tx: 0, ty: 0.04, tw: TW, align: 'center' }),
-        // lavori: copertina e nome raccolti al centro dello schermo, non ai due estremi
-        work: C({ cx: 0, cy: 0.24, rho: 0.42, tx: 0, ty: -0.2, tw: TW * 0.82, align: 'center', bx: L, by: -0.4, bw: TW, ba: 'left' }),
+        // la nebulosa di "Il tuo progetto qui", sopra il testo
+        work: C({ cx: 0, cy: 0.26, rho: 0.42, tx: L, ty: -0.4, tw: TW, align: 'left' }),
         s0: C({ cx: -0.36, cy: 0.6, rho: 0.26, tx: L, ty: 0.14, tw: TW, align: 'left', bx: L, by: -0.08, bw: TW, ba: 'left' }),
         s1: C({ cx: -0.36, cy: 0.6, rho: 0.26, tx: L, ty: 0.14, tw: TW, align: 'left', bx: L, by: -0.08, bw: TW, ba: 'left' }),
         s2: C({ cx: -0.36, cy: 0.6, rho: 0.26, tx: L, ty: 0.14, tw: TW, align: 'left', bx: L, by: -0.08, bw: TW, ba: 'left' }),
@@ -391,8 +384,6 @@ export const makeLayout = (asp: number, W: number, tl: Timeline, displaySize: nu
   // e la colonna è più larga. Prima titoli e modulo uscivano dallo schermo e non si potevano raggiungere
   if (short) {
     const col = (x: number): Partial<Comp> => ({ tx: x, ty: 0.9, tw: (1 - m - x) / 2, bx: x, by: 0.9, bw: (1 - m - x) / 2 });
-    // il nome sul tamburo non passa dalla regola dei margini: la sua quota va data già giusta
-    Object.assign(comps.work, col(0.1), { cx: -0.42, ty: 0.42 });
     for (const id of ['s0', 's1', 's2', 's3']) Object.assign(comps[id], col(-0.04), { cx: -0.5 });
     Object.assign(comps.about, col(-0.14), { cx: -0.56, rho: Math.min(0.8, 0.33 * asp) });
     Object.assign(comps.contact, col(L), { cx: 0.6, tw: 0.5, bw: 0.54 });
@@ -400,7 +391,6 @@ export const makeLayout = (asp: number, W: number, tl: Timeline, displaySize: nu
   const compOf = (id: string) => comps[id];
 
   const st: Record<string, Station> = {};
-  let berth: Vec3 = [0, 0, 0];
   const view: Record<string, { R: number; F: number; sx: number; sy: number }> = {};
   for (const id of STATION_IDS) {
     const c = compOf(id);
@@ -417,11 +407,6 @@ export const makeLayout = (asp: number, W: number, tl: Timeline, displaySize: nu
     // da coordinate dello schermo a unità della scena sul piano dei titoli
     const wx = (v: number) => v * F * TAN * asp;
     const wy = (v: number) => v * F * TAN;
-    if (id === 'contact') {
-      // fuori dal disco della sfera, dal lato del centro dello schermo, dove c'è spazio libero
-      const rw = wy(rho);
-      berth = local(frame, -Math.sign(sx || 1) * (rw + 2.2), rw * 0.35);
-    }
     st[id] = {
       frame,
       ...(c.align === 'left' ? { left: wx(c.tx - sx) } : { cx: wx(c.tx - sx) }),
@@ -433,12 +418,6 @@ export const makeLayout = (asp: number, W: number, tl: Timeline, displaySize: nu
         : {}),
     };
   }
-
-  // la copertina sta al centro della sfera, davanti: la polvere che la forma viene da lì intorno
-  const wv = view.work;
-  const img: CoverBox = wide
-    ? { x: 0, y: 0, z: -0.2, h: 0.6 * 2 * wv.F * TAN, w: 0.4 * 2 * wv.F * TAN * asp }
-    : { x: 0, y: 0, z: -0.2, h: 0.34 * 2 * wv.F * TAN, w: 0.86 * 2 * wv.F * TAN * asp };
 
   // chiavi della camera. Alla stazione: ferma sulla sua composizione.
   // Nel trasferimento: un po' più lontana, ruota verso la stazione successiva e mette a fuoco la sfera,
@@ -492,7 +471,7 @@ export const makeLayout = (asp: number, W: number, tl: Timeline, displaySize: nu
   at(tl.contactStart, 'contact');
   at(tl.total + 1, 'contact', 0.97);
 
-  return { wide, short, st, img, drumR: 2.6 * (wv.F / 4.6), berth, keys };
+  return { wide, short, st, keys };
 };
 
 export interface CameraState {
