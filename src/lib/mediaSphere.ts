@@ -101,11 +101,22 @@ export const thumbOf = (url: string, w: number): string => {
   }
 };
 
-/** La copertina di un video, se è già stata creata (npm run video:posters): formato e durata senza aprire il file. */
-export const posterOf = (url: string): { src: string; ratio: number; seconds: number } | null => {
+interface Light {
+  ratio: number;
+  seconds: number;
+  /** larghezza dell'originale in pixel */
+  width: number;
+  /** da che secondo dell'originale parte l'anteprima: 0 se lo contiene tutto */
+  start: number;
+  /** l'originale è troppo pesante, o in un formato che non tutti i browser leggono: in grande si apre la versione per il web */
+  web?: boolean;
+}
+
+/** Le versioni leggere di un video, se sono già state create (npm run video:posters): formato e durata senza aprire il file. */
+export const posterOf = (url: string): (Light & { src: string; loop: string; full: string }) | null => {
   const id = url.split('/').pop()?.replace(/\.\w+$/, '') ?? '';
-  const p = (POSTERS as Record<string, { ratio: number; seconds: number }>)[id];
-  return p ? { src: `/video/${id}.webp`, ...p } : null;
+  const p = (POSTERS as Record<string, Light>)[id];
+  return p ? { ...p, src: `/video/${id}.webp`, loop: `/video/${id}.mp4`, full: p.web ? `/video/${id}-web.mp4` : url } : null;
 };
 
 /**

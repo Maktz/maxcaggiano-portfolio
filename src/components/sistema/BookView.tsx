@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type CSSProperties } from 'react';
 import type { ProcessFigure } from '@/data/projects';
 import { thumbOf } from '@/lib/mediaSphere';
 
@@ -49,7 +49,7 @@ export default function BookView({ fig, pages, page, full, onPage, onClose }: {
           src={thumbOf(pages[page], full)}
           alt={`${fig.caption}, pagina ${page + 1}`}
           draggable={false}
-          style={{ aspectRatio: String(fig.ratio ?? 16 / 9), backgroundImage: `url("${thumbOf(pages[page], 960)}")` }}
+          style={{ '--r': fig.ratio ?? 16 / 9, aspectRatio: String(fig.ratio ?? 16 / 9), backgroundImage: `url("${thumbOf(pages[page], 960)}")` } as CSSProperties}
           onClick={() => { if (!swiped.current) go(1); }}
         />
       </figure>

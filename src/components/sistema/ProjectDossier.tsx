@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState, type CSSProperties } from 'react';
 import Lenis from 'lenis';
 import type { GalleryItem, ProcessFigure, Project, StoryBlock } from '@/data/projects';
 import { altOf, posterOf, thumbOf } from '@/lib/mediaSphere';
@@ -8,6 +8,7 @@ import { placePlates, plateRows, type PlateRow, type StoryPiece } from '@/lib/st
 import { isDerivedBrief, paragraphs, placeFigures, stripTags } from '@/lib/storyText';
 import BookFigure from './BookFigure';
 import BookView from './BookView';
+import LoopClip from './LoopClip';
 import MediaSphere from './MediaSphere';
 
 interface Props {
@@ -43,7 +44,7 @@ const ratioOf = (g: GalleryItem): number | undefined => (g.tipo === 'video' ? po
 
 /**
  * Una pausa fra due parti del racconto: le grafiche a tutta larghezza, solo sul telefono (il foglio di stile
- * le toglie altrove, e un'immagine tolta non si scarica). Un tocco le apre in grande, dove i video partono.
+ * le toglie altrove, e un'immagine tolta non si scarica). I video si muovono quando sono in vista; un tocco apre tutto in grande.
  */
 function Plates({ rows, gallery, title, onOpen }: { rows: PlateRow[]; gallery: GalleryItem[]; title: string; onOpen: (i: number) => void }) {
   return (
@@ -52,14 +53,16 @@ function Plates({ rows, gallery, title, onOpen }: { rows: PlateRow[]; gallery: G
         <div key={row.join('-')} className="d-plate-row" style={{ gridTemplateColumns: row.map((i) => `${(ratioOf(gallery[i]) ?? 1) * 10}fr`).join(' ') }}>
           {row.map((i) => {
             const g = gallery[i];
-            const poster = g.tipo === 'video' ? posterOf(g.url) : null;
+            const light = g.tipo === 'video' && posterOf(g.url) !== null;
             const w = row.length > 1 ? 720 : 1320;
             return (
               <button key={i} type="button" className="d-plate" onClick={() => onOpen(i)} aria-label={`${g.tipo === 'video' ? 'Guarda il video' : 'Apri in grande'}: ${altOf(g.url, `${title}, ${g.tipo} ${i + 1}`)}`}>
-                {g.tipo === 'video' && !poster ? (
+                {light ? (
+                  <LoopClip url={g.url} />
+                ) : g.tipo === 'video' ? (
                   <video src={`${g.url}#t=0.1`} muted playsInline preload="none" aria-hidden="true" />
                 ) : (
-                  <img src={poster?.src ?? thumbOf(g.url, w)} alt={altOf(g.url, '')} loading="lazy" decoding="async" style={{ aspectRatio: String(ratioOf(g) ?? 1) }} />
+                  <img src={thumbOf(g.url, w)} alt={altOf(g.url, '')} loading="lazy" decoding="async" style={{ aspectRatio: String(ratioOf(g) ?? 1) }} />
                 )}
                 {g.tipo === 'video' && <span className="d-plate-film t-ui">Guarda il video</span>}
               </button>
@@ -101,20 +104,55 @@ function Story({ parts, onFig, plates }: { parts: StoryPiece[]; onFig: (f: Proce
   return <>{out}</>;
 }
 
-/** Un video aperto in grande. Chiudendo si stacca anche il file: altrimenti il browser continua a scaricarlo. */
+/** Quanti secondi già scaricati servono prima di mostrare l'originale: con meno si fermerebbe subito. */
+const AHEAD = 3;
+
+/**
+ * Un video aperto in grande. Parte subito la sua anteprima, e l'originale prende il suo posto quando ha scaricato
+ * abbastanza per non fermarsi: alcuni pesano 35 MB, e chi apre un video non deve guardare un riquadro fermo.
+ * Chiudendo si stacca anche il file: altrimenti il browser continua a scaricarlo.
+ */
 function Film({ src, label }: { src: string; label: string }) {
   const ref = useRef<HTMLVideoElement>(null);
+  const light = posterOf(src);
+  const full = light?.full ?? src;
+  const [ready, setReady] = useState(!light);
+  const partial = (light?.start ?? 0) > 0;
   useEffect(() => {
     const v = ref.current;
     if (!v) return undefined;
-    v.src = src;
+    const since = performance.now();
+    let shown = false;
+    const check = () => {
+      if (shown || v.currentTime <= 0) return;
+      const ahead = v.buffered.length ? v.buffered.end(v.buffered.length - 1) - v.currentTime : 0;
+      // con una linea lenta, dopo un po' si mostra comunque: è l'unico con i comandi e l'audio
+      if (ahead < AHEAD && v.currentTime + ahead < v.duration - 0.2 && performance.now() - since < 10000) return;
+      shown = true;
+      // l'anteprima di un video lungo ne fa vedere un pezzo: l'originale comincia dall'inizio
+      if (partial) v.currentTime = 0;
+      setReady(true);
+    };
+    v.addEventListener('timeupdate', check);
+    v.src = full;
+    // se il browser non lo lascia partire da solo restano i comandi; se invece si è già chiuso, non c'è più niente da mostrare
+    v.play().catch((e: DOMException) => { if (e.name !== 'AbortError') { shown = true; setReady(true); } });
     return () => {
+      shown = true;
+      v.removeEventListener('timeupdate', check);
       v.pause();
       v.removeAttribute('src');
       v.load();
     };
-  }, [src]);
-  return <video ref={ref} poster={posterOf(src)?.src} aria-label={label} controls autoPlay muted loop playsInline />;
+  }, [full, partial]);
+  const film = <video ref={ref} aria-label={label} className={ready ? undefined : 'wait'} controls={ready} muted loop playsInline />;
+  if (!light) return film;
+  return (
+    <div className="d-film" style={{ '--r': light.ratio, '--w': `${light.width}px`, backgroundImage: `url("${light.src}")` } as CSSProperties}>
+      {!ready && <video src={light.loop} autoPlay muted loop playsInline aria-hidden="true" tabIndex={-1} />}
+      {film}
+    </div>
+  );
 }
 
 const facts = (p: Project): [string, string][] =>

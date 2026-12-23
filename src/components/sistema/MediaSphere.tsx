@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { GalleryItem } from '@/data/projects';
+import { runLoop } from '@/lib/loops';
 import { reducedMotion } from '@/lib/motionPreference';
 import { PITCH_MAX, altOf, facing, fibonacciDirs, hasRoom, posterOf, rotate, stepSpring, thumbOf, type Box, type Spring } from '@/lib/mediaSphere';
+import LoopClip from './LoopClip';
 
 /** Durata come la scrive un lettore video: 1:05. */
 const clock = (s: number) => {
@@ -11,17 +13,20 @@ const clock = (s: number) => {
 
 const filmLabel = (s: number) => `Video ${clock(s)}`.trim();
 
+/** Quante anteprime girano insieme: quelle davanti. Di più rallenterebbero il telefono per video che quasi non si vedono. */
+const LIVE = 5;
+
 /**
- * Un video sulla sfera: la sua copertina e quanto dura. Il file si apre solo in grande.
- * Un video appena caricato, ancora senza copertina, mostra il suo primo fotogramma: pesa di più ma si vede.
+ * Un video sulla sfera: la sua anteprima e quanto dura. L'originale si apre solo in grande.
+ * Un video appena caricato, ancora senza anteprima, mostra il suo primo fotogramma: pesa di più ma si vede.
  */
-function Clip({ url, onSize }: { url: string; onSize: (w: number, h: number) => void }) {
+function Clip({ url, onSize, onLoop }: { url: string; onSize: (w: number, h: number) => void; onLoop: (v: HTMLVideoElement | null) => void }) {
   const poster = posterOf(url);
   const [seconds, setSeconds] = useState(poster?.seconds ?? 0);
   return (
     <>
       {poster ? (
-        <img src={poster.src} alt={altOf(url, '')} loading="lazy" decoding="async" draggable={false} />
+        <LoopClip url={url} onLoop={onLoop} />
       ) : (
         <video
           src={`${url}#t=0.1`}
@@ -53,12 +58,15 @@ interface Props {
  * la sfera si legge dalla profondità, con quelli dietro più piccoli e più spenti.
  * La rotella e il trascinamento la fanno girare; da sola ruota piano. Un clic apre l'elemento;
  * se è quasi coperto da quelli davanti prima lo porta avanti: di una striscia non si capisce cosa si sta aprendo.
- * I video restano sul primo fotogramma e dicono quanto durano: partono solo aperti in grande.
- * Farli girare qui scaricava gli originali interi, fino a 100 MB appena aperta la scheda.
+ * I video che passano davanti si muovono da soli, con la loro anteprima leggera; quelli dietro si fermano.
  */
 export default function MediaSphere({ items, title, onOpen, focus }: Props) {
   const stageRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const loops = useRef<(HTMLVideoElement | null)[]>([]);
+  // con un elemento aperto in grande la sfera è coperta: le anteprime si fermano
+  const covered = useRef(false);
+  covered.current = focus !== null;
   const dirs = useMemo(() => fibonacciDirs(items.length), [items.length]);
   // rotazione: valore attuale (molla) e bersaglio
   const yaw = useRef<Spring>({ x: 0.4, v: 0 });
@@ -163,6 +171,8 @@ export default function MediaSphere({ items, title, onOpen, focus }: Props) {
         clear.current[i] = live;
         el.tabIndex = live ? 0 : -1;
       });
+      const front = covered.current ? [] : seen.filter((o) => loops.current[o.i] && o.t > 0.58).slice(0, LIVE).map((o) => o.i);
+      loops.current.forEach((v, i) => { if (v) runLoop(v, front.includes(i)); });
     };
     raf = requestAnimationFrame(frame);
 
@@ -243,7 +253,7 @@ export default function MediaSphere({ items, title, onOpen, focus }: Props) {
           aria-label={`${g.tipo === 'video' ? filmLabel(posterOf(g.url)?.seconds ?? 0) : 'Immagine'}, ${i + 1} di ${items.length}: ${altOf(g.url, title)}`}
         >
           {g.tipo === 'video' ? (
-            <Clip url={g.url} onSize={(w, h) => measured(i, w, h)} />
+            <Clip url={g.url} onSize={(w, h) => measured(i, w, h)} onLoop={(v) => { loops.current[i] = v; }} />
           ) : (
             <img
               src={thumbOf(g.url, 560)}

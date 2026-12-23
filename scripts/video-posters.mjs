@@ -1,9 +1,16 @@
-// Una copertina leggera per ogni video dei progetti: public/video/<id>.webp e src/data/posters.json.
-// Nella sfera di una scheda si vede la copertina, il video si apre solo in grande: senza, il browser
-// scarica decine di MB solo per mostrare il primo fotogramma.
-// Uso: npm run video:posters, dopo aver caricato un video nuovo su Sanity. Rifà solo quelle che mancano.
+// Le versioni leggere di ogni video dei progetti, in public/video/, con i loro dati in src/data/posters.json:
+//   <id>.webp     la copertina
+//   <id>.mp4      l'anteprima muta di 8 secondi che gira da sola nelle schede
+//   <id>-web.mp4  il video intero per il web, solo se l'originale è troppo pesante o in un formato che non tutti leggono
+// Senza, aprire una scheda scaricherebbe decine di MB.
+// Uso: npm run video:posters, dopo aver caricato un video nuovo su Sanity. Rifà solo quello che manca.
+// Le versioni in movimento si creano solo su un Mac con gli strumenti di Xcode (scripts/video-light.swift).
+import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import puppeteer from 'puppeteer';
 
 const dir = new URL('../public/video/', import.meta.url);
@@ -51,6 +58,30 @@ const work = async () => {
   }
 };
 await Promise.all([work(), work(), work(), work()]);
+
+// le versioni in movimento, una alla volta: ognuna usa già tutta la scheda video
+/** Oltre questo peso, o se non è H.264, l'originale non va bene per il web. */
+const HEAVY = 100e6;
+const moving = urls.filter((u) => done[idOf(u)] && !existsSync(new URL(`${idOf(u)}.mp4`, dir)));
+if (moving.length) {
+  const tmp = await mkdtemp(join(tmpdir(), 'video-'));
+  const tool = join(tmp, 'light');
+  execFileSync('swiftc', ['-O', '-suppress-warnings', fileURLToPath(new URL('video-light.swift', import.meta.url)), '-o', tool]);
+  for (const u of moving) {
+    const id = idOf(u);
+    const file = join(tmp, u.split('/').pop());
+    const bytes = Buffer.from(await (await fetch(u)).arrayBuffer());
+    await writeFile(file, bytes);
+    const light = (name, ...args) => JSON.parse(execFileSync(tool, [file, fileURLToPath(new URL(name, dir)), ...args], { encoding: 'utf8' }));
+    const { start, width, codec } = light(`${id}.mp4`, '540', '800', '8');
+    const web = bytes.length > HEAVY || codec !== 'avc1';
+    if (web) light(`${id}-web.mp4`, '1080', '2600', '999', 'audio');
+    done[id] = { ...done[id], width, start, ...(web ? { web } : {}) };
+    console.log('in movimento', id.slice(0, 8), codec, `${width}px`, web ? 'con versione per il web' : '');
+    await rm(file);
+  }
+  await rm(tmp, { recursive: true });
+}
 // restano solo le copertine dei video ancora in uso
 const used = Object.fromEntries(urls.map(idOf).filter((id) => done[id]).map((id) => [id, done[id]]));
 await writeFile(out, `${JSON.stringify(used, null, 1)}\n`);

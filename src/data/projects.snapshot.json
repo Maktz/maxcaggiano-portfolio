@@ -524,16 +524,16 @@
   ],
   "gallery": [
    {
-    "_key": "g2",
+    "_key": "ns-insegna",
     "_type": "image",
     "asset": {
-     "_ref": "image-dd005c2b201566667330d236302900f54347f673-2268x4032-jpg",
+     "_ref": "image-fb2df8568e23bebebcf95cd96e78448491fa5f1b-2400x1100-png",
      "_type": "reference"
     },
-    "height": 4032,
-    "mimeType": "image/jpeg",
-    "url": "https://cdn.sanity.io/images/iu3awpfi/production/dd005c2b201566667330d236302900f54347f673-2268x4032.jpg",
-    "width": 2268
+    "height": 1100,
+    "mimeType": "image/png",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/fb2df8568e23bebebcf95cd96e78448491fa5f1b-2400x1100.png",
+    "width": 2400
    },
    {
     "_key": "g3",
@@ -548,6 +548,18 @@
     "width": 2174
    },
    {
+    "_key": "ns-microfono",
+    "_type": "image",
+    "asset": {
+     "_ref": "image-bd8ef1659df39ac0c1553c262ef34fc96d2ec78f-2100x2800-jpg",
+     "_type": "reference"
+    },
+    "height": 2800,
+    "mimeType": "image/jpeg",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/bd8ef1659df39ac0c1553c262ef34fc96d2ec78f-2100x2800.jpg",
+    "width": 2100
+   },
+   {
     "_key": "g4",
     "_type": "image",
     "asset": {
@@ -558,6 +570,54 @@
     "mimeType": "image/png",
     "url": "https://cdn.sanity.io/images/iu3awpfi/production/2bc46fd49f65aeb47d9b61f91c95baab428eb5d1-2436x1762.png",
     "width": 2436
+   },
+   {
+    "_key": "ns-volantini",
+    "_type": "image",
+    "asset": {
+     "_ref": "image-dd08d7116e0c985284995e4771fa4f8270e9834f-2400x1080-jpg",
+     "_type": "reference"
+    },
+    "height": 1080,
+    "mimeType": "image/jpeg",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/dd08d7116e0c985284995e4771fa4f8270e9834f-2400x1080.jpg",
+    "width": 2400
+   },
+   {
+    "_key": "g2",
+    "_type": "image",
+    "asset": {
+     "_ref": "image-dd005c2b201566667330d236302900f54347f673-2268x4032-jpg",
+     "_type": "reference"
+    },
+    "height": 4032,
+    "mimeType": "image/jpeg",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/dd005c2b201566667330d236302900f54347f673-2268x4032.jpg",
+    "width": 2268
+   },
+   {
+    "_key": "ns-regia",
+    "_type": "image",
+    "asset": {
+     "_ref": "image-bb63104b4461e6ddf918b4eda7648f169faa2fe8-2800x2100-jpg",
+     "_type": "reference"
+    },
+    "height": 2100,
+    "mimeType": "image/jpeg",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/bb63104b4461e6ddf918b4eda7648f169faa2fe8-2800x2100.jpg",
+    "width": 2800
+   },
+   {
+    "_key": "ns-slogan",
+    "_type": "image",
+    "asset": {
+     "_ref": "image-86dcc5967b3adb18616c4409b9621311cdeaf56f-2400x1350-png",
+     "_type": "reference"
+    },
+    "height": 1350,
+    "mimeType": "image/png",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/86dcc5967b3adb18616c4409b9621311cdeaf56f-2400x1350.png",
+    "width": 2400
    },
    {
     "_key": "g5",
@@ -572,6 +632,30 @@
     "width": 5289
    },
    {
+    "_key": "ns-pittogrammi",
+    "_type": "image",
+    "asset": {
+     "_ref": "image-cefcb4cb8e697aa4db4ef7ea57a339ec72b72a20-2400x1600-png",
+     "_type": "reference"
+    },
+    "height": 1600,
+    "mimeType": "image/png",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/cefcb4cb8e697aa4db4ef7ea57a339ec72b72a20-2400x1600.png",
+    "width": 2400
+   },
+   {
+    "_key": "ns-logo",
+    "_type": "image",
+    "asset": {
+     "_ref": "image-b6a7519ccb57c1dc752fd60f205c821f2c909d67-2400x1350-png",
+     "_type": "reference"
+    },
+    "height": 1350,
+    "mimeType": "image/png",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/b6a7519ccb57c1dc752fd60f205c821f2c909d67-2400x1350.png",
+    "width": 2400
+   },
+   {
     "_key": "g6",
     "_type": "image",
     "asset": {
@@ -582,6 +666,54 @@
     "mimeType": "image/jpeg",
     "url": "https://cdn.sanity.io/images/iu3awpfi/production/7b85e30e1e4f445d8b85717e1557b21145c71390-8064x6048.jpg",
     "width": 8064
+   },
+   {
+    "_key": "ns-storia",
+    "_type": "image",
+    "asset": {
+     "_ref": "image-ea00425aeff73a3e7feaee50218a3af0a9ffdad6-1080x1920-jpg",
+     "_type": "reference"
+    },
+    "height": 1920,
+    "mimeType": "image/jpeg",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/ea00425aeff73a3e7feaee50218a3af0a9ffdad6-1080x1920.jpg",
+    "width": 1080
+   },
+   {
+    "_key": "ns-tastiere",
+    "_type": "image",
+    "asset": {
+     "_ref": "image-7d3d44f18f549fe73948c301a9f74fece23501da-2800x2100-jpg",
+     "_type": "reference"
+    },
+    "height": 2100,
+    "mimeType": "image/jpeg",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/7d3d44f18f549fe73948c301a9f74fece23501da-2800x2100.jpg",
+    "width": 2800
+   },
+   {
+    "_key": "ns-umani",
+    "_type": "image",
+    "asset": {
+     "_ref": "image-ab3bf01136b6749462655849d2a6a755ba79192a-2400x1350-png",
+     "_type": "reference"
+    },
+    "height": 1350,
+    "mimeType": "image/png",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/ab3bf01136b6749462655849d2a6a755ba79192a-2400x1350.png",
+    "width": 2400
+   },
+   {
+    "_key": "ns-rack",
+    "_type": "image",
+    "asset": {
+     "_ref": "image-e30da5c584056b553d972609582811fca0215939-2100x2800-jpg",
+     "_type": "reference"
+    },
+    "height": 2800,
+    "mimeType": "image/jpeg",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/e30da5c584056b553d972609582811fca0215939-2100x2800.jpg",
+    "width": 2100
    }
   ],
   "instagramUrl": null,
@@ -596,7 +728,76 @@
    }
   },
   "order": 3,
-  "processImages": null,
+  "processImages": [
+   {
+    "caption": "Dalla “o” del Clash Display al marchio: prima gli archi sui quattro lati, poi la rotazione di 45 gradi.",
+    "height": 1200,
+    "kind": "Costruzione",
+    "pages": null,
+    "tag": "costruzione",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/7afff6c045be06a664302cbc9d47e4adfa9cbedd-2400x1200.png",
+    "width": 2400
+   },
+   {
+    "caption": "Venti segni con la stessa griglia e le stesse curve del marchio.",
+    "height": 1920,
+    "kind": "Pittogrammi",
+    "pages": null,
+    "tag": "pittogrammi",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/e88368c84112c8bac233ceb6c69297568187cabe-2400x1920.png",
+    "width": 2400
+   },
+   {
+    "caption": "L’arancione dei pannelli della regia, il giallo dei retini, il nero dei testi e la carta naturale.",
+    "height": 1350,
+    "kind": "Palette",
+    "pages": null,
+    "tag": "palette",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/172d6198db0f9aee2abfd27358c511f7b178e69a-2400x1350.jpg",
+    "width": 2400
+   },
+   {
+    "caption": "La sala prove, la strumentazione e il fondatore, Antonino De Natale.",
+    "height": 2100,
+    "kind": "Foto",
+    "pages": [
+     "https://cdn.sanity.io/images/iu3awpfi/production/0fc8963041e24791ea5f92d5ed77260864ac3a89-2800x2100.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/3050fc764429873508472925337fc48b2e4cf0a1-2800x2100.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/55aab9811e781b8ac2897d7ba55c3b987d15e669-2800x2100.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/fad412b4665bbec5f5d4083f88069e65f1d053af-2100x1575.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/d8d08c6d48e68a2c839460caf10f3dd8523cf959-2800x2100.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/06383ba5308787f531325357b6e4bb5bd6d874ec-2100x1575.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/01fa9e98744fcb401200bc1712b613b092bdb271-2800x2100.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/7286104f49586b5132d0a043f21cefe06c66df3b-2640x1980.jpg"
+    ],
+    "tag": "studio",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/0fc8963041e24791ea5f92d5ed77260864ac3a89-2800x2100.jpg",
+    "width": 2800
+   },
+   {
+    "caption": "I post per Instagram: slogan, retini e ritratti nella cornice del marchio.",
+    "height": 2160,
+    "kind": "Post",
+    "pages": [
+     "https://cdn.sanity.io/images/iu3awpfi/production/0cfc6f9fec84ead1d9d8415929c23bb602e503d5-1620x2160.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/e96a6dca7f173e27e11dcf2d48755c552e0b6456-1620x2160.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/96fbf8f2c83da50310ac19ad879583ea3e708e47-1620x2160.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/0914d40b71e90d11d1a6ef29d71bc49502aa0bbc-1620x2160.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/e661ac43c6cf0573ce644622a7a88249c19d2313-1620x2160.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/51c4a2080faa0506520b361f05ce710f70b6a2d3-1620x2160.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/67dd0521f68bfd74354f1c5abb6c8595cce02fde-1620x2160.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/e14d1124a16b5aec48ac2f5b6a892c8112ba8465-1620x2160.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/4469eef959dbca9ad4a8ee366444b635bedf0a4b-1620x2160.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/72a5f55827150b39dfaf001112454db585b86a38-1620x2160.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/13e658130fe276470531e7cfee185a2521a6827c-1620x2160.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/55884aae02e09625a10e6201a76cac37ab5d71a8-1620x2160.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/e5ebb84d08a8a29ce0d75b53c622696fe6827b5e-1620x2160.jpg"
+    ],
+    "tag": "post",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/0cfc6f9fec84ead1d9d8415929c23bb602e503d5-1620x2160.jpg",
+    "width": 1620
+   }
+  ],
   "projectCode": "nucleo_sonoro",
   "role": "Art Director",
   "stageTall": null,
@@ -674,7 +875,7 @@
      },
      {
       "marks": [],
-      "text": ", che trasformano una lettera statica in qualcosa che suggerisce vibrazione e suono."
+      "text": ", che trasformano una lettera statica in qualcosa che suggerisce vibrazione e suono. [[costruzione]]"
      }
     ],
     "listItem": null,
@@ -684,7 +885,7 @@
     "children": [
      {
       "marks": [],
-      "text": "Poiché è costruito su un carattere tipografico, funziona a ogni dimensione, dal piccolo avatar di Instagram alla stampa grande su una tote bag. Con lo stesso principio ho costruito un sistema di pittogrammi scalabile, caldo e deciso, per Instagram e per le icone."
+      "text": "Poiché è costruito su un carattere tipografico, funziona a ogni dimensione, dal piccolo avatar di Instagram alla stampa grande su una tote bag. Con lo stesso principio ho costruito un sistema di pittogrammi scalabile, caldo e deciso, per Instagram e per le icone. [[pittogrammi]]"
      }
     ],
     "listItem": null,
@@ -720,7 +921,7 @@
      },
      {
       "marks": [],
-      "text": " L’arancione è quello dei pannelli acustici dello studio, portato sulla stampa e sul digitale. Il giallo serve per le texture a mezzatinta e per una larga fascia che riprende la pianta dello studio. Il nero regge tutti i testi, su bianco o su carta naturale."
+      "text": " L’arancione è quello dei pannelli acustici dello studio, portato sulla stampa e sul digitale. Il giallo serve per le texture a mezzatinta e per una larga fascia che riprende la pianta dello studio. Il nero regge tutti i testi, su bianco o su carta naturale. [[palette]]"
      }
     ],
     "listItem": null,
@@ -780,7 +981,7 @@
      },
      {
       "marks": [],
-      "text": ": il fondatore, la strumentazione e i musicisti che ci suonano. La vita dello studio è mostrata così com’è."
+      "text": ": il fondatore, la strumentazione e i musicisti che ci suonano. La vita dello studio è mostrata così com’è. [[studio]]"
      }
     ],
     "listItem": null,
@@ -810,7 +1011,7 @@
     "children": [
      {
       "marks": [],
-      "text": "Lo slogan condensa il metodo in tre verbi: “Sit, Relax, Record”. I manifesti hanno un tono più tagliente e colloquiale. “Umani al centro” prende posizione con un’impaginazione spezzata, mentre “Ti sei mai sentito ascoltato?” gioca sul doppio senso dell’ascolto, con la risposta: “Ehmmm, non troverai uno psicologo, ma orecchie molto allenate”."
+      "text": "Lo slogan condensa il metodo in tre verbi: “Sit, Relax, Record”. I manifesti hanno un tono più tagliente e colloquiale. “Umani al centro” prende posizione con un’impaginazione spezzata, mentre “Ti sei mai sentito ascoltato?” gioca sul doppio senso dell’ascolto, con la risposta: “Ehmmm, non troverai uno psicologo, ma orecchie molto allenate”. [[post]]"
      }
     ],
     "listItem": null,
@@ -1266,18 +1467,18 @@
     "height": 1350,
     "kind": "Brand book",
     "pages": [
-     "https://cdn.sanity.io/images/iu3awpfi/production/8f768a111d54988c1bbba444c85036892c72ba95-2400x1350.png",
+     "https://cdn.sanity.io/images/iu3awpfi/production/9157b64d5fb277563666159e42bd3e43e62b33d0-2400x1350.png",
      "https://cdn.sanity.io/images/iu3awpfi/production/dea2c8666b7c7796b8fc7d1df75f3c60af3b0fda-2400x1350.png",
      "https://cdn.sanity.io/images/iu3awpfi/production/48159c555437f4f9d34b54f7a11b41ac466c8453-2400x1350.png",
      "https://cdn.sanity.io/images/iu3awpfi/production/73cc55c3a9add28688890d1b04c4b08d21e53f0f-2400x1350.png",
      "https://cdn.sanity.io/images/iu3awpfi/production/e55ff6232fab2712860bfc1c580ec8194b4b9310-2400x1350.png",
-     "https://cdn.sanity.io/images/iu3awpfi/production/35677d34212749a474076d09b5ea37ae5ee64b9f-2400x1350.png",
-     "https://cdn.sanity.io/images/iu3awpfi/production/bba00e2e09570f343fa8bff5253629033f4bff03-2400x1350.png",
-     "https://cdn.sanity.io/images/iu3awpfi/production/99614205e389a7ff6a52718a167101f9d8fa34d8-2400x1350.png",
+     "https://cdn.sanity.io/images/iu3awpfi/production/cfb433c08e416c67f16ebb7ed947e7f25e958e78-2400x1350.png",
+     "https://cdn.sanity.io/images/iu3awpfi/production/b9add4bf2de6f3a0b46e6e397064e22b338e3c9c-2400x1350.png",
+     "https://cdn.sanity.io/images/iu3awpfi/production/3175528dfd361d656f934c0ee5fbe6a9be2ed861-2400x1350.png",
      "https://cdn.sanity.io/images/iu3awpfi/production/cd239ea50617b2ca2f8b72177736552038d8e365-2400x1350.png",
-     "https://cdn.sanity.io/images/iu3awpfi/production/584d81f8e503043490bb362a8fc1c18dd443bec4-2400x1350.png",
+     "https://cdn.sanity.io/images/iu3awpfi/production/00972774bf1048079de15af68061eb8ae697bf19-2400x1350.png",
      "https://cdn.sanity.io/images/iu3awpfi/production/8e17a796e6a15697969c94de9e05ef3945cc1300-2400x1350.png",
-     "https://cdn.sanity.io/images/iu3awpfi/production/ebd70f05cd734785e69a509c8414e27c34ac68aa-2400x1350.png",
+     "https://cdn.sanity.io/images/iu3awpfi/production/eef2401540a346f250f0bbb012c1304b837a3d39-2400x1350.png",
      "https://cdn.sanity.io/images/iu3awpfi/production/ae350bea8d773994194e9012b040aef47dd6fcab-2400x1350.png",
      "https://cdn.sanity.io/images/iu3awpfi/production/4b109b347563ab16fa4183fe82b49d95abc04a60-2400x1350.png",
      "https://cdn.sanity.io/images/iu3awpfi/production/56f2d8f9befbb701256eb8e24093216bea858907-2400x1350.png",
@@ -1288,8 +1489,8 @@
      "https://cdn.sanity.io/images/iu3awpfi/production/c20019fd42a47e2842ca9df35c6aee795c8b795c-2400x1350.png",
      "https://cdn.sanity.io/images/iu3awpfi/production/3b332e7f7558f5fad96d0ce7f6df5d53e27a016d-2400x1350.png",
      "https://cdn.sanity.io/images/iu3awpfi/production/37b2adc2e82d9094d7737cb51aa2d53d16612c46-2400x1350.png",
-     "https://cdn.sanity.io/images/iu3awpfi/production/e61a02e179b6a1e3d2575faef10584b8ce5e2bda-2400x1350.png",
-     "https://cdn.sanity.io/images/iu3awpfi/production/31c21d145771a691eecb1acec2442cdc6d3696a2-2400x1350.png",
+     "https://cdn.sanity.io/images/iu3awpfi/production/2216e3a49cf01700a6f43d52bb5e13cea008ea61-2400x1350.png",
+     "https://cdn.sanity.io/images/iu3awpfi/production/1d561c0874318c88d3fa4d899c57631aa2cc2547-2400x1350.png",
      "https://cdn.sanity.io/images/iu3awpfi/production/39c3423ec94821b780f5581816d8dfd0213f1f0b-2400x1350.png",
      "https://cdn.sanity.io/images/iu3awpfi/production/6c24699503e05cfa3a7e8689e9c9d5d96392c34a-2400x1350.png",
      "https://cdn.sanity.io/images/iu3awpfi/production/6f98ff88fe988b3d06036c945c531fed30b9e3bb-2400x1350.png",
@@ -1299,7 +1500,7 @@
      "https://cdn.sanity.io/images/iu3awpfi/production/d3d5ce4e5522dc758557baa165b5f2d9b103e953-2400x1350.png"
     ],
     "tag": "brand-book",
-    "url": "https://cdn.sanity.io/images/iu3awpfi/production/8f768a111d54988c1bbba444c85036892c72ba95-2400x1350.png",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/9157b64d5fb277563666159e42bd3e43e62b33d0-2400x1350.png",
     "width": 2400
    }
   ],

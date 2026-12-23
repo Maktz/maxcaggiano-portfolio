@@ -387,7 +387,7 @@ body:has(.bar:hover,.bar.grab,:is(.hud,.sb-work) :is(a,button):hover) .ring.open
 .d-book-go{flex:none;align-self:start;position:relative;padding:0 0 4px;border:0;background:linear-gradient(currentColor,currentColor) 0 100%/100% 1px no-repeat;color:inherit;font:inherit;letter-spacing:inherit;font-variant-numeric:tabular-nums;cursor:pointer}
 .d-book-go::before{content:"";position:absolute;inset:-12px -8px}
 .d-view-book{touch-action:pan-y;user-select:none;-webkit-user-select:none}
-.d-view-media.d-view-book img{width:min(88vw,1200px,calc((100svh - 170px) * 16 / 9));background-size:cover;cursor:e-resize}
+.d-view-media.d-view-book img{width:min(88vw,1200px,calc((100svh - 170px) * var(--r,1.7778)));background-size:cover;cursor:e-resize}
 .d-label{color:var(--ink)}
 /* il Racconto dallo Studio: titoletti nel font dei titoli, citazioni grandi e rientrate, elenchi asciutti */
 .d-sub{margin:12px 0 -16px;font:var(--display-weight) var(--h3)/1.125 var(--display-family),sans-serif;letter-spacing:calc(var(--display-tracking) * 1em);text-wrap:balance}
@@ -404,11 +404,18 @@ body:has(.bar:hover,.bar.grab,:is(.hud,.sb-work) :is(a,button):hover) .ring.open
 /* la sfera ingrandisce le schede davanti di una volta e mezza: la scritta nasce piccola per leggersi a misura */
 .ms-film{position:absolute;left:0;bottom:0;padding:16px 6px 4px;font-size:9px;line-height:13px;right:0;text-align:left;color:var(--ink);background:linear-gradient(transparent,rgba(15,15,17,.72));pointer-events:none}
 .ms-card img,.ms-card video{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+/* l'anteprima che gira sopra la copertina: compare solo quando si muove davvero */
+.ms-card .loop,.d-plate .loop{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .5s ease;pointer-events:none}
+.ms-card .loop.on,.d-plate .loop.on{opacity:1}
 /* un elemento aperto: contenuto nello schermo, mai più grande di quanto serve */
 .d-view{position:fixed;inset:0;z-index:5;display:grid;grid-template-rows:minmax(0,1fr) auto;animation:d-in .3s ease both}
 .d-view-back{position:absolute;inset:0;background:rgba(15,15,17,.94)}
 .d-view-media{position:relative;margin:0;display:grid;place-items:center;padding:72px max(6vw,24px) 16px;min-height:0}
 .d-view-media img,.d-view-media video{display:block;max-width:min(88vw,1200px);max-height:calc(100svh - 170px);width:auto;height:auto;object-fit:contain;background:#17171a}
+/* un video in grande: anteprima e originale uno sull'altro, alla stessa misura, così lo scambio non si nota */
+.d-film{position:relative;aspect-ratio:var(--r);width:min(var(--w),88vw,1200px,calc((100svh - 170px) * var(--r)));background:#17171a 50%/cover no-repeat}
+.d-view-media .d-film video{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;background:none}
+.d-view-media .d-film video.wait{opacity:0;pointer-events:none}
 .d-view-close{position:absolute;top:18px;right:24px;z-index:2;margin:0}
 .d-view-bar{position:relative;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 24px 24px}
 /* la lettera di "Il tuo progetto qui": un pannello sopra il vetro; fuori dal pannello, un clic chiude */
@@ -444,6 +451,7 @@ body:has(.bar:hover,.bar.grab,:is(.hud,.sb-work) :is(a,button):hover) .ring.open
  .d-plate-film{position:absolute;left:0;right:0;bottom:0;padding:40px 16px 12px;text-align:left;color:var(--ink);background:linear-gradient(transparent,rgba(15,15,17,.78))}
  .d-view-media{padding:64px 12px 8px}
  .d-view-media img,.d-view-media video{max-width:calc(100vw - 24px);max-height:calc(100svh - 190px)}
+ .d-film{width:min(calc(100vw - 24px),calc((100svh - 190px) * var(--r)))}
  .d-view-bar{padding:12px 16px 20px;flex-wrap:wrap}
  .d-view-close{top:12px;right:16px;height:44px;padding:0 20px}
  .d-actions{gap:16px}
