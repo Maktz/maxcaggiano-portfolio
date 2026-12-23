@@ -269,10 +269,19 @@ export default function ProjectDossier({ projects, index, item, tag, onItem, onT
                   />
                 </div>
               )}
-              {p.liveUrl && (
-                <a className="d-link t-action" href={p.liveUrl} target="_blank" rel="noreferrer">
-                  Visita il sito ↗
-                </a>
+              {(p.liveUrl || p.instagramUrl) && (
+                <div className="d-links">
+                  {p.liveUrl && (
+                    <a className="d-link t-action" href={p.liveUrl} target="_blank" rel="noreferrer">
+                      Visita il sito ↗
+                    </a>
+                  )}
+                  {p.instagramUrl && (
+                    <a className="d-link t-action" href={p.instagramUrl} target="_blank" rel="noreferrer">
+                      Instagram ↗
+                    </a>
+                  )}
+                </div>
               )}
             </div>
           </div>

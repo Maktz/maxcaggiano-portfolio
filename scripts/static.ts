@@ -20,6 +20,7 @@ export interface Saved {
   story?: SanityStoryBlock[] | null;
   keyMetrics?: { label?: string | null; value?: string | null }[] | null;
   liveUrl?: string | null;
+  instagramUrl?: string | null;
   mainImage?: { asset?: { _ref?: string }; crop?: { top?: number; bottom?: number; left?: number; right?: number } | null } | null;
 }
 
@@ -75,6 +76,7 @@ export const projectText = (w: Saved, all: Saved[]): string => {
       metrics.length ? `<h2>Risultati</h2>${li(metrics)}` : '',
       story,
       w.liveUrl ? `<p>${a(w.liveUrl, `Vai al sito di ${w.title}`)}</p>` : '',
+      w.instagramUrl ? `<p>${a(w.instagramUrl, `${w.title} su Instagram`)}</p>` : '',
       '</article>',
       `<section><h2>Altri lavori</h2>${workLinks(all.filter((o) => o !== w))}</section>`,
     ].join(''),

@@ -245,6 +245,7 @@ export const toProject = (source: SanityProject, fallbackCode: string): Project 
     galleryImages: toGallery(source),
     stage: { wide: toShot(source.stageWide), tall: toShot(source.stageTall) },
     liveUrl: text(source.liveUrl),
+    instagramUrl: text(source.instagramUrl),
     metrics: toMetrics(rawMetrics),
   };
 };

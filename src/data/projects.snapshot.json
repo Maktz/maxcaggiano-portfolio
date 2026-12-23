@@ -227,6 +227,7 @@
     "width": null
    }
   ],
+  "instagramUrl": null,
   "keyMetrics": [
    {
     "label": null,
@@ -469,6 +470,7 @@
     "width": 5184
    }
   ],
+  "instagramUrl": null,
   "keyMetrics": [
    {
     "label": null,
@@ -581,6 +583,7 @@
     "width": 8064
    }
   ],
+  "instagramUrl": null,
   "keyMetrics": null,
   "kpi": null,
   "liveUrl": null,
@@ -914,9 +917,10 @@
     "width": 2400
    }
   ],
+  "instagramUrl": "https://www.instagram.com/basicrecordsofficial/",
   "keyMetrics": null,
   "kpi": null,
-  "liveUrl": "https://www.instagram.com/basicrecordsofficial/",
+  "liveUrl": "https://basicrecords.it/",
   "mainImage": {
    "_type": "image",
    "asset": {
@@ -1121,6 +1125,7 @@
     "width": 2700
    }
   ],
+  "instagramUrl": null,
   "keyMetrics": null,
   "kpi": null,
   "liveUrl": null,
@@ -1470,6 +1475,7 @@
     "width": 3000
    }
   ],
+  "instagramUrl": null,
   "keyMetrics": null,
   "kpi": null,
   "liveUrl": null,

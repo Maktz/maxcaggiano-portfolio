@@ -43,5 +43,6 @@ export interface Project {
   /** Le foto a tutto schermo nei lavori, se scelte su Sanity: una per gli schermi larghi, una per il telefono. */
   stage?: { wide?: Shot; tall?: Shot };
   liveUrl: string;
+  instagramUrl?: string;
   metrics: { label: string; value: string }[];
 }

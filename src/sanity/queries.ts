@@ -72,6 +72,7 @@ export interface SanityProject {
   statement?: string | null;
   tags?: string[] | null;
   liveUrl?: string | null;
+  instagramUrl?: string | null;
   /** Opzionale: se assente, derivato dal primo keyMetric. */
   kpi?: string | null;
   /** Etichetta personalizzata della dichiarazione (solo progetti specifici). */
@@ -117,6 +118,7 @@ export const PROJECTS_QUERY = /* groq */ `
     "story": story[_type == "block"]{ style, listItem, "children": children[]{ text, marks } },
     tags,
     liveUrl,
+    instagramUrl,
     kpi,
     brief,
     mainImage,
@@ -150,6 +152,7 @@ export const PROJECT_BY_ID_QUERY = /* groq */ `
     "story": story[_type == "block"]{ style, listItem, "children": children[]{ text, marks } },
     tags,
     liveUrl,
+    instagramUrl,
     kpi,
     brief,
     mainImage,

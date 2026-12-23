@@ -325,6 +325,7 @@ body.holding{user-select:none}
 .hit{position:fixed;inset:0;display:none;z-index:7;padding:0;border:0;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
 /* i link d'azione: sottolineati, la linea si ritira e torna al passaggio */
 .o-open,.d-link{justify-self:start;position:relative;padding-bottom:6px;background:linear-gradient(currentColor,currentColor) 0 100%/100% 1px no-repeat;transition:background-size .5s cubic-bezier(.6,0,.2,1)}
+.d-links{display:flex;flex-wrap:wrap;gap:14px 32px}
 .o-open:hover,.d-link:hover{background-size:0 1px;background-position:100% 100%}
 .ring.open{width:72px;height:72px;margin:-36px 0 0 -36px}
 .ring::after{content:attr(data-label);position:absolute;inset:0;display:grid;place-items:center;font:var(--ui);color:#fff;opacity:0;transition:opacity .25s}

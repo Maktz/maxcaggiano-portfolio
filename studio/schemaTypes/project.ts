@@ -143,6 +143,18 @@ export const project = defineType({
     defineField({
       name: 'liveUrl',
       title: 'URL live',
+      description: 'Il sito del progetto: in fondo alla scheda compare "Visita il sito".',
+      type: 'url',
+      validation: (Rule) =>
+        Rule.uri({
+          scheme: ['http', 'https'],
+          allowRelative: false,
+        }),
+    }),
+    defineField({
+      name: 'instagramUrl',
+      title: 'Instagram',
+      description: 'Il profilo Instagram del progetto: compare accanto al sito. Se è vuoto non compare niente.',
       type: 'url',
       validation: (Rule) =>
         Rule.uri({
