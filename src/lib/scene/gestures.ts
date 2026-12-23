@@ -82,10 +82,12 @@ export const keyStep = (e: KeyboardEvent): -1 | 1 | 'start' | 'end' | null => {
   }
 };
 
-/** Mentre si scrive, o in un testo che scorre di suo, le dita restano al browser. */
+/** Mentre si scrive, in un testo che scorre di suo o sulla barra del percorso, il gesto non è dello scroll. */
 export const ownTouch = (el: Element | null): boolean => {
   const a = document.activeElement;
   if (a && a.matches(FIELD)) return true;
+  // la barra del percorso si trascina di suo
+  if (el?.closest('[data-grab]')) return true;
   const t = el?.closest('textarea');
   return !!t && t.scrollHeight > t.clientHeight + 2;
 };

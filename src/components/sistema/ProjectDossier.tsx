@@ -27,12 +27,15 @@ function Figure({ fig, onOpen }: { fig: ProcessFigure; onOpen: (f: ProcessFigure
     <figure className="d-fig">
       {fig.label && <span className="d-fig-kind t-ui">{fig.label}</span>}
       <button type="button" className="d-fig-img" onClick={() => onOpen(fig)} aria-label={`Apri in grande: ${fig.caption || fig.label}`}>
-        <img src={fig.url} alt={fig.caption} loading="lazy" style={fig.ratio ? { aspectRatio: String(fig.ratio) } : undefined} />
+        <img src={thumbOf(fig.url, 1400)} alt={fig.caption} loading="lazy" style={fig.ratio ? { aspectRatio: String(fig.ratio) } : undefined} />
       </button>
       {fig.caption && <figcaption className="t-ui">{fig.caption}</figcaption>}
     </figure>
   );
 }
+
+/** Una grafica aperta in grande arriva a 1200 px di pagina: il doppio, perché sia nitida anche su uno schermo fitto. */
+const FULL = 2400;
 
 const ratioOf = (g: GalleryItem): number | undefined => (g.tipo === 'video' ? posterOf(g.url)?.ratio : g.ratio);
 
@@ -48,7 +51,7 @@ function Plates({ rows, gallery, title, onOpen }: { rows: PlateRow[]; gallery: G
           {row.map((i) => {
             const g = gallery[i];
             const poster = g.tipo === 'video' ? posterOf(g.url) : null;
-            const w = row.length > 1 ? 640 : 1200;
+            const w = row.length > 1 ? 720 : 1320;
             return (
               <button key={i} type="button" className="d-plate" onClick={() => onOpen(i)} aria-label={`${g.tipo === 'video' ? 'Guarda il video' : 'Apri in grande'}: ${altOf(g.url, `${title}, ${g.tipo} ${i + 1}`)}`}>
                 {g.tipo === 'video' && !poster ? (
@@ -284,7 +287,7 @@ export default function ProjectDossier({ projects, index, item, tag, onItem, onT
               Torna al progetto
             </button>
             <figure className="d-view-media" onClick={(e) => { if (e.target === e.currentTarget) onBack(); }}>
-              <img src={fig.url} alt={fig.caption} />
+              <img src={thumbOf(fig.url, FULL)} alt={fig.caption} />
             </figure>
             <div className="d-view-bar t-ui" onClick={(e) => { if (e.target === e.currentTarget) onBack(); }}>
               <span>{[fig.label, fig.caption].filter(Boolean).join(' · ')}</span>
@@ -304,7 +307,7 @@ export default function ProjectDossier({ projects, index, item, tag, onItem, onT
               {gallery[view].tipo === 'video' ? (
                 <Film src={gallery[view].url} label={altOf(gallery[view].url, `${p.title}, video ${view + 1}`)} />
               ) : (
-                <img src={gallery[view].url} alt={altOf(gallery[view].url, `${p.title}, immagine ${view + 1}`)} />
+                <img src={thumbOf(gallery[view].url, FULL)} alt={altOf(gallery[view].url, `${p.title}, immagine ${view + 1}`)} />
               )}
             </figure>
             <div className="d-view-bar t-ui" onClick={(e) => { if (e.target === e.currentTarget) onBack(); }}>

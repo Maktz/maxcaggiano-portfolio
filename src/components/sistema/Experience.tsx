@@ -5,15 +5,14 @@ import { useLayers } from '@/hooks/useLayers';
 import { useProjects } from '@/hooks/useProjects';
 import { pathOf, projectOf, slugOf } from '@/lib/projectPath';
 import { edgeMargin, margins } from '@/lib/scene/journey';
-import { routeLine, stepsOf } from '@/lib/scene/steps';
+import { nearestStop, stepsOf } from '@/lib/scene/steps';
 import { viewportSize } from '@/lib/viewport';
 import { CITIES } from '@/data/cities';
 import CityLabels from './CityLabels';
 import ProjectDossier from './ProjectDossier';
-import RouteBar from './RouteBar';
+import RouteBar, { type Tool } from './RouteBar';
 import WorkIndex from './WorkIndex';
 import WorkMark from './WorkMark';
-import WorksBar from './WorksBar';
 import LetterModal, { Letter } from './Letter';
 import CallModal from './CallModal';
 import { CAL_LINK } from '@/lib/booking';
@@ -27,6 +26,9 @@ const NAV: { label: string; target: NavTarget; chapter: number }[] = [
 
 /** Gli indirizzi diretti alle sezioni, usati dalle altre pagine: /#contatti apre il sito già lì. */
 const HASH: Record<string, NavTarget> = { '#lavori': 'works', '#metodo': 'method', '#chi-sono': 'about', '#contatti': 'contact' };
+
+/** La tappa del primo lavoro: prima ci sono l'apertura e la polvere. */
+const FIRST_WORK = 2;
 
 /** Le fasi del metodo, con i nomi che hanno nei titoli della scena. */
 const PHASES = STATIONS.filter((s) => /^s\d$/.test(s.id)).map((s) => s.wide.join(' '));
@@ -88,7 +90,6 @@ export default function Experience() {
   const rootRef = useRef<HTMLDivElement>(null);
   const curRef = useRef<HTMLDivElement>(null);
   const ringRef = useRef<HTMLDivElement>(null);
-  const barRef = useRef<HTMLElement>(null);
   const sceneRef = useRef<Scene | null>(null);
   /** "Apri il progetto": chiusa una scheda, il fuoco della tastiera torna qui */
   const actRef = useRef<HTMLAnchorElement>(null);
@@ -186,6 +187,7 @@ export default function Experience() {
       flag('in-works', f.inWorks);
       flag('pale-top', f.pale.top);
       flag('pale-low', f.pale.low);
+      flag('pale-bar', f.pale.bar);
       if (workRowRef.current) { show(workRowRef.current, f.workText); workRowRef.current.inert = f.workText < 0.5; }
       if (hitRef.current) hitRef.current.style.display = f.inWorks ? 'block' : 'none';
       const [W, H] = viewportSize();
@@ -252,11 +254,8 @@ export default function Experience() {
           li.style.transform = `translate(${(left ? s.x - li.offsetWidth : s.x).toFixed(1)}px,${s.y.toFixed(1)}px) translateY(-50%)`;
         });
       }
-      // la testa della linea è sempre fra due tappe, e quella più vicina è dove ci si trova
-      const stops = scene.stops();
-      const x = routeLine(f.T, stops);
-      if (barRef.current) barRef.current.style.width = `${(x * 100).toFixed(3)}%`;
-      const at = Math.round(x * (stops.length - 1));
+      // la tappa più vicina è quella accesa nella barra
+      const at = nearestStop(f.T, scene.stops());
       if (at !== lastStop) setStop((lastStop = at));
       if (f.chapter !== lastChapter) setChapter((lastChapter = f.chapter));
       if (f.work !== lastWork) setWork((lastWork = f.work));
@@ -278,7 +277,7 @@ export default function Experience() {
 
   useEffect(() => () => {
     document.documentElement.style.removeProperty('--acc');
-    document.documentElement.classList.remove('in-works', 'pale-top', 'pale-low');
+    document.documentElement.classList.remove('in-works', 'pale-top', 'pale-low', 'pale-bar');
   }, []);
 
   // La scena nasce subito dalla copia salvata dei lavori; se Sanity ha novità arrivano durante il preloader
@@ -326,6 +325,14 @@ export default function Experience() {
     if (isProject) push({ layer: 'sheet' }, pathOf(projects[work]));
     else push({ layer: 'letter' });
   };
+  // l'azione a destra nella barra: la cosa più utile da fare nel punto in cui si è
+  const tool: Tool = [
+    { label: 'Vedi i lavori', onClick: () => sceneRef.current?.goTo(FIRST_WORK) },
+    { label: 'Tutti i lavori', onClick: () => push({ layer: 'index' }) },
+    { label: 'Avvia un progetto', onClick: () => push({ layer: 'letter' }) },
+    { label: 'Scarica il CV', href: '/max-caggiano-cv.pdf' },
+    CAL_LINK ? { label: 'Prenota una call', onClick: () => push({ layer: 'call' }) } : { label: 'Torna all’inizio', onClick: () => sceneRef.current?.jump(0) },
+  ][steps[stop]?.chapter ?? 0];
   openRef.current = open !== null || letter || call || index;
   const openWork = (i: number) => {
     if (i < projects.length) swap({ layer: 'sheet' }, pathOf(projects[i]));
@@ -442,12 +449,18 @@ export default function Experience() {
         Potenza <time>{clock}</time>
       </div>
       </header>
-      <RouteBar ref={barRef} steps={steps} active={stop} onGo={(i) => sceneRef.current?.goTo(i)} />
-      <WorksBar works={works.map((w) => w.title)} active={work} onGo={(i) => sceneRef.current?.goTo(i + 2)} />
+      <RouteBar
+        steps={steps}
+        active={stop}
+        tool={tool}
+        onGo={(i) => sceneRef.current?.goTo(i)}
+        onPeek={(i) => sceneRef.current?.peek(i !== null && steps[i].chapter === 1 && steps[stop].chapter === 1 ? i - FIRST_WORK : null)}
+        onScrub={(pos) => sceneRef.current?.scrub(pos)}
+      />
 
       <main>
       {/* nei lavori tutta la foto si clicca, o si tocca: per la tastiera c'è il link accanto al nome */}
-      <button ref={hitRef} type="button" className="hit" tabIndex={-1} aria-hidden="true" onClick={activate} />
+      <button ref={hitRef} type="button" className="hit" tabIndex={-1} aria-hidden="true" onClick={(e) => { sceneRef.current?.ripple(e.clientX, e.clientY); activate(e); }} />
 
       {/* Didascalie: una frase sotto il titolo, nell'apertura e nella polvere */}
       {CAPS.map((c) => (
@@ -466,8 +479,8 @@ export default function Experience() {
             <a ref={actRef} href={isProject ? pathOf(projects[work]) : '#'} className="o-open" onClick={activate}>
               {isProject ? 'Apri il progetto' : 'Scrivimi'}
             </a>
-            {/* solo dove la barra non ha spazio per i nomi */}
-            <button type="button" className="w-all o-open" onClick={() => push({ layer: 'index' })}>Tutti i lavori</button>
+            {/* l'elenco si apre dalla barra; senza WebGL la barra non c'è */}
+            {noGL && <button type="button" className="o-open" onClick={() => push({ layer: 'index' })}>Tutti i lavori</button>}
           </div>
         </div>
         {METHOD_COPY.map((text, j) => (

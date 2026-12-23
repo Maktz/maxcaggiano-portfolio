@@ -1,9 +1,11 @@
 // Le foto a tutto schermo dei lavori. Su Sanity ogni progetto ha i suoi campi ("Immagine a tutto schermo"):
-// se sono compilati vincono loro. Queste sono le scelte di partenza, prese dalle gallerie dei progetti,
-// e restano finché il campo è vuoto. Un progetto che non è qui usa la prima immagine della sua galleria.
+// se sono compilati vincono loro. Queste sono le scelte di partenza, prese dalle gallerie dei progetti o,
+// dove la galleria non aveva abbastanza pixel, dagli originali di Max. Restano finché il campo è vuoto. Un progetto che non è qui usa la prima immagine della sua galleria.
 
 export interface Shot {
   url: string;
+  /** le larghezze già pronte, per una foto del repository: nell'indirizzo c'è la misura della più grande */
+  widths?: number[];
   /** il punto da tenere in vista quando la foto si ritaglia: 0–1 da sinistra e dall'alto */
   focus: [number, number];
   /** quanto scurire una foto molto chiara dove passa il testo, 0–1 */
@@ -19,9 +21,12 @@ export interface Shots { wide: Shot; tall: Shot }
 
 const cdn = (file: string) => `https://cdn.sanity.io/images/iu3awpfi/production/${file}`;
 
+/** Una foto dagli originali di Max, già ritagliata: `public/foto/nome-larghezza.webp`, in più larghezze. */
+const own = (name: string, w: number, h: number, widths: number[]) => ({ url: `/foto/${name}-${w}x${h}.webp`, widths });
+
 export const SHOTS: Record<string, Shots> = {
   'life-design-festival': {
-    wide: { url: cdn('fbc31c0e441508a9ebc5700593be7a975b1658de-2000x1334.jpg'), focus: [0.5, 0.5], shade: 0.12 },
+    wide: { ...own('life-wide', 3456, 2304, [1600, 2400, 2880, 3456]), focus: [0.5, 0], shade: 0.16 },
     tall: { url: cdn('9269c06f5c8c2c05f66196e78af21a493be6a821-8704x15472.jpg'), focus: [0.5, 0.42], shade: 0.12 },
   },
   'potenza-basilicata-pride': {
@@ -33,12 +38,12 @@ export const SHOTS: Record<string, Shots> = {
     tall: { url: cdn('7b85e30e1e4f445d8b85717e1557b21145c71390-8064x6048.jpg'), focus: [0.52, 0.5] },
   },
   'basic-records': {
-    wide: { url: cdn('43873785ed37110a9c1a591bfad80cdc9ffdaf09-2400x1700.jpg'), focus: [0.5, 0.45], shade: 0.05 },
-    tall: { url: cdn('43873785ed37110a9c1a591bfad80cdc9ffdaf09-2400x1700.jpg'), focus: [0.5, 0.5], shade: 0.05 },
+    wide: { ...own('basic-records-wide', 3456, 2591, [1600, 2400, 2880, 3456]), focus: [0.5, 0.6], shade: 0.08, named: true },
+    tall: { ...own('basic-records-tall', 1800, 2904, [1000, 1800]), focus: [0.35, 0.5], shade: 0.14, named: true },
   },
   'dido-adv': {
-    wide: { url: cdn('903f6f8f65610fe8a288131b1c47572a317ca883-1023x582.png'), focus: [0, 0.5], shade: 0.1, named: true },
-    tall: { url: cdn('caf9e4350831396223b4a627de60f4cf786671f9-1920x1080.jpg'), focus: [0.5, 0], zoom: 0.74, named: true },
+    wide: { ...own('dido-adv-wide', 3456, 2592, [1600, 2400, 2880, 3456]), focus: [0.5, 0.5], shade: 0.1, named: true },
+    tall: { ...own('dido-adv-tall', 1800, 2903, [1000, 1800]), focus: [0.5, 0.5], shade: 0.1, named: true },
   },
   magnolia: {
     wide: { url: cdn('9f90b4675bf952e13aa450ce8df2673b58e31f4c-3000x2000.png'), focus: [0.5, 0.35] },

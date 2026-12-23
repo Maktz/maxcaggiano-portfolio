@@ -14,29 +14,48 @@ export const PASS_MS = 600;
 /** Parte svelta e si posa piano: il gesto ha una risposta immediata. */
 export const passEase = (x: number): number => 1 - (1 - clamp(x)) ** 1.7;
 
-/** Oltre questa larghezza una foto non si vede meglio, pesa soltanto. */
-const MAX_PX = 2048;
+/** Quanti pixel può avere una foto: abbastanza per uno schermo 4K, oltre pesa soltanto. */
+const MAX_AREA = 8.6e6;
+/** L'onda piega la foto e ne scopre un po' oltre il bordo dello schermo: questo margine, in altezze, si scarica lo stesso. */
+const BEND: [number, number] = [0.03, 0.085];
 /** Sopra questa luce media il testo passa da chiaro a scuro. */
 const PALE = 0.6;
 
 const VS = `#version 300 es
 void main(){ vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); gl_Position = vec4(p * 2. - 1., 0., 1.); }`;
 
+/** Quante increspature vivono insieme: la più vecchia lascia il posto. */
+const DROPS = 8;
+/** Ogni quanto spazio il cursore ne lascia una, in altezze dello schermo. */
+const BRUSH = 0.07;
+/** Quanto si affaccia la foto di un lavoro indicato nella barra: quasi a metà schermo. Più in basso sarebbe tutta nella parte scurita. */
+const PEEK = 0.46;
+/** Il cursore deve fermarsi un momento su un nome: chi attraversa la barra per andare altrove non muove niente. */
+const LINGER = 0.11;
+/** Il contrario di passEase: da dove riprende l'onda di una foto già affacciata. */
+const passBack = (e: number): number => 1 - (1 - clamp(e)) ** (1 / 1.7);
+
 const FS = `#version 300 es
 precision highp float;
 uniform sampler2D uA, uB;
 uniform vec2 uR;
-// di ogni foto: misura in pixel e punto da tenere in vista; ingrandimento, scurita, chiara, e quanto è già arrivata
-uniform vec4 uFa, uFb, uCa, uCb;
+// di ogni foto: misura in pixel e punto da tenere in vista; ingrandimento, scurita, chiara, e quanto è già arrivata;
+// la parte che è stata scaricata, da 0 a 1 sulla foto intera
+uniform vec4 uFa, uFb, uCa, uCb, uPa, uPb;
 // 0: lì c'è la nebulosa, 1: c'è una foto
 uniform vec2 uOn;
 uniform float uP, uOp;
+// le increspature: dove sono nate, da quanto, e quanto sono forti
+uniform vec4 uDrop[${DROPS}];
+uniform float uWet;
+// la pressione: dove, e quanto
+uniform vec3 uPress;
 out vec4 o;
 const vec3 BG = vec3(${BG.map((v) => v.toFixed(4)).join(', ')});
-vec4 photo(sampler2D t, vec4 f, vec4 c, float on, vec2 px){
+vec4 photo(sampler2D t, vec4 f, vec4 c, vec4 part, float on, vec2 px){
   if (on < .5) return vec4(0.);
   vec2 v = f.xy * max(uR.x / f.x, uR.y / f.y) * c.x;
-  vec3 col = texture(t, (px + (v - uR) * f.zw) / v).rgb * (1. - c.y);
+  vec3 col = texture(t, ((px + (v - uR) * f.zw) / v - part.xy) / part.zw).rgb * (1. - c.y);
   // dove passano testo e menu una foto scura si abbassa ancora un po'; una chiara resta com'è, e si scurisce il testo
   float y = px.y / uR.y;
   vec3 low = mix(mix(col, BG * .55, smoothstep(.42, 1., y) * .86), BG * .55, smoothstep(.2, 0., y) * .78);
@@ -45,29 +64,61 @@ vec4 photo(sampler2D t, vec4 f, vec4 c, float on, vec2 px){
 }
 void main(){
   vec2 px = vec2(gl_FragCoord.x, uR.y - gl_FragCoord.y);
+  // un anello per ogni goccia: si allarga, si spegne, e sposta la foto di pochi pixel. La cresta prende un filo di luce
+  float crest = 0.;
+  if (uWet > .5) {
+    vec2 s = vec2(0.);
+    for (int i = 0; i < ${DROPS}; i++) {
+      vec4 d = uDrop[i];
+      if (d.w <= 0.) continue;
+      vec2 v = (px - d.xy) / uR.y;
+      float r = length(v) + 1e-4, q = r - d.z * .34;
+      float a = d.w * exp(-q * q * 420. - d.z * 2.1) * smoothstep(0., .03, r) * sin(q * 74.);
+      s += v / r * a;
+      crest += a;
+    }
+    px += s * uR.y * .011;
+  }
+  // tenendo premuto la foto si raccoglie verso il punto sotto il dito
+  if (uPress.z > .001) {
+    vec2 v = (px - uPress.xy) / uR.y;
+    px += v * uR.y * uPress.z * .3 * exp(-dot(v, v) * 9.);
+  }
   vec4 c;
-  if (uP <= 0.) c = photo(uA, uFa, uCa, uOn.x, px);
-  else if (uP >= 1.) c = photo(uB, uFb, uCb, uOn.y, px);
+  if (uP <= 0.) c = photo(uA, uFa, uCa, uPa, uOn.x, px);
+  else if (uP >= 1.) c = photo(uB, uFb, uCb, uPb, uOn.y, px);
   else {
     // il fronte sale dal basso, come una pagina che scorre, ma è un'onda: curva, e piega la foto dove passa
     float x = px.x / uR.x * 5. + uP * 3.;
     float d = mix(-.32, 1.32, uP) - (1. - px.y / uR.y) - sin(x) * .035 - sin(px.x / uR.x * 11. - uP * 5.) * .012;
     float b = smoothstep(-.1, .1, d);
     vec2 k = vec2(cos(x) * .35, 1.) * exp(-d * d * 42.) * uR.y * .085;
-    c = mix(photo(uA, uFa, uCa, uOn.x, px - k * (1. - b)), photo(uB, uFb, uCb, uOn.y, px + k * b), b);
+    c = mix(photo(uA, uFa, uCa, uPa, uOn.x, px - k * (1. - b)), photo(uB, uFb, uCb, uPb, uOn.y, px + k * b), b);
   }
+  c.rgb += crest * .045 * c.a;
   o = c * uOp;
 }`;
 
-const UNIFORMS = ['uA', 'uB', 'uR', 'uFa', 'uFb', 'uCa', 'uCb', 'uOn', 'uP', 'uOp'] as const;
+const UNIFORMS = ['uA', 'uB', 'uR', 'uFa', 'uFb', 'uCa', 'uCb', 'uPa', 'uPb', 'uOn', 'uP', 'uOp', 'uDrop', 'uWet', 'uPress'] as const;
 
-interface Loaded { tex: WebGLTexture; w: number; h: number; pale: boolean; seen: number }
+type Box = [number, number, number, number];
+interface Loaded {
+  tex: WebGLTexture;
+  /** la foto intera, in pixel, e la parte che si è scaricata, da 0 a 1 */
+  size: [number, number];
+  part: Box;
+  /** pixel scaricati per ogni pixel della foto intera */
+  scale: number;
+  pale: boolean;
+  seen: number;
+}
 interface Slot { shots: Shots | null; wide?: Loaded | null; tall?: Loaded | null }
 
 /** Le misure stanno nel nome del file su Sanity, o nel ritaglio scelto nello Studio. */
+const RECT = /([?&])rect=(\d+),(\d+),(\d+),(\d+)/;
 const sizeOf = (url: string): [number, number] => {
-  const rect = url.match(/[?&]rect=\d+,\d+,(\d+),(\d+)/);
-  const m = rect ?? url.match(/-(\d+)x(\d+)\.\w+(?:\?|$)/);
+  const rect = url.match(RECT);
+  const m = rect ? [0, rect[4], rect[5]] : url.match(/-(\d+)x(\d+)\.\w+(?:\?|$)/);
   return m ? [Number(m[1]), Number(m[2])] : [1600, 1000];
 };
 
@@ -97,6 +148,7 @@ export class Photos {
   /** la fila in corso, o -1: mentre gira si accorge da sola di ciò che cambia */
   private running = -1;
   private want = 0;
+  private late = 0;
   /** all'inizio bastano il primo lavoro e quello accanto: gli altri si caricano quando ci si avvicina */
   private reach = 1;
   /** dove si è, in posti: -1 la nebulosa prima dei lavori, 0 il primo, e così via */
@@ -105,7 +157,13 @@ export class Photos {
   private b = -1;
   private p = 0;
   /** un salto fra due lavori lontani: l'onda va dritta dall'uno all'altro, senza far sfilare quelli in mezzo */
-  private leap: { from: number; to: number; x: number } | null = null;
+  private leap: { from: number; to: number; x: number; up: boolean } | null = null;
+  /** la foto che si affaccia: quale, e quanto è salita. `aim` è quella indicata adesso */
+  private look = { to: -1, k: 0, aim: -1, since: 0 };
+  private hold = { x: 0, y: 0, k: 0, on: false };
+  private drops: { x: number; y: number; t: number; k: number }[] = [];
+  private brushAt = { x: 0, y: 0, t: 0 };
+  private clock = 0;
   /** i colori di una foto servono solo ai progetti di cui non si conosce l'identità */
   onLoad: (i: number, el: ImageBitmap | HTMLImageElement) => void = () => undefined;
 
@@ -120,11 +178,13 @@ export class Photos {
   /** Il lavoro che si vede di più, o -1 se è la nebulosa. */
   get front(): number { return this.p < 0.5 ? this.a : this.b; }
   /** 1 quando una foto è ferma e intera, 0 a metà passaggio: il testo si ritira mentre passa l'onda. */
-  get calm(): number { return Math.abs(this.p - 0.5) * 2; }
+  get calm(): number { return this.look.k > 0 ? 1 - clamp(this.look.k / (PEEK * 0.7)) : Math.abs(this.p - 0.5) * 2; }
   /** Quanto le foto coprono la nebulosa da cui si arriva. */
   get veil(): number { return this.a >= 0 ? 1 : this.p; }
   /** L'onda sale dal basso: il testo in fondo cambia foto prima del menu in cima. */
   get low(): number { return this.p < 0.3 ? this.a : this.b; }
+  /** Sul fondo, dov'è la barra, arriva per prima. */
+  get floor(): number { return this.p < 0.18 ? this.a : this.b; }
   get top(): number { return this.p < 0.8 ? this.a : this.b; }
   /** La prima foto che si vedrà è arrivata, o non arriverà. */
   get first(): boolean { const s = this.slots[this.want]; return !s?.shots || s[this.side] !== undefined; }
@@ -145,6 +205,58 @@ export class Photos {
     this.dpr = dpr;
     // girando il telefono cambia la foto, non solo il ritaglio
     if (side !== this.side) void this.fetchAll();
+    // una finestra che si allarga scopre parti mai scaricate: si riprendono quando si è fermata, e intanto resta la foto di prima
+    clearTimeout(this.late);
+    this.late = window.setTimeout(() => void this.fetchAll(), 250);
+  }
+
+  /** La parte di foto che serve a questo schermo, da 0 a 1, e quanti pixel servono per ogni pixel della foto intera. */
+  private need(shot: Shot): { part: Box; scale: number } {
+    const [w, h] = sizeOf(shot.url);
+    const k = Math.max(this.W / w, this.H / h) * (shot.zoom ?? 1);
+    const span = (S: number, full: number, f: number, m: number): [number, number] => {
+      const v = full * k;
+      const a = clamp(((v - S) * f - m * this.H) / v);
+      return [a, clamp(((v - S) * f + S + m * this.H) / v) - a];
+    };
+    const [x, pw] = span(this.W, w, shot.focus[0], BEND[0]);
+    const [y, ph] = span(this.H, h, shot.focus[1], BEND[1]);
+    // mai più pixel di quanti ne abbia l'originale, né più di quanti se ne possano tenere
+    const scale = Math.min(1, k * this.dpr, Math.sqrt(MAX_AREA / (pw * w * ph * h)));
+    return { part: [x, y, pw, ph], scale };
+  }
+
+  /** La foto caricata basta ancora a questo schermo? */
+  private enough(l: Loaded, shot: Shot): boolean {
+    const n = this.need(shot);
+    const [x, y, w, h] = l.part;
+    const e = 0.02;
+    return l.scale > n.scale * 0.85 && n.part[0] > x - e && n.part[1] > y - e
+      && n.part[0] + n.part[2] < x + w + e && n.part[1] + n.part[3] < y + h + e;
+  }
+
+  /**
+   * L'indirizzo della foto alla misura giusta. Sanity ritaglia da sé: si scarica solo ciò che si vede, a piena risoluzione.
+   * Le foto del repository sono già ritagliate, in più larghezze: si prende la più piccola che basta.
+   */
+  private source(shot: Shot): { url: string; part: Box } {
+    const { part, scale } = this.need(shot);
+    const [w, h] = sizeOf(shot.url);
+    if (shot.widths) {
+      const px = shot.widths.find((v) => v >= w * scale * 0.94) ?? shot.widths[shot.widths.length - 1];
+      return { url: shot.url.replace(/-\d+x\d+(\.\w+)$/, `-${px}$1`), part: [0, 0, 1, 1] };
+    }
+    const from = shot.url.match(RECT);
+    const x = Math.floor(part[0] * w), y = Math.floor(part[1] * h);
+    const cw = Math.min(w - x, Math.ceil(part[2] * w)), ch = Math.min(h - y, Math.ceil(part[3] * h));
+    const rect = [Number(from?.[2] ?? 0) + x, Number(from?.[3] ?? 0) + y, cw, ch].join(',');
+    const px = Math.max(1, Math.round(cw * scale));
+    // su uno schermo molto fitto la compressione non si vede: lì conta che la foto arrivi prima
+    const q = this.dpr > 2.4 ? 72 : 82;
+    return {
+      url: `${shot.url.split('?')[0]}?rect=${rect}&w=${px}&fit=max&fm=webp&q=${q}`,
+      part: [x / w, y / h, cw / w, ch / h],
+    };
   }
 
   /** Prima il lavoro davanti, poi quelli accanto, poi gli altri: uno per volta, senza rubare banda alla pagina. */
@@ -156,23 +268,33 @@ export class Photos {
       const side = this.side;
       const next = this.slots
         .map((s, i) => ({ s, i }))
-        .filter(({ s, i }) => s.shots && s[side] === undefined && Math.abs(i - this.want) <= this.reach)
+        .filter(({ s, i }) => {
+          const l = s[side];
+          return s.shots && l !== null && (!l || !this.enough(l, s.shots[side])) && Math.abs(i - this.want) <= this.reach;
+        })
         .sort((x, y) => Math.abs(x.i - this.want) - Math.abs(y.i - this.want))[0];
       if (!next) { this.running = -1; return; }
       const shot = next.s.shots![side];
-      const [w, h] = sizeOf(shot.url);
-      const need = w * Math.max(this.W / w, this.H / h) * (shot.zoom ?? 1) * this.dpr;
-      const px = Math.min(MAX_PX, w, Math.ceil(need / 160) * 160);
-      const el = await load(`${shot.url}${shot.url.includes('?') ? '&' : '?'}w=${px}&fit=max&fm=webp&q=74`);
+      const { url, part } = this.source(shot);
+      const el = await load(url);
+      // una foto grande impiega un attimo a passare alla scheda grafica: si aspetta che l'onda sia finita,
+      // a meno che non sia proprio quella che si sta per vedere
+      while (el && token === this.queue && this.moving && next.i !== this.want) await new Promise((r) => setTimeout(r, 60));
       if (token !== this.queue) return;
-      next.s[side] = el ? this.upload(el, shot) : null;
+      const old = next.s[side];
+      // se la versione migliore non arriva resta quella di prima
+      if (!el && old) { this.running = -1; return; }
+      next.s[side] = el ? this.upload(el, shot, part) : null;
       if (!el) continue;
+      if (old) { next.s[side]!.seen = old.seen; this.gl.deleteTexture(old.tex); }
       this.onLoad(next.i, el);
       if ('close' in el) el.close();
     }
   }
 
-  private upload(el: ImageBitmap | HTMLImageElement, shot: Shot): Loaded {
+  private get moving(): boolean { return !!this.leap || (this.look.k <= 0 && this.p > 0.01 && this.p < 0.99); }
+
+  private upload(el: ImageBitmap | HTMLImageElement, shot: Shot, part: Box): Loaded {
     const gl = this.gl;
     const tex = gl.createTexture()!;
     gl.activeTexture(gl.TEXTURE0);
@@ -182,21 +304,25 @@ export class Photos {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    return { tex, w: el.width, h: el.height, pale: this.paleAt(el, shot), seen: 0 };
+    const size = sizeOf(shot.url);
+    // la più grande delle larghezze pronte è il meglio che c'è: non va richiesta di nuovo
+    const best = shot.widths && el.width >= shot.widths[shot.widths.length - 1];
+    return { tex, size, part, scale: best ? 1 : el.width / (part[2] * size[0]), pale: this.paleAt(el, shot, part), seen: 0 };
   }
 
   /** Se la foto è chiara proprio dove stanno il testo, in basso a sinistra, e il menu, in alto. */
-  private paleAt(el: ImageBitmap | HTMLImageElement, shot: Shot): boolean {
+  private paleAt(el: ImageBitmap | HTMLImageElement, shot: Shot, part: Box): boolean {
     const N = 24;
     const c = document.createElement('canvas');
     c.width = N;
     c.height = N;
     const g = c.getContext('2d', { willReadFrequently: true });
     if (!g) return false;
-    const k = Math.max(this.W / el.width, this.H / el.height) * (shot.zoom ?? 1);
-    const w = (el.width * k * N) / this.W, h = (el.height * k * N) / this.H;
+    const [fw, fh] = sizeOf(shot.url);
+    const k = Math.max(this.W / fw, this.H / fh) * (shot.zoom ?? 1);
+    const w = (fw * k * N) / this.W, h = (fh * k * N) / this.H;
     try {
-      g.drawImage(el, (N - w) * shot.focus[0], (N - h) * shot.focus[1], w, h);
+      g.drawImage(el, (N - w) * shot.focus[0] + part[0] * w, (N - h) * shot.focus[1] + part[1] * h, part[2] * w, part[3] * h);
       const mean = (x: number, y: number, cw: number, ch: number) => {
         const d = g.getImageData(x, y, cw, ch).data;
         let sum = 0, n = 0;
@@ -216,19 +342,35 @@ export class Photos {
   update(P: number, dt: number, cut: boolean): void {
     const n = this.slots.length;
     const far = Math.abs(P - this.at) > 0.75;
+    const peeked = this.look.k > 0 ? this.look : null;
     if (cut) this.leap = null;
-    else if (far) this.leap = { from: this.leap ? this.leap.to : Math.round(this.at), to: Math.round(P), x: 0 };
+    else if (far) {
+      const to = Math.round(P);
+      // se quella foto era già affacciata l'onda riprende da lì, e sale dal basso anche tornando indietro
+      const up = peeked?.to === to;
+      this.leap = { from: this.leap ? this.leap.to : Math.round(this.at), to, x: up ? passBack(peeked!.k) : 0, up };
+    }
     this.at = P;
+    this.clock += dt;
+    this.drops = this.drops.filter((d) => this.clock - d.t < 2);
+    if (cut || this.leap || Math.abs(P - Math.round(P)) > 0.002) this.look = { to: -1, k: 0, aim: -1, since: 0 };
+    // si carica piano finché si tiene, e si scarica di colpo
+    this.hold.k += ((this.hold.on ? 1 : 0) - this.hold.k) * (1 - Math.exp(-dt * (this.hold.on ? 3.2 : 12)));
     if (cut) { this.a = this.b = Math.round(P); this.p = 0; }
     else if (this.leap) {
       const l = this.leap;
       // se intanto si riprende a scorrere, il salto si sbriga
       l.x += (dt * 1000 * (Math.abs(P - l.to) > 0.02 ? 3 : 1)) / PASS_MS;
       const e = passEase(l.x);
-      this.a = Math.min(l.from, l.to);
-      this.b = Math.max(l.from, l.to);
-      this.p = l.to > l.from ? e : 1 - e;
+      const up = l.up || l.to > l.from;
+      this.a = up ? l.from : l.to;
+      this.b = up ? l.to : l.from;
+      this.p = up ? e : 1 - e;
       if (l.x >= 1) this.leap = null;
+    } else if (this.peeping(Math.round(P), dt)) {
+      this.a = Math.round(P);
+      this.b = this.look.to;
+      this.p = this.look.k;
     } else {
       this.a = Math.floor(P + 1e-4);
       this.b = this.a + 1;
@@ -239,12 +381,53 @@ export class Photos {
     for (const i of [this.a, this.b]) { const l = this.of(i); if (l) l.seen = Math.min(1, l.seen + dt * 3.5); }
   }
 
+  /** Il lavoro indicato nella barra, o null. */
+  peek(i: number | null): void {
+    this.look.aim = i !== null && this.slots[i]?.[this.side] ? i : -1;
+    this.look.since = this.clock;
+  }
+
+  /** Premuta in un punto, e lasciata: restituisce quanto si era caricata. */
+  press(x: number, y: number): void { if (this.on(this.front)) Object.assign(this.hold, { x, y, on: true }); }
+  release(): number { this.hold.on = false; return this.hold.k; }
+
+  /** Fa salire o scendere la foto affacciata. Falso se non ce n'è nessuna. */
+  private peeping(at: number, dt: number): boolean {
+    const l = this.look;
+    const aim = l.aim === at || (l.k <= 0.004 && this.clock - l.since < LINGER) ? -1 : l.aim;
+    // da un nome all'altro la prima si ritira, poi sale la seconda
+    if (l.k <= 0.004) { l.to = aim; l.k = 0; }
+    if (l.to < 0) return false;
+    const on = l.to === aim;
+    l.k += ((on ? PEEK : 0) - l.k) * (1 - Math.exp(-dt * (on ? 7 : 15)));
+    return true;
+  }
+
+  /** Il cursore che passa lascia increspature: una ogni tanto spazio, più forti se va svelto. */
+  brush(x: number, y: number, t: number): void {
+    const b = this.brushAt;
+    const d = Math.hypot(x - b.x, y - b.y) / this.H;
+    if (d < BRUSH && t - b.t < 400) return;
+    const v = d / Math.max(16, t - b.t);
+    this.brushAt = { x, y, t };
+    // un cursore che riparte da fermo non ha ancora mosso niente
+    if (d >= BRUSH) this.ripple(x, y, Math.min(0.75, 0.2 + v * 140));
+  }
+
+  /** Un'increspatura che parte da un punto dello schermo. */
+  ripple(x: number, y: number, k: number): void {
+    if (this.on(this.front)) this.drops = [...this.drops.slice(1 - DROPS), { x, y, t: this.clock, k }];
+  }
+
   private of(i: number): Loaded | null { return this.slots[i]?.[this.side] ?? null; }
   /** C'è una foto in quel posto, anche se non è ancora arrivata. Una che non arriva mai lascia vedere la nebulosa. */
   private on(i: number): boolean { return !!this.slots[i]?.shots && this.slots[i][this.side] !== null; }
 
   /** Quanto è chiara la foto di un lavoro: se lo è, il testo sopra diventa scuro. */
   pale(i: number): boolean { return !!this.of(i)?.pale; }
+
+  /** Fermi davanti a una foto, o fermi davanti alla nebulosa; null mentre passa l'onda. */
+  get resting(): 'photo' | 'nebula' | null { return this.moving ? null : this.on(this.front) ? 'photo' : 'nebula'; }
 
   /** Le foto coprono tutto: quello che sta sotto non serve disegnarlo. */
   get solid(): boolean {
@@ -261,14 +444,23 @@ export class Photos {
     gl.uniform2f(U.uR, gl.drawingBufferWidth, gl.drawingBufferHeight);
     gl.uniform1f(U.uP, this.p);
     gl.uniform1f(U.uOp, op);
+    const px = gl.drawingBufferHeight / this.H;
+    gl.uniform3f(U.uPress, this.hold.x * px, this.hold.y * px, this.hold.k);
+    gl.uniform1f(U.uWet, this.drops.length ? 1 : 0);
+    if (this.drops.length) {
+      const buf = new Float32Array(DROPS * 4);
+      this.drops.forEach((d, i) => buf.set([d.x * px, d.y * px, this.clock - d.t, d.k], i * 4));
+      gl.uniform4fv(U.uDrop, buf);
+    }
     gl.uniform2f(U.uOn, this.on(this.a) ? 1 : 0, this.on(this.b) ? 1 : 0);
-    ([[this.a, 0, U.uA, U.uFa, U.uCa], [this.b, 1, U.uB, U.uFb, U.uCb]] as const).forEach(([i, unit, tex, f, c]) => {
+    ([[this.a, 0, U.uA, U.uFa, U.uCa, U.uPa], [this.b, 1, U.uB, U.uFb, U.uCb, U.uPb]] as const).forEach(([i, unit, tex, f, c, part]) => {
       const l = this.of(i);
       const s = this.slots[i]?.shots?.[this.side];
       gl.activeTexture(gl.TEXTURE0 + unit);
       gl.bindTexture(gl.TEXTURE_2D, l?.tex ?? null);
       gl.uniform1i(tex, unit);
-      gl.uniform4f(f, l?.w ?? 1, l?.h ?? 1, s?.focus[0] ?? 0.5, s?.focus[1] ?? 0.5);
+      gl.uniform4f(f, l?.size[0] ?? 1, l?.size[1] ?? 1, s?.focus[0] ?? 0.5, s?.focus[1] ?? 0.5);
+      gl.uniform4fv(part, l?.part ?? [0, 0, 1, 1]);
       gl.uniform4f(c, s?.zoom ?? 1, s?.shade ?? 0, l?.pale ? 1 : 0, l ? ss(0, 1, l.seen) : 0);
     });
     gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -277,6 +469,7 @@ export class Photos {
 
   private drop(): void {
     this.queue++;
+    clearTimeout(this.late);
     for (const s of this.slots) for (const l of [s.wide, s.tall]) if (l) this.gl.deleteTexture(l.tex);
     this.slots = [];
   }

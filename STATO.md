@@ -1,7 +1,7 @@
-# Stato — 23/12/2026
-- Ultimo blocco: lavori a tutto schermo. Foto in `src/lib/scene/photos.ts` (onda di 0,6 s, scelte di partenza in `src/data/stage.ts`), marchio in SVG `WorkMark.tsx`, barra con i nomi `WorksBar.tsx`; via loghi e copertine di polvere. Un solo carattere su sito, CV, PDF e anteprime: Overused Grotesk Regular (OFL). Studio: campi "Immagine a tutto schermo" (`stageWide`, `stageTall`), vincono su `stage.ts`. Prima: percorso a 15 tappe (`RouteBar.tsx`, `steps.ts`, `gestures.ts`), anello delle città, calendario Cal.com nascosto (`CallModal.tsx`): si accende con `VITE_CAL_LINK` in `.env.production`.
-- CV: contenuti in `src/data/cv.ts`, codice in `src/lib/cv/` e `src/components/cv/`; dopo ogni modifica ai testi `npm run cv:pdf`. Manca la foto di Noci. Il budget di Busami non va pubblicato (deciso da Max).
-- Scena WebGL in `src/lib/scene/`; UI in `src/components/sistema/Experience.tsx`; testi `src/data/sistema.ts`.
-- Flusso: commit su `design/sistema-unico` → ff-merge in `main` → push → Vercel, sempre dopo ogni commit (Max verifica solo sul sito).
-- Aperti: anteprime in movimento per la sfera (decide Max: servono versioni leggere dei 17 video), modulo contatti non invia, SEO in pausa tranne founder. Sanity sistemato il 22/12 (testi LIFE e Pride, ordine, campi e note dello Studio, dominio maxcaggiano.it autorizzato).
-- Prossimo passo: barra in basso come toolbar (azioni che cambiano capitolo per capitolo, sul telefono unita al menu) e interazioni: trascinare la linea, tenere premuto per aprire, disturbare la polvere. Servono da Max: foto di Dido da 2000 px, link Cal, email e dati del titolare per modulo, privacy e cookie, poi il dominio maxcaggiano.it (oggi punta a Framer), la città di Busami Beauty. Un progetto nuovo vuole logo in `marks.ts` e foto su Sanity, una grafica nuova la descrizione in `mediaAlt.json`, una città nuova un posto in `rings.ts`. Il logo di Magnolia è ricalcato da un JPG: se Max ha il vettoriale, sostituirlo.
+# Stato
+- Ultimo blocco: foto dei lavori in alta risoluzione (originali di Max in `public/foto/`, ritaglio e densità giusti per ogni schermo) e barra in basso unica, che fa da toolbar.
+- Interazioni nuove: barra trascinabile, foto che si affaccia passando sui nomi, increspature sotto il cursore, foto che si raccoglie tenendo premuto e si apre lasciando.
+- File: `src/lib/scene/{bar,photos,engine,gestures,steps,journey}.ts`, `src/components/sistema/{RouteBar,Experience,MediaSphere,ProjectDossier}.tsx`, `src/data/stage.ts`, `src/styles/sistema.css`. Tolto `WorksBar.tsx`.
+- Foto cambiate perché le vecchie non esistono più grandi: LIFE da computer e BASIC. Dido è la stessa insegna, dall'originale.
+- Il carattere (Overused Grotesk) non convince Max: resta finché non lo riapre lui.
+- Aspettano Max: link Cal, email dei contatti, dati legali, dominio, città di Busami, numeri di Nucleo/BASIC/Dido/Magnolia, autore della foto di BASIC.

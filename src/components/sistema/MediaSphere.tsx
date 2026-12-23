@@ -247,6 +247,7 @@ export default function MediaSphere({ items, title, onOpen, focus }: Props) {
           ) : (
             <img
               src={thumbOf(g.url, 560)}
+              srcSet={`${thumbOf(g.url, 560)} 1x, ${thumbOf(g.url, 960)} 2x`}
               alt={altOf(g.url, '')}
               loading="lazy"
               decoding="async"

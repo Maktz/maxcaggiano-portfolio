@@ -88,7 +88,8 @@ a{color:inherit;text-decoration:none}
 @media (max-width:900px) and (max-aspect-ratio:1/1){
  :root{--nav-h:56px}
  .hud-nav{top:auto;bottom:0;left:0;right:0;transform:none;justify-content:space-between;gap:0;height:var(--nav-h);padding:0 var(--edge);background:var(--bg)}
- .hud-nav::before{content:"";position:absolute;left:var(--edge);right:var(--edge);top:0;height:1px;background:var(--ln)}
+ /* dove non c'è la barra del percorso (il CV) il bordo se lo fa da solo */
+ :root:not(:has(.bar)) .hud-nav::before{content:"";position:absolute;left:var(--edge);right:var(--edge);top:0;height:1px;background:var(--ln)}
  /* il fondo del menu sfuma verso l'alto: la polvere ci entra invece di essere tagliata */
  .hud-nav::after{content:"";position:absolute;left:0;right:0;bottom:100%;height:24px;background:linear-gradient(transparent,var(--bg));pointer-events:none}
  /* ogni voce è alta quanto il menu: si tocca senza mirare */
@@ -105,31 +106,64 @@ a{color:inherit;text-decoration:none}
  .hud-nav a{padding:12px 4px;margin:-12px -4px}
  .hud-nav a::after{left:4px;right:4px;bottom:8px}
 }
-/* il percorso: una linea con un granello per ogni tappa, a distanza uguale. La testa della linea è il granello
-   più grande e si posa dove la pagina si ferma; le tappe che aprono un capitolo sono un po' più grandi delle altre */
-.bar{position:fixed;left:var(--edge);right:var(--edge);bottom:30px;height:1px;background:var(--ln);z-index:10;transition:opacity .35s}
-.bar>i{position:absolute;left:0;top:0;height:1px;background:var(--ink);width:0;pointer-events:none;z-index:1}
-.bar>i::after{content:"";position:absolute;right:-5px;top:-5px;width:11px;height:11px;border-radius:50%;background:var(--ink)}
+/* la barra in basso, la stessa in ogni capitolo. Il capitolo in cui si è sta aperto, con i nomi delle sue tappe;
+   gli altri restano trattini. Afferrata diventa un righello, con una tacca per tappa e la testa sotto il dito (lib/scene/bar.ts) */
+.bar{--slide:.55s cubic-bezier(.6,0,.2,1);position:fixed;left:var(--edge);right:var(--edge);bottom:36px;z-index:10;display:grid;grid-template-columns:minmax(0,1fr) minmax(112px,auto);column-gap:32px;align-items:start;justify-items:start;color:var(--ink);transition:opacity .35s,color .3s;touch-action:none;user-select:none;-webkit-user-select:none}
+.bar-lane{position:relative;width:100%;height:48px}
+.bar-lane::before{content:"";position:absolute;left:0;right:0;top:12px;height:1px;background:currentColor;opacity:0;transition:opacity .3s}
 .bar ol{margin:0;padding:0;list-style:none}
-.bar li{position:absolute;left:calc(var(--i) / var(--n) * 100%);top:0}
-.bar button{position:absolute;left:0;top:0;width:clamp(24px,calc((100vw - 2 * var(--edge)) / var(--n)),72px);height:36px;transform:translate(-50%,-50%);padding:0;border:0;background:none;color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent}
-.bar button::before{content:"";position:absolute;left:50%;top:50%;width:3px;height:3px;margin:-1.5px;border-radius:50%;background:var(--ink);transition:transform .35s cubic-bezier(.2,.7,.2,1)}
-/* le tappe ancora da fare sono spente, ma piene: la linea non le attraversa */
-.bar li:not(.past,.here) button::before{background:color-mix(in srgb,var(--ink) 45%,var(--bg))}
-.bar .first button::before{width:7px;height:7px;margin:-3.5px}
-.bar button span{position:absolute;left:50%;bottom:calc(50% + 11px);white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .3s;text-shadow:0 0 4px var(--bg),0 0 10px var(--bg);transform:translateX(calc(var(--i) / var(--n) * -100%))}
-.bar .here .bar-tag{opacity:1}
+.bar li{position:absolute;left:0;top:0;height:100%;width:var(--w);transform:translateX(var(--x));transition:transform var(--slide),width var(--slide)}
+.bar li::before,.bar li::after{content:"";position:absolute;left:0;top:12px;width:100%;height:1px;background:currentColor;opacity:.36;transition:height .3s,transform .45s cubic-bezier(.6,0,.2,1)}
+.bar li::after{opacity:1;transform:scaleX(0);transform-origin:right}
+.bar li:is(.past,.here)::after,.bar li:has(button:hover)::after{transform:none;transform-origin:left}
+.bar li button{position:absolute;inset:0;padding:22px 0 0;border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+/* i trattini chiusi sono stretti: si toccano anche nello spazio che li separa */
+.bar li:not(.open) button{inset:0 -4px}
+.bar li button span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:opacity .3s}
+.bar li:not(.open) button span{position:absolute;left:4px;bottom:calc(100% - 4px);overflow:visible;opacity:0;pointer-events:none;transform:translateX(calc(var(--r) * -100%))}
+.bar li:not(.open) button:is(:hover,:focus-visible) span{opacity:1}
+.bar li button:focus-visible{outline-offset:-2px}
+.bar-head{position:absolute;left:-4px;top:8px;width:9px;height:9px;border-radius:50%;background:currentColor;transform:translateX(var(--x,0px)) scale(0);transition:transform var(--slide);pointer-events:none}
+.bar-tool{position:relative;margin-top:22px;padding:0 0 6px;border:0;background:linear-gradient(currentColor,currentColor) 0 100%/100% 1px no-repeat;color:inherit;font:inherit;letter-spacing:inherit;text-align:left;cursor:pointer;transition:background-size .5s cubic-bezier(.6,0,.2,1);animation:tool-in .5s ease both;-webkit-tap-highlight-color:transparent}
+.bar-tool::before{content:"";position:absolute;inset:-14px -12px -12px}
+@keyframes tool-in{from{opacity:0}}
+/* dove si è, scritto sopra la linea: dove i nomi non ci stanno, e mentre si trascina */
+.bar-now{position:absolute;left:0;bottom:calc(100% - 4px);margin:0;white-space:pre;opacity:0;transition:opacity .25s;pointer-events:none}
 @media (hover:hover){
- .bar button:hover::before{transform:scale(2.4)}
- .bar .first button:hover::before{transform:scale(1.5)}
- .bar button:hover .bar-name{opacity:1}
- .bar ol:has(button:hover) .bar-tag{opacity:0}
+ .bar-lane:hover .bar-head{transform:translateX(var(--x,0px)) scale(1)}
+ .bar-tool:hover{background-size:0 1px;background-position:100% 100%}
 }
-.bar button:focus-visible{outline-offset:-4px}
-.bar button:focus-visible .bar-name{opacity:1}
-.bar ol:has(button:focus-visible) .bar-tag{opacity:0}
-@media (max-width:900px) and (max-aspect-ratio:1/1){.bar{bottom:calc(var(--nav-h) - 1px);background:none}.bar button{height:32px;transform:translate(-50%,-70%)}.bar button::before{top:70%}.bar button span{bottom:calc(30% + 11px)}}
-@media (max-height:519px) and (min-aspect-ratio:1/1){.bar{bottom:14px}.bar button{height:28px}}
+.bar.grab .bar-lane::before{opacity:.36}
+.bar.grab li::before,.bar.grab li::after{height:9px}
+.bar.grab li.first::before,.bar.grab li.first::after{height:17px}
+.bar.grab li button span{opacity:0}
+.bar.grab .bar-now{opacity:1}
+.bar.grab .bar-head{transform:translateX(var(--x,0px)) scale(1.3);transition:transform .12s linear}
+/* sotto questa larghezza i nomi si taglierebbero: dove si è lo dice la scritta sopra la linea */
+@media (max-width:1240px){
+ .bar li.open button span{opacity:0}
+ .bar-now{opacity:1}
+}
+/* sul telefono barra e menu sono una cosa sola: sopra la linea dove si è e cosa si può fare, sotto le sezioni */
+@media (max-width:900px) and (max-aspect-ratio:1/1){
+ .bar{bottom:calc(var(--nav-h) - 16px);display:block}
+ .bar-lane{height:32px}
+ .bar-lane::before,.bar li::before,.bar li::after{top:15px}
+ .bar li button{padding:0}
+ .bar-head{top:11px;transform:translateX(var(--x,0px)) scale(.78)}
+ .bar-now{bottom:calc(100% - 2px)}
+ .bar-tool{position:absolute;right:0;bottom:calc(100% - 6px);margin:0;padding-bottom:4px}
+ .bar.grab .bar-tool{visibility:hidden}
+ .bar-tool::before{inset:-20px -12px -4px}
+}
+/* telefono in orizzontale: linea e azione su una riga, il resto lo dice il menu */
+@media (max-height:519px) and (min-aspect-ratio:1/1){
+ .bar{bottom:0;column-gap:32px}
+ .bar-lane{height:36px}
+ .bar li button{padding:0}
+ .bar-tool{margin-top:3px;padding-bottom:4px}
+ .bar:not(.grab) .bar-now{opacity:0}
+}
 a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:4px}
 
 /* ============ didascalie ============
@@ -242,54 +276,36 @@ body.holding{user-select:none}
 .w-brief{max-width:34em;padding-top:20px;text-wrap:pretty}
 .w-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 32px;margin-top:28px}
 .w-row button{border:0;background-color:transparent;color:inherit;font:inherit;padding:0 0 6px;cursor:pointer}
-.w-all{display:none}
-.works{position:fixed;left:var(--edge);right:var(--edge);bottom:44px;z-index:10;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:16px;color:var(--ink);opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
-.works button{position:relative;padding:12px 0 10px;border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.works button span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.works button::before,.works button::after{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:currentColor;opacity:.4}
-.works button::after{opacity:1;transform:scaleX(0);transform-origin:right;transition:transform .45s cubic-bezier(.6,0,.2,1)}
-.works button:is([aria-current],:hover)::after{transform:scaleX(1);transform-origin:left}
-.in-works .works{opacity:1;visibility:visible;transition:opacity .3s}
-.in-works .bar{opacity:0;visibility:hidden}
 /* la grana e l'ombra ai bordi sono della nebulosa: sopra una foto la sporcano */
 .vig,.grain{transition:opacity .3s}
 .in-works :is(.vig,.grain){opacity:0}
 .hud{color:var(--ink);transition:opacity .35s,color .3s}
 .pale-top .hud{--ink:#18181B;--ln:rgba(24,24,27,.3)}
-.pale-low :is(.sb-work,.works){--ink:#18181B}
-/* sotto questa larghezza i nomi si taglierebbero: restano i trattini, e l'elenco si apre da "Tutti i lavori" */
+.pale-low .sb-work,.pale-bar .bar{--ink:#18181B}
 @media (max-width:1100px){
- .works{gap:6px;bottom:28px}
- .works button{height:32px;padding:0}
- .works button::before,.works button::after{top:15px}
- .works button span{position:absolute;width:1px;height:1px;clip-path:inset(50%)}
- .w-all{display:block}
- .sb-work{bottom:92px}
+ .sb-work{bottom:112px}
  .w-mark{height:calc(var(--mh) * .8)}
 }
 @media (max-width:900px) and (max-aspect-ratio:1/1){
- .works{bottom:calc(var(--nav-h) + 8px)}
- .sb-work{bottom:calc(var(--nav-h) + 64px)}
+ .sb-work{bottom:calc(var(--nav-h) + 72px)}
  .w-name{font-size:44px}
  .w-row{margin-top:20px;gap:4px 24px}
  .w-row p{flex-basis:100%}
  /* il menu sta sulla foto, senza il suo fondo */
  .in-works .hud-nav{background:none}
- .in-works .hud-nav::before,.in-works .hud-nav::after{opacity:0}
+ .in-works .hud-nav::after{opacity:0}
  .pale-top .hud-nav{--ink:#ECE4CF}
- .pale-low .hud-nav{--ink:#18181B}
+ .pale-bar .hud-nav{--ink:#18181B}
 }
 @media (max-height:519px) and (min-aspect-ratio:1/1){
- .works{bottom:4px}
  .sb-work{bottom:48px}
  .w-mark{height:calc(var(--mh) * .55)}
  .w-name{font-size:36px}
  .w-brief{padding-top:10px}
  .w-row{margin-top:14px}
 }
-.no-gl .works{display:none}
+.no-gl .bar{display:none}
 .no-gl .sb-work{position:static;opacity:1;visibility:visible;margin:0 max(5vw,16px) 48px}
-.no-gl .w-all{display:block}
 
 /* l'elenco intero, sopra la foto del lavoro indicato */
 .wi{position:fixed;inset:0;z-index:20;display:grid;grid-template-rows:auto minmax(0,1fr);cursor:default;animation:d-in .35s ease both}
@@ -298,24 +314,25 @@ body.holding{user-select:none}
 .wi-list a{display:grid;gap:2px;padding:10px 0;transition:opacity .35s;outline-offset:2px}
 .wi-name{font:var(--display-weight) var(--display-s)/1.05 var(--display-family),sans-serif;letter-spacing:calc(var(--display-tracking) * 1em);text-wrap:balance}
 @media (hover:hover){.wi-list a:not([aria-current]){opacity:.6}}
-.has-index :is(.hud,.bar,.blocks,.cap,.hit,.works,.cur+.ring){opacity:0!important;visibility:hidden!important}
+.has-index :is(.hud,.bar,.blocks,.cap,.hit,.cur+.ring){opacity:0!important;visibility:hidden!important}
 .has-index .gl{filter:blur(10px) brightness(.4)}
 @media (max-width:900px),(max-aspect-ratio:1/1){.city button{height:44px}}
 @media (max-height:519px) and (min-aspect-ratio:1/1){.wi-list{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}.wi-list a{padding:6px 0}}
-@media (prefers-reduced-motion:reduce){.wi,.city-in{animation:none}.city button::before,.city span,.works button::after{transition:none}}
+@media (prefers-reduced-motion:reduce){.wi,.city-in{animation:none}.city button::before,.city span,.bar li,.bar li::after,.bar-head{transition:none}.bar-tool{animation:none}}
 
 .t-display{font-family:var(--display-family),sans-serif;font-weight:var(--display-weight);line-height:var(--display-leading);letter-spacing:calc(var(--display-tracking) * 1em)}
 /* il clic su tutta la foto. Sta sotto testi, menu e barra */
-.hit{position:fixed;inset:0;display:none;z-index:7;padding:0;border:0;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.hit{position:fixed;inset:0;display:none;z-index:7;padding:0;border:0;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
 /* i link d'azione: sottolineati, la linea si ritira e torna al passaggio */
 .o-open,.d-link{justify-self:start;position:relative;padding-bottom:6px;background:linear-gradient(currentColor,currentColor) 0 100%/100% 1px no-repeat;transition:background-size .5s cubic-bezier(.6,0,.2,1)}
 .o-open:hover,.d-link:hover{background-size:0 1px;background-position:100% 100%}
 .ring.open{width:72px;height:72px;margin:-36px 0 0 -36px}
 .ring::after{content:attr(data-label);position:absolute;inset:0;display:grid;place-items:center;font:var(--ui);color:#fff;opacity:0;transition:opacity .25s}
 .ring.open::after{opacity:1}
+.ring.open.press{width:52px;height:52px;margin:-26px 0 0 -26px}
 /* sulla barra, sul menu e sui pulsanti il cursore torna piccolo: "Apri" coprirebbe il nome di ciò che si sta scegliendo */
-body:has(:is(.bar,.works,.hud,.sb-work) :is(a,button):hover) .ring.open{width:34px;height:34px;margin:-17px 0 0 -17px}
-body:has(:is(.bar,.works,.hud,.sb-work) :is(a,button):hover) .ring.open::after{opacity:0}
+body:has(.bar:hover,.bar.grab,:is(.hud,.sb-work) :is(a,button):hover) .ring.open{width:34px;height:34px;margin:-17px 0 0 -17px}
+body:has(.bar:hover,.bar.grab,:is(.hud,.sb-work) :is(a,button):hover) .ring.open::after{opacity:0}
 
 /* ============ scheda progetto ============
    la scena resta viva dietro un vetro sfocato; a sinistra i dati fermi, a destra la galleria che scorre */
@@ -329,7 +346,7 @@ body:has(:is(.bar,.works,.hud,.sb-work) :is(a,button):hover) .ring.open::after{o
 .is-jump .gl{opacity:0;transition:filter .5s,opacity .2s ease}
 .is-jump .cap,.is-jump .blocks,.is-jump .cities{filter:opacity(0);transition:filter .2s ease}
 .has-dossier .gl{filter:blur(14px) brightness(.45)}
-.has-dossier .hud,.has-dossier .bar,.has-dossier .blocks,.has-dossier .cap,.has-dossier .hit,.has-dossier .cities,.has-dossier .works{opacity:0!important;visibility:hidden!important}
+.has-dossier .hud,.has-dossier .bar,.has-dossier .blocks,.has-dossier .cap,.has-dossier .hit,.has-dossier .cities{opacity:0!important;visibility:hidden!important}
 .d-sheet{position:absolute;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr);pointer-events:none}
 .d-sheet>*{pointer-events:auto}
 .d-bar{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 24px}

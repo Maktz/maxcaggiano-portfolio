@@ -301,7 +301,7 @@ export const margins = (W: number, H: number) => {
   const x = edgeMargin(W, H);
   if (isShort(W, H)) return { x, top: 60, bottom: 24, gap: 16 };
   const wide = W > H;
-  return { x, top: wide ? 96 : 72, bottom: wide ? 96 : 80, gap: wide ? 48 : 32 };
+  return { x, top: wide ? 96 : 72, bottom: wide ? 96 : 100, gap: wide ? 48 : 32 };
 };
 
 /** Dove si ferma il lavoro k, in schermate. */

@@ -54,8 +54,8 @@ export interface FrameInfo {
   inWorks: boolean;
   workText: number;
   veil: number;
-  /** la foto è chiara: in alto dove sta il menu, in basso dove sta il testo */
-  pale: { top: boolean; low: boolean };
+  /** la foto è chiara: in alto dove sta il menu, in basso dove sta il testo, e proprio sul fondo dov'è la barra */
+  pale: { top: boolean; low: boolean; bar: boolean };
   /** dove sta sullo schermo il testo di ogni titolo visibile: le didascalie si appoggiano sotto */
   anchors: Record<string, ScreenRect>;
   /** come è allineato ogni titolo: la didascalia lo segue */
@@ -180,6 +180,8 @@ export class Scene {
   private blocks: Record<string, ScreenBlock> = {};
   private aligns: Record<string, 'left' | 'center'> = {};
   private DPR = 1;
+  /** si è fermi davanti a una foto: il canvas usa tutti i pixel dello schermo */
+  private sharp = false;
   private raf = 0;
   private resizeTimer = 0;
   private nodes: Record<string, Vec3> = Object.fromEntries(STATION_IDS.map((id) => [id, nodeOf(id)]));
@@ -201,6 +203,7 @@ export class Scene {
     addEventListener('pointermove', this.onMove);
     addEventListener('pointerdown', this.onDown);
     addEventListener('pointerup', this.onUp);
+    addEventListener('pointercancel', this.onUp);
     document.addEventListener('mouseleave', this.onLeave);
     for (const ev of ['wheel', 'keydown', 'touchstart', 'scroll', 'pointerdown'] as const) addEventListener(ev, this.onAny, { passive: true });
     // senza WebGL la pagina è un documento normale e scorre da sola
@@ -305,6 +308,38 @@ export class Scene {
     window.scrollTo({ top: this.workTop(i), behavior: 'instant' as ScrollBehavior });
   }
 
+  /** Il cursore sul nome di un altro lavoro: la sua foto si affaccia dal basso. Null quando se ne va. */
+  peek(i: number | null): void {
+    this.photos?.peek(this.free && !this.reduced ? i : null);
+  }
+
+  /** Un clic su una foto la increspa dal punto toccato: più a lungo la si è tenuta premuta, più è forte. */
+  ripple(x: number, y: number): void {
+    if (!this.reduced) this.photos?.ripple(x, y, 1.1 + this.charge * 1.6);
+    this.charge = 0;
+  }
+  private charge = 0;
+  private letGo(): void {
+    this.charge = this.photos?.release() ?? 0;
+    this.els.ring?.classList.remove('press');
+  }
+
+  /**
+   * La barra trascinata: la pagina sta dov'è la mano, anche a metà fra due tappe. Null quando la si lascia,
+   * e allora ci si posa sulla tappa più vicina.
+   */
+  scrub(pos: number | null): void {
+    if (!this.free) return;
+    clearTimeout(this.snapTimer);
+    this.trip = null;
+    this.scrubbing = pos !== null;
+    const stops = this.stopsPx();
+    if (pos === null) { this.travel(stops[this.stopNow(stops)]); return; }
+    const a = Math.min(stops.length - 2, Math.floor(pos));
+    window.scrollTo({ top: stops[a] + (stops[a + 1] - stops[a]) * (pos - a), behavior: 'instant' as ScrollBehavior });
+  }
+  private scrubbing = false;
+
   /** La città scelta sull'anello: la sua fascia si accende, le altre si abbassano. -1 per nessuna. */
   setCity(i: number): void {
     this.city = i;
@@ -360,6 +395,7 @@ export class Scene {
     removeEventListener('pointermove', this.onMove);
     removeEventListener('pointerdown', this.onDown);
     removeEventListener('pointerup', this.onUp);
+    removeEventListener('pointercancel', this.onUp);
     document.removeEventListener('mouseleave', this.onLeave);
     for (const ev of ['wheel', 'keydown', 'touchstart', 'scroll', 'pointerdown'] as const) removeEventListener(ev, this.onAny);
     removeEventListener('scroll', this.onScroll);
@@ -524,18 +560,39 @@ export class Scene {
 
   /* ---------------------------------------------------------------- input */
 
+  /** Una foto ferma si vede a tutta la risoluzione dello schermo; la nebulosa, che è luce sfocata, ne chiede meno. */
+  private sharpDpr(): number {
+    return Math.min(devicePixelRatio || 1, 3, Math.max(1, Math.sqrt(8.6e6 / (this.W * this.H))));
+  }
+
+  /** Cambia la risoluzione solo a scena ferma: a metà di un'onda si perderebbe un fotogramma. */
+  private sharpen(): void {
+    const rest = this.photos?.resting;
+    if (!rest || rest === (this.sharp ? 'photo' : 'nebula')) return;
+    this.sharp = rest === 'photo';
+    this.sizeCanvas();
+  }
+
+  private sizeCanvas(): void {
+    this.DPR = this.sharp ? this.sharpDpr() : Math.min(1.75, devicePixelRatio || 1);
+    const c = this.els.canvas;
+    const w = Math.round(this.W * this.DPR), h = Math.round(this.H * this.DPR);
+    if (c.width === w && c.height === h) return;
+    c.width = w;
+    c.height = h;
+    this.gl?.viewport(0, 0, w, h);
+  }
+
   private resize(): void {
-    this.DPR = Math.min(1.75, devicePixelRatio || 1);
     [this.W, this.H] = viewportSize();
     const c = this.els.canvas;
     // il canvas è alto esattamente quanto la scena che disegna: niente stiramenti quando le barre del browser si muovono
     c.style.height = `${this.H}px`;
-    c.width = Math.round(this.W * this.DPR);
-    c.height = Math.round(this.H * this.DPR);
+    this.sizeCanvas();
     this.els.track.style.height = `${(this.tl.total + 1) * this.H}px`;
     if (!this.gl || !this.ok) return;
     this.gl.viewport(0, 0, c.width, c.height);
-    this.photos?.resize(this.W, this.H, this.DPR);
+    this.photos?.resize(this.W, this.H, this.sharpDpr());
   }
 
   private onResize = (): void => {
@@ -585,7 +642,7 @@ export class Scene {
   // si ferma solo sulle stazioni e ogni gesto porta a quella accanto, mai oltre (gestures.ts)
   private wheel = new WheelReader();
   private trip: { from: number; to: number; t0: number; dur: number; photo: boolean } | null = null;
-  private touch: { x: number; y: number; at: number; base: number; dir: number; live: boolean; v: number; ly: number; lt: number } | null = null;
+  private touch: { x: number; y: number; at: number; base: number; dir: number; live: boolean; shaky: boolean; v: number; ly: number; lt: number } | null = null;
   private snapTimer = 0;
 
   /** Le tappe, in pixel di scroll. */
@@ -642,13 +699,15 @@ export class Scene {
     if (i >= 0 && i < stops.length) this.travel(stops[i]);
   }
 
-  /** Dalla barra: la tappa accanto si raggiunge viaggiando, una lontana subito, come dal menu; fra due lavori basta un'onda. */
+  /** Dalla barra: la tappa accanto si raggiunge viaggiando, una lontana subito, come dal menu; fra due lavori c'è sempre un'onda sola. */
   goTo(i: number): void {
     const stops = this.stopsPx();
     if (stops[i] === undefined) return;
     const at = stops[this.stopNow(stops)];
-    if (Math.abs(i - this.stopNow(stops)) <= 1) this.travel(stops[i]);
-    else if ([at, stops[i]].every((y) => y / this.H >= this.tl.workStart - 0.02 && this.amongWorks(y))) this.glide(i - this.stopsPx().findIndex((y) => y / this.H >= this.tl.workStart - 0.02));
+    const works = (y: number) => y / this.H >= this.tl.workStart - 0.02 && this.amongWorks(y);
+    // fra due lavori un'onda sola, che riprende da dove la foto si era affacciata
+    if (at !== stops[i] && works(at) && works(stops[i])) this.glide(i - stops.findIndex(works));
+    else if (Math.abs(i - this.stopNow(stops)) <= 1) this.travel(stops[i]);
     else this.jump(stops[i]);
   }
 
@@ -677,7 +736,7 @@ export class Scene {
     if (!this.free || e.touches.length > 1 || zoomed || ownTouch(e.target as Element | null)) { this.touch = null; return; }
     const stops = this.stopsPx();
     const at = this.stopNow(stops);
-    this.touch = { x: f.clientX, y: f.clientY, at, base: scrollY, dir: 0, live: false, v: 0, ly: f.clientY, lt: e.timeStamp };
+    this.touch = { x: f.clientX, y: f.clientY, at, base: scrollY, dir: 0, live: false, shaky: false, v: 0, ly: f.clientY, lt: e.timeStamp };
     // il testo sotto il dito cambia con il lavoro, e un elemento tolto dalla pagina si tiene i suoi eventi:
     // si ascolta anche lui, altrimenti il gesto resterebbe a metà
     this.dropTouch();
@@ -701,10 +760,18 @@ export class Scene {
     const f = e.touches[0];
     const dy = g.y - f.clientY;
     if (!g.live) {
+      // un dito che preme non sta mai del tutto fermo: sopra una foto un tremolio non è ancora uno scroll
+      if (this.held instanceof Element && this.held.matches('.hit') && Math.hypot(f.clientX - g.x, dy) < 7) {
+        g.shaky = true;
+        e.preventDefault();
+        return;
+      }
       // di lato è il gesto del browser; tirando giù dall'inizio si ricarica la pagina, e deve restare così
       if (Math.abs(f.clientX - g.x) > Math.abs(dy) || (g.at === 0 && dy < 0)) { this.touch = null; return; }
       g.live = true;
       this.trip = null;
+      // è uno scroll, non una pressione
+      this.letGo();
     }
     e.preventDefault();
     const dt = Math.max(1, e.timeStamp - g.lt);
@@ -720,8 +787,15 @@ export class Scene {
 
   private onTouchEnd = (e: TouchEvent): void => {
     const g = this.touch;
+    const el = this.held;
     this.touch = null;
     this.dropTouch();
+    // tenendo il dito a lungo, o con un tremolio, il telefono può non mandare il clic: la foto si apre lo stesso, e una volta sola
+    if (g && !g.live && e.type === 'touchend' && (g.shaky || e.timeStamp - g.lt > 450) && el instanceof Element && el.matches('.hit')) {
+      if (e.cancelable) e.preventDefault();
+      el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: g.x, clientY: g.y }));
+      return;
+    }
     if (!g?.live) return;
     // un dito che si ferma prima di alzarsi non sta lanciando niente
     const v = e.timeStamp - g.lt > 90 ? 0 : g.v;
@@ -733,10 +807,10 @@ export class Scene {
 
   /** Resta uno scroll che non passa da qui: la barra laterale trascinata, una ricerca nella pagina. Finito, ci si posa sulla tappa più vicina. */
   private onScroll = (): void => {
-    if (this.trip || this.touch) return;
+    if (this.trip || this.touch || this.scrubbing) return;
     clearTimeout(this.snapTimer);
     this.snapTimer = window.setTimeout(() => {
-      if (!this.free || this.touch || this.trip) return;
+      if (!this.free || this.touch || this.trip || this.scrubbing) return;
       const stops = this.stopsPx();
       this.travel(stops[this.stopNow(stops)]);
     }, 220);
@@ -751,6 +825,8 @@ export class Scene {
       this.s.on = true;
       this.s.px = e.clientX;
       this.s.py = e.clientY;
+      // sopra una foto il cursore passa come su un pelo d'acqua
+      if (!this.reduced && this.free) this.photos?.brush(e.clientX, e.clientY, e.timeStamp);
       if (this.els.cursor) this.els.cursor.style.transform = `translate(${e.clientX}px,${e.clientY}px)`;
     }
   };
@@ -759,6 +835,11 @@ export class Scene {
 
   private onDown = (e: PointerEvent): void => {
     const el = e.target as Element | null;
+    // una foto si preme, e lasciandola si apre il progetto
+    if (el?.closest?.('.hit') && e.button === 0 && !this.reduced) {
+      this.photos?.press(e.clientX, e.clientY);
+      this.els.ring?.classList.add('press');
+    }
     // sui comandi e dentro la scheda di un progetto la presa non parte
     if (el?.closest?.('a,button,input,textarea,label,form,[data-nohold]')) return;
     this.s.holding = true;
@@ -768,6 +849,7 @@ export class Scene {
   };
 
   private onUp = (e: PointerEvent): void => {
+    this.letGo();
     if (!this.s.holding) return;
     this.s.holding = false;
     this.s.holdT = 0;
@@ -824,6 +906,7 @@ export class Scene {
     const raw = scrollY / this.H;
     const photos = this.photos;
     if (this.released) photos?.update(photoAt(raw, this.tl), dt, RM || this.settle);
+    this.sharpen();
     // forma della nebulosa: ogni sezione ha la sua, fra una e l'altra torna sfera mentre la camera si stacca
     // polvere e "Il tuo progetto qui": nube diffusa, che deve ancora prendere forma.
     // Il metodo è un climax senza ritorni alla sfera fra una fase e l'altra: cono, clessidra, cubo, nodo
@@ -900,7 +983,7 @@ export class Scene {
       inWorks,
       workText: inWorks ? ss(0.3, 0.95, photos!.calm) * (1 - leaving) : 0,
       veil: photos?.veil ?? 0,
-      pale: { top: !!photos?.pale(photos.top), low: !!photos?.pale(photos.low) },
+      pale: { top: !!photos?.pale(photos.top), low: !!photos?.pale(photos.low), bar: !!photos?.pale(photos.floor) },
       anchors: this.anchors,
       aligns: this.aligns,
       blocks: this.blocks,
