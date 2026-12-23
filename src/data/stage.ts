@@ -14,6 +14,8 @@ export interface Shot {
   zoom?: number;
   /** una grafica, non una foto: si vede tutta e il suo fondo, a tinta unita, si allunga fino ai bordi. zoom conta da qui */
   whole?: boolean;
+  /** dov'è la grafica dentro la foto (sinistra, alto, destra, basso, 0–1): si inquadra intera fra il menu e il nome, e focus non conta */
+  art?: [number, number, number, number];
   /** i testi sopra: chiari se è vero. Serve dove la foto ha chiari e scuri insieme, e la misura automatica sbaglia */
   light?: boolean;
   /** il lavoro si presenta da solo: sotto c'è il nome, piccolo come una didascalia, non un marchio grande che lo copre */
@@ -28,32 +30,35 @@ const cdn = (file: string) => `https://cdn.sanity.io/images/iu3awpfi/production/
 /** Una foto dagli originali di Max, già ritagliata: `public/foto/nome-larghezza.webp`, in più larghezze. */
 const own = (name: string, w: number, h: number, widths: number[]) => ({ url: `/foto/${name}-${w}x${h}.webp`, widths });
 
+const MAGNOLIA: Shot = {
+  url: cdn('1c0d056407fc86fcabfb7ec40cebdbc0d7e06d24-4000x4000.jpg'), focus: [0.5, 0.5], art: [0.2145, 0.3225, 0.802, 0.6905], whole: true, named: true,
+};
+
 export const SHOTS: Record<string, Shots> = {
   // la copertina dell'edizione 2026, nei due formati della campagna, con più fondo sotto per il nome e la barra
   'life-design-festival': {
     wide: { ...own('life-copertina-wide', 2522, 1870, [1600, 2522]), focus: [0.5, 0.5], whole: true, named: true },
     tall: { ...own('life-copertina-tall', 1080, 1920, [1080]), focus: [0.5, 0.2], whole: true, zoom: 0.95, named: true },
   },
-  // i manifesti per strada. Sul telefono il muro prosegue in basso, così il nome non copre il manifesto
+  // i manifesti per strada, con il muro più largo dell'originale: così stanno interi sotto il menu anche su uno schermo basso.
+  // Sul telefono il muro prosegue in basso, così il nome non copre il manifesto
   'potenza-basilicata-pride': {
-    wide: { url: cdn('a19da9c56393082d9c9850043645087094a31df2-1920x1440.jpg'), focus: [0.5, 0.88], light: true, named: true },
+    wide: { ...own('pride-manifesti-wide', 3640, 1780, [1900, 3640]), focus: [0.5, 0.5], art: [0.4865, 0.1294, 0.944, 0.6067], light: true, named: true },
     tall: { ...own('pride-manifesti-tall', 880, 1676, [880]), focus: [0.5, 0.3], light: true, named: true },
   },
   'nucleo-sonoro': {
-    wide: { url: cdn('a42f9b7754a2f75a3cd44e0615970336eeb45791-4000x3000.jpg'), focus: [0.5, 0.79], named: true },
+    wide: { ...own('nucleo-manifesti-wide', 4320, 2490, [2300, 4320]), focus: [0.5, 0.5], art: [0.2361, 0.244, 0.7639, 0.6596], named: true },
     tall: { url: cdn('be03f0e442efb6db618fae15050e7089ff02d821-2174x3866.jpg'), focus: [0.5, 1], shade: 0.15, zoom: 1.06, named: true },
   },
-  // la serata Synapse: il maxischermo e, sul telefono, la locandina sulla porta
+  // il sito dell'etichetta, con le copertine dei dischi, e sul telefono il suo profilo Instagram
   'basic-records': {
-    wide: { url: cdn('72128ecfe81271e94f8a5d1fd9ce13f1e10e14fb-2400x1599.jpg'), focus: [0.5, 0.85], named: true },
-    tall: { ...own('basic-synapse-tall', 1000, 1905, [1000]), focus: [0.5, 0.3], named: true },
+    wide: { ...own('basic-sito-wide', 3600, 2600, [1800, 3600]), focus: [0.5, 0.5], art: [0.2153, 0.1538, 0.7847, 0.6342], whole: true, named: true },
+    tall: { ...own('basic-feed-tall', 1240, 2300, [1240]), focus: [0.5, 0.5], art: [0.254, 0.089, 0.744, 0.715], named: true },
   },
   'dido-adv': {
     wide: { ...own('dido-adv-wide', 3456, 2592, [1600, 2400, 2880, 3456]), focus: [0.5, 0.5], shade: 0.1, named: true },
     tall: { ...own('dido-adv-tall', 1800, 2903, [1000, 1800]), focus: [0.5, 0.5], shade: 0.1, named: true },
   },
-  magnolia: {
-    wide: { url: cdn('9f90b4675bf952e13aa450ce8df2673b58e31f4c-3000x2000.png'), focus: [0.5, 0.35], named: true },
-    tall: { url: cdn('1c0d056407fc86fcabfb7ec40cebdbc0d7e06d24-4000x4000.jpg'), focus: [0.5, 0.3], zoom: 0.53, named: true },
-  },
+  // la costruzione del monogramma, con i suoi punti e le sue maniglie
+  magnolia: { wide: MAGNOLIA, tall: MAGNOLIA },
 };

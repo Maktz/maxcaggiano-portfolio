@@ -122,11 +122,34 @@ const sizeOf = (url: string): [number, number] => {
   return m ? [Number(m[1]), Number(m[2])] : [1600, 1000];
 };
 
-/** L'ingrandimento rispetto a una foto che riempie lo schermo. Una grafica intera si misura dal lato che ci sta, non da quello che avanza. */
-const zoomOf = (shot: Shot, W: number, H: number): number => {
-  if (!shot.whole) return shot.zoom ?? 1;
+/** Lo spazio libero fra il menu e il nome del lavoro, in pixel dall'alto e dal basso. */
+const roomOf = (W: number, H: number): [number, number] => (H < 520 ? [58, 132] : W < H ? [56, 262] : [68, W > 1100 ? 262 : 226]);
+
+interface Frame { zoom: number; focus: [number, number] }
+
+/**
+ * Come si inquadra una foto: quanto si ingrandisce rispetto a una che riempie lo schermo, e quale punto resta fermo.
+ * Se si sa dov'è la grafica (`art`), si mette intera fra il menu e il nome, su qualunque schermo. Una foto deve comunque
+ * riempire lo schermo; di una grafica su fondo piatto (`whole`) invece si allunga il fondo.
+ */
+const frameOf = (shot: Shot, W: number, H: number): Frame => {
   const [w, h] = sizeOf(shot.url);
-  return (Math.min(W / w, H / h) / Math.max(W / w, H / h)) * (shot.zoom ?? 1);
+  const cover = Math.max(W / w, H / h);
+  if (!shot.art) return { zoom: (shot.whole ? Math.min(W / w, H / h) / cover : 1) * (shot.zoom ?? 1), focus: shot.focus };
+  const [x0, y0, x1, y1] = shot.art;
+  const [top, low] = roomOf(W, H);
+  const fit = Math.min((W * 0.88) / ((x1 - x0) * w), (H - top - low) / ((y1 - y0) * h)) * (shot.zoom ?? 1);
+  let k = shot.whole ? fit : Math.max(cover, fit);
+  // larga esattamente quanto lo schermo non si potrebbe spostare: un'ombra più grande, e il conto torna
+  if (shot.whole && Math.min(Math.abs(W - w * k), Math.abs(H - h * k)) < 1) k *= 1.004;
+  // il centro della grafica va al centro dello spazio; se non ci sta, si tiene il suo inizio
+  const place = (S: number, v: number, a: number, b: number, from: number, to: number): number => {
+    const size = v * (b - a);
+    let o = size > to - from ? from - v * a : (from + to) / 2 - (v * (a + b)) / 2;
+    if (!shot.whole) o = Math.min(0, Math.max(S - v, o));
+    return Math.abs(S - v) < 0.5 ? 0.5 : o / (S - v);
+  };
+  return { zoom: k / cover, focus: [place(W, w * k, x0, x1, 0, W), place(H, h * k, y0, y1, top, H - low)] };
 };
 
 const load = async (url: string): Promise<ImageBitmap | HTMLImageElement | null> => {
@@ -220,14 +243,15 @@ export class Photos {
   /** La parte di foto che serve a questo schermo, da 0 a 1, e quanti pixel servono per ogni pixel della foto intera. */
   private need(shot: Shot): { part: Box; scale: number } {
     const [w, h] = sizeOf(shot.url);
-    const k = Math.max(this.W / w, this.H / h) * zoomOf(shot, this.W, this.H);
+    const { zoom, focus } = frameOf(shot, this.W, this.H);
+    const k = Math.max(this.W / w, this.H / h) * zoom;
     const span = (S: number, full: number, f: number, m: number): [number, number] => {
       const v = full * k;
       const a = clamp(((v - S) * f - m * this.H) / v);
       return [a, clamp(((v - S) * f + S + m * this.H) / v) - a];
     };
-    const [x, pw] = span(this.W, w, shot.focus[0], BEND[0]);
-    const [y, ph] = span(this.H, h, shot.focus[1], BEND[1]);
+    const [x, pw] = span(this.W, w, focus[0], BEND[0]);
+    const [y, ph] = span(this.H, h, focus[1], BEND[1]);
     // mai più pixel di quanti ne abbia l'originale, né più di quanti se ne possano tenere
     const scale = Math.min(1, k * this.dpr, Math.sqrt(MAX_AREA / (pw * w * ph * h)));
     return { part: [x, y, pw, ph], scale };
@@ -327,10 +351,11 @@ export class Photos {
     const g = c.getContext('2d', { willReadFrequently: true });
     if (!g) return false;
     const [fw, fh] = sizeOf(shot.url);
-    const k = Math.max(this.W / fw, this.H / fh) * zoomOf(shot, this.W, this.H);
+    const { zoom, focus } = frameOf(shot, this.W, this.H);
+    const k = Math.max(this.W / fw, this.H / fh) * zoom;
     const w = (fw * k * N) / this.W, h = (fh * k * N) / this.H;
     try {
-      g.drawImage(el, (N - w) * shot.focus[0] + part[0] * w, (N - h) * shot.focus[1] + part[1] * h, part[2] * w, part[3] * h);
+      g.drawImage(el, (N - w) * focus[0] + part[0] * w, (N - h) * focus[1] + part[1] * h, part[2] * w, part[3] * h);
       const mean = (x: number, y: number, cw: number, ch: number) => {
         const d = g.getImageData(x, y, cw, ch).data;
         let sum = 0, n = 0;
@@ -467,9 +492,10 @@ export class Photos {
       gl.activeTexture(gl.TEXTURE0 + unit);
       gl.bindTexture(gl.TEXTURE_2D, l?.tex ?? null);
       gl.uniform1i(tex, unit);
-      gl.uniform4f(f, l?.size[0] ?? 1, l?.size[1] ?? 1, s?.focus[0] ?? 0.5, s?.focus[1] ?? 0.5);
+      const { zoom, focus } = s ? frameOf(s, this.W, this.H) : { zoom: 1, focus: [0.5, 0.5] };
+      gl.uniform4f(f, l?.size[0] ?? 1, l?.size[1] ?? 1, focus[0], focus[1]);
       gl.uniform4fv(part, l?.part ?? [0, 0, 1, 1]);
-      gl.uniform4f(c, s ? zoomOf(s, this.W, this.H) : 1, s?.shade ?? 0, l?.pale ? 1 : 0, l ? ss(0, 1, l.seen) : 0);
+      gl.uniform4f(c, zoom, s?.shade ?? 0, l?.pale ? 1 : 0, l ? ss(0, 1, l.seen) : 0);
     });
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.activeTexture(gl.TEXTURE0);
