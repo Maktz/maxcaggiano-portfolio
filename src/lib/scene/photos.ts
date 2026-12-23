@@ -122,6 +122,13 @@ const sizeOf = (url: string): [number, number] => {
   return m ? [Number(m[1]), Number(m[2])] : [1600, 1000];
 };
 
+/** L'ingrandimento rispetto a una foto che riempie lo schermo. Una grafica intera si misura dal lato che ci sta, non da quello che avanza. */
+const zoomOf = (shot: Shot, W: number, H: number): number => {
+  if (!shot.whole) return shot.zoom ?? 1;
+  const [w, h] = sizeOf(shot.url);
+  return (Math.min(W / w, H / h) / Math.max(W / w, H / h)) * (shot.zoom ?? 1);
+};
+
 const load = async (url: string): Promise<ImageBitmap | HTMLImageElement | null> => {
   try {
     // l'immagine si decodifica fuori dal filo principale: mentre si scorre non deve fermare niente
@@ -213,7 +220,7 @@ export class Photos {
   /** La parte di foto che serve a questo schermo, da 0 a 1, e quanti pixel servono per ogni pixel della foto intera. */
   private need(shot: Shot): { part: Box; scale: number } {
     const [w, h] = sizeOf(shot.url);
-    const k = Math.max(this.W / w, this.H / h) * (shot.zoom ?? 1);
+    const k = Math.max(this.W / w, this.H / h) * zoomOf(shot, this.W, this.H);
     const span = (S: number, full: number, f: number, m: number): [number, number] => {
       const v = full * k;
       const a = clamp(((v - S) * f - m * this.H) / v);
@@ -312,6 +319,7 @@ export class Photos {
 
   /** Se la foto è chiara proprio dove stanno il testo, in basso a sinistra, e il menu, in alto. */
   private paleAt(el: ImageBitmap | HTMLImageElement, shot: Shot, part: Box): boolean {
+    if (shot.light) return false;
     const N = 24;
     const c = document.createElement('canvas');
     c.width = N;
@@ -319,7 +327,7 @@ export class Photos {
     const g = c.getContext('2d', { willReadFrequently: true });
     if (!g) return false;
     const [fw, fh] = sizeOf(shot.url);
-    const k = Math.max(this.W / fw, this.H / fh) * (shot.zoom ?? 1);
+    const k = Math.max(this.W / fw, this.H / fh) * zoomOf(shot, this.W, this.H);
     const w = (fw * k * N) / this.W, h = (fh * k * N) / this.H;
     try {
       g.drawImage(el, (N - w) * shot.focus[0] + part[0] * w, (N - h) * shot.focus[1] + part[1] * h, part[2] * w, part[3] * h);
@@ -461,7 +469,7 @@ export class Photos {
       gl.uniform1i(tex, unit);
       gl.uniform4f(f, l?.size[0] ?? 1, l?.size[1] ?? 1, s?.focus[0] ?? 0.5, s?.focus[1] ?? 0.5);
       gl.uniform4fv(part, l?.part ?? [0, 0, 1, 1]);
-      gl.uniform4f(c, s?.zoom ?? 1, s?.shade ?? 0, l?.pale ? 1 : 0, l ? ss(0, 1, l.seen) : 0);
+      gl.uniform4f(c, s ? zoomOf(s, this.W, this.H) : 1, s?.shade ?? 0, l?.pale ? 1 : 0, l ? ss(0, 1, l.seen) : 0);
     });
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.activeTexture(gl.TEXTURE0);

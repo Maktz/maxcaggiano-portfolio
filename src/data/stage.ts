@@ -10,9 +10,13 @@ export interface Shot {
   focus: [number, number];
   /** quanto scurire una foto molto chiara dove passa il testo, 0–1 */
   shade?: number;
-  /** meno di 1: la foto non riempie lo schermo e il suo bordo, a tinta unita, si allunga fino ai lati */
+  /** meno di 1: la foto non riempie lo schermo e il suo bordo, a tinta unita, si allunga fino ai lati. Più di 1: un po' più da vicino */
   zoom?: number;
-  /** il marchio si vede già nella foto: sotto c'è il nome, non un secondo marchio */
+  /** una grafica, non una foto: si vede tutta e il suo fondo, a tinta unita, si allunga fino ai bordi. zoom conta da qui */
+  whole?: boolean;
+  /** i testi sopra: chiari se è vero. Serve dove la foto ha chiari e scuri insieme, e la misura automatica sbaglia */
+  light?: boolean;
+  /** il lavoro si presenta da solo: sotto c'è il nome, piccolo come una didascalia, non un marchio grande che lo copre */
   named?: boolean;
 }
 
@@ -25,30 +29,31 @@ const cdn = (file: string) => `https://cdn.sanity.io/images/iu3awpfi/production/
 const own = (name: string, w: number, h: number, widths: number[]) => ({ url: `/foto/${name}-${w}x${h}.webp`, widths });
 
 export const SHOTS: Record<string, Shots> = {
-  // la forma del tema Echo, l'identità del festival prima delle sue foto: da vicino sugli schermi larghi, intera sul telefono
+  // la copertina dell'edizione 2026, nei due formati della campagna, con più fondo sotto per il nome e la barra
   'life-design-festival': {
-    wide: { url: cdn('9269c06f5c8c2c05f66196e78af21a493be6a821-8704x15472.jpg'), focus: [0.5, 0.37], shade: 0.1 },
-    tall: { url: cdn('9269c06f5c8c2c05f66196e78af21a493be6a821-8704x15472.jpg'), focus: [0.5, 0.42], shade: 0.12 },
+    wide: { ...own('life-copertina-wide', 2522, 1870, [1600, 2522]), focus: [0.5, 0.5], whole: true, named: true },
+    tall: { ...own('life-copertina-tall', 1080, 1920, [1080]), focus: [0.5, 0.2], whole: true, zoom: 0.95, named: true },
   },
+  // i manifesti per strada. Sul telefono il muro prosegue in basso, così il nome non copre il manifesto
   'potenza-basilicata-pride': {
-    wide: { url: cdn('8bb4522bc83fac4fccbf6bb737e7cbc84c702a7d-5184x3456.jpg'), focus: [0.5, 0.4] },
-    tall: { url: cdn('8bb4522bc83fac4fccbf6bb737e7cbc84c702a7d-5184x3456.jpg'), focus: [0.38, 0.45] },
+    wide: { url: cdn('a19da9c56393082d9c9850043645087094a31df2-1920x1440.jpg'), focus: [0.5, 0.88], light: true, named: true },
+    tall: { ...own('pride-manifesti-tall', 880, 1676, [880]), focus: [0.5, 0.3], light: true, named: true },
   },
   'nucleo-sonoro': {
-    wide: { url: cdn('7b85e30e1e4f445d8b85717e1557b21145c71390-8064x6048.jpg'), focus: [0.5, 0.5] },
-    tall: { url: cdn('7b85e30e1e4f445d8b85717e1557b21145c71390-8064x6048.jpg'), focus: [0.52, 0.5] },
+    wide: { url: cdn('a42f9b7754a2f75a3cd44e0615970336eeb45791-4000x3000.jpg'), focus: [0.5, 0.79], named: true },
+    tall: { url: cdn('be03f0e442efb6db618fae15050e7089ff02d821-2174x3866.jpg'), focus: [0.5, 1], shade: 0.15, zoom: 1.06, named: true },
   },
-  // la copertina di Voyageur, di Anku's Journey, senza titolo e marchio: qui c'è già quello dell'etichetta
+  // la serata Synapse: il maxischermo e, sul telefono, la locandina sulla porta
   'basic-records': {
-    wide: { ...own('basic-voyageur-wide', 3456, 2304, [1600, 2400, 2880, 3456]), focus: [0.5, 0.06], shade: 0.12 },
-    tall: { ...own('basic-voyageur-tall', 1400, 2683, [1000, 1400]), focus: [0.5, 0.2], shade: 0.14 },
+    wide: { url: cdn('72128ecfe81271e94f8a5d1fd9ce13f1e10e14fb-2400x1599.jpg'), focus: [0.5, 0.85], named: true },
+    tall: { ...own('basic-synapse-tall', 1000, 1905, [1000]), focus: [0.5, 0.3], named: true },
   },
   'dido-adv': {
     wide: { ...own('dido-adv-wide', 3456, 2592, [1600, 2400, 2880, 3456]), focus: [0.5, 0.5], shade: 0.1, named: true },
     tall: { ...own('dido-adv-tall', 1800, 2903, [1000, 1800]), focus: [0.5, 0.5], shade: 0.1, named: true },
   },
   magnolia: {
-    wide: { url: cdn('9f90b4675bf952e13aa450ce8df2673b58e31f4c-3000x2000.png'), focus: [0.5, 0.35] },
+    wide: { url: cdn('9f90b4675bf952e13aa450ce8df2673b58e31f4c-3000x2000.png'), focus: [0.5, 0.35], named: true },
     tall: { url: cdn('1c0d056407fc86fcabfb7ec40cebdbc0d7e06d24-4000x4000.jpg'), focus: [0.5, 0.3], zoom: 0.53, named: true },
   },
 };

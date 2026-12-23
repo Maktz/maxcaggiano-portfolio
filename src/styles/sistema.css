@@ -272,7 +272,7 @@ body.holding{user-select:none}
 .sb-work :is(a,button){pointer-events:auto}
 .sb-work p{margin:0}
 .w-mark{display:block;height:var(--mh);max-width:100%;fill:currentColor}
-.w-name{font-size:clamp(44px,5vw,80px);margin-left:-.04em;text-wrap:balance}
+.w-name{font-size:clamp(28px,2.2vw,38px);text-wrap:balance}
 .w-brief{max-width:34em;padding-top:20px;text-wrap:pretty}
 .w-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 32px;margin-top:28px}
 .w-row button{border:0;background-color:transparent;color:inherit;font:inherit;padding:0 0 6px;cursor:pointer}
@@ -288,7 +288,7 @@ body.holding{user-select:none}
 }
 @media (max-width:900px) and (max-aspect-ratio:1/1){
  .sb-work{bottom:calc(var(--nav-h) + 72px)}
- .w-name{font-size:44px}
+ .w-name{font-size:28px}
  .w-row{margin-top:20px;gap:4px 24px}
  .w-row p{flex-basis:100%}
  /* il menu sta sulla foto, senza il suo fondo */
@@ -300,7 +300,7 @@ body.holding{user-select:none}
 @media (max-height:519px) and (min-aspect-ratio:1/1){
  .sb-work{bottom:48px}
  .w-mark{height:calc(var(--mh) * .55)}
- .w-name{font-size:36px}
+ .w-name{font-size:26px}
  .w-brief{padding-top:10px}
  .w-row{margin-top:14px}
 }

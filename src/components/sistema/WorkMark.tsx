@@ -4,8 +4,8 @@ import type { WorkEntry } from '@/data/sistema';
 import { slugOf } from '@/lib/projectPath';
 
 /**
- * Chi è il lavoro davanti: il suo marchio, piatto e in una tinta sola, oppure il nome se il marchio non c'è
- * o si vede già nella foto. Un logo è già disegnato: qualunque effetto sopra lo peggiora.
+ * Chi è il lavoro davanti. Sopra una grafica che si presenta da sola va il nome, piccolo come una didascalia:
+ * un marchio grande la coprirebbe. Il marchio, piatto e in una tinta sola, resta per le foto che non dicono di chi sono.
  */
 export default function WorkMark({ work, tall }: { work: WorkEntry; tall: boolean }) {
   const mark = MARKS[slugOf(work.title)];
