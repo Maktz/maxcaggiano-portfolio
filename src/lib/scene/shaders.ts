@@ -163,6 +163,12 @@ vec3 shapeSaturn(vec3 d, float lo, float rnd, out float lit){
   lit *= uRingGain;
   return inCam(p);
 }
+// la parte di un granello in una forma pesata w: quasi a caso, con un'onda larga che la attraversa.
+// A pesi pieni sono tutti lì; in mezzo c'è chi è già partito e chi aspetta
+float share(float w, float i, vec3 d){
+  float r = mix(hash(aRand * 73.1 + i * 3.7), .5 + .5 * sin(dot(d, vec3(1.7, 1.1, -1.4)) + i * 2.1), .35);
+  return max(w * 2. - r, 0.) + w * 1e-3;
+}
 void main(){
   vec3 p; vec3 col = aCol; float alpha = 1.; float wsize = .0085;
   // tint e tk: la tinta che il punto prende e quanto. Il colore arriva solo dalle onde e dalle azioni
@@ -201,16 +207,31 @@ void main(){
     // la sfera non gira più da sola sotto la rotta: sfera e rotta sono un corpo unico.
     // Quando gira, gira tutto, perché è la camera a muoversi
     vec3 d0 = normalize(aA);
-    float ws = 0.;
-    for (int i = 0; i < 6; i++) ws += uShape[i];
     float lo = atan(d0.z, d0.x) + 3.1416, la = asin(clamp(d0.y, -1., 1.));
-    vec3 q = aA * max(0., 1. - ws)
-           // attorno a "Il tuo progetto qui" la nube si allarga oltre la sfera: deve ancora prendere forma
-           + shapeCloud(d0, aRand) * (1. + uSpread * (.45 + .75 * fract(aRand * 7.31))) * uShape[0] + shapeTorus(lo, la) * uShape[1]
-           + shapeSpiral(lo, la, aRand) * uShape[2] + shapeCube(d0, aRand) * uShape[3]
-           + shapeKnot(lo, la) * uShape[4];
-    float lit = 1.;
-    if (uShape[5] > .001) q += shapeSaturn(d0, lo, aRand, lit) * uShape[5];
+    // quanto questo granello appartiene a ogni forma. Mescolandole tutte nella stessa misura, anello e spirale
+    // si tagliavano in due lembi netti: qui ogni granello parte quando tocca a lui, e la forma si scioglie in polvere
+    float ws = 0., k[6];
+    for (int i = 1; i < 6; i++) ws += uShape[i];
+    k[0] = share(max(0., 1. - ws), 0., d0);
+    float sum = k[0], top = k[0];
+    for (int i = 1; i < 6; i++) { k[i] = uShape[i] > .001 ? share(uShape[i], float(i), d0) : 0.; sum += k[i]; top = max(top, k[i]); }
+    for (int i = 0; i < 6; i++) k[i] /= sum;
+    vec3 q = vec3(0.); float lit = 1.;
+    // sfera e nube sono lo stesso guscio più o meno aperto: fra loro non c'è niente da sciogliere.
+    // Attorno a "Il tuo progetto qui" la nube si allarga oltre la sfera: deve ancora prendere forma
+    if (k[0] > 0.) q += mix(aA, shapeCloud(d0, aRand) * (1. + uSpread * (.45 + .75 * fract(aRand * 7.31))), min(1., uShape[0] / max(uShape[0], max(1. - ws, 1e-3)))) * k[0];
+    if (k[1] > 0.) q += shapeTorus(lo, la) * k[1];
+    if (k[2] > 0.) q += shapeSpiral(lo, la, aRand) * k[2];
+    if (k[3] > 0.) q += shapeCube(d0, aRand) * k[3];
+    if (k[4] > 0.) q += shapeKnot(lo, la) * k[4];
+    if (k[5] > 0.) q += shapeSaturn(d0, lo, aRand, lit) * k[5];
+    // chi è in viaggio gira attorno al centro invece di tagliarlo in linea retta: una corrente, non un collasso
+    float go = smoothstep(0., .5, 1. - top / sum);
+    if (go > 0.) {
+      float an = go * (.35 + .75 * hash(aRand * 17.3)), ca = cos(an), sa = sin(an);
+      q = q * ca + cross(uCamN, q) * sa + uCamN * dot(uCamN, q) * (1. - ca);
+      q = q * (1. + .22 * go) + flow(q * 1.6 + aRand * 2.) * .1 * go;
+    }
     // ai contatti la sfera torna quella dell'inizio e batte: una contrazione morbida e il suo doppio più debole
     q *= 1. + .05 * uBreath;
     q *= (1. - .18 * uHold) * (1. + .1 * uSurprise);
@@ -246,10 +267,10 @@ void main(){
       lum = mix(1., (.5 + .8 * max(dot(nP, L), 0.)) * (.12 + 3.2 * cr * cr), clamp(uRipple * 1.2 + (uSplash.w >= 0. ? 1. - smoothstep(0., 2.4, uSplash.w) : 0.) * .5, 0., .9));
     }
     // gli spigoli restano accesi anche negli avvallamenti: sono loro a dire che è un cubo
-    if (uShape[3] > .001) lum = mix(lum, onEdge(aRand) ? max(lum, 1.) * 1.9 : lum * 1.4, uShape[3]);
-    lum *= mix(1., lit, uShape[5]);
+    if (k[3] > 0.) lum = mix(lum, onEdge(aRand) ? max(lum, 1.) * 1.9 : lum * 1.4, k[3]);
+    lum *= mix(1., lit, k[5]);
     // le fasce sono sottili: lo stesso tremolio delle altre forme le scioglierebbe
-    q += vec3(sin(q.y * 3.1 + tt), sin(q.z * 2.7 + tt * 1.2), sin(q.x * 2.9 + tt * .8)) * .022 * (1. - .8 * uShape[5]);
+    q += vec3(sin(q.y * 3.1 + tt), sin(q.z * 2.7 + tt * 1.2), sin(q.x * 2.9 + tt * .8)) * .022 * (1. - .8 * k[5]);
     vec3 dn = normalize(q + d0 * 1e-3);
     // le onde di colore passano sul guscio; dove passa un impulso la polvere si solleva, si accende e ne prende la tinta
     float pl = aGroup > .5 ? 0. : pulse(dn, pc);

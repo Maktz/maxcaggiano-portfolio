@@ -25,8 +25,9 @@ const cdn = (file: string) => `https://cdn.sanity.io/images/iu3awpfi/production/
 const own = (name: string, w: number, h: number, widths: number[]) => ({ url: `/foto/${name}-${w}x${h}.webp`, widths });
 
 export const SHOTS: Record<string, Shots> = {
+  // la forma del tema Echo, l'identità del festival prima delle sue foto: da vicino sugli schermi larghi, intera sul telefono
   'life-design-festival': {
-    wide: { ...own('life-wide', 3456, 2304, [1600, 2400, 2880, 3456]), focus: [0.5, 0], shade: 0.16 },
+    wide: { url: cdn('9269c06f5c8c2c05f66196e78af21a493be6a821-8704x15472.jpg'), focus: [0.5, 0.37], shade: 0.1 },
     tall: { url: cdn('9269c06f5c8c2c05f66196e78af21a493be6a821-8704x15472.jpg'), focus: [0.5, 0.42], shade: 0.12 },
   },
   'potenza-basilicata-pride': {
@@ -37,9 +38,10 @@ export const SHOTS: Record<string, Shots> = {
     wide: { url: cdn('7b85e30e1e4f445d8b85717e1557b21145c71390-8064x6048.jpg'), focus: [0.5, 0.5] },
     tall: { url: cdn('7b85e30e1e4f445d8b85717e1557b21145c71390-8064x6048.jpg'), focus: [0.52, 0.5] },
   },
+  // la copertina di Voyageur, di Anku's Journey, senza titolo e marchio: qui c'è già quello dell'etichetta
   'basic-records': {
-    wide: { ...own('basic-records-wide', 3456, 2591, [1600, 2400, 2880, 3456]), focus: [0.5, 0.6], shade: 0.08, named: true },
-    tall: { ...own('basic-records-tall', 1800, 2904, [1000, 1800]), focus: [0.35, 0.5], shade: 0.14, named: true },
+    wide: { ...own('basic-voyageur-wide', 3456, 2304, [1600, 2400, 2880, 3456]), focus: [0.5, 0.06], shade: 0.12 },
+    tall: { ...own('basic-voyageur-tall', 1400, 2683, [1000, 1400]), focus: [0.5, 0.2], shade: 0.14 },
   },
   'dido-adv': {
     wide: { ...own('dido-adv-wide', 3456, 2592, [1600, 2400, 2880, 3456]), focus: [0.5, 0.5], shade: 0.1, named: true },

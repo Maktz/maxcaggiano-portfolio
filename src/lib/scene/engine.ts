@@ -600,7 +600,18 @@ export class Scene {
     // se la misura della scena non cambia, non c'è niente da ricostruire
     const [w, h] = viewportSize();
     if (w === this.W && h === this.H) return;
+    // la pagina si misura in schermate: con un'altra finestra gli stessi pixel cadono a metà fra due tappe,
+    // e lì la nebulosa è un miscuglio di due forme. Si resta sulla tappa in cui si era
+    const at = this.stopNow(this.stopsPx());
     this.resize();
+    if (this.ok) {
+      clearTimeout(this.snapTimer);
+      this.trip = null;
+      window.scrollTo({ top: this.stopsPx()[at], behavior: 'instant' as ScrollBehavior });
+      this.s.sy = scrollY;
+      this.s.sv = 0;
+      this.settle = true;
+    }
     clearTimeout(this.resizeTimer);
     this.resizeTimer = window.setTimeout(() => this.build(), 200);
   };
@@ -809,12 +820,15 @@ export class Scene {
   private onScroll = (): void => {
     if (this.trip || this.touch || this.scrubbing) return;
     clearTimeout(this.snapTimer);
-    this.snapTimer = window.setTimeout(() => {
-      if (!this.free || this.touch || this.trip || this.scrubbing) return;
-      const stops = this.stopsPx();
-      this.travel(stops[this.stopNow(stops)]);
-    }, 220);
+    this.snapTimer = window.setTimeout(() => this.rest(), 220);
   };
+
+  private restAt = 0;
+  private rest(): void {
+    if (!this.free || this.touch || this.trip || this.scrubbing) return;
+    const stops = this.stopsPx();
+    this.travel(stops[this.stopNow(stops)]);
+  }
 
   private onMove = (e: PointerEvent): void => {
     this.wake(e);
@@ -940,6 +954,8 @@ export class Scene {
       document.documentElement.classList.toggle('is-solo', this.soloFade > 0.001);
     }
     if (Math.abs(T - this.lastT) > 1e-4) this.lastMove = now;
+    // qualunque cosa l'abbia lasciata a metà strada, una pagina ferma torna su una tappa: mai in idle fra due forme
+    if (now - this.lastMove > 500 && now - this.restAt > 700) { this.restAt = now; this.rest(); }
     this.still = stillStep(this.still, now - this.lastMove < 250, dt);
     const k = 1 - Math.exp(-dt * 6);
     s.mx += (s.tmx - s.mx) * k;
