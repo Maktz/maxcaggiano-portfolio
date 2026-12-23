@@ -41,10 +41,15 @@ const descriptionOf = (html: string) => textIn(html, /<meta name="description" c
 /** La copertina di Sanity nel formato delle anteprime: ritagliata, o intera sul fondo del sito se è verticale. */
 const coverOf = (p: Saved): string | null => {
   const m = p.mainImage?.asset?._ref?.match(/^image-([0-9a-f]+)-(\d+)x(\d+)-(\w+)$/);
+  // il ritaglio scelto nello Studio vale anche qui
+  const { top = 0, bottom = 0, left = 0, right = 0 } = p.mainImage?.crop ?? {};
+  const [W, H] = [Number(m?.[2]), Number(m?.[3])];
+  const box = [left * W, top * H, (1 - left - right) * W, (1 - top - bottom) * H].map(Math.round);
+  const rect = m && (top || bottom || left || right) ? `rect=${box.join(',')}&` : '';
   // una locandina ritagliata in orizzontale perderebbe il titolo
-  const fit = m && Number(m[2]) / Number(m[3]) < 1.2 ? 'fit=fill&bg=18181B' : 'fit=crop';
+  const fit = box[2] / box[3] < 1.2 ? 'fit=fill&bg=18181B' : 'fit=crop';
   return m
-    ? `https://cdn.sanity.io/images/${process.env.VITE_SANITY_PROJECT_ID ?? 'iu3awpfi'}/${process.env.VITE_SANITY_DATASET ?? 'production'}/${m[1]}-${m[2]}x${m[3]}.${m[4]}?w=1200&h=630&${fit}&fm=jpg&q=82`
+    ? `https://cdn.sanity.io/images/${process.env.VITE_SANITY_PROJECT_ID ?? 'iu3awpfi'}/${process.env.VITE_SANITY_DATASET ?? 'production'}/${m[1]}-${m[2]}x${m[3]}.${m[4]}?${rect}w=1200&h=630&${fit}&fm=jpg&q=82`
     : null;
 };
 

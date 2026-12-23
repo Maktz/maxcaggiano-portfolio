@@ -1127,8 +1127,22 @@
   "mainImage": {
    "_type": "image",
    "asset": {
-    "_ref": "image-903f6f8f65610fe8a288131b1c47572a317ca883-1023x582-png",
+    "_ref": "image-dc643b93353e1de9b63831109e14fc9e72c0c30f-3584x4608-jpg",
     "_type": "reference"
+   },
+   "crop": {
+    "_type": "sanity.imageCrop",
+    "bottom": 0.22330729166666666,
+    "left": 0,
+    "right": 0,
+    "top": 0.193359375
+   },
+   "hotspot": {
+    "_type": "sanity.imageHotspot",
+    "height": 0.45,
+    "width": 0.5,
+    "x": 0.55,
+    "y": 0.485
    }
   },
   "order": 5,

@@ -20,7 +20,7 @@ export interface Saved {
   story?: SanityStoryBlock[] | null;
   keyMetrics?: { label?: string | null; value?: string | null }[] | null;
   liveUrl?: string | null;
-  mainImage?: { asset?: { _ref?: string } } | null;
+  mainImage?: { asset?: { _ref?: string }; crop?: { top?: number; bottom?: number; left?: number; right?: number } | null } | null;
 }
 
 export const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
