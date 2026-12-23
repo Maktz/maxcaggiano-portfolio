@@ -16,11 +16,15 @@ export const stripTags = (value: string): string =>
 
 /** Le grafiche di processo dello Studio: senza immagine o senza nome non si possono richiamare. */
 export const toFigures = (raw: SanityProcessImage[] | null | undefined): ProcessFigure[] =>
-  (raw ?? []).flatMap((f) =>
-    f?.tag && f.url
-      ? [{ tag: f.tag, url: f.url, caption: (f.caption ?? '').trim(), label: (f.kind ?? '').trim(), ratio: f.width && f.height ? f.width / f.height : undefined }]
-      : [],
-  );
+  (raw ?? []).flatMap((f) => {
+    if (!f?.tag || !f.url) return [];
+    const pages = (f.pages ?? []).filter((u): u is string => !!u);
+    return [{
+      tag: f.tag, url: f.url, caption: (f.caption ?? '').trim(), label: (f.kind ?? '').trim(), ratio: f.width && f.height ? f.width / f.height : undefined,
+      // una pagina sola non si sfoglia: resta una grafica
+      ...(pages.length > 1 ? { pages } : {}),
+    }];
+  });
 
 /** Un pezzo del racconto nella scheda: un blocco di testo o una grafica di processo nel suo punto. */
 export type StoryPart = StoryBlock | { kind: 'fig'; fig: ProcessFigure };

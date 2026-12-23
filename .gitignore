@@ -14,3 +14,6 @@ dist
 # quindi i file restano solo in locale finché la licenza non ne permette la distribuzione.
 # Senza questi file il sito ripiega su Mona Sans (OFL), alla stessa larghezza.
 public/fonts/rg/
+
+# General Sans si può usare sul sito ma non ridistribuire: lo scarica scripts/font.mjs a ogni build.
+public/fonts/general-sans/

@@ -19,7 +19,7 @@ export default function LostPage() {
       scene.layout(innerWidth, innerHeight, { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width });
     };
     // il numero si disegna con il font dei titoli: si misura quando è arrivato
-    void document.fonts.load('400 100px "MC"').then(() => document.fonts.ready).catch(() => undefined).finally(measure);
+    void document.fonts.load('600 100px "MC"').then(() => document.fonts.ready).catch(() => undefined).finally(measure);
     const move = (e: PointerEvent) => scene.setMouse(e.clientX, e.clientY, true);
     const off = () => scene.setMouse(0, 0, false);
     const up = (e: PointerEvent) => { if (e.pointerType !== 'mouse') off(); };

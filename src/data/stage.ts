@@ -14,7 +14,7 @@ export interface Shot {
   zoom?: number;
   /** una grafica, non una foto: si vede tutta e il suo fondo, a tinta unita, si allunga fino ai bordi. zoom conta da qui */
   whole?: boolean;
-  /** dov'è la grafica dentro la foto (sinistra, alto, destra, basso, 0–1): si inquadra intera fra il menu e il nome, e focus non conta */
+  /** dov'è la grafica dentro la foto (sinistra, alto, destra, basso, 0–1): si inquadra intera al centro dello schermo, con aria attorno, e focus non conta */
   art?: [number, number, number, number];
   /** i testi sopra: chiari se è vero. Serve dove la foto ha chiari e scuri insieme, e la misura automatica sbaglia */
   light?: boolean;
@@ -34,31 +34,34 @@ const MAGNOLIA: Shot = {
   url: cdn('1c0d056407fc86fcabfb7ec40cebdbc0d7e06d24-4000x4000.jpg'), focus: [0.5, 0.5], art: [0.2145, 0.3225, 0.802, 0.6905], whole: true, named: true,
 };
 
+// l'insegna, dentro un muro che si perde nel buio: il bordo è a tinta unita e si allunga su ogni schermo
+const DIDO: Shot = {
+  ...own('dido-insegna-wide', 3300, 2490, [1700, 3300]), focus: [0.5, 0.5], art: [0.405, 0.2218, 0.7202, 0.7515], whole: true, named: true,
+};
+
 export const SHOTS: Record<string, Shots> = {
   // la copertina dell'edizione 2026, nei due formati della campagna, con più fondo sotto per il nome e la barra
   'life-design-festival': {
-    wide: { ...own('life-copertina-wide', 2522, 1870, [1600, 2522]), focus: [0.5, 0.5], whole: true, named: true },
-    tall: { ...own('life-copertina-tall', 1080, 1920, [1080]), focus: [0.5, 0.2], whole: true, zoom: 0.95, named: true },
+    wide: { ...own('life-copertina-wide', 2522, 1870, [1600, 2522]), focus: [0.5, 0.5], art: [0.084, 0.115, 0.911, 0.745], whole: true, named: true },
+    tall: { ...own('life-copertina-tall', 1080, 1920, [1080]), focus: [0.5, 0.5], art: [0.082, 0.158, 0.916, 0.77], whole: true, named: true },
   },
-  // i manifesti per strada, con il muro più largo dell'originale: così stanno interi sotto il menu anche su uno schermo basso.
-  // Sul telefono il muro prosegue in basso, così il nome non copre il manifesto
+  // i manifesti per strada, con il muro più grande dell'originale: così stanno interi al centro, con aria sopra e sotto.
+  // Sul telefono un manifesto al centro e i vicini ai lati
   'potenza-basilicata-pride': {
-    wide: { ...own('pride-manifesti-wide', 3640, 1780, [1900, 3640]), focus: [0.5, 0.5], art: [0.4865, 0.1294, 0.944, 0.6067], light: true, named: true },
-    tall: { ...own('pride-manifesti-tall', 880, 1676, [880]), focus: [0.5, 0.3], light: true, named: true },
+    wide: { ...own('pride-manifesti-wide', 3640, 1580, [1900, 3640]), focus: [0.5, 0.5], art: [0.4865, 0.2342, 0.944, 0.7722], light: true, named: true },
+    tall: { ...own('pride-manifesti-tall', 1020, 2230, [1020]), focus: [0.5, 0.5], art: [0.2, 0.234, 0.8, 0.611], light: true, named: true },
   },
+  // sul telefono il manifesto centrale dello stesso muro
   'nucleo-sonoro': {
-    wide: { ...own('nucleo-manifesti-wide', 4320, 2490, [2300, 4320]), focus: [0.5, 0.5], art: [0.2361, 0.244, 0.7639, 0.6596], named: true },
-    tall: { url: cdn('be03f0e442efb6db618fae15050e7089ff02d821-2174x3866.jpg'), focus: [0.5, 1], shade: 0.15, zoom: 1.06, named: true },
+    wide: { ...own('nucleo-manifesti-wide', 4320, 2250, [2300, 4320]), focus: [0.5, 0.5], art: [0.2361, 0.27, 0.7639, 0.73], named: true },
+    tall: { ...own('nucleo-manifesti-tall', 1500, 2775, [1500]), focus: [0.5, 0.5], art: [0.2467, 0.2189, 0.7536, 0.5919], named: true },
   },
-  // il sito dell'etichetta, con le copertine dei dischi, e sul telefono il suo profilo Instagram
+  // Synapse fra gli eventi popolari di Resident Advisor. Attorno il metallo si perde nel buio, a tinta unita
   'basic-records': {
-    wide: { ...own('basic-sito-wide', 3600, 2600, [1800, 3600]), focus: [0.5, 0.5], art: [0.2153, 0.1538, 0.7847, 0.6342], whole: true, named: true },
-    tall: { ...own('basic-feed-tall', 1240, 2300, [1240]), focus: [0.5, 0.5], art: [0.254, 0.089, 0.744, 0.715], named: true },
+    wide: { ...own('basic-ra-wide', 4100, 2480, [2000, 4100]), focus: [0.5, 0.5], art: [0.3167, 0.2587, 0.6486, 0.7465], whole: true, named: true },
+    tall: { ...own('basic-ra-tall', 1500, 2860, [1500]), focus: [0.5, 0.5], art: [0.185, 0.19, 0.83, 0.655], named: true },
   },
-  'dido-adv': {
-    wide: { ...own('dido-adv-wide', 3456, 2592, [1600, 2400, 2880, 3456]), focus: [0.5, 0.5], shade: 0.1, named: true },
-    tall: { ...own('dido-adv-tall', 1800, 2903, [1000, 1800]), focus: [0.5, 0.5], shade: 0.1, named: true },
-  },
+  'dido-adv': { wide: DIDO, tall: DIDO },
   // la costruzione del monogramma, con i suoi punti e le sue maniglie
   magnolia: { wide: MAGNOLIA, tall: MAGNOLIA },
 };

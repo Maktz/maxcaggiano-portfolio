@@ -261,6 +261,7 @@
     "caption": "La storia Instagram da cui è nato Life: la provocazione che ha chiamato a raccolta i designer.",
     "height": 1350,
     "kind": "Riferimento",
+    "pages": null,
     "tag": "storia-instagram",
     "url": "https://cdn.sanity.io/images/iu3awpfi/production/8d79a64d39fba560806f23abfd3ca9cb1b760475-1080x1350.jpg",
     "width": 1080
@@ -1065,6 +1066,18 @@
   ],
   "gallery": [
    {
+    "_key": "cartellone",
+    "_type": "image",
+    "asset": {
+     "_ref": "image-afec0a646255e7696694d6b961b24615b83d7257-3584x2389-jpg",
+     "_type": "reference"
+    },
+    "height": 2389,
+    "mimeType": "image/jpeg",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/afec0a646255e7696694d6b961b24615b83d7257-3584x2389.jpg",
+    "width": 3584
+   },
+   {
     "_key": "g2",
     "_type": "image",
     "asset": {
@@ -1077,16 +1090,28 @@
     "width": 1920
    },
    {
-    "_key": "g3",
+    "_key": "tote",
     "_type": "image",
     "asset": {
-     "_ref": "image-ab8f08366e1844625bfae35751b1f90a6c12e51c-1920x1047-jpg",
+     "_ref": "image-fb84cd842c304dc2b30080fb9756dd81c208c218-4000x4000-jpg",
      "_type": "reference"
     },
-    "height": 1047,
+    "height": 4000,
     "mimeType": "image/jpeg",
-    "url": "https://cdn.sanity.io/images/iu3awpfi/production/ab8f08366e1844625bfae35751b1f90a6c12e51c-1920x1047.jpg",
-    "width": 1920
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/fb84cd842c304dc2b30080fb9756dd81c208c218-4000x4000.jpg",
+    "width": 4000
+   },
+   {
+    "_key": "biglietto-nero",
+    "_type": "image",
+    "asset": {
+     "_ref": "image-597ca7e770360081ca64ed073280ac7d6aec6179-3840x5120-jpg",
+     "_type": "reference"
+    },
+    "height": 5120,
+    "mimeType": "image/jpeg",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/597ca7e770360081ca64ed073280ac7d6aec6179-3840x5120.jpg",
+    "width": 3840
    },
    {
     "_key": "g4",
@@ -1113,6 +1138,78 @@
     "width": 2700
    },
    {
+    "_key": "felpa",
+    "_type": "image",
+    "asset": {
+     "_ref": "image-9564b2d4302013a98c1e317001428d86539dfc12-4000x5000-jpg",
+     "_type": "reference"
+    },
+    "height": 5000,
+    "mimeType": "image/jpeg",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/9564b2d4302013a98c1e317001428d86539dfc12-4000x5000.jpg",
+    "width": 4000
+   },
+   {
+    "_key": "cartellone-blu",
+    "_type": "image",
+    "asset": {
+     "_ref": "image-4ecb3c2134e27fe00b75379e797aacf666e8ab3e-3584x2389-jpg",
+     "_type": "reference"
+    },
+    "height": 2389,
+    "mimeType": "image/jpeg",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/4ecb3c2134e27fe00b75379e797aacf666e8ab3e-3584x2389.jpg",
+    "width": 3584
+   },
+   {
+    "_key": "g3",
+    "_type": "image",
+    "asset": {
+     "_ref": "image-ab8f08366e1844625bfae35751b1f90a6c12e51c-1920x1047-jpg",
+     "_type": "reference"
+    },
+    "height": 1047,
+    "mimeType": "image/jpeg",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/ab8f08366e1844625bfae35751b1f90a6c12e51c-1920x1047.jpg",
+    "width": 1920
+   },
+   {
+    "_key": "insegna-bianca",
+    "_type": "image",
+    "asset": {
+     "_ref": "image-04121c77d7a8a7fbc2e99af7abee40654896206f-3584x4608-jpg",
+     "_type": "reference"
+    },
+    "height": 4608,
+    "mimeType": "image/jpeg",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/04121c77d7a8a7fbc2e99af7abee40654896206f-3584x4608.jpg",
+    "width": 3584
+   },
+   {
+    "_key": "maglietta",
+    "_type": "image",
+    "asset": {
+     "_ref": "image-7622ac3a49c27c74a0b4b175dc36152492ef3413-4000x4000-jpg",
+     "_type": "reference"
+    },
+    "height": 4000,
+    "mimeType": "image/jpeg",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/7622ac3a49c27c74a0b4b175dc36152492ef3413-4000x4000.jpg",
+    "width": 4000
+   },
+   {
+    "_key": "biglietto-arancio",
+    "_type": "image",
+    "asset": {
+     "_ref": "image-51165b1b732db4786c70b10cfcca7eea6d183a44-3840x5120-jpg",
+     "_type": "reference"
+    },
+    "height": 5120,
+    "mimeType": "image/jpeg",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/51165b1b732db4786c70b10cfcca7eea6d183a44-3840x5120.jpg",
+    "width": 3840
+   },
+   {
     "_key": "g6",
     "_type": "image",
     "asset": {
@@ -1122,6 +1219,18 @@
     "height": 1800,
     "mimeType": "image/jpeg",
     "url": "https://cdn.sanity.io/images/iu3awpfi/production/95bc93a64629ebaadf7505d5a9887c45c5f53df3-2700x1800.jpg",
+    "width": 2700
+   },
+   {
+    "_key": "brandbook-copertina",
+    "_type": "image",
+    "asset": {
+     "_ref": "image-e4223a0cad04331d70bc91223304874cd85f8e35-2700x1800-jpg",
+     "_type": "reference"
+    },
+    "height": 1800,
+    "mimeType": "image/jpeg",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/e4223a0cad04331d70bc91223304874cd85f8e35-2700x1800.jpg",
     "width": 2700
    }
   ],
@@ -1151,7 +1260,49 @@
    }
   },
   "order": 5,
-  "processImages": null,
+  "processImages": [
+   {
+    "caption": "Le linee guida del marchio, dalla costruzione alle applicazioni",
+    "height": 1350,
+    "kind": "Brand book",
+    "pages": [
+     "https://cdn.sanity.io/images/iu3awpfi/production/8f768a111d54988c1bbba444c85036892c72ba95-2400x1350.png",
+     "https://cdn.sanity.io/images/iu3awpfi/production/dea2c8666b7c7796b8fc7d1df75f3c60af3b0fda-2400x1350.png",
+     "https://cdn.sanity.io/images/iu3awpfi/production/48159c555437f4f9d34b54f7a11b41ac466c8453-2400x1350.png",
+     "https://cdn.sanity.io/images/iu3awpfi/production/73cc55c3a9add28688890d1b04c4b08d21e53f0f-2400x1350.png",
+     "https://cdn.sanity.io/images/iu3awpfi/production/e55ff6232fab2712860bfc1c580ec8194b4b9310-2400x1350.png",
+     "https://cdn.sanity.io/images/iu3awpfi/production/35677d34212749a474076d09b5ea37ae5ee64b9f-2400x1350.png",
+     "https://cdn.sanity.io/images/iu3awpfi/production/bba00e2e09570f343fa8bff5253629033f4bff03-2400x1350.png",
+     "https://cdn.sanity.io/images/iu3awpfi/production/99614205e389a7ff6a52718a167101f9d8fa34d8-2400x1350.png",
+     "https://cdn.sanity.io/images/iu3awpfi/production/cd239ea50617b2ca2f8b72177736552038d8e365-2400x1350.png",
+     "https://cdn.sanity.io/images/iu3awpfi/production/584d81f8e503043490bb362a8fc1c18dd443bec4-2400x1350.png",
+     "https://cdn.sanity.io/images/iu3awpfi/production/8e17a796e6a15697969c94de9e05ef3945cc1300-2400x1350.png",
+     "https://cdn.sanity.io/images/iu3awpfi/production/ebd70f05cd734785e69a509c8414e27c34ac68aa-2400x1350.png",
+     "https://cdn.sanity.io/images/iu3awpfi/production/ae350bea8d773994194e9012b040aef47dd6fcab-2400x1350.png",
+     "https://cdn.sanity.io/images/iu3awpfi/production/4b109b347563ab16fa4183fe82b49d95abc04a60-2400x1350.png",
+     "https://cdn.sanity.io/images/iu3awpfi/production/56f2d8f9befbb701256eb8e24093216bea858907-2400x1350.png",
+     "https://cdn.sanity.io/images/iu3awpfi/production/cb0267bc293ae7a79d974c574ef39fdca8ffd2bd-2400x1350.png",
+     "https://cdn.sanity.io/images/iu3awpfi/production/761259c9faa512718e8734aca7430d855a13f7f9-2400x1350.png",
+     "https://cdn.sanity.io/images/iu3awpfi/production/4ae149e80f18a7c1c909439e60657a224205ba1c-2400x1350.png",
+     "https://cdn.sanity.io/images/iu3awpfi/production/4731ec7f57ef2ede286eda6dc8747dd9291e5875-2400x1350.png",
+     "https://cdn.sanity.io/images/iu3awpfi/production/c20019fd42a47e2842ca9df35c6aee795c8b795c-2400x1350.png",
+     "https://cdn.sanity.io/images/iu3awpfi/production/3b332e7f7558f5fad96d0ce7f6df5d53e27a016d-2400x1350.png",
+     "https://cdn.sanity.io/images/iu3awpfi/production/37b2adc2e82d9094d7737cb51aa2d53d16612c46-2400x1350.png",
+     "https://cdn.sanity.io/images/iu3awpfi/production/e61a02e179b6a1e3d2575faef10584b8ce5e2bda-2400x1350.png",
+     "https://cdn.sanity.io/images/iu3awpfi/production/31c21d145771a691eecb1acec2442cdc6d3696a2-2400x1350.png",
+     "https://cdn.sanity.io/images/iu3awpfi/production/39c3423ec94821b780f5581816d8dfd0213f1f0b-2400x1350.png",
+     "https://cdn.sanity.io/images/iu3awpfi/production/6c24699503e05cfa3a7e8689e9c9d5d96392c34a-2400x1350.png",
+     "https://cdn.sanity.io/images/iu3awpfi/production/6f98ff88fe988b3d06036c945c531fed30b9e3bb-2400x1350.png",
+     "https://cdn.sanity.io/images/iu3awpfi/production/d8f94d0cf4444b2e0c64786d3f26846232b67e92-2400x1350.png",
+     "https://cdn.sanity.io/images/iu3awpfi/production/f4826f6ed5eb7ee46ea70f247710833a61d22d15-2400x1350.png",
+     "https://cdn.sanity.io/images/iu3awpfi/production/a070d7da8e9bd8f81e9c111f3706d33c173c1155-2400x1350.png",
+     "https://cdn.sanity.io/images/iu3awpfi/production/d3d5ce4e5522dc758557baa165b5f2d9b103e953-2400x1350.png"
+    ],
+    "tag": "brand-book",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/8f768a111d54988c1bbba444c85036892c72ba95-2400x1350.png",
+    "width": 2400
+   }
+  ],
   "projectCode": "dido_adv",
   "role": "Visual designer, UX/UI designer, Copywriter, Digital strategist, SEO expert",
   "stageTall": null,
@@ -1354,6 +1505,16 @@
      {
       "marks": [],
       "text": ", che definisce le regole operative dell’identità."
+     }
+    ],
+    "listItem": null,
+    "style": "normal"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "[[brand-book]]"
      }
     ],
     "listItem": null,

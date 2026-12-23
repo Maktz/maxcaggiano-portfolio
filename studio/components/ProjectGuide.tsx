@@ -25,7 +25,7 @@ export function ProjectGuide() {
           Carica ogni grafica nel campo “Grafiche di processo” e dalle un nome: solo minuscole, numeri e trattini, per esempio <Code size={1}>schizzo-logo</Code>. Poi scrivi nel testo <Code size={1}>[[schizzo-logo]]</Code> nel punto esatto in cui deve comparire: la scheda divide il testo lì e mette la grafica in mezzo. Un nome per grafica, ogni nome usato una volta. Da 0 a 12 grafiche per progetto.
         </Rule>
         <Rule title="Didascalia e tipo">
-          Ogni grafica di processo ha una didascalia breve (cosa si guarda) e un tipo: Schizzo, Bozza, Griglia, Palette, Prima e dopo, Riferimento.
+          Ogni grafica di processo ha una didascalia breve (cosa si guarda) e un tipo: Schizzo, Bozza, Griglia, Palette, Prima e dopo, Riferimento, Brand book. Un documento di più pagine si carica in “Pagine da sfogliare”.
         </Rule>
         <Rule title="Immagine a tutto schermo">
           È la foto che riempie lo schermo nei lavori, sotto il logo: una orizzontale e, se vuoi, una verticale per il telefono. Lo schermo la ritaglia, quindi sposta l’hotspot sul soggetto. Se nella foto il logo si vede già, attiva l’opzione sotto la foto.

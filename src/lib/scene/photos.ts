@@ -123,13 +123,16 @@ const sizeOf = (url: string): [number, number] => {
 };
 
 /** Lo spazio libero fra il menu e il nome del lavoro, in pixel dall'alto e dal basso. */
-const roomOf = (W: number, H: number): [number, number] => (H < 520 ? [58, 132] : W < H ? [56, 262] : [68, W > 1100 ? 262 : 226]);
+const roomOf = (W: number, H: number): [number, number] => (H < 520 ? [58, 104] : W < H ? [72, 272] : [84, W > 1100 ? 176 : 160]);
+/** Quanto schermo occupa al massimo una grafica: più grande incombe, e i lavori fra loro sembrano a scale diverse. */
+const shareOf = (W: number, H: number): number => (W < H ? 0.48 : 0.54);
 
 interface Frame { zoom: number; focus: [number, number] }
 
 /**
  * Come si inquadra una foto: quanto si ingrandisce rispetto a una che riempie lo schermo, e quale punto resta fermo.
- * Se si sa dov'è la grafica (`art`), si mette intera fra il menu e il nome, su qualunque schermo. Una foto deve comunque
+ * Se si sa dov'è la grafica (`art`), sta intera al centro dello schermo, alla stessa altezza per tutti i lavori; si sposta
+ * solo se altrimenti toccherebbe il menu o il nome. Una foto deve comunque
  * riempire lo schermo; di una grafica su fondo piatto (`whole`) invece si allunga il fondo.
  */
 const frameOf = (shot: Shot, W: number, H: number): Frame => {
@@ -138,14 +141,15 @@ const frameOf = (shot: Shot, W: number, H: number): Frame => {
   if (!shot.art) return { zoom: (shot.whole ? Math.min(W / w, H / h) / cover : 1) * (shot.zoom ?? 1), focus: shot.focus };
   const [x0, y0, x1, y1] = shot.art;
   const [top, low] = roomOf(W, H);
-  const fit = Math.min((W * 0.88) / ((x1 - x0) * w), (H - top - low) / ((y1 - y0) * h)) * (shot.zoom ?? 1);
+  const fit = Math.min((W * 0.88) / ((x1 - x0) * w), Math.min(H - top - low, H * shareOf(W, H)) / ((y1 - y0) * h)) * (shot.zoom ?? 1);
   let k = shot.whole ? fit : Math.max(cover, fit);
   // larga esattamente quanto lo schermo non si potrebbe spostare: un'ombra più grande, e il conto torna
   if (shot.whole && Math.min(Math.abs(W - w * k), Math.abs(H - h * k)) < 1) k *= 1.004;
-  // il centro della grafica va al centro dello spazio; se non ci sta, si tiene il suo inizio
+  // il centro della grafica va al centro dello schermo, o il più vicino possibile; se non ci sta, si tiene il suo inizio
   const place = (S: number, v: number, a: number, b: number, from: number, to: number): number => {
     const size = v * (b - a);
-    let o = size > to - from ? from - v * a : (from + to) / 2 - (v * (a + b)) / 2;
+    const mid = Math.max(from + size / 2, Math.min(to - size / 2, S / 2));
+    let o = size > to - from ? from - v * a : mid - (v * (a + b)) / 2;
     if (!shot.whole) o = Math.min(0, Math.max(S - v, o));
     return Math.abs(S - v) < 0.5 ? 0.5 : o / (S - v);
   };

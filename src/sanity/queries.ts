@@ -54,6 +54,7 @@ export interface SanityProcessImage {
   url?: string | null;
   width?: number | null;
   height?: number | null;
+  pages?: (string | null)[] | null;
 }
 
 export interface SanityProject {
@@ -125,7 +126,7 @@ export const PROJECTS_QUERY = /* groq */ `
     "stageWide": stageWide{ "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height, hotspot, crop, named },
     "stageTall": stageTall{ "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height, hotspot, crop, named },
     "gallery": gallery[]{ ..., "url": asset->url, "mimeType": asset->mimeType, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height },
-    "processImages": processImages[]{ tag, caption, kind, "url": image.asset->url, "width": image.asset->metadata.dimensions.width, "height": image.asset->metadata.dimensions.height },
+    "processImages": processImages[]{ tag, caption, kind, "url": image.asset->url, "width": image.asset->metadata.dimensions.width, "height": image.asset->metadata.dimensions.height, "pages": pages[].asset->url },
     keyMetrics[] { value, label }
   }
 `;
@@ -159,7 +160,7 @@ export const PROJECT_BY_ID_QUERY = /* groq */ `
     "stageWide": stageWide{ "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height, hotspot, crop, named },
     "stageTall": stageTall{ "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height, hotspot, crop, named },
     "gallery": gallery[]{ ..., "url": asset->url, "mimeType": asset->mimeType, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height },
-    "processImages": processImages[]{ tag, caption, kind, "url": image.asset->url, "width": image.asset->metadata.dimensions.width, "height": image.asset->metadata.dimensions.height },
+    "processImages": processImages[]{ tag, caption, kind, "url": image.asset->url, "width": image.asset->metadata.dimensions.width, "height": image.asset->metadata.dimensions.height, "pages": pages[].asset->url },
     keyMetrics[] { value, label }
   }
 `;

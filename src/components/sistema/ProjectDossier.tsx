@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import Lenis from 'lenis';
 import type { GalleryItem, ProcessFigure, Project, StoryBlock } from '@/data/projects';
 import { altOf, posterOf, thumbOf } from '@/lib/mediaSphere';
@@ -6,6 +6,8 @@ import { reducedMotion } from '@/lib/motionPreference';
 import { splitResult } from '@/lib/resultText';
 import { placePlates, plateRows, type PlateRow, type StoryPiece } from '@/lib/storyPlates';
 import { isDerivedBrief, paragraphs, placeFigures, stripTags } from '@/lib/storyText';
+import BookFigure from './BookFigure';
+import BookView from './BookView';
 import MediaSphere from './MediaSphere';
 
 interface Props {
@@ -73,13 +75,16 @@ function Plates({ rows, gallery, title, onOpen }: { rows: PlateRow[]; gallery: G
  * Il racconto: paragrafi tutti alla stessa misura; dove l'autore ha messo un grassetto decide lui cosa evidenziare.
  * Le voci di elenco consecutive diventano un elenco solo; le grafiche di processo stanno nel punto del loro [[tag]].
  */
-function Story({ parts, onFig, plates }: { parts: StoryPiece[]; onFig: (f: ProcessFigure) => void; plates: (rows: PlateRow[]) => JSX.Element }) {
+function Story({ parts, onFig, plates }: { parts: StoryPiece[]; onFig: (f: ProcessFigure, page?: number) => void; plates: (rows: PlateRow[]) => JSX.Element }) {
   const out: JSX.Element[] = [];
   const spans = (b: StoryBlock) => b.spans.map((s, i) => (s.strong ? <strong key={i}>{s.text}</strong> : <span key={i}>{s.text}</span>));
   for (let i = 0; i < parts.length; i++) {
     const b = parts[i];
     if (b.kind === 'plates') out.push(<Fragment key={i}>{plates(b.rows)}</Fragment>);
-    else if (b.kind === 'fig') out.push(<Figure key={i} fig={b.fig} onOpen={onFig} />);
+    else if (b.kind === 'fig') {
+      const { fig } = b;
+      out.push(fig.pages ? <BookFigure key={i} fig={fig} pages={fig.pages} onOpen={(page) => onFig(fig, page)} /> : <Figure key={i} fig={fig} onOpen={onFig} />);
+    }
     else if (b.kind === 'li') {
       const items: StoryBlock[] = [];
       for (let n: StoryPiece | undefined = parts[i]; n?.kind === 'li'; n = parts[++i]) items.push(n);
@@ -140,6 +145,8 @@ export default function ProjectDossier({ projects, index, item, tag, onItem, onT
   const view = item !== null && item < count ? item : null;
   // la grafica di processo aperta in grande: fuori dalla sfera, quindi senza Precedente e Successivo
   const fig = tag !== null ? p?.processFigures?.find((f) => f.tag === tag) ?? null : null;
+  // la pagina di un documento non entra nella cronologia: Indietro deve chiuderlo, non risfogliarlo al contrario
+  const [page, setPage] = useState(0);
 
   // fuoco sul pulsante di chiusura, scroll della pagina bloccato. Alla chiusura il fuoco lo riporta Experience:
   // chi è arrivato da un link diretto non ha un punto da cui era partito
@@ -179,7 +186,12 @@ export default function ProjectDossier({ projects, index, item, tag, onItem, onT
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') { onBack(); return; }
-      if (fig) return;
+      if (fig) {
+        const n = fig.pages?.length ?? 0;
+        if (n && e.key === 'ArrowRight') setPage((v) => (v + 1) % n);
+        else if (n && e.key === 'ArrowLeft') setPage((v) => (v - 1 + n) % n);
+        return;
+      }
       // con un elemento aperto le frecce agiscono su quello, non sulla scheda
       if (view !== null) {
         if (e.key === 'ArrowRight') onItem((view + 1) % count);
@@ -264,7 +276,7 @@ export default function ProjectDossier({ projects, index, item, tag, onItem, onT
                   {p.statementLabel && <p className="d-label t-ui">{p.statementLabel}</p>}
                   <Story
                     parts={parts}
-                    onFig={(f) => onTag(f.tag)}
+                    onFig={(f, at) => { setPage(at ?? 0); onTag(f.tag); }}
                     plates={(rows) => <Plates rows={rows} gallery={gallery} title={p.title} onOpen={onItem} />}
                   />
                 </div>
@@ -289,7 +301,9 @@ export default function ProjectDossier({ projects, index, item, tag, onItem, onT
           <MediaSphere items={gallery} title={p.title} onOpen={onItem} focus={view} />
         </div>
 
-        {fig && (
+        {fig?.pages && <BookView fig={fig} pages={fig.pages} page={Math.min(page, fig.pages.length - 1)} full={FULL} onPage={setPage} onClose={onBack} />}
+
+        {fig && !fig.pages && (
           <div className="d-view" role="group" aria-label={fig.caption || fig.label}>
             <div className="d-view-back" onClick={() => onBack()} aria-hidden="true" />
             <button type="button" className="send t-action d-view-close" autoFocus onClick={() => onBack()}>

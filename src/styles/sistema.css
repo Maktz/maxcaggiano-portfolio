@@ -1,8 +1,8 @@
 /* ============ font ============
-   Un carattere solo per tutto il sito, titoli e testi, in un peso solo: Overused Grotesk Regular, libero (OFL)
-   perché il repository è pubblico. La gerarchia la fa la misura. Con un font solo il browser non deve mai
-   inventarsi un neretto che non c'è */
-@font-face{font-family:"MC";src:url(/fonts/overused-grotesk/overused-grotesk-latin-400.woff2) format("woff2");font-weight:400;font-display:block}
+   Un carattere solo per tutto il sito: General Sans (Indian Type Foundry), variabile. Titoli in Semibold e stretti,
+   testi in Regular. Si può usare ma non ridistribuire, e il repository è pubblico: il file non è qui,
+   lo scarica scripts/font.mjs a ogni build */
+@font-face{font-family:"MC";src:url(/fonts/general-sans/general-sans-variable.woff2) format("woff2");font-weight:200 700;font-display:block}
 :root{font-synthesis:none}
 
 /* ============ colore ============
@@ -29,13 +29,13 @@
    body       18 / 16   testi da leggere e campi del modulo. Interlinea 28 / 24
    ui         14 / 14   strumenti: navigazione, orario, dati, etichette. Interlinea 20
    Nessun'altra misura: un testo nuovo prende uno di questi ruoli
-   La gerarchia la fa la misura: un peso solo, e ciò che si tocca è sottolineato.
+   La gerarchia la fanno misura e peso: Semibold solo per i titoli, e ciò che si tocca è sottolineato.
    Regole: niente corsivi, niente maiuscolo spaziato, niente parole di un altro stile dentro una riga */
 :root{
- --display-family:"MC";--display-weight:400;--display-tracking:-.035;--display-leading:1;
+ --display-family:"MC";--display-weight:600;--display-tracking:-.05;--display-leading:.98;
  --display-size:64;--display-size-narrow:40;
  --display-s:40px;--h3:32px;
- --lead:400 24px/32px "MC",sans-serif;--lead-tracking:-.01em;
+ --lead:400 24px/32px "MC",sans-serif;--lead-tracking:-.02em;
  --body:400 18px/28px "MC",sans-serif;
  --ui:400 14px/20px "MC",sans-serif;--ui-tracking:.01em;
  --action:400 18px/1 "MC",sans-serif}
@@ -219,7 +219,7 @@ body.holding{user-select:none}
 /* senza WebGL i titoli tornano testo normale, in colonna */
 .no-gl .gl{display:none}
 .no-gl .track{z-index:1;height:auto!important;padding:96px max(5vw,16px)}
-.no-gl .sr{position:static;width:auto;height:auto;clip:auto;white-space:normal;font:400 clamp(34px,6vw,72px)/1 "MC",sans-serif;letter-spacing:-.035em;margin:0 0 48px}
+.no-gl .sr{position:static;width:auto;height:auto;clip:auto;white-space:normal;font:var(--display-weight) clamp(34px,6vw,72px)/1 "MC",sans-serif;letter-spacing:-.05em;margin:0 0 48px}
 .no-gl .blocks{position:static}
 .no-gl .cap{position:static;opacity:1;visibility:visible;transform:none!important;margin:0 max(5vw,16px) 32px;max-width:60ch;text-align:left}
 .no-gl .sb{position:static;opacity:1;visibility:visible;transform:none!important;margin:0 max(5vw,16px) 48px;width:auto!important}
@@ -261,20 +261,21 @@ body.holding{user-select:none}
    I testi già scritti nella pagina (scripts/static.ts): si leggono soltanto se JavaScript non parte */
 .st{max-width:42em;margin:0 auto;padding:48px var(--edge) 96px;font:400 var(--body,18px)/1.5 "MC",sans-serif;color:var(--ink)}
 .st :is(h1,h2,h3){margin:1.6em 0 .5em;line-height:1.1}
-.st :is(h1,h2,h3){font-weight:400}
+.st :is(h1,h2,h3){font-weight:600;letter-spacing:-.03em}
 .st a{text-decoration:underline 1px;text-underline-offset:4px}
 .js .st{position:fixed;visibility:hidden;pointer-events:none;height:0;overflow:hidden}
 
 /* ============ lavori a tutto schermo ============
-   La foto riempie lo schermo e il resto si fa da parte: in basso a sinistra chi è e cosa ho fatto, sotto i lavori,
-   tutti in vista. Il testo sta sul margine del sito, sopra la barra; dove la foto è chiara diventa scuro */
-.sb-work{position:absolute;left:var(--edge);right:var(--edge);bottom:148px;color:var(--ink);opacity:0;visibility:hidden}
+   La foto riempie lo schermo e il resto si fa da parte: in basso, su una riga sola come una didascalia, chi è, cosa
+   ho fatto e il link; sotto i lavori, tutti in vista. Dove la foto è chiara il testo diventa scuro */
+.sb-work{position:absolute;left:var(--edge);right:var(--edge);bottom:104px;display:flex;flex-wrap:wrap;align-items:last baseline;gap:0 32px;color:var(--ink);opacity:0;visibility:hidden}
 .sb-work :is(a,button){pointer-events:auto}
 .sb-work p{margin:0}
 .w-mark{display:block;height:var(--mh);max-width:100%;fill:currentColor}
 .w-name{font-size:clamp(28px,2.2vw,38px);text-wrap:balance}
-.w-brief{max-width:34em;padding-top:20px;text-wrap:pretty}
-.w-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 32px;margin-top:28px}
+.w-brief{flex:1 1 20em;max-width:46em;text-wrap:pretty}
+.w-row{flex:1 0 auto;display:flex;align-items:baseline;gap:32px}
+.w-row .o-open{margin-left:auto;white-space:nowrap}
 .w-row button{border:0;background-color:transparent;color:inherit;font:inherit;padding:0 0 6px;cursor:pointer}
 /* la grana e l'ombra ai bordi sono della nebulosa: sopra una foto la sporcano */
 .vig,.grain{transition:opacity .3s}
@@ -283,14 +284,16 @@ body.holding{user-select:none}
 .pale-top .hud{--ink:#18181B;--ln:rgba(24,24,27,.3)}
 .pale-low .sb-work,.pale-bar .bar{--ink:#18181B}
 @media (max-width:1100px){
- .sb-work{bottom:112px}
+ .sb-work{bottom:100px;gap:0 24px}
  .w-mark{height:calc(var(--mh) * .8)}
 }
 @media (max-width:900px) and (max-aspect-ratio:1/1){
- .sb-work{bottom:calc(var(--nav-h) + 72px)}
+ .sb-work{bottom:calc(var(--nav-h) + 72px);display:block}
  .w-name{font-size:28px}
- .w-row{margin-top:20px;gap:4px 24px}
+ .w-brief{padding-top:12px}
+ .w-row{flex-wrap:wrap;margin-top:8px;gap:12px 24px}
  .w-row p{flex-basis:100%}
+ .w-row .o-open{margin-left:0}
  /* il menu sta sulla foto, senza il suo fondo */
  .in-works .hud-nav{background:none}
  .in-works .hud-nav::after{opacity:0}
@@ -301,8 +304,6 @@ body.holding{user-select:none}
  .sb-work{bottom:48px}
  .w-mark{height:calc(var(--mh) * .55)}
  .w-name{font-size:26px}
- .w-brief{padding-top:10px}
- .w-row{margin-top:14px}
 }
 .no-gl .bar{display:none}
 .no-gl .sb-work{position:static;opacity:1;visibility:visible;margin:0 max(5vw,16px) 48px}
@@ -375,6 +376,18 @@ body:has(.bar:hover,.bar.grab,:is(.hud,.sb-work) :is(a,button):hover) .ring.open
 .d-fig-img img{display:block;width:100%;height:auto;max-height:70vh;object-fit:contain;transition:opacity .3s ease}
 .d-fig-img:hover img{opacity:.86}
 .d-fig figcaption{opacity:.62;text-wrap:pretty}
+/* un documento da sfogliare: le pagine stanno in fila e la finestra ne mostra una. La linea sotto dice a che punto si è,
+   come la barra del sito */
+.d-book-view{position:relative;cursor:zoom-in;background:#17171a}
+.d-book-strip{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}
+.d-book-strip::-webkit-scrollbar{display:none}
+.d-book-strip img{flex:0 0 100%;width:100%;height:auto;display:block;object-fit:cover;scroll-snap-align:start}
+.d-book-line{position:absolute;left:0;right:0;bottom:-1px;height:1px;background:var(--ink);transform-origin:left;transition:transform .2s}
+.d-book figcaption{display:flex;justify-content:space-between;gap:16px;opacity:1}
+.d-book-go{flex:none;align-self:start;position:relative;padding:0 0 4px;border:0;background:linear-gradient(currentColor,currentColor) 0 100%/100% 1px no-repeat;color:inherit;font:inherit;letter-spacing:inherit;font-variant-numeric:tabular-nums;cursor:pointer}
+.d-book-go::before{content:"";position:absolute;inset:-12px -8px}
+.d-view-book{touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.d-view-media.d-view-book img{width:min(88vw,1200px,calc((100svh - 170px) * 16 / 9));background-size:cover;cursor:e-resize}
 .d-label{color:var(--ink)}
 /* il Racconto dallo Studio: titoletti nel font dei titoli, citazioni grandi e rientrate, elenchi asciutti */
 .d-sub{margin:12px 0 -16px;font:var(--display-weight) var(--h3)/1.125 var(--display-family),sans-serif;letter-spacing:calc(var(--display-tracking) * 1em);text-wrap:balance}

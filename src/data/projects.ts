@@ -15,6 +15,8 @@ export interface ProcessFigure {
   /** Il tipo (Schizzo, Bozza…): etichetta sopra l'immagine. */
   label: string;
   ratio?: number;
+  /** Le pagine, se è un documento da sfogliare invece di una grafica sola. */
+  pages?: string[];
 }
 
 /** Un blocco del Racconto: paragrafo, titoletto, citazione o voce di elenco, con i pezzi in grassetto. */

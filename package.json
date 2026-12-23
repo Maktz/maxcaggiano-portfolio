@@ -4,8 +4,9 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "predev": "node scripts/font.mjs",
     "dev": "vite",
-    "prebuild": "node scripts/projects-snapshot.mjs",
+    "prebuild": "node scripts/font.mjs && node scripts/projects-snapshot.mjs",
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
