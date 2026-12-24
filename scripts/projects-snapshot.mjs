@@ -8,7 +8,8 @@ const out = new URL('../src/data/projects.snapshot.json', import.meta.url);
 try {
   const { PROJECTS_QUERY } = await import('../src/sanity/queries.ts');
   const env = loadEnv('production', process.cwd());
-  const url = new URL(`https://${env.VITE_SANITY_PROJECT_ID}.apicdn.sanity.io/v2024-01-01/data/query/${env.VITE_SANITY_DATASET}`);
+  // api e non apicdn: la cache può restare indietro di qualche minuto, e qui si salva appena dopo una modifica
+  const url = new URL(`https://${env.VITE_SANITY_PROJECT_ID}.api.sanity.io/v2024-01-01/data/query/${env.VITE_SANITY_DATASET}`);
   url.searchParams.set('query', PROJECTS_QUERY);
   url.searchParams.set('perspective', 'published');
   const res = await fetch(url, { signal: AbortSignal.timeout(15000) });

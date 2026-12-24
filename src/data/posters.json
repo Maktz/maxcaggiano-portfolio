@@ -96,10 +96,28 @@
   "width": 384,
   "start": 8.86
  },
+ "df75b2f2f485bd8e83e8d04f786844cdb563e46c": {
+  "ratio": 0.5625,
+  "seconds": 15,
+  "width": 1080,
+  "start": 4.54
+ },
+ "e4fcda38e3443795eb1f21adaba1ab79862f4611": {
+  "ratio": 0.5625,
+  "seconds": 31,
+  "width": 1080,
+  "start": 9.29
+ },
  "35e5891283cc6cd76cd649dc644a56037ddeb6ee": {
   "ratio": 0.5625,
   "seconds": 31,
   "width": 540,
   "start": 9.35
+ },
+ "f07eec884a7b6bc9097a3739703dc48d448a686f": {
+  "ratio": 0.8,
+  "seconds": 31,
+  "width": 1080,
+  "start": 9.38
  }
 }
