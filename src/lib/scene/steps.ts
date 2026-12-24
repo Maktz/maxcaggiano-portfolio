@@ -13,7 +13,7 @@ export interface Step {
   first: boolean;
 }
 
-/** Le tappe nell'ordine di snapStops: apertura, polvere, lavori, metodo, chi sono, contatti. */
+/** Le tappe nell'ordine di snapStops: apertura, polvere, lavori, metodo, chi sono, interviste, contatti. */
 export const stepsOf = (works: string[], method: string[]): Step[] => {
   const run = (label: string, chapter: number, names: string[]): Step[] =>
     names.map((name, i) => ({ name, short: name, tag: `${label} ${i + 1}/${names.length}`, chapter, first: i === 0 }));
@@ -23,7 +23,7 @@ export const stepsOf = (works: string[], method: string[]): Step[] => {
     one("Un'idea all'inizio è polvere", 'La polvere', 0, false),
     ...run('Lavori', 1, works),
     ...run('Metodo', 2, method),
-    one('Progetto brand dal 2017', 'Chi sono', 3),
+    ...run('Chi sono', 3, ['Progetto brand dal 2017', 'Ne parlo in giro']),
     one('Avvia un progetto', 'Contatti', 4),
   ];
 };

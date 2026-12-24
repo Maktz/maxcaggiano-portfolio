@@ -10,6 +10,8 @@ interface Props {
   /** la tappa su cui si è */
   active: number;
   tool: Tool;
+  /** su telefono, all'apertura, il posto della tappa dice cosa faccio: il titolo lì riempie lo schermo da solo */
+  intro: string;
   onGo: (i: number) => void;
   /** il cursore sta sul nome di una tappa: ci si affaccia. Null quando se ne va */
   onPeek: (i: number | null) => void;
@@ -26,7 +28,7 @@ const GRAB = 6;
  * oppure si prende la barra e la si trascina: la scena scorre sotto, avanti e indietro, come un montaggio.
  * Col Tab si entra una volta sola, sulla tappa attuale; con le frecce si passa da una all'altra.
  */
-export default function RouteBar({ steps, active, tool, onGo, onPeek, onScrub }: Props) {
+export default function RouteBar({ steps, active, tool, intro, onGo, onPeek, onScrub }: Props) {
   const lane = useRef<HTMLDivElement>(null);
   const head = useRef<HTMLElement>(null);
   const [W, setW] = useState(0);
@@ -111,7 +113,7 @@ export default function RouteBar({ steps, active, tool, onGo, onPeek, onScrub }:
       onPointerCancel={up}
       onClickCapture={(e) => { if (dragged.current) { e.preventDefault(); e.stopPropagation(); dragged.current = false; } }}
     >
-      <p className="bar-now" aria-hidden="true">{grip ? [here.tag, here.short === here.tag ? '' : here.short].join('  ') : alone ? '' : here.tag}</p>
+      <p className="bar-now" aria-hidden="true">{grip ? [here.tag, here.short === here.tag ? '' : here.short].join('  ') : active === 0 ? intro : alone ? '' : here.tag}</p>
       <div ref={lane} className="bar-lane">
         <ol>
           {steps.map((s, i) => {

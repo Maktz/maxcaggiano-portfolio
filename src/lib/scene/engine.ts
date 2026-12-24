@@ -74,13 +74,13 @@ export type NavTarget = keyof ReturnType<typeof navTargets>;
 export interface ScreenBlock { x: number; y: number; w: number; align: 'left' | 'right' | 'center' }
 
 /** La stazione a cui porta ogni voce del menu: l'impulso parte da lì appena si clicca. */
-const NAV_STATION: Record<NavTarget, string> = { works: 'work', method: 's0', about: 'about', contact: 'contact' };
+const NAV_STATION: Record<NavTarget, string> = { works: 'work', method: 's0', about: 'about', press: 'press', all: 'work', contact: 'contact' };
 
 /** La vista della camera nell'ultimo fotogramma: serve a trovare il punto della sfera sotto un clic. */
 interface CameraView { eye: Vec3; x: Vec3; y: Vec3; z: Vec3; tanH: number; shift: number; shiftY: number }
 
 interface GPUSet { vao: WebGLVertexArrayObject; buf: WebGLBuffer; n: number }
-interface TitleState { tex: WebGLTexture | null; pos: Vec3; size: [number, number]; frame: Frame; upp: number; focus: number; shown: boolean; dpos?: Vec3; k?: number }
+interface TitleState { tex: WebGLTexture | null; pos: Vec3; size: [number, number]; frame: Frame; upp: number; hang: number; focus: number; shown: boolean; dpos?: Vec3; k?: number }
 
 const MAX_WORKS = 13;
 
@@ -159,7 +159,6 @@ export class Scene {
   private beatNow = 0;
   /** una scheda aperta sopra la scena, o l'indice dei lavori */
   private doss = false;
-  private index = false;
 
   private pointProg: WebGLProgram | null = null;
   private planeProg: WebGLProgram | null = null;
@@ -296,12 +295,7 @@ export class Scene {
   /** L'ultimo tocco sulla scena: da lì parte un anello d'onda. */
   private splash: { p: Vec3; t: number } | null = null;
 
-  /** L'indice dei lavori aperto: sotto, la pagina non si muove. */
-  setIndex(on: boolean): void {
-    this.index = on;
-  }
-
-  /** Dalla barra dei lavori e dall'indice: un'onda sola porta dritto al lavoro `i`, senza far sfilare gli altri. */
+  /** Dalla barra: un'onda sola porta dritto al lavoro `i`, senza far sfilare gli altri. */
   glide(i: number): void {
     clearTimeout(this.snapTimer);
     this.trip = null;
@@ -550,15 +544,19 @@ export class Scene {
     this.tstate = this.titles.map((t) => {
       t.lines = lay.wide ? t.wide : t.narrow;
       t.measured = false;
-      const c = drawTitle(t, this.tok);
       const st = lay.st[t.id];
-      const lineH = Math.min(st.lineH, st.maxW / ((c.width - PAD * 2) / (FPX * this.tok.leading)));
+      // il manifesto del telefono è grande il doppio: con la stessa crenatura le lettere si fonderebbero
+      const poster = st.bottom !== undefined;
+      const c = drawTitle(t, poster ? { ...this.tok, tracking: this.tok.tracking * 0.82 } : this.tok);
+      const lineH = Math.min(st.lineH, st.maxW / ((c.width - PAD * 2) / (FPX * this.tok.leading)), (st.maxH ?? 1e9) / t.lines.length);
       const upp = lineH / (FPX * this.tok.leading);
       const size: [number, number] = [c.width * upp, c.height * upp];
-      const cx = st.left !== undefined ? st.left + size[0] / 2 - PAD * upp : st.cx ?? 0;
-      const pos = local(st.frame, cx, st.y);
+      // a quel corpo il bianco a sinistra delle lettere è di 6 px: senza toglierlo il titolo sembra rientrato rispetto al resto
+      const hang = poster ? 0.055 * FPX * upp : 0;
+      const cx = st.left !== undefined ? st.left + size[0] / 2 - PAD * upp - hang : st.cx ?? 0;
+      const pos = local(st.frame, cx, st.bottom !== undefined ? st.bottom + (t.lines.length * lineH) / 2 : st.y);
       placed.push({ canvas: c, pos, size, frame: st.frame, chars: t.lines.join('').length });
-      return { tex: this.texture(c), pos, size, frame: st.frame, upp, focus: 1, shown: false };
+      return { tex: this.texture(c), pos, size, frame: st.frame, upp, hang, focus: 1, shown: false };
     });
 
     this.sets.sphere = this.sets.sphere ?? this.upload(buildSphere(small));
@@ -687,7 +685,7 @@ export class Scene {
   }
 
   /** La pagina si può muovere: niente aperto sopra, caricamento finito. */
-  private get free(): boolean { return !this.doss && !this.index && this.released; }
+  private get free(): boolean { return !this.doss && this.released; }
 
   private travel(to: number): void {
     clearTimeout(this.snapTimer);
@@ -951,7 +949,10 @@ export class Scene {
     const ae = document.activeElement;
     const typing = !!ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA');
     // né davanti a una foto: lì c'è da guardare e da leggere, e la nebulosa non si vede
-    const idleT = this.released && !this.doss && !this.index && !typing && !photos?.solid && now - this.lastInput > IDLE_MS ? 1 : 0;
+    // davanti a tutti i lavori e alle interviste le immagini girano da sole: chi le guarda senza toccare niente non è distratto
+    const at = photos?.front ?? -1;
+    const wall = at >= 0 && at < this.works.length - 1 && !this.works[at]?.shots && T < this.tl.workEnd || (w.press ?? 0) > 0.5;
+    const idleT = this.released && !this.doss && !wall && !typing && !photos?.solid && now - this.lastInput > IDLE_MS ? 1 : 0;
     // entra con calma; torna più svelta, perché si richiuda insieme all'onda del risveglio (wake)
     this.idle += (idleT - this.idle) * (1 - Math.exp(-dt * (idleT ? 0.7 : 2.6)));
     document.documentElement.classList.toggle('is-idle', this.idle > 0.5);
@@ -1126,7 +1127,8 @@ export class Scene {
       const w0 = r.w * k, h0 = r.h * k;
       const xc = r.x + r.w / 2 - w0 / 2;
       const x0 = flag ? r.x : xc, y0 = r.y + r.h / 2 - h0 / 2;
-      const sx = x0 < em ? em - x0 : x0 + w0 > this.W - em ? this.W - em - (x0 + w0) : 0;
+      const lip = em - (st.hang * r.w) / size[0];
+      const sx = x0 < lip ? lip - x0 : x0 + w0 > this.W - em ? this.W - em - (x0 + w0) : 0;
       const sy = y0 < top ? top - y0 : y0 + h0 > bottom ? bottom - (y0 + h0) : 0;
       const wpx = size[0] / r.w;
       st.k = k;

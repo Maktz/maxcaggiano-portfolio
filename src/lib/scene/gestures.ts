@@ -77,7 +77,7 @@ export const keyStep = (e: KeyboardEvent): -1 | 1 | 'start' | 'end' | null => {
     case 'Home': return 'start';
     case 'End': return 'end';
     // su un pulsante o un link lo spazio è il suo clic
-    case ' ': return el?.closest('button,a,summary,video') ? null : e.shiftKey ? -1 : 1;
+    case ' ': return el?.closest('button,a,summary,video,[role="button"]') ? null : e.shiftKey ? -1 : 1;
     default: return null;
   }
 };

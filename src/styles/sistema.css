@@ -227,10 +227,11 @@ body.holding{user-select:none}
 /* senza WebGL i titoli tornano testo normale, in colonna */
 .no-gl .gl{display:none}
 .no-gl .track{z-index:1;height:auto!important;padding:96px max(5vw,16px)}
+/* gli stili in linea del primo fotogramma nascondono i testi: senza la scena nessuno li riaccende, quindi qui si forzano */
 .no-gl .sr{position:static;width:auto;height:auto;clip:auto;white-space:normal;font:var(--display-weight) clamp(34px,6vw,72px)/1 "MC",sans-serif;letter-spacing:calc(var(--display-tracking) * 1em);margin:0 0 48px}
 .no-gl .blocks{position:static}
-.no-gl .cap{position:static;opacity:1;visibility:visible;transform:none!important;margin:0 max(5vw,16px) 32px;max-width:60ch;text-align:left}
-.no-gl .sb{position:static;opacity:1;visibility:visible;transform:none!important;margin:0 max(5vw,16px) 48px;width:auto!important}
+.no-gl .cap{position:static;opacity:1!important;visibility:visible!important;transform:none!important;margin:0 max(5vw,16px) 32px;max-width:60ch;text-align:left}
+.no-gl .sb{position:static;opacity:1!important;visibility:visible!important;transform:none!important;margin:0 max(5vw,16px) 48px;width:auto!important}
 .no-gl .wd{opacity:1}
 
 @media (max-width:900px),(max-height:519px) and (min-aspect-ratio:1/1){
@@ -319,7 +320,8 @@ body.holding{user-select:none}
  .w-name{white-space:nowrap;letter-spacing:-.055em!important}
  .sb-work .t-body{margin-top:4px}
  .sb-work .send{height:52px;width:100%;margin:16px 0 0}
- .sb-open{bottom:calc(var(--nav-h) + 72px)}
+ /* l'apertura è un manifesto: il ruolo sta nella barra, la città è già in alto */
+ .sb-open{display:none}
  .sb-work.free{inset:0 var(--edge) 6vh;display:grid}
  .yb{gap:20px}
  .sb-work.free .t-body{margin:0}
@@ -342,19 +344,59 @@ body.holding{user-select:none}
  .yb-t{font-size:calc(38px * var(--fit,1))}
 }
 .no-gl .bar{display:none}
-.no-gl :is(.sb-work,.sb-open){position:static;opacity:1;visibility:visible;margin:0 max(5vw,16px) 48px}
+.no-gl :is(.sb-work,.sb-open){position:static;opacity:1!important;visibility:visible!important;margin:0 max(5vw,16px) 48px}
 
-/* l'elenco intero, sopra la foto del lavoro indicato */
-.wi{position:fixed;inset:0;z-index:20;display:grid;grid-template-rows:auto minmax(0,1fr);cursor:default;animation:d-in .35s ease both}
-.wi-bar{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px var(--edge) 0}
-.wi-list{align-self:center;margin:0;padding:8px var(--edge) 24px;list-style:none;max-height:100%;overflow-y:auto;scrollbar-width:none}
-.wi-list a{display:grid;gap:2px;padding:10px 0;transition:opacity .35s;outline-offset:2px}
-.wi-name{font:var(--display-weight) var(--display-s)/1.05 var(--display-family),sans-serif;letter-spacing:calc(var(--display-tracking) * 1em);word-spacing:calc(var(--display-word) * 1em);text-wrap:balance}
-@media (hover:hover){.wi-list a:not([aria-current]){opacity:.6}}
-.has-index :is(.hud,.bar,.blocks,.cap,.hit,.cur+.ring){opacity:0!important;visibility:hidden!important}
-.has-index .gl{filter:blur(10px) brightness(.4)}
+/* ============ interviste e docenze ============
+   Una striscia di foto alte uguali, da un bordo all'altro dello schermo. Le frasi sono schede di solo testo, alla stessa altezza */
+.vo{display:flex;margin:0 calc(-1*var(--edge));padding:0 var(--edge);overflow-x:auto;scrollbar-width:none;cursor:grab;pointer-events:auto;user-select:none;-webkit-user-select:none}
+.vo:active{cursor:grabbing}
+.vo ul{display:flex;flex:none;gap:24px;margin:0;padding:0 24px 0 0;list-style:none}
+.vo li{flex:none}
+.vo a{display:grid;gap:12px;color:inherit;cursor:inherit;outline-offset:-2px}
+.vo img{display:block;width:100%;height:var(--vh);object-fit:cover}
+.vo blockquote{margin:0;height:var(--vh);padding:28px;box-sizing:border-box;display:grid;align-content:end;background:var(--ink);color:var(--bg);font:var(--display-weight) var(--h3)/1.1 var(--display-family),sans-serif;letter-spacing:var(--tracking-s);text-wrap:pretty}
+.vo-quote{width:max(calc(var(--vh) * .96),280px)}
+.vo a>span{display:grid;gap:2px}
+.vo a>span>span+span{text-wrap:pretty}
+@media (hover:hover){.vo:hover a{opacity:.5;transition:opacity .3s}.vo a:hover{opacity:1}}
+@media (max-aspect-ratio:1/1){.vo ul{gap:16px;padding-right:16px}.vo blockquote{padding:20px}}
+@media (max-height:519px) and (min-aspect-ratio:1/1){.vo a{gap:8px}.vo a>span>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vo a>span>span+span{display:none}.vo blockquote{font-size:18px;padding:16px}}
+.no-gl .vo{--vh:240px!important;margin:0;padding:0}
+.no-gl .vo blockquote{font-size:20px}
+
+/* ============ tutti i lavori ============
+   I nomi di seguito, come un testo solo, alti quanto lo schermo; accanto le immagini di quello acceso, intere, mai ritagliate.
+   Nomi e immagini poggiano sulla stessa riga in basso */
+.sb-work.all{inset:0;display:block}
+.aw{position:absolute;left:var(--edge);right:var(--edge);top:96px;bottom:104px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,4vw,72px)}
+.aw-box{position:relative;min-height:0;display:flex;align-items:flex-end;pointer-events:auto}
+.aw-names{margin:0;padding:0 0 .04em;list-style:none;width:100%;font:var(--display-weight) 40px/1.04 var(--display-family),sans-serif;letter-spacing:-.055em;word-spacing:.05em}
+.aw-names li{display:inline}
+.aw-name{cursor:pointer;outline-offset:2px;-webkit-tap-highlight-color:transparent;transition:color .3s}
+.aw-name.whole{white-space:nowrap}
+.aw-names,.aw-name:not([aria-current]){color:rgb(236 228 207/.4)}
+.aw-name[aria-current]{color:var(--ink)}
+.aw-view{margin:0;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:16px}
+.aw-stage{position:relative;min-height:0;pointer-events:auto}
+.aw-stage.open{cursor:pointer}
+.aw-shot{position:absolute;left:0;bottom:0;max-width:100%;max-height:100%;display:block;animation:aw-in .7s cubic-bezier(.2,.7,.1,1) both}
+.aw-shot.out{animation:aw-out .35s ease both}
+@keyframes aw-in{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0)}}
+@keyframes aw-out{to{opacity:0}}
+.aw-view figcaption{display:flex;justify-content:space-between;align-items:baseline;gap:24px;min-height:32px}
+.aw-view figcaption a{white-space:nowrap;padding-bottom:4px;background:linear-gradient(currentColor,currentColor) 0 100%/100% 1px no-repeat}
+@media (max-aspect-ratio:1/1){
+ .aw{top:72px;bottom:calc(var(--nav-h) + 64px);grid-template-columns:none;grid-template-rows:minmax(0,1fr) minmax(0,1.02fr);gap:16px}
+ .aw-view{order:-1;gap:8px}
+ .aw-view figcaption{min-height:48px;gap:16px}
+ /* le immagini in fila, alte uguali: escono dal bordo destro e si scorrono col dito */
+ .aw-strip{display:flex;gap:8px;height:100%;margin:0 calc(-1*var(--edge));padding:0 var(--edge);scroll-padding:0 var(--edge);overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;animation:d-in .4s ease both}
+ .aw-strip .aw-shot{position:static;flex:none;height:100%;width:auto;max-width:none;scroll-snap-align:start;animation:none}
+}
+@media (max-height:519px) and (min-aspect-ratio:1/1){.aw{top:52px;bottom:56px;gap:32px}.aw-view{gap:6px}.aw-view figcaption{gap:12px}.aw-view figcaption :is(p,span,a){font-size:14px;line-height:20px}}
+@media (prefers-reduced-motion:reduce){.aw-shot{animation:none}}
+.no-gl .sb-work.all{position:relative;height:min(86vh,900px)}
 @media (max-width:900px),(max-aspect-ratio:1/1){.city button{height:44px}}
-@media (max-height:519px) and (min-aspect-ratio:1/1){.wi-list{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}.wi-list a{padding:6px 0}}
 @media (prefers-reduced-motion:reduce){.wi,.city-in{animation:none}.city button::before,.city span,.bar li,.bar li::after,.bar-head{transition:none}.yb-name::before{animation:none!important}.bar-tool{animation:none}}
 
 .t-display{font-family:var(--display-family),sans-serif;font-weight:var(--display-weight);line-height:var(--display-leading);letter-spacing:calc(var(--display-tracking) * 1em);word-spacing:calc(var(--display-word) * 1em)}

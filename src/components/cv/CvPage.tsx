@@ -1,5 +1,5 @@
 import { useEffect, useRef, type PointerEvent } from 'react';
-import { CV_ENTRIES, CV_INTRO, CV_PDF, CV_SECTIONS, LINKEDIN_URL, PRESS, PRESS_QUOTES, SATELLITES, type CvEntry, type CvMedia } from '@/data/cv';
+import { CV_ENTRIES, CV_INTRO, CV_PDF, CV_SECTIONS, LINKEDIN_URL, SATELLITES, type CvEntry, type CvMedia } from '@/data/cv';
 import { arrival, readingIndex, shares } from '@/lib/cv/mass';
 import { MassScene, type Placement } from '@/lib/cv/massScene';
 import { ss } from '@/lib/scene/math';
@@ -25,62 +25,39 @@ function follow(e: PointerEvent<HTMLDivElement>) {
   img.style.transform = `translate(${x}px, ${y}px)`;
 }
 
-/** Il lavoro in anteprima. Un video parte con la sua riga: al passaggio del mouse, o quando è in vista dove si tocca. */
-function Peek({ m }: { m: CvMedia }) {
+/** Un video dei satelliti: gira da solo mentre è in vista. Con il moto ridotto resta la copertina. */
+function Clip({ m }: { m: CvMedia }) {
   const ref = useRef<HTMLVideoElement>(null);
   useEffect(() => {
     const v = ref.current;
-    const row = v?.closest('.cv-has');
-    // con il moto ridotto resta la copertina
-    if (!v || !row || reducedMotion) return;
+    if (!v || reducedMotion) return undefined;
     // se il browser rifiuta l'avvio, resta la copertina
-    const play = () => { v.play().catch(() => {}); };
-    const stop = () => v.pause();
-    if (window.matchMedia('(hover:hover) and (pointer:fine)').matches) {
-      row.addEventListener('pointerenter', play);
-      row.addEventListener('pointerleave', stop);
-      return () => {
-        row.removeEventListener('pointerenter', play);
-        row.removeEventListener('pointerleave', stop);
-      };
-    }
-    const io = new IntersectionObserver(([i]) => (i.isIntersecting ? play() : stop()), { threshold: 0.5 });
+    const io = new IntersectionObserver(([i]) => { if (i.isIntersecting) v.play().catch(() => {}); else v.pause(); }, { threshold: 0.3 });
     io.observe(v);
     return () => io.disconnect();
   }, []);
-  if (!m.video) return <img className="cv-peek" src={m.src} alt={m.alt} width={900} height={600} loading="lazy" />;
-  return <video ref={ref} className={m.tall ? 'cv-peek cv-tall' : 'cv-peek'} src={m.video} poster={m.src} aria-label={m.alt} width={m.tall ? 540 : 1080} height={m.tall ? 960 : 608} muted loop playsInline preload="none" />;
+  return <video ref={ref} className="cv-media" src={m.video} poster={m.src} aria-label={m.alt} muted loop playsInline preload="none" />;
 }
 
+/** Una riga per esperienza: quando e dove a sinistra, il resto a destra. L'immagine si affaccia accanto al cursore. */
 function Entry({ e }: { e: CvEntry }) {
   return (
-    <article className={e.half ? 'cv-entry cv-half' : 'cv-entry'} data-entry>
+    <article className="cv-entry cv-has" data-entry onPointerMove={follow}>
       <p className="cv-when t-ui"><span>{e.period}</span>{e.place && <span>{e.place}</span>}</p>
-      <h3 className="t-display cv-org">{e.org}</h3>
-      {e.media && <img className="cv-media" src={e.media.src} alt={e.media.alt} width={1240} height={827} loading="lazy" />}
-      {e.stats && (
-        <dl className="cv-stats">
-          {e.stats.map(([n, what]) => <div key={what}><dt className="t-body">{what}</dt><dd className="t-display">{n}</dd></div>)}
-        </dl>
-      )}
       <div className="cv-text">
+        <h3 className="t-display cv-org">{e.org}</h3>
         <p className="t-lead">{e.role}</p>
         <p className="t-body">{e.body}</p>
+        {e.stats && <p className="cv-stats t-body">{e.stats.map(([n, what]) => <span key={what}><b>{n}</b> {what}</span>)}</p>}
+        {e.points?.map((p) => <p key={p} className="t-body">{p}.</p>)}
+        {e.clients && (
+          <>
+            <dl className="cv-rows t-body">{e.clients.map(([who, what]) => <div key={who}><dt>{who}</dt><dd>{what}</dd></div>)}</dl>
+            <a className="o-open t-action" href="/#tutti-i-lavori">Guarda tutti i lavori</a>
+          </>
+        )}
       </div>
-      {e.points && <ul className="lines t-body">{e.points.map((p) => <li key={p}>{p}</li>)}</ul>}
-      {e.clients && (
-        <dl className="cv-rows t-body">
-          {e.clients.map(([who, what, m]) => (
-            <div key={who} className={m && 'cv-has'} onPointerMove={m && follow}>
-              <dt>{who}</dt>
-              <dd>
-                {what}
-                {m && <Peek m={m} />}
-              </dd>
-            </div>
-          ))}
-        </dl>
-      )}
+      {e.media && <img className="cv-peek" src={e.media.src} alt="" width={1240} height={827} loading="lazy" />}
     </article>
   );
 }
@@ -215,61 +192,25 @@ export default function CvPage() {
             <h2 className="sr">Esperienze</h2>
             <div ref={listRef} className="cv-list">{CV_ENTRIES.map((e) => <Entry key={e.id} e={e} />)}</div>
           </section>
-          <section id="dicono-di-me" className="cv-sec cv-press">
-            <h2 className="t-display cv-h1">Dicono di me</h2>
-            <div className="cv-quotes">
-              {PRESS_QUOTES.map((q) => (
-                <figure key={q.source}>
-                  <blockquote className="t-lead" cite={q.href}>«{q.text}»</blockquote>
-                  <figcaption className="t-body"><a href={q.href} target="_blank" rel="noreferrer">{q.source}</a>, {q.about}</figcaption>
-                </figure>
-              ))}
-            </div>
-            <ul className="cv-cards">
-              {PRESS.map((p) => (
-                <li key={p.media.src}>
-                  <a href={p.media.href} target="_blank" rel="noreferrer">
-                    <img className="cv-media" src={p.media.src} alt={p.media.alt} width={960} height={540} loading="lazy" />
-                    <span className="t-ui cv-when"><span>{p.outlet}</span><span>{p.when}</span></span>
-                    <span className="t-body">{p.title}</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </section>
           <div className="cv-secs">
-            {CV_SECTIONS.map((s) => (s.rows.some((r) => r[2]) ? (
-              <section key={s.title} className="cv-sec cv-wide">
-                <h2 className="t-display cv-org">{s.title}</h2>
-                <ul className="cv-cards">
-                  {s.rows.map(([when, what, m]) => (
-                    <li key={when + what}>
-                      {m && (
-                        <a href={m.href} target="_blank" rel="noreferrer">
-                          <img className="cv-media" src={m.src} alt={m.alt} width={480} height={600} loading="lazy" />
-                        </a>
-                      )}
-                      <p className="t-ui">{when}</p>
-                      <p className="t-body">{what}</p>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            ) : (
-              <section key={s.title} className={s.rows.length > 2 ? 'cv-sec cv-wide' : 'cv-sec'}>
-                <h2 className="t-display cv-org">{s.title}</h2>
+            {CV_SECTIONS.map((sec) => (
+              <section key={sec.title} className="cv-sec">
+                <h2 className="t-display cv-org">{sec.title}</h2>
                 <dl className="cv-rows cv-rows-s t-body">
-                  {s.rows.map(([k, v]) => <div key={k + v}><dt>{k}</dt><dd>{v}</dd></div>)}
+                  {sec.rows.map(([k, v]) => <div key={k + v}><dt>{k}</dt><dd>{v}</dd></div>)}
                 </dl>
+                {sec.title === 'Talk e docenze' && <a className="o-open t-action" href="/#interviste">Guarda interviste e docenze</a>}
               </section>
-            )))}
+            ))}
           </div>
-          <section ref={satRef} id="satelliti" className="cv-sec cv-press">
+          <section ref={satRef} id="satelliti" className="cv-sec cv-moons">
             <h2 className="t-display cv-h1">Ogni pianeta ha anche i suoi satelliti</h2>
             <ul className="cv-sats">
               {SATELLITES.map((s) => (
                 <li key={s.title} data-sat>
-                  <img className="cv-media" src={s.media.src} alt={s.media.alt} width={720} height={900} loading="lazy" />
+                  <div className="cv-shots">
+                    {s.media.map((m) => (m.video ? <Clip key={m.src} m={m} /> : <img key={m.src} className="cv-media" src={m.src} alt={m.alt} loading="lazy" />))}
+                  </div>
                   <p className="t-ui">{s.credit}</p>
                   <h3 className="t-display cv-org">{s.title}</h3>
                   <p className="t-body">{s.body}</p>

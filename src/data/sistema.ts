@@ -9,13 +9,14 @@ import { slugOf } from '../lib/projectPath';
 // Tutti nel ruolo display: un solo stile per titolo, nessuna parola evidenziata, nessuna punteggiatura.
 // Gli apostrofi restano: fanno parte delle parole.
 export const STATIONS: StationTitle[] = [
-  { id: 'hero', wide: ['Ogni brand merita', 'il suo universo'], narrow: ['Ogni brand', 'merita il suo', 'universo'], align: 'center' },
+  { id: 'hero', wide: ['Ogni brand merita', 'il suo universo'], narrow: ['Ogni', 'brand', 'merita', 'il suo', 'universo'], align: 'center' },
   { id: 'man', wide: ["Un'idea all'inizio", 'è polvere'], narrow: ["Un'idea", "all'inizio", 'è polvere'], align: 'center' },
   { id: 's0', wide: ['Mappo il', 'territorio'], narrow: ['Mappo il', 'territorio'], align: 'left' },
   { id: 's1', wide: ['Fisso la rotta'], narrow: ['Fisso', 'la rotta'], align: 'left' },
   { id: 's2', wide: ['Costruisco', 'poi aggiustiamo'], narrow: ['Costruisco', 'poi aggiustiamo'], align: 'left' },
   { id: 's3', wide: ['Atterriamo', 'e misuriamo'], narrow: ['Atterriamo', 'e misuriamo'], align: 'left' },
   { id: 'about', wide: ['Progetto brand', 'dal 2017'], narrow: ['Progetto brand', 'dal 2017'], align: 'left' },
+  { id: 'press', wide: ['Ne parlo in giro'], narrow: ['Ne parlo', 'in giro'], align: 'left' },
   { id: 'contact', wide: ['Avvia un', 'progetto'], narrow: ['Avvia un', 'progetto'], align: 'left' },
 ];
 
@@ -69,6 +70,13 @@ export interface WorkEntry {
   shots: Shots | null;
 }
 
+/** Dopo i sei con la scheda, tutti gli altri insieme: la parete dei nomi, in AllWorks.tsx. */
+export const ALL_WORKS: WorkEntry = {
+  title: 'Tutti i lavori',
+  role: '',
+  shots: null,
+};
+
 /** "Il tuo progetto qui" chiude sempre la fila: un posto libero fra i lavori. Il suo testo è in YourBrand.tsx. */
 export const YOUR_PROJECT: WorkEntry = {
   title: 'Il tuo progetto qui',
@@ -95,5 +103,6 @@ export const toWorkEntries = (projects: Project[]): WorkEntry[] => [
     role: clean(p.role).split(/\s*,\s*/).slice(0, 2).join(', '),
     shots: shotsOf(p),
   })),
+  ALL_WORKS,
   YOUR_PROJECT,
 ];
