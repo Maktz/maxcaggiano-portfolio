@@ -1,8 +1,9 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type MouseEvent } from 'react';
 import { Scene, type FrameInfo, type NavTarget } from '@/lib/scene/engine';
-import { ABOUT_FACTS, CAPTIONS, METHOD_COPY, SIDE, STATIONS, toWorkEntries } from '@/data/sistema';
+import { ABOUT_FACTS, CAPTIONS, METHOD_COPY, OPENING, SIDE, STATIONS, toWorkEntries } from '@/data/sistema';
 import { useLayers } from '@/hooks/useLayers';
 import { useProjects } from '@/hooks/useProjects';
+import { paletteOf } from '@/lib/brandPalette';
 import { pathOf, projectOf, slugOf } from '@/lib/projectPath';
 import { edgeMargin, margins } from '@/lib/scene/journey';
 import { nearestStop, stepsOf } from '@/lib/scene/steps';
@@ -13,6 +14,7 @@ import ProjectDossier from './ProjectDossier';
 import RouteBar, { type Tool } from './RouteBar';
 import WorkIndex from './WorkIndex';
 import WorkMark from './WorkMark';
+import YourBrand from './YourBrand';
 import LetterModal, { Letter } from './Letter';
 import CallModal from './CallModal';
 import { CAL_LINK } from '@/lib/booking';
@@ -36,13 +38,12 @@ const PHASES = STATIONS.filter((s) => /^s\d$/.test(s.id)).map((s) => s.wide.join
 const romeTime = () => new Date().toLocaleTimeString('it-IT', { timeZone: 'Europe/Rome', hour: '2-digit', minute: '2-digit' });
 
 /**
- * Le didascalie sotto i titoli: solo l'apertura e la polvere. Da lì in poi ogni sezione ha un blocco
+ * Le didascalie sotto i titoli: solo la polvere. Da lì in poi ogni sezione ha un blocco
  * di testo suo, agganciato alla scena nello spazio che la sfera lascia libero.
  */
-const CAPS: { id: string; text: string; lead: boolean }[] = [
-  { id: 'hero', text: CAPTIONS.hero, lead: true },
-  { id: 'man', text: CAPTIONS.man, lead: true },
-];
+const CAPS = Object.entries(CAPTIONS);
+
+const Rows = ({ rows }: { rows: string[] }) => <p>{rows.map((r) => <span key={r}>{r} </span>)}</p>;
 
 /** Un testo che si accende parola per parola quando la sua stazione arriva a fuoco. */
 function Words({ text, className }: { text: string; className: string }) {
@@ -94,6 +95,8 @@ export default function Experience() {
   /** "Apri il progetto": chiusa una scheda, il fuoco della tastiera torna qui */
   const actRef = useRef<HTMLAnchorElement>(null);
   const workRowRef = useRef<HTMLDivElement>(null);
+  const openingRef = useRef<HTMLDivElement>(null);
+  const brandRef = useRef<HTMLInputElement>(null);
   const hitRef = useRef<HTMLButtonElement>(null);
   const typedRef = useRef(0);
   const citiesRef = useRef<HTMLUListElement>(null);
@@ -106,6 +109,7 @@ export default function Experience() {
   const [stop, setStop] = useState(0);
   const [tall, setTall] = useState(() => { const [w, h] = viewportSize(); return h > w; });
   const [clock, setClock] = useState(romeTime);
+  const [brand, setBrand] = useState('');
   const [noGL, setNoGL] = useState(false);
   // l'anello delle città: quella scelta resta accesa, quella sotto il cursore si affaccia soltanto
   const [picked, setPicked] = useState<number | null>(null);
@@ -189,6 +193,7 @@ export default function Experience() {
       flag('pale-low', f.pale.low);
       flag('pale-bar', f.pale.bar);
       if (workRowRef.current) { show(workRowRef.current, f.workText); workRowRef.current.inert = f.workText < 0.5; }
+      if (openingRef.current) show(openingRef.current, (f.weights.hero ?? 0) * Math.max(0, 1 - f.veil * 4));
       if (hitRef.current) hitRef.current.style.display = f.inWorks ? 'block' : 'none';
       const [W, H] = viewportSize();
       if (H > W !== lastTall) setTall((lastTall = H > W));
@@ -319,11 +324,19 @@ export default function Experience() {
 
   const current = works[work] ?? works[0];
   const isProject = work < projects.length;
-  // il lavoro davanti: un progetto apre la sua scheda, "Il tuo progetto" apre la lettera in un modal
+  // il lavoro davanti: un progetto apre la sua scheda, "Il tuo progetto" porta il cursore nel suo campo
   const activate = (e: MouseEvent) => {
     e.preventDefault();
     if (isProject) push({ layer: 'sheet' }, pathOf(projects[work]));
-    else push({ layer: 'letter' });
+    // sul telefono aprirebbe la tastiera a ogni tocco: lì si tocca il campo
+    else if (fineRef.current) brandRef.current?.focus({ preventScroll: true });
+  };
+  // il nome del brand di chi guarda: ogni lettera è un'onda, e la polvere si raccoglie nel suo universo
+  const named = (v: string) => {
+    setBrand(v);
+    // bastano sei lettere: i nomi corti devono chiudere la sfera come quelli lunghi
+    sceneRef.current?.setYours(paletteOf(v), v.trim().length / 6);
+    sceneRef.current?.pulseFrom('work', 0.45);
   };
   // l'azione a destra nella barra: la cosa più utile da fare nel punto in cui si è
   const tool: Tool = [
@@ -374,7 +387,7 @@ export default function Experience() {
     let tries = 0;
     // il testo del lavoro ricompare al primo fotogramma utile della scena
     const seek = () => {
-      const el = actRef.current;
+      const el = actRef.current ?? (fineRef.current ? brandRef.current : null);
       if (document.activeElement && document.activeElement !== document.body) return;
       if (el && !workRowRef.current?.inert) el.focus({ preventScroll: true });
       else if (tries++ < 60) raf = requestAnimationFrame(seek);
@@ -462,26 +475,31 @@ export default function Experience() {
       {/* nei lavori tutta la foto si clicca, o si tocca: per la tastiera c'è il link accanto al nome */}
       <button ref={hitRef} type="button" className="hit" tabIndex={-1} aria-hidden="true" onClick={(e) => { sceneRef.current?.ripple(e.clientX, e.clientY); activate(e); }} />
 
-      {/* Didascalie: una frase sotto il titolo, nell'apertura e nella polvere */}
-      {CAPS.map((c) => (
-        <div key={c.id} className="cap" data-w={c.id}>
-          <Words className={c.lead ? 't-lead' : 't-body'} text={c.text} />
+      {/* Didascalie: una frase sotto il titolo, nella polvere */}
+      {CAPS.map(([id, text]) => (
+        <div key={id} className="cap" data-w={id}>
+          <Words className="t-lead" text={text} />
         </div>
       ))}
 
       {/* I testi delle sezioni: blocchi sciolti, ognuno agganciato alla scena */}
       <section className="blocks" aria-label="Testo della sezione">
-        <div ref={workRowRef} className="sb-work">
-          <WorkMark work={current} tall={tall} />
-          {current.brief && <p className="w-brief t-body">{current.brief}</p>}
-          <div className="w-row t-body">
-            {current.role && <p>{current.role}</p>}
-            <a ref={actRef} href={isProject ? pathOf(projects[work]) : '#'} className="o-open" onClick={activate}>
-              {isProject ? 'Apri il progetto' : 'Scrivimi'}
-            </a>
-            {/* l'elenco si apre dalla barra; senza WebGL la barra non c'è */}
-            {noGL && <button type="button" className="o-open" onClick={() => push({ layer: 'index' })}>Tutti i lavori</button>}
-          </div>
+        <div ref={openingRef} className="sb-open t-lead">
+          <Rows rows={OPENING.what} />
+          <Rows rows={OPENING.where} />
+        </div>
+        <div ref={workRowRef} className={isProject ? 'sb-work' : 'sb-work free'}>
+          {isProject ? (
+            <>
+              <WorkMark work={current} tall={tall} />
+              {current.role && <p className="t-body">{current.role}</p>}
+              <a ref={actRef} href={pathOf(projects[work])} className="send t-action" onClick={activate}>Apri il progetto</a>
+            </>
+          ) : (
+            <YourBrand ref={brandRef} name={brand} onName={named} onStart={() => push({ layer: 'letter' })} />
+          )}
+          {/* l'elenco si apre dalla barra; senza WebGL la barra non c'è */}
+          {noGL && <button type="button" className="o-open t-body" onClick={() => push({ layer: 'index' })}>Tutti i lavori</button>}
         </div>
         {METHOD_COPY.map((text, j) => (
           <div key={j} className="sb" data-w={`s${j}`}>
@@ -528,10 +546,10 @@ export default function Experience() {
       </main>
       {open !== null && <ProjectDossier projects={projects} index={open} item={layers.item} tag={layers.tag} onItem={(item) => (layers.item === null ? push : swap)({ layer: 'view', item })} onTag={(tag) => push({ layer: 'view', tag })} onBack={back} onStep={step} />}
       {index && <WorkIndex works={works} paths={works.map((_, i) => (projects[i] ? pathOf(projects[i]) : null))} current={work} onPoint={(i) => sceneRef.current?.glide(i)} onOpen={openWork} onClose={back} />}
-      {letter && <LetterModal note={note} onSubmit={submit} onInput={typed} onCall={CAL_LINK ? () => swap({ layer: 'call' }) : undefined} onClose={back} />}
+      {letter && <LetterModal project={!isProject && brand ? brand : undefined} note={note} onSubmit={submit} onInput={typed} onCall={CAL_LINK ? () => swap({ layer: 'call' }) : undefined} onClose={back} />}
       {call && <CallModal onClose={back} />}
       <div ref={curRef} className="cur" aria-hidden="true" />
-      <div ref={ringRef} className="ring" data-label={isProject ? 'Apri' : 'Scrivimi'} aria-hidden="true" />
+      <div ref={ringRef} className="ring" data-label={isProject ? 'Apri' : 'Scrivi'} aria-hidden="true" />
     </div>
   );
 }

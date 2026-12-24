@@ -345,6 +345,17 @@ export class Scene {
     this.city = i;
   }
 
+  /**
+   * "Il tuo progetto qui": mentre si scrive il nome la nube prende i suoi colori (null per quelli del sito)
+   * e si raccoglie in un pianeta. `k` dice quanto: 0 polvere sparsa, 1 sfera chiusa.
+   */
+  private yours = 0;
+  setYours(c: [Vec3, Vec3] | null, k: number): void {
+    const i = this.works.length - 1;
+    this.yours = clamp(k);
+    if (i >= 0 && !this.works[i].shots) this.workPal[i] = this.pair(c);
+  }
+
   surprise(ms = 500): void {
     this.s.surUntil = performance.now() + ms;
   }
@@ -522,6 +533,8 @@ export class Scene {
     // il font può arrivare dopo che la scena è stata smontata
     if (!this.ok || this.gone || !this.fontsReady || !this.works.length) return;
     const token = ++this.buildToken;
+    // la misura dei titoli cambia con la finestra: la decide il foglio di stile
+    this.tok = readDisplayTokens();
     const gl = this.gl!;
 
     // le stazioni con la colonna laterale si dispongono nello spazio che resta accanto
@@ -931,8 +944,8 @@ export class Scene {
     // dalla polvere ai lavori la nube resta nube: niente sfera di passaggio fra le due sezioni
     const manE = this.tl.transfers[1];
     const bridge = ss(manE - 0.2, manE, T) * (1 - ss(this.tl.workStart, this.tl.workStart + 0.2, T));
-    // dietro "Il tuo progetto qui" è a metà fra polvere e sfera: qualcosa che sta per nascere
-    const shT = [Math.max(w.man ?? 0, 0.5 * (w.work ?? 0), bridge, burstAt(T, this.tl)), mw(0), mw(1), mw(2), mw(3), w.about ?? 0];
+    // dietro "Il tuo progetto qui" è a metà fra polvere e sfera, e si chiude man mano che si scrive il nome
+    const shT = [Math.max(w.man ?? 0, 0.5 * (1 - this.yours) * (w.work ?? 0), bridge, burstAt(T, this.tl)), mw(0), mw(1), mw(2), mw(3), w.about ?? 0];
     for (let i = 0; i < 6; i++) this.shape[i] = RM || this.settle ? shT[i] : this.shape[i] + (shT[i] - this.shape[i]) * (1 - Math.exp(-dt * 2.2));
     // idle: dopo IDLE_MS di quiete. Mai con una scheda aperta, durante il caricamento o mentre si scrive
     const ae = document.activeElement;
@@ -1166,7 +1179,7 @@ export class Scene {
     gl.uniform1f(PU.uTilt, tiltOf(small));
     // sul telefono i granelli sono più piccoli: la stessa luce lascerebbe l'anello appena visibile
     gl.uniform1f(PU.uRingGain, small ? 2.1 : 1);
-    gl.uniform1f(PU.uSpread, 0.12 * ss(0, 1, w.work ?? 0));
+    gl.uniform1f(PU.uSpread, 0.12 * (1 - this.yours) * ss(0, 1, w.work ?? 0));
     // quanto le onde scolpiscono la forma: la regia per sezione sta in ripples.ts
     const rip = rippleAt({ T, tl: this.tl, w, still: this.still, idle: this.idle, move: moveAt(T, this.tl), echo: this.echo });
     gl.uniform1f(PU.uRipple, RM ? 0 : rip);

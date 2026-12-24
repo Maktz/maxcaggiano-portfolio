@@ -349,8 +349,9 @@ export const makeLayout = (asp: number, W: number, tl: Timeline, displaySize: nu
     ? {
         hero: C({ cx: 0, cy: 0, rho: 0.78, tx: 0, ty: 0.03, tw: 0.78, align: 'center' }),
         man: C({ cx: 0.4, cy: -0.02, rho: 0.84, tx: L, ty: 0.12, tw: 0.5, align: 'left' }),
-        // ai lavori la nebulosa si vede solo dietro "Il tuo progetto qui", l'ultimo: il testo è in basso a sinistra, lei a destra
-        work: C({ cx: 0.4, cy: 0.06, rho: 0.74, tx: L, ty: -0.4, tw: 0.4, align: 'left' }),
+        // ai lavori la nebulosa si vede solo in "Il tuo progetto qui", l'ultimo: torna al centro come in apertura,
+        // perché la frase è la stessa e il soggetto lo scrive chi guarda
+        work: C({ cx: 0, cy: 0.04, rho: 0.78, tx: 0, ty: 0.03, tw: 0.78, align: 'center' }),
         // metodo: la forma a sinistra, titolo e testo a destra su un solo bordo a bandiera, come in Chi sono.
         // La sfera è più piccola che altrove perché anello e nodo escono dal suo raggio: così restano nei margini
         // Prima titolo in alto a sinistra e testo in basso a destra: tre punti d'attacco, la pagina si scomponeva
@@ -370,8 +371,8 @@ export const makeLayout = (asp: number, W: number, tl: Timeline, displaySize: nu
         // la forma piccola in alto a sinistra, sotto il titolo a bandiera e il suo testo, sempre alla stessa quota
         hero: C({ cx: 0, cy: 0.04, rho: 0.44, tx: 0, ty: 0.04, tw: TW, align: 'center' }),
         man: C({ cx: 0, cy: 0.04, rho: 0.44, tx: 0, ty: 0.04, tw: TW, align: 'center' }),
-        // la nebulosa di "Il tuo progetto qui", sopra il testo
-        work: C({ cx: 0, cy: 0.26, rho: 0.42, tx: L, ty: -0.4, tw: TW, align: 'left' }),
+        // "Il tuo progetto qui": la stessa inquadratura dell'apertura
+        work: C({ cx: 0, cy: 0.04, rho: 0.44, tx: 0, ty: 0.04, tw: TW, align: 'center' }),
         s0: C({ cx: -0.36, cy: 0.6, rho: 0.26, tx: L, ty: 0.14, tw: TW, align: 'left', bx: L, by: -0.08, bw: TW, ba: 'left' }),
         s1: C({ cx: -0.36, cy: 0.6, rho: 0.26, tx: L, ty: 0.14, tw: TW, align: 'left', bx: L, by: -0.08, bw: TW, ba: 'left' }),
         s2: C({ cx: -0.36, cy: 0.6, rho: 0.26, tx: L, ty: 0.14, tw: TW, align: 'left', bx: L, by: -0.08, bw: TW, ba: 'left' }),

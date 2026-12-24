@@ -77,11 +77,11 @@
   "width": 2624,
   "start": 0
  },
- "c87154634bb501aa88b6ba5f55051e2a06058a5f": {
+ "f94013665c1e2f3de0dacbc7d2ce588e91aac9b3": {
   "ratio": 0.5625,
-  "seconds": 9,
+  "seconds": 15,
   "width": 1080,
-  "start": 0
+  "start": 4.62
  },
  "7fcf411ac8f33c8b2ed15e230a9d3a5ee9f27f28": {
   "ratio": 0.7489,
@@ -137,12 +137,6 @@
   "seconds": 31,
   "width": 540,
   "start": 9.35
- },
- "df75b2f2f485bd8e83e8d04f786844cdb563e46c": {
-  "ratio": 0.5625,
-  "seconds": 15,
-  "width": 1080,
-  "start": 4.54
  },
  "f07eec884a7b6bc9097a3739703dc48d448a686f": {
   "ratio": 0.8,

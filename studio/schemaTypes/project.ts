@@ -240,7 +240,7 @@ export const project = defineType({
               name: 'kind',
               title: 'Tipo',
               type: 'string',
-              options: { list: ['Schizzo', 'Bozza', 'Griglia', 'Palette', 'Prima e dopo', 'Riferimento', 'Costruzione', 'Caratteri', 'Pittogrammi', 'Applicazioni', 'Manifesti', 'Copertine', 'Fotogrammi', 'Foto', 'Post', 'Brand book'], layout: 'radio', direction: 'horizontal' },
+              options: { list: ['Schizzo', 'Bozza', 'Griglia', 'Palette', 'Prima e dopo', 'Riferimento', 'Costruzione', 'Caratteri', 'Pittogrammi', 'Applicazioni', 'Manifesti', 'Copertine', 'Fotogrammi', 'Foto', 'Post', 'Storie', 'Dati', 'Presentazione', 'Planimetria', 'Brand book'], layout: 'radio', direction: 'horizontal' },
               validation: (Rule) => Rule.required(),
             }),
             defineField({

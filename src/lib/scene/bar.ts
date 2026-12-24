@@ -15,7 +15,8 @@ export interface BarSizes {
 
 /** Sotto questa larghezza i trattini chiusi sono troppo fitti per toccarli: si trascina, o si usa il menu. */
 export const ROOMY = 640;
-export const barSizes = (W: number): BarSizes => (W > ROOMY ? { tick: 16, gap: 8, open: 14, split: 16 } : { tick: 3, gap: 4, open: 6, split: 10 });
+export const barSizes = (W: number): BarSizes =>
+  W > 1000 ? { tick: 16, gap: 8, open: 14, split: 16 } : W > ROOMY ? { tick: 12, gap: 6, open: 10, split: 12 } : { tick: 3, gap: 4, open: 6, split: 10 };
 
 /**
  * Dove sta ogni tappa a riposo. `chapters` dice a quale capitolo appartiene ciascuna, `need` quanto spazio chiede
@@ -29,10 +30,20 @@ export const barSeats = (chapters: number[], active: number, W: number, need: nu
   let used = (chapters.length - mine) * s.tick;
   for (let i = 1; i < chapters.length; i++) used += between(i);
   const room = Math.max(0, W - used);
-  const asked = chapters.reduce((sum, c, i) => sum + (c === here ? need[i] ?? 0 : 0), 0);
-  // se i nomi non ci stanno tutti si stringono in proporzione
-  const k = asked > room ? room / asked : 1;
-  const wide = (i: number) => Math.max(s.tick, (need[i] ?? 0) * k + (room - asked * k) / Math.max(1, mine));
+  const asks = chapters.map((c, i) => (c === here ? need[i] ?? 0 : 0)).filter(Boolean).sort((a, b) => a - b);
+  const asked = asks.reduce((a, b) => a + b, 0);
+  let cap = Infinity;
+  if (asked > room) {
+    let left = room;
+    for (let i = 0; i < asks.length; i++) {
+      cap = left / (asks.length - i);
+      if (asks[i] > cap) break;
+      left -= asks[i];
+    }
+  }
+  const spare = Math.max(0, room - asked) / Math.max(1, mine);
+  // se i nomi non ci stanno tutti si accorciano solo i più lunghi: tagliare "Dido adv" non libera niente
+  const wide = (i: number) => Math.max(s.tick, Math.min(need[i] ?? 0, cap) + spare);
   let x = 0;
   return chapters.map((c, i) => {
     if (i) x += between(i);

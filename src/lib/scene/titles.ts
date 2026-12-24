@@ -6,6 +6,8 @@ export interface DisplayTokens {
   family: string;
   weight: string;
   tracking: number;
+  /** spazio in più fra le parole: con le lettere così strette si attaccherebbero */
+  word: number;
   leading: number;
   size: number;
   sizeNarrow: number;
@@ -18,6 +20,7 @@ export const readDisplayTokens = (): DisplayTokens => {
     family: v('family') || 'sans-serif',
     weight: v('weight') || '400',
     tracking: Number(v('tracking')) || 0,
+    word: Number(v('word')) || 0,
     leading: Number(v('leading')) || 1,
     // in pixel: la scena li divide per l'altezza dello schermo
     size: Number(v('size')) || 80,
@@ -60,6 +63,7 @@ const setDisplay = (g: CanvasRenderingContext2D, tok: DisplayTokens) => {
   g.font = `${tok.weight} ${FPX}px ${tok.family}`;
   // letterSpacing sul canvas manca in Safari meno recenti: lì il titolo esce senza crenatura, non rotto
   if ('letterSpacing' in g) (g as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = `${tok.tracking * FPX}px`;
+  if ('wordSpacing' in g) (g as CanvasRenderingContext2D & { wordSpacing: string }).wordSpacing = `${tok.word * FPX}px`;
 };
 
 /** Disegna il titolo sul suo canvas, in bianco: il colore lo dà lo shader, dal token --ink. */

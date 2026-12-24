@@ -30,6 +30,7 @@ export default function RouteBar({ steps, active, tool, onGo, onPeek, onScrub }:
   const lane = useRef<HTMLDivElement>(null);
   const head = useRef<HTMLElement>(null);
   const [W, setW] = useState(0);
+  const [need, setNeed] = useState<number[]>();
   const [grip, setGrip] = useState<Grip | null>(null);
   const press = useRef<{ id: number; x: number; grip: Grip | null } | null>(null);
   // finito di trascinare, il browser manda comunque un clic: non deve portare da un'altra parte
@@ -38,15 +39,26 @@ export default function RouteBar({ steps, active, tool, onGo, onPeek, onScrub }:
   useEffect(() => {
     const el = lane.current;
     if (!el) return undefined;
-    const see = new ResizeObserver(() => setW(el.clientWidth));
+    const g = document.createElement('canvas').getContext('2d');
+    // la larghezza vera dei nomi, nel carattere del momento: una stima dalle lettere tagliava i più corti
+    const look = () => {
+      setW(el.clientWidth);
+      if (!g) return;
+      const css = getComputedStyle(el);
+      g.font = `${css.fontWeight} ${css.fontSize} ${css.fontFamily}`;
+      const track = parseFloat(css.letterSpacing) || 0;
+      setNeed(steps.map((s) => Math.ceil(g.measureText(s.short).width + track * s.short.length) + 2));
+    };
+    const see = new ResizeObserver(look);
     see.observe(el);
-    return () => see.disconnect();
-  }, []);
+    let on = true;
+    void document.fonts.ready.then(() => { if (on) look(); });
+    return () => { on = false; see.disconnect(); };
+  }, [steps]);
 
   const n = steps.length;
   const roomy = W > ROOMY;
-  // la larghezza dei nomi si stima dalle lettere: basta a dividere lo spazio, e non c'è niente da misurare
-  const seats = barSeats(steps.map((s) => s.chapter), active, W, roomy ? steps.map((s) => s.short.length * 6.7 + 4) : undefined);
+  const seats = barSeats(steps.map((s) => s.chapter), active, W, roomy ? need : undefined);
   const here = steps[active];
   // un capitolo di una sola tappa lo dice già il menu: scriverlo due volte non aggiunge niente
   const alone = steps.filter((s) => s.chapter === here.chapter).length === 1;

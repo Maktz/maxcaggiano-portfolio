@@ -4,7 +4,7 @@
 // Chi ha JavaScript non li vede mai (.st in sistema.css); chi non lo ha legge un sito di solo testo.
 import { CV_ENTRIES, CV_INTRO, CV_PDF, CV_SECTIONS, LINKEDIN_URL, PRESS, PRESS_QUOTES, SATELLITES } from '../src/data/cv';
 import { CITIES } from '../src/data/cities';
-import { ABOUT_FACTS, CAPTIONS, METHOD_COPY, SIDE, STATIONS } from '../src/data/sistema';
+import { ABOUT_FACTS, METHOD_COPY, OPENING, SIDE, STATIONS } from '../src/data/sistema';
 import { slugOf } from '../src/lib/projectPath';
 import { keepParagraphs, paragraphs, stripTags, toStory } from '../src/lib/storyText';
 import type { SanityStoryBlock } from '../src/sanity/queries';
@@ -42,7 +42,7 @@ export const homeText = (all: Saved[]): string =>
   wrap(
     [
       `<h1>${esc(titleOf('hero'))}</h1>`,
-      p(CAPTIONS.hero),
+      p(`${OPENING.what.join(' ')}. ${OPENING.where.join(' e ')}.`),
       `<section><h2>Lavori</h2>${workLinks(all)}</section>`,
       `<section><h2>Metodo</h2>${['s0', 's1', 's2', 's3'].map((id, i) => `<h3>${esc(titleOf(id))}</h3>${p(METHOD_COPY[i])}`).join('')}</section>`,
       `<section><h2>${esc(titleOf('about'))}</h2>${p(SIDE.about.body)}${li(ABOUT_FACTS.map(esc))}<h3>Dove sono i brand con cui ho lavorato</h3>${li(CITIES.map((c) => `${esc(c.full ?? c.name)}: ${esc(c.brands.join(', '))}`))}</section>`,

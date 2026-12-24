@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { GalleryItem } from '@/data/projects';
-import { runLoop } from '@/lib/loops';
+import { canLoop, runLoop } from '@/lib/loops';
 import { reducedMotion } from '@/lib/motionPreference';
 import { PITCH_MAX, altOf, facing, fibonacciDirs, hasRoom, posterOf, rotate, stepSpring, thumbOf, type Box, type Spring } from '@/lib/mediaSphere';
 import LoopClip from './LoopClip';
@@ -40,7 +40,8 @@ function Clip({ url, onSize, onLoop }: { url: string; onSize: (w: number, h: num
           }}
         />
       )}
-      <span className="ms-film t-ui" aria-hidden="true">{filmLabel(seconds)}</span>
+      {/* un video che si muove si riconosce da solo: la scritta coprirebbe la grafica. Resta su quelli fermi */}
+      {!(poster && canLoop) && <span className="ms-film t-ui" aria-hidden="true">{filmLabel(seconds)}</span>}
     </>
   );
 }

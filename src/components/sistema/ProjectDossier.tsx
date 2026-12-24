@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useRef, useState, type CSSProperties } from 'react';
 import Lenis from 'lenis';
 import type { GalleryItem, ProcessFigure, Project, StoryBlock } from '@/data/projects';
+import { canLoop } from '@/lib/loops';
 import { altOf, posterOf, thumbOf } from '@/lib/mediaSphere';
 import { reducedMotion } from '@/lib/motionPreference';
 import { splitResult } from '@/lib/resultText';
@@ -64,7 +65,7 @@ function Plates({ rows, gallery, title, onOpen }: { rows: PlateRow[]; gallery: G
                 ) : (
                   <img src={thumbOf(g.url, w)} alt={altOf(g.url, '')} loading="lazy" decoding="async" style={{ aspectRatio: String(ratioOf(g) ?? 1) }} />
                 )}
-                {g.tipo === 'video' && <span className="d-plate-film t-ui">Guarda il video</span>}
+                {g.tipo === 'video' && !(light && canLoop) && <span className="d-plate-film t-ui">Guarda il video</span>}
               </button>
             );
           })}

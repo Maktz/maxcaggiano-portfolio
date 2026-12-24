@@ -1,4 +1,4 @@
-import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
 import type { ProcessFigure } from '@/data/projects';
 import { thumbOf } from '@/lib/mediaSphere';
 
@@ -49,8 +49,8 @@ export default function BookFigure({ fig, pages, onOpen }: { fig: ProcessFigure;
             <img key={url} src={thumbOf(url, 960)} alt={i ? '' : fig.caption} loading={eager || i < 2 ? 'eager' : 'lazy'} decoding="async" draggable={false} style={fig.ratio ? { aspectRatio: String(fig.ratio) } : undefined} />
           ))}
         </div>
-        <span className="d-book-line" style={{ transform: `scaleX(${(page + 1) / pages.length})` }} aria-hidden="true" />
       </div>
+      <span className="d-book-line" style={{ '--at': `${((page + 1) / pages.length) * 100}%` } as CSSProperties} aria-hidden="true" />
       <figcaption className="t-ui">
         <span>{fig.caption}</span>
         <button type="button" className="d-book-go" onClick={() => onOpen(page)}>

@@ -123,7 +123,7 @@ const sizeOf = (url: string): [number, number] => {
 };
 
 /** Lo spazio libero fra il menu e il nome del lavoro, in pixel dall'alto e dal basso. */
-const roomOf = (W: number, H: number): [number, number] => (H < 520 ? [58, 104] : W < H ? [72, 272] : [84, W > 1100 ? 176 : 160]);
+const roomOf = (W: number, H: number): [number, number] => (H < 520 ? [58, 104] : W < H ? [72, 284] : [84, W > 1100 ? 176 : 160]);
 /** Quanto schermo occupa al massimo una grafica: più grande incombe, e i lavori fra loro sembrano a scale diverse. */
 const shareOf = (W: number, H: number): number => (W < H ? 0.48 : 0.54);
 

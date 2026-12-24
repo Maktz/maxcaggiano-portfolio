@@ -194,13 +194,13 @@
     "_key": "lifecornicejpg",
     "_type": "image",
     "asset": {
-     "_ref": "image-af90dc753ad4ded98db06f181a1eafb50ff4a6e5-1896x2160-jpg",
+     "_ref": "image-0177676a1f480e469caab5c5e86687eb47004dd2-1888x2152-jpg",
      "_type": "reference"
     },
-    "height": 2160,
+    "height": 2152,
     "mimeType": "image/jpeg",
-    "url": "https://cdn.sanity.io/images/iu3awpfi/production/af90dc753ad4ded98db06f181a1eafb50ff4a6e5-1896x2160.jpg",
-    "width": 1896
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/0177676a1f480e469caab5c5e86687eb47004dd2-1888x2152.jpg",
+    "width": 1888
    },
    {
     "_key": "9c22885f5f1c",
@@ -330,7 +330,7 @@
   "order": 1,
   "processImages": [
    {
-    "caption": "La storia Instagram da cui è nato Life: la provocazione che ha chiamato a raccolta i designer.",
+    "caption": "La storia Instagram da cui è nato Life.",
     "height": 1350,
     "kind": "Riferimento",
     "pages": null,
@@ -339,7 +339,7 @@
     "width": 1080
    },
    {
-    "caption": "Dal legame con il territorio alle ife del micelio: come nasce il nome, e come si pronuncia.",
+    "caption": "Le ife del micelio, il nome e come si pronuncia.",
     "height": 1350,
     "kind": "Riferimento",
     "pages": [
@@ -352,7 +352,7 @@
     "width": 2400
    },
    {
-    "caption": "Il marchio prolifera come un micelio: un contorno alla volta, la scritta colonizza lo spazio.",
+    "caption": "Un contorno alla volta, la scritta cresce come un micelio.",
     "height": 1400,
     "kind": "Costruzione",
     "pages": null,
@@ -361,7 +361,7 @@
     "width": 2400
    },
    {
-    "caption": "Lo studio dell'allestimento per il Terminal Gallitello: stendardo, totem e schermo.",
+    "caption": "Lo studio dell’allestimento per il Terminal Gallitello: stendardo, totem e schermo.",
     "height": 1800,
     "kind": "Applicazioni",
     "pages": [
@@ -373,20 +373,20 @@
     "width": 2400
    },
    {
-    "caption": "Link, Flow ed Echo: tre forme organiche in 3D, ognuna con i nomi dei suoi ospiti.",
-    "height": 2281,
+    "caption": "Link, Flow ed Echo: una forma in 3D per tema, con i nomi degli ospiti.",
+    "height": 2265,
     "kind": "Manifesti",
     "pages": [
-     "https://cdn.sanity.io/images/iu3awpfi/production/97d3d0550da7ab040681a1a5a6d0cbb084d11362-1599x2281.jpg",
-     "https://cdn.sanity.io/images/iu3awpfi/production/4fa111e40f5388b6f8882bbc270489c8feca1db2-1599x2281.jpg",
-     "https://cdn.sanity.io/images/iu3awpfi/production/fb2fb67a757ef7f4b8cba7a10b55e85f01d6cce9-1599x2281.jpg",
-     "https://cdn.sanity.io/images/iu3awpfi/production/4cf33f01c694e7e82a747967768e69ef823e7353-1599x2281.jpg",
-     "https://cdn.sanity.io/images/iu3awpfi/production/4e90196f1965f2f0ae03988842ab7c2a56a43c05-1599x2281.jpg",
-     "https://cdn.sanity.io/images/iu3awpfi/production/4971aa82ae963a9df6290fb6400304b887e9a709-1599x2281.jpg"
+     "https://cdn.sanity.io/images/iu3awpfi/production/6136c642b646c329b08265a41541878ecb6d1f06-1583x2265.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/94b4e64fb1770b01a5a1b4051b02d6d679e38e19-1583x2265.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/6786b73c2215a85b48da8912ea08d7452828f952-1583x2265.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/c1023590a12b6f486ba4915a89360b75e65f4679-1583x2265.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/7dce6f948bfe0ed288b55edc290d7e9947abbd20-1583x2265.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/7839a2bcce5f5dc9047a8b51562f90255d12468a-1583x2265.jpg"
     ],
     "tag": "temi",
-    "url": "https://cdn.sanity.io/images/iu3awpfi/production/97d3d0550da7ab040681a1a5a6d0cbb084d11362-1599x2281.jpg",
-    "width": 1599
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/6136c642b646c329b08265a41541878ecb6d1f06-1583x2265.jpg",
+    "width": 1583
    },
    {
     "caption": "Quattro fotogrammi dello spot: il Terminal, poi Link, Flow ed Echo.",
@@ -398,7 +398,7 @@
     "width": 2400
    },
    {
-    "caption": "L'identità del 2026: linee e quadrati si spostano, e la stessa grafica si adatta a ogni formato.",
+    "caption": "L’identità del 2026: linee e quadrati si spostano per stare in ogni formato.",
     "height": 1697,
     "kind": "Applicazioni",
     "pages": null,
@@ -431,13 +431,55 @@
     "tag": "festival",
     "url": "https://cdn.sanity.io/images/iu3awpfi/production/500748121832adefa7644dc00e2d8dcb40c2be66-1700x1700.jpg",
     "width": 1700
+   },
+   {
+    "caption": "La prima presentazione, a febbraio 2025: un solo arancione e il micelio in 3D.",
+    "height": 1348,
+    "kind": "Bozza",
+    "pages": [
+     "https://cdn.sanity.io/images/iu3awpfi/production/05f9eadfe19ee658bdb8e0efdb918f31ef41bfc7-2400x1348.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/8fb57d765dcb06bb11f1677d260db2b9dbca0a44-2400x1348.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/1204b126eb711bfc5ff0817202dff72ab3bf56e9-2400x1348.jpg"
+    ],
+    "tag": "proposta",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/05f9eadfe19ee658bdb8e0efdb918f31ef41bfc7-2400x1348.jpg",
+    "width": 2400
+   },
+   {
+    "caption": "Le slide per il Comune di Potenza e per FAL, le Ferrovie Appulo Lucane.",
+    "height": 1348,
+    "kind": "Presentazione",
+    "pages": [
+     "https://cdn.sanity.io/images/iu3awpfi/production/eeff75cc6bf4f0980a89543d80351dddc637fbcc-2400x1348.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/81445a1094da1bf0057c7ce1d8d0dd7d5acc6644-2400x1348.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/637b953e13775a14773e2e31903b55f35373d187-2400x1348.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/f9bd5bd07509230a064c6f7b2c8514b6515c567c-2400x1348.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/ac6e3ce1dfc74e195a92028ab964518d8d4a0652-2400x1348.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/677428e13a9f5eafae639e9bde1a60a6113907a3-2382x1330.jpg"
+    ],
+    "tag": "presentazione",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/eeff75cc6bf4f0980a89543d80351dddc637fbcc-2400x1348.jpg",
+    "width": 2400
+   },
+   {
+    "caption": "Il Terminal nel 2026 con i percorsi di pubblico e viaggiatori, lo schema del palco e la pianta del 2025.",
+    "height": 1348,
+    "kind": "Planimetria",
+    "pages": [
+     "https://cdn.sanity.io/images/iu3awpfi/production/6392523e8091cb4f2fd7f7f5c4d98228807e0873-2400x1348.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/691644e10d69e1c3ff6f18ed1f2bb4452ba90db1-2400x1348.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/b9704dc209b89d0b59901f63c6d454d5fb477f5b-2400x1348.jpg"
+    ],
+    "tag": "spazi",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/6392523e8091cb4f2fd7f7f5c4d98228807e0873-2400x1348.jpg",
+    "width": 2400
    }
   ],
   "projectCode": "life_design_festival",
   "role": "Creative Director & Founder",
   "stageTall": null,
   "stageWide": null,
-  "statement": "Un concept che ha risuonato con la community italiana di designer. Life nasce da una storia Instagram, una provocazione che raccoglie attorno a sé professionisti della comunicazione visiva. [[storia-instagram]] Come le ife del micelio colonizzano il substrato così il design modella il territorio. Life è la visione di una regione che sa generare valore attraverso la cultura visiva, connette idee, persone e territori attraverso talk, workshop, mostre e stand che favoriscono il networking e contribuiscono a definire una cultura progettuale lucana. \n\nIl naming è una crasi tra \"Le\" e \"Ife\", quale immaginario migliore del mondo fungino in una regione rurale, dominata da boschi e verde incontaminato, come la Basilicata? [[naming]] L'identità visiva è di anno in anno in evoluzione, ma mantiene una componente di proliferazione sia nel logo che nell'approccio motion. [[marchio]]\n\nCome Creative Director ho guidato un team di 12 designer attraverso la creazione di output visivi, con un approccio hands-on. Al mio fianco Michele Arleo sempre nella direzione creativa, Rossana Zaccagnino e Federico Luciani alla direzione artistica. [[allestimento]]\n\nIl primo anno (2025) i temi erano tre, \"Link\" (dedicato ad agenzie ed eventi creativi locali), \"Flow\" (dedicato a realtà che si occupano di UI/UX) ed \"Echo\" (dedicato a realtà che hanno avuto un impatto a livello nazionale): hanno definito le categorie entro le quali gli ospiti si sono cimentati in talk e workshop. [[temi]]\n\nHo anche diretto il video promozionale, lavorato sul sound design dei post social di motion design, collaborato con Andrea Balì sul sound design dei 3d motion e con KENG~ sulla colonna sonora del video spot commerciale. [[spot]]\n\nNel 2026 il tema è stato \"Traccia\", un concetto unico che ha coinvolto gli ospiti e gli speaker ingaggiandoli nella sfida di definire cosa ha prodotto o lasciato un segno nel loro percorso professionale. [[formati]] [[open-call]]\n\nAll'inizio del 2026 Grafica Magazine ha inserito Life Design Festival tra i 5 festival di design più influenti in Italia. A ottobre, alla Biennale Internazionale Grafica di Milano, Life è stato presentato tra le nove realtà della Rete dei Festival, promossa da AIAP, BIG, Desina e Graphic Days.\n\nNel complesso le due edizioni hanno coinvolto agenzie come LePub (con Mauro Mazzei), RocketPanda, docenti accademici come Enrica D'Aguanno (coordinatrice del corso di design della comunicazione presso l'Accademia di Belle Arti di Napoli), artisti visuali come Silvio Giordano e altri festival come Desina (con Nicola Feo), Pug Design Fest e Festival Città delle 100 scale con Donato Faurolo (docente di graphic design in ABA Foggia) e Visioni Verticali Festival con Attilio Giuliani. [[festival]]",
+  "statement": "Un concept che ha risuonato con la community italiana di designer. Life nasce da una storia Instagram, una provocazione che raccoglie attorno a sé professionisti della comunicazione visiva. [[storia-instagram]] Come le ife del micelio colonizzano il substrato così il design modella il territorio. Life è la visione di una regione che sa generare valore attraverso la cultura visiva, connette idee, persone e territori attraverso talk, workshop, mostre e stand che favoriscono il networking e contribuiscono a definire una cultura progettuale lucana. \n\nIl naming è una crasi tra \"Le\" e \"Ife\", quale immaginario migliore del mondo fungino in una regione rurale, dominata da boschi e verde incontaminato, come la Basilicata? [[naming]] L'identità visiva è di anno in anno in evoluzione, ma mantiene una componente di proliferazione sia nel logo che nell'approccio motion. [[proposta]] [[marchio]]\n\nCome Creative Director ho guidato un team di 12 designer attraverso la creazione di output visivi, con un approccio hands-on. Al mio fianco Michele Arleo sempre nella direzione creativa, Rossana Zaccagnino e Federico Luciani alla direzione artistica. [[presentazione]] [[allestimento]] [[spazi]]\n\nIl primo anno (2025) i temi erano tre, \"Link\" (dedicato ad agenzie ed eventi creativi locali), \"Flow\" (dedicato a realtà che si occupano di UI/UX) ed \"Echo\" (dedicato a realtà che hanno avuto un impatto a livello nazionale): hanno definito le categorie entro le quali gli ospiti si sono cimentati in talk e workshop. [[temi]]\n\nHo anche diretto il video promozionale, lavorato sul sound design dei post social di motion design, collaborato con Andrea Balì sul sound design dei 3d motion e con KENG~ sulla colonna sonora del video spot commerciale. [[spot]]\n\nNel 2026 il tema è stato \"Traccia\", un concetto unico che ha coinvolto gli ospiti e gli speaker ingaggiandoli nella sfida di definire cosa ha prodotto o lasciato un segno nel loro percorso professionale. [[formati]] [[open-call]]\n\nAll'inizio del 2026 Grafica Magazine ha inserito Life Design Festival tra i 5 festival di design più influenti in Italia. A ottobre, alla Biennale Internazionale Grafica di Milano, Life è stato presentato tra le nove realtà della Rete dei Festival, promossa da AIAP, BIG, Desina e Graphic Days.\n\nNel complesso le due edizioni hanno coinvolto agenzie come LePub (con Mauro Mazzei), RocketPanda, docenti accademici come Enrica D'Aguanno (coordinatrice del corso di design della comunicazione presso l'Accademia di Belle Arti di Napoli), artisti visuali come Silvio Giordano e altri festival come Desina (con Nicola Feo), Pug Design Fest e Festival Città delle 100 scale con Donato Faurolo (docente di graphic design in ABA Foggia) e Visioni Verticali Festival con Attilio Giuliani. [[festival]]",
   "statementLabel": null,
   "story": null,
   "tags": null,
@@ -604,12 +646,12 @@
     "_key": "prideshowreelmp4",
     "_type": "file",
     "asset": {
-     "_ref": "file-c87154634bb501aa88b6ba5f55051e2a06058a5f-mp4",
+     "_ref": "file-f94013665c1e2f3de0dacbc7d2ce588e91aac9b3-mp4",
      "_type": "reference"
     },
     "height": null,
     "mimeType": "video/mp4",
-    "url": "https://cdn.sanity.io/files/iu3awpfi/production/c87154634bb501aa88b6ba5f55051e2a06058a5f.mp4",
+    "url": "https://cdn.sanity.io/files/iu3awpfi/production/f94013665c1e2f3de0dacbc7d2ce588e91aac9b3.mp4",
     "width": null
    },
    {
@@ -716,25 +758,7 @@
   "order": 2,
   "processImages": [
    {
-    "caption": "L'edizione 2025: sfumature, caratteri stretti e la torre già nel logo.",
-    "height": 2700,
-    "kind": "Post",
-    "pages": [
-     "https://cdn.sanity.io/images/iu3awpfi/production/737efebc58d3f6e527cc5e5cea00c8675006d463-2160x2700.jpg",
-     "https://cdn.sanity.io/images/iu3awpfi/production/d76ba5ea4c8856635204c8cfc4c5ee2339409bc5-1620x2025.jpg",
-     "https://cdn.sanity.io/images/iu3awpfi/production/68ba093300efaf28d3fef0fd7123054e97d65440-1620x2025.jpg",
-     "https://cdn.sanity.io/images/iu3awpfi/production/19837a06f358c4b5b902150d4b42b7d08a3c2708-1620x2025.jpg",
-     "https://cdn.sanity.io/images/iu3awpfi/production/325874be8026efdd07beb0ddba2b0a157a7afb77-1620x2025.jpg",
-     "https://cdn.sanity.io/images/iu3awpfi/production/9eaa5b04789f08154c355ecf7f9d8bfd2c2f75c8-1620x2025.jpg",
-     "https://cdn.sanity.io/images/iu3awpfi/production/8ffe81de31b4f9752a2c791c75e21e562148da8a-1620x2025.jpg",
-     "https://cdn.sanity.io/images/iu3awpfi/production/fd8df331b47fed500b539d246c9681944f85b263-1620x2025.jpg"
-    ],
-    "tag": "edizione-2025",
-    "url": "https://cdn.sanity.io/images/iu3awpfi/production/737efebc58d3f6e527cc5e5cea00c8675006d463-2160x2700.jpg",
-    "width": 2160
-   },
-   {
-    "caption": "Quattro forme di base che si moltiplicano, si sovrappongono e diventano cornici per le foto.",
+    "caption": "Quattro forme di base. Si sovrappongono e diventano cornici per le foto.",
     "height": 1200,
     "kind": "Costruzione",
     "pages": null,
@@ -743,7 +767,7 @@
     "width": 2400
    },
    {
-    "caption": "Martian Grotesk: un solo carattere che va dal sottile al nerissimo, come corpi diversi.",
+    "caption": "Martian Grotesk, dal sottile al nerissimo.",
     "height": 1200,
     "kind": "Caratteri",
     "pages": null,
@@ -752,13 +776,13 @@
     "width": 2400
    },
    {
-    "caption": "Torre Guevara, il disegno che la semplifica e il logo che ne nasce.",
-    "height": 1000,
+    "caption": "Torre Guevara, il disegno e il logo.",
+    "height": 984,
     "kind": "Costruzione",
     "pages": null,
     "tag": "torre",
-    "url": "https://cdn.sanity.io/images/iu3awpfi/production/50e3d4d1cc5712b7bfbb25333756f2abacf5b706-2400x1000.jpg",
-    "width": 2400
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/4aef7d388ad211248486b8f6eb99f8c887535a93-2384x984.jpg",
+    "width": 2384
    },
    {
     "caption": "I post del 2026: open call, intersezionalità e invito al corteo.",
@@ -784,7 +808,7 @@
     "width": 1620
    },
    {
-    "caption": "Lo striscione, dal file di stampa alla testa del corteo.",
+    "caption": "Lo striscione: il file di stampa e la testa del corteo.",
     "height": 2412,
     "kind": "Applicazioni",
     "pages": null,
@@ -800,13 +824,44 @@
     "tag": "percorso",
     "url": "https://cdn.sanity.io/images/iu3awpfi/production/8dde830f14d0f0c78bdc62dac99a893e58825ee3-2400x2050.jpg",
     "width": 2400
+   },
+   {
+    "caption": "Gli insight di Instagram nel 2026, nel 2025 e nel 2024.",
+    "height": 1980,
+    "kind": "Dati",
+    "pages": [
+     "https://cdn.sanity.io/images/iu3awpfi/production/ccb98f1ecfc160a48105778ef5739a670897284d-2760x1980.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/5f7dffe4183e721fbb6833d5faa3fd3ddc5b0aff-1080x774.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/a72b4ec034bdd3b536aee5415e7e768e93e1fc15-2600x1865.jpg"
+    ],
+    "tag": "dati",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/ccb98f1ecfc160a48105778ef5739a670897284d-2760x1980.jpg",
+    "width": 2760
+   },
+   {
+    "caption": "I post dell’edizione 2025.",
+    "height": 2700,
+    "kind": "Post",
+    "pages": [
+     "https://cdn.sanity.io/images/iu3awpfi/production/737efebc58d3f6e527cc5e5cea00c8675006d463-2160x2700.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/d76ba5ea4c8856635204c8cfc4c5ee2339409bc5-1620x2025.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/68ba093300efaf28d3fef0fd7123054e97d65440-1620x2025.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/19837a06f358c4b5b902150d4b42b7d08a3c2708-1620x2025.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/325874be8026efdd07beb0ddba2b0a157a7afb77-1620x2025.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/9eaa5b04789f08154c355ecf7f9d8bfd2c2f75c8-1620x2025.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/8ffe81de31b4f9752a2c791c75e21e562148da8a-1620x2025.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/fd8df331b47fed500b539d246c9681944f85b263-1620x2025.jpg"
+    ],
+    "tag": "edizione-2025",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/737efebc58d3f6e527cc5e5cea00c8675006d463-2160x2700.jpg",
+    "width": 2160
    }
   ],
   "projectCode": "potenza_basilicata_pride",
   "role": "Art Director",
   "stageTall": null,
   "stageWide": null,
-  "statement": "Potenza Basilicata Pride nasce per portare un Pride a Potenza e in Basilicata, usando design e programmazione culturale per dare visibilità alla comunità LGBTQ+ e per contrastare lo spopolamento del territorio. [[edizione-2025]]\n\nL’identità visiva ruota attorno al concetto di “body-shapes”: il font Martian Grotesk, una palette vivace e tante forme in movimento, per tenere insieme carattere espressivo e chiarezza contemporanea. [[corpi]] [[caratteri]] Con il team abbiamo lavorato in modo orizzontale e inclusivo, sia sulla comunicazione sia sulla curatela degli artisti, coerentemente con i valori di accessibilità e partecipazione collettiva. Il pittogramma del logo si ispira a Torre Guevara, uno dei simboli della città. [[torre]]\n\nLa comunicazione ha funzionato ben oltre la community già esistente: nei 30 giorni attorno all’evento l’account ha registrato oltre 221K visualizzazioni e 3,3K interazioni, e in 90 giorni ha raggiunto più di 241K visualizzazioni e quasi 4K interazioni. Quasi il 60% delle visualizzazioni dei 90 giorni arriva da chi non ci seguiva: identità visiva e strategia dei contenuti hanno fatto scoprire il Pride a un pubblico nuovo, ampliandone la portata. [[post]]\n\nLa selezione musicale è stata pensata come un prolungamento dell’identità visiva e culturale del Pride: audace, festosa, senza mezze misure sull’inclusione. Il riferimento principale era “Bring Your Love” di Madonna e Sabrina Carpenter, attorno a cui abbiamo costruito un set che mescola icone del pop queer, classici italiani, sonorità latine e dance-pop di oggi. Da Raffaella Carrà, Loredana Bertè, Queen e Cher fino a Lady Gaga, Britney Spears, Beyoncé e Charli xcx, la scaletta metteva in dialogo generazioni e immaginari diversi e ha trasformato il corteo in una colonna sonora condivisa, riconoscibile al primo ascolto. Volutamente accessibile e ad alta energia, con un equilibrio tra nostalgia, camp e cultura club contemporanea.\n\nAll’evento hanno partecipato più di 500 persone: il corteo ha attraversato il centro storico di Potenza e si è concluso a Parco Baden Powell. [[striscione]] [[percorso]]",
+  "statement": "Potenza Basilicata Pride usa il design e la programmazione culturale per dare visibilità alla comunità LGBTQ+ in Basilicata, una regione che si sta spopolando.\n\nL’identità del 2026 parte dai corpi: quattro forme, una palette accesa e un solo carattere, il Martian Grotesk. [[corpi]] [[caratteri]]\n\nIl pittogramma del logo è Torre Guevara, che a Potenza conoscono tutti. [[torre]]\n\nCon il team abbiamo deciso insieme sia la comunicazione sia gli artisti. Per la musica il riferimento era “Bring Your Love” di Madonna e Sabrina Carpenter. Attorno ci abbiamo messo Raffaella Carrà, Loredana Bertè, Queen, Cher, Lady Gaga, Britney Spears, Beyoncé e Charli xcx, poi sonorità latine e dance-pop di oggi. Volevamo che al corteo chiunque, a qualsiasi età, riconoscesse il pezzo al primo ascolto.\n\nHanno partecipato più di 500 persone. Il corteo ha attraversato il centro storico di Potenza e si è concluso a Parco Baden Powell. [[striscione]] [[percorso]]\n\nNei 30 giorni attorno all’evento l’account ha fatto oltre 221.000 visualizzazioni e 3.300 interazioni; in 90 giorni più di 241.000 e quasi 4.000. Quasi il 60% delle visualizzazioni arriva da chi non ci seguiva. [[dati]] [[post]]\n\nL’anno prima l’identità era un’altra. [[edizione-2025]]",
   "statementLabel": null,
   "story": null,
   "tags": null,
@@ -816,7 +871,7 @@
  },
  {
   "_id": "nucleo-sonoro",
-  "brief": "Sala prove, studio di registrazione, mixing e mastering a Potenza: un marchio nato da una lettera e dai colori della stanza.",
+  "brief": "Nome, marchio e immagini per uno studio di registrazione e sala prove di Potenza.",
   "client": "Nucleo Sonoro",
   "deliverables": [
    "Brand identity",
@@ -1031,25 +1086,16 @@
   "order": 3,
   "processImages": [
    {
-    "caption": "Dalla “o” del Clash Display al marchio: prima gli archi sui quattro lati, poi la rotazione di 45 gradi.",
-    "height": 1200,
+    "caption": "Dalla “o” del Clash Display al marchio: gli archi sui quattro lati, poi la rotazione di 45 gradi.",
+    "height": 1192,
     "kind": "Costruzione",
     "pages": null,
     "tag": "costruzione",
-    "url": "https://cdn.sanity.io/images/iu3awpfi/production/7afff6c045be06a664302cbc9d47e4adfa9cbedd-2400x1200.png",
-    "width": 2400
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/6f08cc4e6b4ec24f474d59a1ac59222706d9b35b-2392x1192.png",
+    "width": 2392
    },
    {
-    "caption": "Venti segni con la stessa griglia e le stesse curve del marchio.",
-    "height": 1920,
-    "kind": "Pittogrammi",
-    "pages": null,
-    "tag": "pittogrammi",
-    "url": "https://cdn.sanity.io/images/iu3awpfi/production/e88368c84112c8bac233ceb6c69297568187cabe-2400x1920.png",
-    "width": 2400
-   },
-   {
-    "caption": "L’arancione dei pannelli della regia, il giallo dei retini, il nero dei testi e la carta naturale.",
+    "caption": "L’arancione dei pannelli, il giallo dei retini, il nero dei testi e la carta naturale.",
     "height": 1350,
     "kind": "Palette",
     "pages": null,
@@ -1076,27 +1122,37 @@
     "width": 2800
    },
    {
-    "caption": "I post per Instagram: slogan, retini e ritratti nella cornice del marchio.",
-    "height": 2160,
+    "caption": "Venti pittogrammi: spigoli vivi, linee dello stesso spessore e le curve del marchio.",
+    "height": 1920,
+    "kind": "Pittogrammi",
+    "pages": null,
+    "tag": "pittogrammi",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/192bb8be73bfefb7cc6d800e722ccdba43644aa5-2400x1920.png",
+    "width": 2400
+   },
+   {
+    "caption": "I post pubblicati sull’Instagram dello studio.",
+    "height": 3840,
     "kind": "Post",
     "pages": [
-     "https://cdn.sanity.io/images/iu3awpfi/production/0cfc6f9fec84ead1d9d8415929c23bb602e503d5-1620x2160.jpg",
-     "https://cdn.sanity.io/images/iu3awpfi/production/e96a6dca7f173e27e11dcf2d48755c552e0b6456-1620x2160.jpg",
-     "https://cdn.sanity.io/images/iu3awpfi/production/96fbf8f2c83da50310ac19ad879583ea3e708e47-1620x2160.jpg",
-     "https://cdn.sanity.io/images/iu3awpfi/production/0914d40b71e90d11d1a6ef29d71bc49502aa0bbc-1620x2160.jpg",
-     "https://cdn.sanity.io/images/iu3awpfi/production/e661ac43c6cf0573ce644622a7a88249c19d2313-1620x2160.jpg",
-     "https://cdn.sanity.io/images/iu3awpfi/production/51c4a2080faa0506520b361f05ce710f70b6a2d3-1620x2160.jpg",
-     "https://cdn.sanity.io/images/iu3awpfi/production/67dd0521f68bfd74354f1c5abb6c8595cce02fde-1620x2160.jpg",
-     "https://cdn.sanity.io/images/iu3awpfi/production/e14d1124a16b5aec48ac2f5b6a892c8112ba8465-1620x2160.jpg",
-     "https://cdn.sanity.io/images/iu3awpfi/production/4469eef959dbca9ad4a8ee366444b635bedf0a4b-1620x2160.jpg",
-     "https://cdn.sanity.io/images/iu3awpfi/production/72a5f55827150b39dfaf001112454db585b86a38-1620x2160.jpg",
-     "https://cdn.sanity.io/images/iu3awpfi/production/13e658130fe276470531e7cfee185a2521a6827c-1620x2160.jpg",
-     "https://cdn.sanity.io/images/iu3awpfi/production/55884aae02e09625a10e6201a76cac37ab5d71a8-1620x2160.jpg",
-     "https://cdn.sanity.io/images/iu3awpfi/production/e5ebb84d08a8a29ce0d75b53c622696fe6827b5e-1620x2160.jpg"
+     "https://cdn.sanity.io/images/iu3awpfi/production/4c8d2ca5ce169321c710ab5764b75acf4cef2e97-2880x3840.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/758a2ef2454e23e8c2e072cabb37bba300e3bc1b-1072x1432.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/b14b6c9e5696bb6baed91125f2a7ef0fc6ebd500-1080x1440.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/cdbbca5fc33139563ef52ad2d086fda988aeaaa9-2160x2880.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/3775dbd97e986d52cb3b52b7bb001195414fd400-2160x2880.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/61feed1c65717883ddb2d7d1c7d204d925a97ebe-2160x2880.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/2200ba31c7d405aa13d3820ca258e2a346afa68a-2160x2880.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/7a1ad1a167630bb5459c96e21936b9bbe7f1e524-1080x1440.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/b3a0c6f9f9e5b6843610fa087c246f0f4deb9a61-1080x1440.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/a4e2d6956f68f60971fd39d0a69e4a27b47af474-1080x1440.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/10c299f3270e1a4f90d116066c6b80f948777600-1080x1440.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/ee70ef07a35387c4f73125dee4a43364b2a2c4ed-1080x1440.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/1f8c10d0cc46bbc9b32f142e97e2464270107696-1080x1440.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/ed1c4a45a7f48fbf05dbe9faa078c5ad2d93be46-1080x1440.jpg"
     ],
     "tag": "post",
-    "url": "https://cdn.sanity.io/images/iu3awpfi/production/0cfc6f9fec84ead1d9d8415929c23bb602e503d5-1620x2160.jpg",
-    "width": 1620
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/4c8d2ca5ce169321c710ab5764b75acf4cef2e97-2880x3840.jpg",
+    "width": 2880
    }
   ],
   "projectCode": "nucleo_sonoro",
@@ -1110,17 +1166,17 @@
     "children": [
      {
       "marks": [],
-      "text": "Nucleo Sonoro è "
+      "text": "Nucleo Sonoro è una sala prove e uno studio di registrazione, mixing e mastering in Viale del Basento, a Potenza. Lo spazio funzionava già, con i suoi "
      },
      {
       "marks": [
        "strong"
       ],
-      "text": "una sala prove"
+      "text": "pannelli acustici arancioni"
      },
      {
       "marks": [],
-      "text": ", uno studio di registrazione e una sala di mixing e mastering in Viale del Basento, a Potenza. Lo spazio era già attivo prima che esistesse il marchio, con un suo ritmo e una serie di pannelli acustici arancioni scelti per il trattamento del suono."
+      "text": ". Mancava un marchio."
      }
     ],
     "listItem": null,
@@ -1130,7 +1186,7 @@
     "children": [
      {
       "marks": [],
-      "text": "Ho creato il brand da zero: il nome, il segno, i colori, la tipografia e la scelta di dove farlo comparire, dai volantini ai manifesti, dai post social al merchandising. Doveva parlare a due pubblici insieme: i musicisti tra i 17 e i 25 anni e gli ascoltatori più adulti, che seguono la musica acustica da decenni."
+      "text": "Ho fatto tutto da zero: nome, segno, colori, caratteri, e poi volantini, manifesti, post e merchandising. Doveva parlare a due pubblici: i musicisti tra i 17 e i 25 anni e chi ascolta musica acustica da decenni."
      }
     ],
     "listItem": null,
@@ -1140,7 +1196,7 @@
     "children": [
      {
       "marks": [],
-      "text": "Un segno che vibra"
+      "text": "Il marchio"
      }
     ],
     "listItem": null,
@@ -1149,14 +1205,8 @@
    {
     "children": [
      {
-      "marks": [
-       "strong"
-      ],
-      "text": "Il marchio nasce dalla tipografia."
-     },
-     {
       "marks": [],
-      "text": " Parte dalla "
+      "text": "È la "
      },
      {
       "marks": [
@@ -1166,17 +1216,7 @@
      },
      {
       "marks": [],
-      "text": ", ruotata di 45 gradi. Dai quattro lati "
-     },
-     {
-      "marks": [
-       "strong"
-      ],
-      "text": "si irradiano degli archi"
-     },
-     {
-      "marks": [],
-      "text": ", che trasformano una lettera statica in qualcosa che suggerisce vibrazione e suono. [[costruzione]]"
+      "text": ", ruotata di 45 gradi. Dai quattro lati escono degli archi, come quando si disegna un suono. [[costruzione]]"
      }
     ],
     "listItem": null,
@@ -1186,7 +1226,7 @@
     "children": [
      {
       "marks": [],
-      "text": "Poiché è costruito su un carattere tipografico, funziona a ogni dimensione, dal piccolo avatar di Instagram alla stampa grande su una tote bag. Con lo stesso principio ho costruito un sistema di pittogrammi scalabile, caldo e deciso, per Instagram e per le icone. [[pittogrammi]]"
+      "text": "Si legge nell’avatar di Instagram e su una tote bag. Dalla stessa griglia e dalle stesse curve vengono i pittogrammi. [[pittogrammi]]"
      }
     ],
     "listItem": null,
@@ -1196,7 +1236,7 @@
     "children": [
      {
       "marks": [],
-      "text": "Un solo carattere tiene insieme il sistema: il Clash Display. Il logotipo usa il bold; titoli, testi e note usano semibold e regular."
+      "text": "Il carattere è uno solo, il Clash Display: bold per il logotipo, semibold e regular per tutto il resto."
      }
     ],
     "listItem": null,
@@ -1218,11 +1258,21 @@
       "marks": [
        "strong"
       ],
-      "text": "La palette viene dallo spazio."
+      "text": "L’arancione"
      },
      {
       "marks": [],
-      "text": " L’arancione è quello dei pannelli acustici dello studio, portato sulla stampa e sul digitale. Il giallo serve per le texture a mezzatinta e per una larga fascia che riprende la pianta dello studio. Il nero regge tutti i testi, su bianco o su carta naturale. [[palette]]"
+      "text": " è quello dei pannelli dello studio. "
+     },
+     {
+      "marks": [
+       "strong"
+      ],
+      "text": "Il giallo"
+     },
+     {
+      "marks": [],
+      "text": " sta nei retini e in una fascia larga che riprende la pianta della stanza. I testi sono neri, su bianco o su carta naturale. [[palette]]"
      }
     ],
     "listItem": null,
@@ -1232,7 +1282,7 @@
     "children": [
      {
       "marks": [],
-      "text": "Due livelli di immagini"
+      "text": "Retini e fotografie"
      }
     ],
     "listItem": null,
@@ -1242,27 +1292,17 @@
     "children": [
      {
       "marks": [],
-      "text": "Le grafiche di sfondo usano "
+      "text": "Gli sfondi partono da immagini fatte con l’intelligenza artificiale, che ho rielaborato a mano e passato in un "
      },
      {
       "marks": [
        "strong"
       ],
-      "text": "l’intelligenza artificiale come materia grezza di partenza"
+      "text": "retino a mezzatinta"
      },
      {
       "marks": [],
-      "text": ", poi vengono rielaborate a mano e passate in "
-     },
-     {
-      "marks": [
-       "strong"
-      ],
-      "text": "un retino a mezzatinta in stile risograph"
-     },
-     {
-      "marks": [],
-      "text": ". Il retino richiama la stampa degli anni Settanta, Ottanta e Novanta, grandi anni per la musica acustica, e porta quel riferimento in un sistema digitale del 2026."
+      "text": " in stile risograph. Il riferimento è la stampa degli anni Settanta, Ottanta e Novanta, anni buoni per la musica acustica."
      }
     ],
     "listItem": null,
@@ -1272,17 +1312,7 @@
     "children": [
      {
       "marks": [],
-      "text": "Lo studio è invece documentato con fotografie reali e "
-     },
-     {
-      "marks": [
-       "strong"
-      ],
-      "text": "una direzione artistica precisa"
-     },
-     {
-      "marks": [],
-      "text": ": il fondatore, la strumentazione e i musicisti che ci suonano. La vita dello studio è mostrata così com’è. [[studio]]"
+      "text": "Lo studio invece è fotografato com’è: il fondatore, la strumentazione, i musicisti che ci suonano. [[studio]]"
      }
     ],
     "listItem": null,
@@ -1302,7 +1332,7 @@
     "children": [
      {
       "marks": [],
-      "text": "I testi riflettono la storia del fondatore. Dopo anni passati a suonare a Bologna e a lavorare come fonico live e direttore tecnico, ha notato che le scuole di musica ci sono ancora, ma stanno scomparendo i luoghi informali dove i giovani musicisti si incontravano, sperimentavano e trovavano la propria voce. Lo studio nasce per colmare quel vuoto, con una sala prove e uno studio di registrazione aperti a chiunque abbia bisogno di uno spazio per lavorare."
+      "text": "I testi partono dalla storia del fondatore. Ha suonato per anni a Bologna, ha lavorato come fonico live e direttore tecnico, e si è accorto che le scuole di musica ci sono ancora, mentre spariscono i posti dove i ragazzi si incontravano e facevano prove. Il suo è aperto a chiunque cerchi uno spazio per lavorare."
      }
     ],
     "listItem": null,
@@ -1312,7 +1342,7 @@
     "children": [
      {
       "marks": [],
-      "text": "Lo slogan condensa il metodo in tre verbi: “Sit, Relax, Record”. I manifesti hanno un tono più tagliente e colloquiale. “Umani al centro” prende posizione con un’impaginazione spezzata, mentre “Ti sei mai sentito ascoltato?” gioca sul doppio senso dell’ascolto, con la risposta: “Ehmmm, non troverai uno psicologo, ma orecchie molto allenate”. [[post]]"
+      "text": "Lo slogan è “Sit, Relax, Record”. Nei manifesti il tono è più diretto: “Ti sei mai sentito ascoltato?”, e sotto: “Ehmmm, non troverai uno psicologo, ma orecchie molto allenate”. [[post]]"
      }
     ],
     "listItem": null,
@@ -1326,7 +1356,7 @@
  },
  {
   "_id": "basic-records",
-  "brief": "Dieci anni di musica elettronica in Basilicata: un’immagine che cambia a ogni serata e resta sempre BASIC.",
+  "brief": "Etichetta e associazione di musica elettronica in Basilicata. Ne curo l’immagine dal 2017.",
   "client": "BASIC Records APS",
   "deliverables": [
    "Creative strategy",
@@ -1348,16 +1378,16 @@
     "width": 2400
    },
    {
-    "_key": "n-muro-mnml",
+    "_key": "n-tshirt",
     "_type": "image",
     "asset": {
-     "_ref": "image-354382b2983f0f97e666f86f0cdf9c5194e1bfd2-1950x2600-jpg",
+     "_ref": "image-ed2e91c258c2b7e5a8d835b7aa65433946070f80-2400x1500-jpg",
      "_type": "reference"
     },
-    "height": 2600,
+    "height": 1500,
     "mimeType": "image/jpeg",
-    "url": "https://cdn.sanity.io/images/iu3awpfi/production/354382b2983f0f97e666f86f0cdf9c5194e1bfd2-1950x2600.jpg",
-    "width": 1950
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/ed2e91c258c2b7e5a8d835b7aa65433946070f80-2400x1500.jpg",
+    "width": 2400
    },
    {
     "_key": "g1",
@@ -1480,16 +1510,16 @@
     "width": null
    },
    {
-    "_key": "n-street-pulse",
-    "_type": "file",
+    "_key": "n-frattale",
+    "_type": "image",
     "asset": {
-     "_ref": "file-df75b2f2f485bd8e83e8d04f786844cdb563e46c-mp4",
+     "_ref": "image-ce87ef33b338ec47992ad2156dfc8183c8bc807e-2400x1800-jpg",
      "_type": "reference"
     },
-    "height": null,
-    "mimeType": "video/mp4",
-    "url": "https://cdn.sanity.io/files/iu3awpfi/production/df75b2f2f485bd8e83e8d04f786844cdb563e46c.mp4",
-    "width": null
+    "height": 1800,
+    "mimeType": "image/jpeg",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/ce87ef33b338ec47992ad2156dfc8183c8bc807e-2400x1800.jpg",
+    "width": 2400
    },
    {
     "_key": "md",
@@ -1560,7 +1590,7 @@
     "pages": [
      "https://cdn.sanity.io/images/iu3awpfi/production/969e6c8ff05271b49c72866cbadbbda461a893e6-2000x2000.jpg",
      "https://cdn.sanity.io/images/iu3awpfi/production/6788625dbab943d2af7e022e72807b5419343618-2000x2000.jpg",
-     "https://cdn.sanity.io/images/iu3awpfi/production/e49c4cd7086160f7f45f6f323acb76b3337d4721-2000x2000.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/ca6cc662624a16790ae029022f69a92e6775303a-1992x1992.jpg",
      "https://cdn.sanity.io/images/iu3awpfi/production/c8471639581690315343f9c784c483017da986dd-2000x2000.jpg",
      "https://cdn.sanity.io/images/iu3awpfi/production/f6d6bf7f19a38b94b51cef7e63795a51fa999549-2000x1999.jpg"
     ],
@@ -1569,7 +1599,7 @@
     "width": 2000
    },
    {
-    "caption": "Data, titolo, nomi, luogo e marchio restano fermi. Dietro cambia la materia.",
+    "caption": "Data, titolo, nomi, luogo e marchio stanno sempre nello stesso punto.",
     "height": 2400,
     "kind": "Griglia",
     "pages": null,
@@ -1578,27 +1608,7 @@
     "width": 1800
    },
    {
-    "caption": "Dieci manifesti per le serate, dagli showcase a Synapse.",
-    "height": 2263,
-    "kind": "Manifesti",
-    "pages": [
-     "https://cdn.sanity.io/images/iu3awpfi/production/8367b2189925f163e362d7132270a983d940211a-1600x2263.jpg",
-     "https://cdn.sanity.io/images/iu3awpfi/production/5c90aac6a356abffff386678032ccab9df4c18b5-1600x2263.jpg",
-     "https://cdn.sanity.io/images/iu3awpfi/production/7a11bb85a68eff6d7f7f1fde43418736a01eeada-1600x2263.jpg",
-     "https://cdn.sanity.io/images/iu3awpfi/production/4dd71534de1f22864343a6423e91e0e7136a3d52-1600x2263.jpg",
-     "https://cdn.sanity.io/images/iu3awpfi/production/4d69b7f70e39e2b7917d3a38fe2353ede0294aee-1600x2263.jpg",
-     "https://cdn.sanity.io/images/iu3awpfi/production/2fe00ba49fa5ad8671dd3bac0c649ac586f36b4b-1600x2263.jpg",
-     "https://cdn.sanity.io/images/iu3awpfi/production/15f7bd55d7cff252b86500a6cc2ea36aeeca50a9-1600x2263.jpg",
-     "https://cdn.sanity.io/images/iu3awpfi/production/0ba9d85c977fd625031d88657d34eb404b192b7e-1600x2263.jpg",
-     "https://cdn.sanity.io/images/iu3awpfi/production/6f0d93a12c5ed4e93004332eac12674cdc93e8b0-1600x2263.jpg",
-     "https://cdn.sanity.io/images/iu3awpfi/production/8a4c6d9bfe855be06d4b585e54dd9d16a100e361-1600x2263.jpg"
-    ],
-    "tag": "manifesti",
-    "url": "https://cdn.sanity.io/images/iu3awpfi/production/8367b2189925f163e362d7132270a983d940211a-1600x2263.jpg",
-    "width": 1600
-   },
-   {
-    "caption": "Falling Stars in tre momenti: la luce attraversa l’asteroide e il titolo cambia colore.",
+    "caption": "Falling Stars: la luce attraversa l’asteroide e il titolo cambia colore.",
     "height": 1408,
     "kind": "Fotogrammi",
     "pages": null,
@@ -1608,10 +1618,10 @@
    },
    {
     "caption": "I post per Instagram: serate, uscite e la storia di BASIC in un carosello.",
-    "height": 2025,
+    "height": 2017,
     "kind": "Post",
     "pages": [
-     "https://cdn.sanity.io/images/iu3awpfi/production/3beb337d281ef0deadfae1859db43bb3f55913d2-1620x2025.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/1a6bac22234fb7336e05f47c1d4e24c4209caf53-1612x2017.jpg",
      "https://cdn.sanity.io/images/iu3awpfi/production/cb47b7756f07eabdbde792c57cf7a5bef237d4b9-1620x2025.jpg",
      "https://cdn.sanity.io/images/iu3awpfi/production/8569054e5233677d909e2516ed4df6faa2ad9095-1620x2025.jpg",
      "https://cdn.sanity.io/images/iu3awpfi/production/3cc27da25ecf864dcdda7f280dd87c4d0d2739a7-1620x2025.jpg",
@@ -1626,8 +1636,39 @@
      "https://cdn.sanity.io/images/iu3awpfi/production/fb18604ac20523184918de7383c0718d59eba43f-1620x2025.jpg"
     ],
     "tag": "post",
-    "url": "https://cdn.sanity.io/images/iu3awpfi/production/3beb337d281ef0deadfae1859db43bb3f55913d2-1620x2025.jpg",
-    "width": 1620
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/1a6bac22234fb7336e05f47c1d4e24c4209caf53-1612x2017.jpg",
+    "width": 1612
+   },
+   {
+    "caption": "I manifesti di Synapse, Techlodic, Beyond the beat e Summer Lounge.",
+    "height": 2263,
+    "kind": "Manifesti",
+    "pages": [
+     "https://cdn.sanity.io/images/iu3awpfi/production/8a4c6d9bfe855be06d4b585e54dd9d16a100e361-1600x2263.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/b6b9f672a754886a46ba9f542a1364adec04a9f3-1584x2247.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/a0a52d28cbf6d189284e9a9facc4f66c212d4e64-1592x2255.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/eb7a021ac49b4dffcca2076c2a15c79627a260c6-1592x2255.jpg"
+    ],
+    "tag": "manifesti",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/8a4c6d9bfe855be06d4b585e54dd9d16a100e361-1600x2263.jpg",
+    "width": 1600
+   },
+   {
+    "caption": "Le storie: annunci, uscite e le istruzioni per entrare al party.",
+    "height": 1920,
+    "kind": "Storie",
+    "pages": [
+     "https://cdn.sanity.io/images/iu3awpfi/production/376932fe0c68a54c5d69f34b289a5ee534378edf-1080x1920.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/51f4002cc70def422b7497030e81cd33c9a63ced-1080x1920.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/8d8f27ffd2b68949bb496cec5ac23505657938e1-1080x1920.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/1de274cd6bcd6e20f9502071acc0eda33299a5d3-1080x1920.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/64a15302379d3100f0a0ed366977414bd4d014d4-1080x1920.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/51e4515389fe9cec91617efdae68849d8c54783e-1080x1920.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/075a82c42be13bb2eb7786a5a31c9e1509508224-1080x1920.jpg"
+    ],
+    "tag": "storie",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/376932fe0c68a54c5d69f34b289a5ee534378edf-1080x1920.jpg",
+    "width": 1080
    }
   ],
   "projectCode": "basic_records",
@@ -1641,17 +1682,17 @@
     "children": [
      {
       "marks": [],
-      "text": "BASIC Records è un’etichetta e un’associazione di promozione sociale che dal 2015 porta in Basilicata la musica elettronica: serate, uscite discografiche, incontri. Ne curo "
+      "text": "BASIC Records è un’etichetta e un’associazione di promozione sociale che dal 2015 porta in Basilicata la musica elettronica: serate, uscite discografiche, incontri. Ne curo la "
      },
      {
       "marks": [
        "strong"
       ],
-      "text": "la strategia creativa dal 2017"
+      "text": "strategia creativa"
      },
      {
       "marks": [],
-      "text": ", e ci suono come Maktz. [[copertine]]"
+      "text": " dal 2017, e ci suono come Maktz. [[copertine]]"
      }
     ],
     "listItem": null,
@@ -1661,7 +1702,7 @@
     "children": [
      {
       "marks": [],
-      "text": "Un sistema per la notte"
+      "text": "La griglia delle locandine"
      }
     ],
     "listItem": null,
@@ -1671,17 +1712,17 @@
     "children": [
      {
       "marks": [],
-      "text": "Ogni serata ha il suo mondo visivo, ma si riconosce subito che è BASIC. "
+      "text": "Per ogni serata disegno un’immagine nuova sulla "
      },
      {
       "marks": [
        "strong"
       ],
-      "text": "La griglia resta ferma"
+      "text": "stessa griglia"
      },
      {
       "marks": [],
-      "text": ": data in alto, titolo grande al centro, nomi in colonna, luogo e marchio in basso. Cambia la materia: un liquido blu per Synapse, una goccia elettrica per Techlodic, un asteroide per Falling Stars. [[griglia]] [[manifesti]]"
+      "text": ": data in alto, titolo grande al centro, nomi in colonna, luogo e marchio in basso. Per Synapse è un liquido blu, per Techlodic una goccia elettrica, per Falling Stars un asteroide. [[griglia]] [[manifesti]]"
      }
     ],
     "listItem": null,
@@ -1691,7 +1732,7 @@
     "children": [
      {
       "marks": [],
-      "text": "Dalla locandina al movimento"
+      "text": "Le locandine animate"
      }
     ],
     "listItem": null,
@@ -1701,17 +1742,17 @@
     "children": [
      {
       "marks": [],
-      "text": "Le locandine nascono per muoversi. La stessa immagine diventa "
+      "text": "Le disegno pensando già al video: la stessa immagine va "
      },
      {
       "marks": [
        "strong"
       ],
-      "text": "video per i social"
+      "text": "animata"
      },
      {
       "marks": [],
-      "text": ", manifesto da stampare e copertina dell’evento. Synapse, il 5 gennaio 2026, è comparsa tra gli eventi popolari del Sud Italia su "
+      "text": " sui social, ferma sulla copertina dell’evento e in stampa sul manifesto. Synapse, il 5 gennaio 2026, è comparsa tra gli eventi popolari del Sud Italia su "
      },
      {
       "marks": [
@@ -1721,7 +1762,7 @@
      },
      {
       "marks": [],
-      "text": ". [[fotogrammi]]"
+      "text": ". [[fotogrammi]] [[storie]]"
      }
     ],
     "listItem": null,
@@ -1741,7 +1782,7 @@
     "children": [
      {
       "marks": [],
-      "text": "BASIC lavora anche dove la musica elettronica di solito non arriva: una piazza, un birrificio, un centro commerciale la vigilia di Natale. Cura l’after party del Potenza Basilicata Pride e nel 2026 ha partecipato all’OFF_festival di LIFE. [[post]]"
+      "text": "BASIC ha suonato in piazza, in un birrificio e, la vigilia di Natale, in un centro commerciale. Cura l’after party del Potenza Basilicata Pride e nel 2026 ha partecipato all’OFF_festival di LIFE. [[post]]"
      }
     ],
     "listItem": null,
@@ -1755,7 +1796,7 @@
  },
  {
   "_id": "dido-adv",
-  "brief": "Un’identità che vive sui grandi formati e sugli schermi: un sistema scalabile per una concessionaria pubblicitaria del Sud Italia.",
+  "brief": "Identità, brand book e sito per una concessionaria pubblicitaria del Sud Italia.",
   "client": "Dido adv",
   "deliverables": [
    "Brand design",
@@ -1961,7 +2002,7 @@
   "order": 5,
   "processImages": [
    {
-    "caption": "Le linee guida del marchio, dalla costruzione alle applicazioni",
+    "caption": "Il brand book, dalla costruzione del marchio alle applicazioni.",
     "height": 1350,
     "kind": "Brand book",
     "pages": [
@@ -2013,7 +2054,7 @@
     "children": [
      {
       "marks": [],
-      "text": "Dido adv è una concessionaria pubblicitaria che offre spazi ad alta visibilità a istituzioni e aziende del Sud Italia. Stampa in grande formato con tecnologie proprie, gestisce in autonomia tutta la produzione, dalle piccole alle grandi tirature, e realizza anche merchandising e abbigliamento personalizzato."
+      "text": "Dido adv vende spazi pubblicitari a istituzioni e aziende del Sud Italia. Stampa in casa, in grande formato, dalle piccole alle grandi tirature, e fa anche merchandising e abbigliamento personalizzato."
      }
     ],
     "listItem": null,
@@ -2023,7 +2064,7 @@
     "children": [
      {
       "marks": [],
-      "text": "Quando un marchio vive insieme su strutture fisiche e interfacce digitali, la coerenza non può dipendere da grafiche fisse: serve un sistema. L’identità di Dido adv è pensata come una struttura scalabile, che si adatta a formati, processi produttivi e contesti d’uso diversi."
+      "text": "Lo stesso logo finisce su un cartellone e su uno schermo di pochi centimetri. Per questo ho disegnato delle regole, non delle grafiche fisse."
      }
     ],
     "listItem": null,
@@ -2033,7 +2074,43 @@
     "children": [
      {
       "marks": [],
-      "text": "Il sistema d’identità"
+      "text": "Logo e pittogramma"
+     }
+    ],
+    "listItem": null,
+    "style": "h3"
+   },
+   {
+    "children": [
+     {
+      "marks": [
+       "strong"
+      ],
+      "text": "Logo"
+     },
+     {
+      "marks": [],
+      "text": " e "
+     },
+     {
+      "marks": [
+       "strong"
+      ],
+      "text": "pittogramma"
+     },
+     {
+      "marks": [],
+      "text": " nascono da una costruzione modulare, con proporzioni fissate. Il logo è responsive: cambia versione a seconda dello spazio che ha. È la parte su cui ho insistito di più, perché deve leggersi dalla strada e dentro un’interfaccia."
+     }
+    ],
+    "listItem": null,
+    "style": "normal"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "Il sito, prima dal telefono"
      }
     ],
     "listItem": null,
@@ -2043,17 +2120,17 @@
     "children": [
      {
       "marks": [],
-      "text": "Ho sviluppato "
+      "text": "Del sito ho progettato "
      },
      {
       "marks": [
        "strong"
       ],
-      "text": "l’intero sistema d’identità del marchio"
+      "text": "UX e UI"
      },
      {
       "marks": [],
-      "text": " e le sue linee guida operative, perché funzionasse sui supporti fisici di grande scala come sulle piattaforme digitali."
+      "text": ", pensandolo prima di tutto per il telefono. Chi cerca uno spazio trova posizioni, formati e specifiche tecniche degli impianti, e vede subito quali sono disponibili."
      }
     ],
     "listItem": null,
@@ -2063,47 +2140,7 @@
     "children": [
      {
       "marks": [],
-      "text": "Ho disegnato "
-     },
-     {
-      "marks": [
-       "strong"
-      ],
-      "text": "il logo e il pittogramma"
-     },
-     {
-      "marks": [],
-      "text": ", definito "
-     },
-     {
-      "marks": [
-       "strong"
-      ],
-      "text": "un sistema di costruzione modulare basato su regole proporzionali"
-     },
-     {
-      "marks": [],
-      "text": " e sviluppato "
-     },
-     {
-      "marks": [
-       "strong"
-      ],
-      "text": "un logo responsive"
-     },
-     {
-      "marks": [],
-      "text": " per applicazioni digitali e fisiche. Ho curato in particolare la scalabilità: l’identità passa dai grandi cartelloni in esterna alle interfacce più piccole senza perdere forza."
-     }
-    ],
-    "listItem": null,
-    "style": "normal"
-   },
-   {
-    "children": [
-     {
-      "marks": [],
-      "text": "Pensato per il mobile"
+      "text": "Il brand book"
      }
     ],
     "listItem": null,
@@ -2113,147 +2150,17 @@
     "children": [
      {
       "marks": [],
-      "text": "Accanto al marchio ho progettato "
+      "text": "Alla fine ho raccolto tutto in un "
      },
      {
       "marks": [
        "strong"
       ],
-      "text": "UX e UI della piattaforma digitale dell’azienda"
+      "text": "brand book"
      },
      {
       "marks": [],
-      "text": ", con "
-     },
-     {
-      "marks": [
-       "strong"
-      ],
-      "text": "un approccio mobile-ready"
-     },
-     {
-      "marks": [],
-      "text": " in linea con le abitudini di navigazione di oggi."
-     }
-    ],
-    "listItem": null,
-    "style": "normal"
-   },
-   {
-    "children": [
-     {
-      "marks": [],
-      "text": "La struttura semplifica la ricerca di "
-     },
-     {
-      "marks": [
-       "strong"
-      ],
-      "text": "posizioni, formati e specifiche tecniche degli impianti"
-     },
-     {
-      "marks": [],
-      "text": " e trasforma un’infrastruttura complessa in un’esperienza chiara e intuitiva."
-     }
-    ],
-    "listItem": null,
-    "style": "normal"
-   },
-   {
-    "children": [
-     {
-      "marks": [],
-      "text": "Grazie a "
-     },
-     {
-      "marks": [
-       "strong"
-      ],
-      "text": "un sistema UI modulare"
-     },
-     {
-      "marks": [],
-      "text": ", a una navigazione ottimizzata e a una gerarchia delle informazioni curata, si possono consultare gli spazi disponibili e valutare le opportunità direttamente dal telefono."
-     }
-    ],
-    "listItem": null,
-    "style": "normal"
-   },
-   {
-    "children": [
-     {
-      "marks": [],
-      "text": "Brand book e applicazione"
-     }
-    ],
-    "listItem": null,
-    "style": "h3"
-   },
-   {
-    "children": [
-     {
-      "marks": [],
-      "text": "Il progetto si è concluso con "
-     },
-     {
-      "marks": [
-       "strong"
-      ],
-      "text": "un brand book completo"
-     },
-     {
-      "marks": [],
-      "text": ", che definisce le regole operative dell’identità."
-     }
-    ],
-    "listItem": null,
-    "style": "normal"
-   },
-   {
-    "children": [
-     {
-      "marks": [],
-      "text": "[[brand-book]]"
-     }
-    ],
-    "listItem": null,
-    "style": "normal"
-   },
-   {
-    "children": [
-     {
-      "marks": [],
-      "text": "Le linee guida stabiliscono come il sistema si adatta a "
-     },
-     {
-      "marks": [
-       "strong"
-      ],
-      "text": "grandi formati, web, stampati e merchandising"
-     },
-     {
-      "marks": [],
-      "text": ", con precisione tecnica e coerenza visiva in ogni contesto produttivo."
-     }
-    ],
-    "listItem": null,
-    "style": "normal"
-   },
-   {
-    "children": [
-     {
-      "marks": [],
-      "text": "Più che un’identità visiva è "
-     },
-     {
-      "marks": [
-       "strong"
-      ],
-      "text": "un design system scalabile"
-     },
-     {
-      "marks": [],
-      "text": ", che sostiene tutta la comunicazione dell’azienda: dagli impianti in esterna alle piattaforme digitali, fino ai prodotti fisici."
+      "text": " di 31 pagine: grandi formati, web, stampati e merchandising. [[brand-book]]"
      }
     ],
     "listItem": null,
@@ -2267,7 +2174,7 @@
  },
  {
   "_id": "magnolia",
-  "brief": "Una “g” che fiorisce: l’identità di un B&B di Bologna con ambizioni internazionali.",
+  "brief": "L’identità di un B&B di Bologna, con una “g” disegnata come una magnolia.",
   "client": "Magnolia Italian Hostings",
   "deliverables": [
    "Brand design",
@@ -2421,7 +2328,7 @@
   "order": 6,
   "processImages": [
    {
-    "caption": "Nel monogramma la “g” si apre come una magnolia.",
+    "caption": "La “g” del monogramma, disegnata come una magnolia.",
     "height": 1200,
     "kind": "Costruzione",
     "pages": null,
@@ -2464,7 +2371,7 @@
     "children": [
      {
       "marks": [],
-      "text": "Magnolia Italian Hostings è un progetto di branding offline per un B&B di Bologna con ambizioni internazionali. Il marchio si rivolge a una clientela di fascia alta in cerca di soggiorni brevi e punta su un’ospitalità raffinata e un’esperienza premium."
+      "text": "Magnolia Italian Hostings è un B&B di Bologna per chi si ferma poche notti e cerca una fascia alta, anche dall’estero. Ho curato la parte che si tocca: insegna, carta, oggetti della stanza."
      }
     ],
     "listItem": null,
@@ -2474,7 +2381,7 @@
     "children": [
      {
       "marks": [],
-      "text": "Una lettera che diventa fiore"
+      "text": "La “g”"
      }
     ],
     "listItem": null,
@@ -2484,37 +2391,17 @@
     "children": [
      {
       "marks": [],
-      "text": "L’identità trova il suo equilibrio tra "
+      "text": "Nel logo la "
      },
      {
       "marks": [
        "strong"
       ],
-      "text": "una “g” disegnata su misura a forma di magnolia"
+      "text": "“g”"
      },
      {
       "marks": [],
-      "text": ", integrata nella tipografia del logo, e il logotipo "
-     },
-     {
-      "marks": [
-       "strong"
-      ],
-      "text": "Magnolia"
-     },
-     {
-      "marks": [],
-      "text": " per esteso, che trasmette "
-     },
-     {
-      "marks": [
-       "strong"
-      ],
-      "text": "lusso, eleganza e una raffinatezza discreta"
-     },
-     {
-      "marks": [],
-      "text": ". La soluzione tipografica è riconoscibile e insieme flessibile, così il marchio si adatta con naturalezza a contesti diversi. [[segno]] [[caratteri]]"
+      "text": " è una magnolia aperta, disegnata su misura. Da sola fa da monogramma; dentro il nome resta una lettera e si legge. [[segno]] [[caratteri]]"
      }
     ],
     "listItem": null,
@@ -2534,7 +2421,7 @@
     "children": [
      {
       "marks": [],
-      "text": "Il sistema visivo è pensato per essere scalabile e applicato con coerenza nei principali punti di contatto fisici: dalle insegne esterne al "
+      "text": "Il nome intero va sulle insegne esterne. Il "
      },
      {
       "marks": [
@@ -2544,7 +2431,7 @@
      },
      {
       "marks": [],
-      "text": " ridotto dei biglietti da visita, fino agli elementi d’interni su misura, come i cuscini personalizzati. [[stanza]]"
+      "text": ", più piccolo, sta sui biglietti da visita, sui cuscini e sugli altri oggetti della stanza. [[stanza]]"
      }
     ],
     "listItem": null,
