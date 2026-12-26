@@ -5,6 +5,7 @@ import { MassScene, type Placement } from '@/lib/cv/massScene';
 import { ss } from '@/lib/scene/math';
 import { edgeMargin } from '@/lib/scene/journey';
 import { reducedMotion } from '@/lib/motionPreference';
+import { viewportSize } from '@/lib/viewport';
 import CvPaper from './CvPaper';
 
 const NAV = [
@@ -108,7 +109,7 @@ export default function CvPage() {
     };
 
     const read = () => {
-      const H = window.innerHeight;
+      const H = viewportSize()[1];
       if (!wide) scene.move(spot());
       const rects = entries.map((el) => el.getBoundingClientRect());
       scene.setArrivals(rects.map((r) => arrival(r.top, H)));
@@ -129,7 +130,7 @@ export default function CvPage() {
     };
     const place = () => {
       w = document.documentElement.clientWidth;
-      h = window.innerHeight;
+      h = viewportSize()[1];
       wide = w > h && w > 900;
       if (wide) veilRef.current?.style.removeProperty('--veil');
       scene.layout(w, h, spot());

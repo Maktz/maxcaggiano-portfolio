@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { LostScene } from '@/lib/lost/lostScene';
 import { reducedMotion } from '@/lib/motionPreference';
+import { viewportSize } from '@/lib/viewport';
 
 /** La pagina che non c'è. Nel linguaggio del sito: un'idea all'inizio è polvere, e questa lo è rimasta. */
 export default function LostPage() {
@@ -16,7 +17,7 @@ export default function LostPage() {
     document.documentElement.classList.toggle('no-gl', !scene.ok);
     const measure = () => {
       const r = spot.getBoundingClientRect();
-      scene.layout(innerWidth, innerHeight, { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width });
+      scene.layout(...viewportSize(), { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width });
     };
     // il numero si disegna con il font dei titoli: si misura quando è arrivato
     void document.fonts.load('600 100px "MC"').then(() => document.fonts.ready).catch(() => undefined).finally(measure);

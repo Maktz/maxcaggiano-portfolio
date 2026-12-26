@@ -10,6 +10,8 @@ interface Props {
   /** la tappa su cui si è */
   active: number;
   tool: Tool;
+  /** telefono in verticale: solo i tratti del capitolo, senza scritte né azione */
+  slim: boolean;
   /** su telefono, all'apertura, il posto della tappa dice cosa faccio: il titolo lì riempie lo schermo da solo */
   intro: string;
   onGo: (i: number) => void;
@@ -28,7 +30,7 @@ const GRAB = 6;
  * oppure si prende la barra e la si trascina: la scena scorre sotto, avanti e indietro, come un montaggio.
  * Col Tab si entra una volta sola, sulla tappa attuale; con le frecce si passa da una all'altra.
  */
-export default function RouteBar({ steps, active, tool, intro, onGo, onPeek, onScrub }: Props) {
+export default function RouteBar({ steps, active, tool, slim, intro, onGo, onPeek, onScrub }: Props) {
   const lane = useRef<HTMLDivElement>(null);
   const head = useRef<HTMLElement>(null);
   const [W, setW] = useState(0);
@@ -59,8 +61,8 @@ export default function RouteBar({ steps, active, tool, intro, onGo, onPeek, onS
   }, [steps]);
 
   const n = steps.length;
-  const roomy = W > ROOMY;
-  const seats = barSeats(steps.map((s) => s.chapter), active, W, roomy ? need : undefined);
+  const roomy = !slim && W > ROOMY;
+  const seats = barSeats(steps.map((s) => s.chapter), active, W, roomy ? need : undefined, slim);
   const here = steps[active];
   // un capitolo di una sola tappa lo dice già il menu: scriverlo due volte non aggiunge niente
   const alone = steps.filter((s) => s.chapter === here.chapter).length === 1;
@@ -113,7 +115,7 @@ export default function RouteBar({ steps, active, tool, intro, onGo, onPeek, onS
       onPointerCancel={up}
       onClickCapture={(e) => { if (dragged.current) { e.preventDefault(); e.stopPropagation(); dragged.current = false; } }}
     >
-      <p className="bar-now" aria-hidden="true">{grip ? [here.tag, here.short === here.tag ? '' : here.short].join('  ') : active === 0 ? intro : alone ? '' : here.tag}</p>
+      <p className="bar-now" aria-hidden="true">{grip ? [here.tag, here.short === here.tag ? '' : here.short].join('  ') : active === 0 ? intro : alone || slim ? '' : here.tag}</p>
       <div ref={lane} className="bar-lane">
         <ol>
           {steps.map((s, i) => {
@@ -145,7 +147,8 @@ export default function RouteBar({ steps, active, tool, intro, onGo, onPeek, onS
         </ol>
         <i ref={head} className="bar-head" aria-hidden="true" style={grip || !rest ? undefined : ({ '--x': `${(rest.x + rest.w).toFixed(1)}px` } as CSSProperties)} />
       </div>
-      {tool.href ? (
+      {/* sul telefono l'azione la fa già il menu, che sta subito sotto: due righe di voci si pestavano i piedi */}
+      {slim ? null : tool.href ? (
         <a key={tool.label} className="bar-tool" href={tool.href} download>{tool.label}</a>
       ) : (
         <button key={tool.label} type="button" className="bar-tool" onClick={tool.onClick}>{tool.label}</button>

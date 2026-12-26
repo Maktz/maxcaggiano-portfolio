@@ -60,8 +60,8 @@ export const placeCut = (c: ReelCut, W: number, H: number): { box: Rect; art: [n
   }
   if (c.flat) {
     const w = W * (c.flat.width ?? 1), h = w / c.ratio;
-    // intera e un po' in alto: sotto ci sono il nome e la didascalia
-    return { box: { x: (W - w) / 2, y: Math.max(64, (H - 330 + 72 - h) / 2), w, h }, art: [0, 0, 1, 1] };
+    // intera e un po' in alto: sotto ci sono il nome e il pulsante
+    return { box: { x: (W - w) / 2, y: Math.max(64, (H - 300 + 72 - h) / 2), w, h }, art: [0, 0, 1, 1] };
   }
   const w = Math.max(W, H * c.ratio), h = w / c.ratio;
   return { box: { x: (W - w) * c.focus[0], y: (H - h) * c.focus[1], w, h }, art: [0, 0, 1, 1] };

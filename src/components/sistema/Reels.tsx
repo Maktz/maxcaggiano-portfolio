@@ -1,5 +1,4 @@
 import { useEffect, useImperativeHandle, useMemo, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent, type Ref } from 'react';
-import { Images, Send } from 'lucide-react';
 import type { Project } from '@/data/projects';
 import type { WorkEntry } from '@/data/sistema';
 import { canLoop, runLoop } from '@/lib/loops';
@@ -8,6 +7,7 @@ import { duskOf, handOf, passage, travelOf } from '@/lib/passage';
 import { pathOf } from '@/lib/projectPath';
 import { cutSrc, placeCut, reelOf, topLight, type ReelCut } from '@/lib/reels';
 import { ss } from '@/lib/scene/math';
+import { viewportSize } from '@/lib/viewport';
 
 /** A ogni fotogramma la scena dice quali due voci sono in vista e a che punto è il passaggio fra l'una e l'altra. */
 export interface ReelsHandle {
@@ -36,22 +36,27 @@ const WAIT_MS = 1600;
 /**
  * I lavori sul telefono: un feed di reel. Uno per progetto, a tutto schermo; il dito li spinge su e giù e la pagina
  * si ferma su uno alla volta. Un tocco apre il progetto, tenere premuto mette in pausa.
+ * Sull'immagine restano nome, ruolo e pulsante: numeri, icone e didascalia la coprivano, e sono già nella scheda.
  */
 export default function Reels({ handle, projects, works, covered, onOpen, onProgress }: Props) {
   const reels = useMemo(() => projects.map((p, i) => reelOf(p, works[i]?.shots?.tall)), [projects, works]);
   const [front, setFront] = useState(0);
   const [cut, setCut] = useState(0);
   const [held, setHeld] = useState(false);
-  const [size, setSize] = useState<[number, number]>(() => [innerWidth, innerHeight]);
+  const [size, setSize] = useState<[number, number]>(viewportSize);
+  const root = useRef<HTMLDivElement>(null);
   const boxes = useRef<(HTMLElement | null)[]>([]);
   const now = useRef({ front: 0, cut: 0, t: 0, last: 0, wait: 0, look: 0, pale: false, top: false });
   const stopRef = useRef(false);
   stopRef.current = covered || held;
 
   useEffect(() => {
-    const fit = () => setSize([innerWidth, innerHeight]);
-    addEventListener('resize', fit);
-    return () => removeEventListener('resize', fit);
+    const el = root.current;
+    if (!el) return undefined;
+    // i reel riempiono tutto quello che si vede, anche quando le barre del browser si tolgono
+    const see = new ResizeObserver(() => setSize([el.clientWidth, el.clientHeight]));
+    see.observe(el);
+    return () => see.disconnect();
   }, []);
 
   useImperativeHandle(handle, () => ({
@@ -98,7 +103,8 @@ export default function Reels({ handle, projects, works, covered, onOpen, onProg
       if (p <= 0.5 || p > 0.98) s.top = s.pale;
       const go = at === s.front && !stopRef.current;
       if (video) runLoop(video, go);
-      const pale = s.top && a >= 0 && at < reels.length;
+      // la tappa cade su un pixel intero: il primo reel può fermarsi un soffio prima di 1, ed è arrivato lo stesso
+      const pale = s.top && (a >= 0 || p > 0.98) && at < reels.length;
       if (!go) return pale;
       s.t += dt;
       const total = cuts.reduce((n, k) => n + k.ms, 0);
@@ -141,7 +147,7 @@ export default function Reels({ handle, projects, works, covered, onOpen, onProg
   };
 
   return (
-    <div className={held ? 'reels held' : 'reels'}>
+    <div ref={root} className={held ? 'reels held' : 'reels'}>
       {projects.map((p, i) => {
         const cuts = reels[i];
         const on = i === front;
@@ -166,10 +172,8 @@ export default function Reels({ handle, projects, works, covered, onOpen, onProg
               ? <Take key={c.key} c={c} i={k} on={on ? k === cut : k === 0} size={size} title={p.title} />
               : null))}
             <div className="reel-over">
-              <div className="reel-row">
-                <Caption name={p.title} role={works[i]?.role} text={p.brief} />
-                <Rail project={p} count={p.galleryImages.length} onOpen={open(i)} />
-              </div>
+              <h2 className="w-name t-display">{p.title}</h2>
+              {works[i]?.role && <p className="t-body">{works[i].role}</p>}
               <a href={pathOf(p)} className="send t-action" data-front={on || undefined} onClick={open(i)}>Apri il progetto</a>
             </div>
           </article>
@@ -246,42 +250,3 @@ const edgeOf = (im: HTMLImageElement): string | undefined => {
     return `rgb(${r} ${v} ${b})`;
   } catch { return undefined; }
 };
-
-/** Il nome del lavoro, il ruolo e la didascalia: due righe, e tutta se la si tocca. */
-function Caption({ name, role, text }: { name: string; role?: string; text: string }) {
-  const [full, setFull] = useState(false);
-  return (
-    <div className="reel-text">
-      <h2 className="w-name t-display">{name}</h2>
-      {role && <p className="t-ui">{role}</p>}
-      {text && (
-        <button type="button" className="reel-cap t-body" aria-expanded={full} onClick={(e) => { e.stopPropagation(); setFull(!full); }}>
-          <span>{text}</span>
-        </button>
-      )}
-    </div>
-  );
-}
-
-/** Le due azioni a lato: quante immagini ci sono dentro, e manda il lavoro a qualcuno. */
-function Rail({ project, count, onOpen }: { project: Project; count: number; onOpen: (e: MouseEvent) => void }) {
-  const [sent, setSent] = useState(false);
-  const share = async (e: MouseEvent) => {
-    e.stopPropagation();
-    const data = { title: `${project.title}, Max Caggiano`, url: `${location.origin}${pathOf(project)}` };
-    try {
-      if (navigator.share) await navigator.share(data);
-      else { await navigator.clipboard.writeText(data.url); setSent(true); window.setTimeout(() => setSent(false), 1800); }
-    } catch { /* chi chiude la finestra di condivisione ha cambiato idea: non è un errore */ }
-  };
-  return (
-    <div className="reel-rail t-ui">
-      <button type="button" onClick={(e) => { e.stopPropagation(); onOpen(e); }} aria-label={`${count} immagini e video: apri il progetto`}>
-        <Images aria-hidden="true" /><span>{count}</span>
-      </button>
-      <button type="button" onClick={(e) => { void share(e); }} aria-label={`Invia il link di ${project.title}`}>
-        <Send aria-hidden="true" /><span role="status">{sent ? 'Copiato' : 'Invia'}</span>
-      </button>
-    </div>
-  );
-}

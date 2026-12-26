@@ -43,6 +43,9 @@ const FIRST_WORK = 2;
 /** Le fasi del metodo, con i nomi che hanno nei titoli della scena. */
 const PHASES = STATIONS.filter((s) => /^s\d$/.test(s.id)).map((s) => s.wide.join(' '));
 
+/** Telefono in verticale: il menu è in basso. La stessa soglia degli stili. */
+const isSlim = () => { const [w, h] = viewportSize(); return w <= 900 && w <= h; };
+
 const romeTime = () => new Date().toLocaleTimeString('it-IT', { timeZone: 'Europe/Rome', hour: '2-digit', minute: '2-digit' });
 
 /**
@@ -131,6 +134,7 @@ export default function Experience() {
   const [stop, setStop] = useState(0);
   const [pace, setPace] = useState(420);
   const [tall, setTall] = useState(() => { const [w, h] = viewportSize(); return h > w; });
+  const [slim, setSlim] = useState(isSlim);
   const [clock, setClock] = useState(romeTime);
   const [brand, setBrand] = useState('');
   const [noGL, setNoGL] = useState(false);
@@ -186,6 +190,7 @@ export default function Experience() {
     let lastT = born;
     let lastRing = false;
     let lastTall: boolean | null = null;
+    let lastSlim: boolean | null = null;
     let lastWork = -1;
     let lastStop = -1;
     let lastAccent = '';
@@ -228,6 +233,7 @@ export default function Experience() {
       flag('pale-top', f.pale.top || (f.inWorks && reelPale));
       if (hitRef.current) hitRef.current.style.display = f.inWorks && f.work !== wallAtRef.current && (W >= H || f.work > wallAtRef.current) ? 'block' : 'none';
       if (H > W !== lastTall) setTall((lastTall = H > W));
+      if (isSlim() !== lastSlim) setSlim((lastSlim = isSlim()));
       // ogni blocco di testo sta dove la sua sezione lo aggancia, e si sposta con la camera:
       // la sfera cambia posto da una sezione all'altra e il testo la segue nello spazio libero
       for (const el of overlays) {
@@ -354,6 +360,8 @@ export default function Experience() {
   const current = works[work] ?? works[0];
   const isProject = work < projects.length;
   const isWall = work === wallAt;
+  // la tappa è un progetto, o qualcosa che viene prima dei lavori
+  const atProject = stop - FIRST_WORK < projects.length;
   // nella barra il trattino del lavoro davanti si riempie mentre il suo reel va avanti
   const progress = useCallback((v: number) => { rootRef.current?.querySelector<HTMLElement>('.bar')?.style.setProperty('--reel', v.toFixed(3)); }, []);
   const enter = (path: string, from: Origin) => {
@@ -383,7 +391,6 @@ export default function Experience() {
     sceneRef.current?.pulseFrom('work', 0.45);
   };
   // l'azione a destra nella barra: la cosa più utile da fare nel punto in cui si è
-  const atProject = stop - FIRST_WORK < projects.length;
   const tool: Tool = [
     { label: 'Vedi i lavori', onClick: () => sceneRef.current?.goTo(FIRST_WORK) },
     atProject
@@ -493,7 +500,7 @@ export default function Experience() {
   }, [pre, layers.slug, found, swap]);
 
   return (
-    <div ref={rootRef} style={{ '--slide': `${pace}ms` } as CSSProperties} className={[layered ? 'has-dossier' : '', pre === 'load' ? 'pre-load' : ''].join(' ').trim() || undefined}>
+    <div ref={rootRef} style={{ '--slide': `${pace}ms` } as CSSProperties} className={[layered ? 'has-dossier' : '', pre === 'load' ? 'pre-load' : '', atProject ? 'at-reel' : ''].join(' ').trim() || undefined}>
       {pre !== 'done' && (
         <div className={pre === 'out' ? 'pre out' : 'pre'} aria-hidden="true">
           <span ref={countRef} className="pre-n">0</span>
@@ -521,13 +528,17 @@ export default function Experience() {
         ))}
       </nav>
       <div className="hud hud-tr t-ui">
-        Potenza <time>{clock}</time>
+        {/* sul telefono l'ora la dice già il telefono; nei reel qui c'è la via breve verso la parete */}
+        {slim && steps[stop]?.chapter === 1 && atProject
+          ? <button type="button" className="hud-all" onClick={() => sceneRef.current?.glide(wallAt)}>Tutti i lavori</button>
+          : <>Potenza{!slim && <> <time>{clock}</time></>}</>}
       </div>
       </header>
       <RouteBar
         steps={steps}
         active={stop}
         tool={tool}
+        slim={slim}
         intro={OPENING.short}
         onGo={(i) => sceneRef.current?.goTo(i)}
         onPeek={(i) => sceneRef.current?.peek(i !== null && steps[i].chapter === 1 && steps[stop].chapter === 1 ? i - FIRST_WORK : null)}

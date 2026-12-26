@@ -15,15 +15,17 @@ export interface BarSizes {
 
 /** Sotto questa larghezza i trattini chiusi sono troppo fitti per toccarli: si trascina, o si usa il menu. */
 export const ROOMY = 640;
-export const barSizes = (W: number): BarSizes =>
+/** `slim` è il telefono in verticale: restano solo le tappe del capitolo aperto, da margine a margine, perché gli altri capitoli li dice già il menu. */
+export const barSizes = (W: number, slim = false): BarSizes =>
+  slim ? { tick: 0, gap: 0, open: 6, split: 0 } :
   W > 1000 ? { tick: 16, gap: 8, open: 14, split: 16 } : W > ROOMY ? { tick: 12, gap: 6, open: 10, split: 12 } : { tick: 3, gap: 4, open: 6, split: 10 };
 
 /**
  * Dove sta ogni tappa a riposo. `chapters` dice a quale capitolo appartiene ciascuna, `need` quanto spazio chiede
  * il suo nome: chi ha un nome lungo ha una tappa più larga, e quello che avanza si divide in parti uguali.
  */
-export const barSeats = (chapters: number[], active: number, W: number, need: number[] = []): Seat[] => {
-  const s = barSizes(W);
+export const barSeats = (chapters: number[], active: number, W: number, need: number[] = [], slim = false): Seat[] => {
+  const s = barSizes(W, slim);
   const here = chapters[active] ?? 0;
   const between = (i: number) => (chapters[i] !== chapters[i - 1] ? s.split : chapters[i] === here ? s.open : s.gap);
   const mine = chapters.filter((c) => c === here).length;

@@ -9,7 +9,7 @@
 .cv-h1{font-size:calc(var(--display-size) * 1px)}
 .cv-head .cv-h1{font-size:min(calc(var(--display-size) * 2px),9vw);margin-left:-.04em}
 .cv-org{font-size:var(--display-s)}
-.cv-head{min-height:100svh;display:grid;align-content:center;gap:24px;padding:96px 0 48px}
+.cv-head{min-height:calc(var(--svh,1svh)*100);display:grid;align-content:center;gap:24px;padding:96px 0 48px}
 .cv-head .t-body{max-width:34em}
 .cv-act{display:flex;flex-wrap:wrap;align-items:center;gap:28px;padding-top:12px}
 .cv .send{display:inline-flex;align-items:center;margin:0}
@@ -46,17 +46,17 @@
 .cv-sats .cv-media{aspect-ratio:4/5}
 .cv-sats .cv-org{margin-top:12px}
 .cv-sats .t-body{max-width:34em}
-.cv-end{min-height:100svh;display:grid;align-content:center;justify-items:start;gap:28px}
+.cv-end{min-height:calc(var(--svh,1svh)*100);display:grid;align-content:center;justify-items:start;gap:28px}
 .no-gl .cv-gl,.no-gl .cv-veil{display:none}
 .no-gl .cv .sr{position:absolute;width:1px;height:1px;margin:0;font-size:1px}
 
 /* in verticale la sfera resta in alto e il testo le scorre sotto: il velo la tiene leggibile */
 @media (max-width:900px),(max-aspect-ratio:1/1){
  .cv-gl{z-index:3}
- .cv-veil{inset:0 0 auto;height:var(--veil,36svh);z-index:2;background:linear-gradient(var(--bg) 88%,transparent)}
+ .cv-veil{inset:0 0 auto;height:var(--veil,calc(var(--svh,1svh)*36));z-index:2;background:linear-gradient(var(--bg) 88%,transparent)}
  .cv-main{z-index:1;margin:0 var(--edge);max-width:none}
  .cv-h1,.cv-head .cv-h1{font-size:calc(var(--display-size-narrow) * 1px)}
- .cv-head{min-height:0;padding:38svh 0 96px;gap:16px}
+ .cv-head{min-height:0;padding:calc(var(--svh,1svh)*38) 0 96px;gap:16px}
  .cv-entry{grid-template-columns:minmax(0,1fr);gap:8px;padding:20px 0 40px}
  .cv-when{display:flex;justify-content:space-between;gap:16px;padding:0}
  .cv-secs{gap:64px;padding-top:56px}
@@ -66,7 +66,7 @@
  .cv-shots{gap:8px}
  .cv-rows div{grid-template-columns:minmax(0,1fr)}
  .cv-rows-s div{grid-template-columns:5.4em minmax(0,1fr);gap:4px 16px}
- .cv-end{min-height:64svh;padding-bottom:var(--nav-h,0px)}
+ .cv-end{min-height:calc(var(--svh,1svh)*64);padding-bottom:var(--nav-h,0px)}
  .cv .grain,.cv .vig{z-index:4}
 }
 /* telefono in orizzontale: la sfera non ci sta, resta solo il velo dietro al menu */

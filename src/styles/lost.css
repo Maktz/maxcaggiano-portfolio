@@ -1,10 +1,10 @@
 /* ============ 404 ============
    Il numero lo fa la polvere, sopra; il testo e le vie d'uscita stanno sotto, a bandiera sul margine del sito. */
-.lost{position:relative;min-height:100svh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:0 var(--edge) max(40px,var(--edge))}
+.lost{position:relative;min-height:calc(var(--svh,1svh)*100);display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:0 var(--edge) max(40px,var(--edge))}
 .lost-gl{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 .lost-home{position:relative;display:inline-block;padding:24px 0}
 /* il segnaposto del numero: la scena lo misura e ci disegna sopra */
-.lost-n{place-self:center;width:min(76vw,150svh * .62,980px);aspect-ratio:720/320;display:grid;place-items:center;visibility:hidden}
+.lost-n{place-self:center;width:min(76vw,calc(var(--svh,1svh)*150) * .62,980px);aspect-ratio:720/320;display:grid;place-items:center;visibility:hidden}
 .no-gl .lost-n{visibility:visible;font-size:min(30vw,280px)}
 .lost-text{position:relative;display:grid;gap:16px;justify-items:start;max-width:34em}
 .lost-text p,.lost-h{margin:0}
@@ -14,4 +14,4 @@
 .lost .send{display:inline-flex;align-items:center;margin:0}
 .lost a:focus-visible{outline:2px solid var(--acc);outline-offset:4px}
 @media (max-aspect-ratio:1/1){.lost-n{width:100%}}
-@media (max-height:519px) and (min-aspect-ratio:1/1){.lost{padding-bottom:20px}.lost-home{padding:14px 0}.lost-n{width:min(60vw,90svh)}.lost-text{gap:8px;max-width:none}.lost-act{padding-top:4px}}
+@media (max-height:519px) and (min-aspect-ratio:1/1){.lost{padding-bottom:20px}.lost-home{padding:14px 0}.lost-n{width:min(60vw,calc(var(--svh,1svh)*90))}.lost-text{gap:8px;max-width:none}.lost-act{padding-top:4px}}
