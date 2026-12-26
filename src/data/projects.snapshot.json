@@ -513,13 +513,16 @@
     "width": 1170
    },
    {
-    "caption": "Dati aggregati di Eventbrite, 2025. Potenza e Milano non ci sono: molti ingressi non erano tracciati.",
+    "caption": "Dati aggregati di Eventbrite, 2026 e 2025. Per il 2025 Potenza e Milano non ci sono: molti ingressi non erano tracciati.",
     "clips": null,
     "height": 2000,
     "kind": "Dati",
-    "pages": null,
+    "pages": [
+     "https://cdn.sanity.io/images/iu3awpfi/production/642ede26fec3c0fdb40c80898aece9f6afebef17-1600x2000.png",
+     "https://cdn.sanity.io/images/iu3awpfi/production/a205a89b2d985973b16def6a211d1b6834a1c313-1600x2000.png"
+    ],
     "tag": "biglietti",
-    "url": "https://cdn.sanity.io/images/iu3awpfi/production/5455a41faff50502495ea9dbb6b667b39bbbae7e-1600x2000.png",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/642ede26fec3c0fdb40c80898aece9f6afebef17-1600x2000.png",
     "width": 1600
    }
   ],
@@ -674,7 +677,7 @@
     "children": [
      {
       "marks": [],
-      "text": "Sui biglietti ho i dati del 2025. Due su tre sono arrivati dalle sponsorizzate, quasi tutti gli altri dai social senza spendere niente. Chi comprava aveva un’età mediana di 26 anni, e partiva soprattutto da Napoli, Roma e Bari. [[biglietti]]"
+      "text": "Sui biglietti ho i dati dei due anni. Nel 2025 due su tre sono arrivati dalle sponsorizzate, quasi tutti gli altri dai social senza spendere niente. Chi comprava aveva un’età mediana di 26 anni, e partiva soprattutto da Napoli, Roma e Bari. Nel 2026 il Life pass si comprava anche dal sito del festival, e quasi uno su tre è passato da lì. [[biglietti]]"
      }
     ],
     "listItem": null,
