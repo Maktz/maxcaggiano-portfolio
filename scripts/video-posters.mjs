@@ -16,7 +16,11 @@ import puppeteer from 'puppeteer';
 const dir = new URL('../public/video/', import.meta.url);
 const out = new URL('../src/data/posters.json', import.meta.url);
 const projects = JSON.parse(await readFile(new URL('../src/data/projects.snapshot.json', import.meta.url), 'utf8'));
-const urls = projects.flatMap((p) => p.gallery ?? []).filter((g) => g.mimeType?.startsWith('video')).map((g) => g.url);
+// i video della galleria e quelli dentro il racconto, una volta sola
+const urls = [...new Set(projects.flatMap((p) => [
+  ...(p.gallery ?? []).filter((g) => g.mimeType?.startsWith('video')).map((g) => g.url),
+  ...(p.processImages ?? []).flatMap((f) => f.clips ?? []),
+]))];
 const idOf = (u) => u.split('/').pop().replace(/\.\w+$/, '');
 const done = existsSync(out) ? JSON.parse(await readFile(out, 'utf8')) : {};
 const todo = urls.filter((u) => !done[idOf(u)]);

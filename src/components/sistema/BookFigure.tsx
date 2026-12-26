@@ -34,7 +34,7 @@ export default function BookFigure({ fig, pages, onOpen }: { fig: ProcessFigure;
   };
 
   return (
-    <figure className="d-fig d-book" onKeyDown={onKey}>
+    <figure className={fig.label === 'Archivio' ? 'd-fig d-book past' : 'd-fig d-book'} onKeyDown={onKey}>
       {fig.label && <span className="d-fig-kind t-ui">{fig.label}</span>}
       <div className="d-book-view" onPointerEnter={(e) => { if (e.pointerType === 'mouse') setEager(true); }} onPointerMove={follow} onClick={() => onOpen(page)}>
         <div

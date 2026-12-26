@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef, useState, type CSSProperties } from 'react';
+import { Fragment, useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import Lenis from 'lenis';
 import type { GalleryItem, ProcessFigure, Project, StoryBlock } from '@/data/projects';
 import { canLoop } from '@/lib/loops';
@@ -9,6 +9,7 @@ import { placePlates, plateRows, type PlateRow, type StoryPiece } from '@/lib/st
 import { isDerivedBrief, paragraphs, placeFigures, stripTags } from '@/lib/storyText';
 import BookFigure from './BookFigure';
 import BookView from './BookView';
+import ClipsFigure from './ClipsFigure';
 import LoopClip from './LoopClip';
 import MediaSphere from './MediaSphere';
 
@@ -23,7 +24,14 @@ interface Props {
   /** chiude l'ultima cosa aperta: la grafica in grande, altrimenti la scheda */
   onBack: () => void;
   onStep: (delta: number) => void;
+  /** da dove si è entrati: dalla foto o dal reel dietro la scheda c'è già il loro buio, altrimenti lo stende lei */
+  from: 'photo' | 'reel' | 'image' | 'none';
+  /** si sta chiudendo: il testo se ne va subito, la sfera si raccoglie nella sua grafica */
+  leaving: boolean;
 }
+
+/** Il tempo di lasciare un progetto prima di mostrare il successivo. */
+const TURN_MS = 220;
 
 /** Una grafica di processo nel suo punto del racconto: il tipo sopra, la didascalia sotto, clic per vederla in grande. */
 function Figure({ fig, onOpen }: { fig: ProcessFigure; onOpen: (f: ProcessFigure) => void }) {
@@ -87,7 +95,9 @@ function Story({ parts, onFig, plates }: { parts: StoryPiece[]; onFig: (f: Proce
     if (b.kind === 'plates') out.push(<Fragment key={i}>{plates(b.rows)}</Fragment>);
     else if (b.kind === 'fig') {
       const { fig } = b;
-      out.push(fig.pages ? <BookFigure key={i} fig={fig} pages={fig.pages} onOpen={(page) => onFig(fig, page)} /> : <Figure key={i} fig={fig} onOpen={onFig} />);
+      if (fig.clips) out.push(<ClipsFigure key={i} fig={fig} clips={fig.clips} onOpen={(at) => onFig(fig, at)} />);
+      else if (fig.pages) out.push(<BookFigure key={i} fig={fig} pages={fig.pages} onOpen={(at) => onFig(fig, at)} />);
+      else out.push(<Figure key={i} fig={fig} onOpen={onFig} />);
     }
     else if (b.kind === 'li') {
       const items: StoryBlock[] = [];
@@ -168,13 +178,13 @@ const facts = (p: Project): [string, string][] =>
   ).filter(([, v]) => v.trim());
 
 /**
- * La scheda di un progetto. Si apre sopra la scena, che resta viva e sfocata dietro un vetro:
- * il visitatore non lascia lo spazio, lo guarda attraverso.
+ * La scheda di un progetto. Non copre la scena: la grafica che si stava guardando diventa la prima della sfera,
+ * e chiudendo torna al suo posto (lib/passage.ts).
  * A sinistra il racconto, in una colonna che scorre morbida; a destra gli output del progetto
  * disposti su una sfera, come la polvere della scena. Un elemento si apre in grande, contenuto
  * nello schermo: su computer mai immagini a tutta pagina da scorrere (sul telefono sì, fra una parte e l'altra).
  */
-export default function ProjectDossier({ projects, index, item, tag, onItem, onTag, onBack, onStep }: Props) {
+export default function ProjectDossier({ projects, index, item, tag, onItem, onTag, onBack, onStep, from, leaving }: Props) {
   const p = projects[index];
   const closeRef = useRef<HTMLButtonElement>(null);
   const sheetRef = useRef<HTMLDivElement>(null);
@@ -198,6 +208,17 @@ export default function ProjectDossier({ projects, index, item, tag, onItem, onT
       root.style.overflow = prev;
     };
   }, []);
+
+  // da un progetto all'altro: quello di prima si ritira, poi sboccia il nuovo
+  const [turning, setTurning] = useState(false);
+  const turnTimer = useRef(0);
+  const turn = useCallback((d: number) => {
+    clearTimeout(turnTimer.current);
+    if (reducedMotion) { onStep(d); return; }
+    setTurning(true);
+    turnTimer.current = window.setTimeout(() => { onStep(d); setTurning(false); }, TURN_MS);
+  }, [onStep]);
+  useEffect(() => () => clearTimeout(turnTimer.current), []);
 
   // scroll morbido dentro la scheda: su desktop scorre la colonna del testo
   const lenisRef = useRef<Lenis | null>(null);
@@ -226,7 +247,7 @@ export default function ProjectDossier({ projects, index, item, tag, onItem, onT
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') { onBack(); return; }
       if (fig) {
-        const n = fig.pages?.length ?? 0;
+        const n = (fig.clips ?? fig.pages)?.length ?? 0;
         if (n && e.key === 'ArrowRight') setPage((v) => (v + 1) % n);
         else if (n && e.key === 'ArrowLeft') setPage((v) => (v - 1 + n) % n);
         return;
@@ -237,8 +258,8 @@ export default function ProjectDossier({ projects, index, item, tag, onItem, onT
         else if (e.key === 'ArrowLeft') onItem((view - 1 + count) % count);
         return;
       }
-      if (many && e.key === 'ArrowRight') onStep(1);
-      else if (many && e.key === 'ArrowLeft') onStep(-1);
+      if (many && e.key === 'ArrowRight') turn(1);
+      else if (many && e.key === 'ArrowLeft') turn(-1);
       else if (e.key === 'Tab' && sheetRef.current) {
         // il fuoco resta dentro la scheda
         const f = sheetRef.current.querySelectorAll<HTMLElement>('a[href],button:not([tabindex="-1"]),video[controls]');
@@ -251,10 +272,11 @@ export default function ProjectDossier({ projects, index, item, tag, onItem, onT
     };
     addEventListener('keydown', onKey);
     return () => removeEventListener('keydown', onKey);
-  }, [many, onBack, onItem, onStep, count, view, fig]);
+  }, [many, onBack, onItem, turn, count, view, fig]);
 
   if (!p) return null;
   const gallery = p.galleryImages;
+  const clipCount = fig?.clips?.length ?? 1;
   // il Racconto dello Studio, altrimenti lo Statement diviso in paragrafi: le grafiche di processo valgono per entrambi
   const blocks: StoryBlock[] =
     p.story && p.story.length > 0
@@ -262,10 +284,10 @@ export default function ProjectDossier({ projects, index, item, tag, onItem, onT
       : p.strategy && p.strategy !== p.brief
         ? paragraphs(p.strategy).map((text) => ({ kind: 'p', spans: [{ text, strong: false }] }))
         : [];
-  const parts = placePlates(placeFigures(blocks, p.processFigures ?? []), plateRows(gallery, ratioOf, (p.processFigures ?? []).map((f) => f.url)));
+  const parts = placePlates(placeFigures(blocks, p.processFigures ?? []), plateRows(gallery, ratioOf, (p.processFigures ?? []).flatMap((f) => [f.url, ...(f.pages ?? [])])));
 
   return (
-    <div className="dossier" role="dialog" aria-modal="true" aria-labelledby="dossier-title" data-nohold>
+    <div className={leaving ? 'dossier out' : 'dossier'} data-from={from} role="dialog" aria-modal="true" aria-labelledby="dossier-title" data-nohold>
       <div className="d-back" onClick={onBack} aria-hidden="true" />
       <div className="d-sheet" ref={sheetRef}>
         <div className="d-bar t-ui">
@@ -275,15 +297,15 @@ export default function ProjectDossier({ projects, index, item, tag, onItem, onT
           <div className="d-actions">
             {many && (
               <>
-                <button type="button" onClick={() => onStep(-1)}>Precedente</button>
-                <button type="button" onClick={() => onStep(1)}>Successivo</button>
+                <button type="button" onClick={() => turn(-1)}>Precedente</button>
+                <button type="button" onClick={() => turn(1)}>Successivo</button>
               </>
             )}
             <button type="button" ref={closeRef} onClick={onBack}>Chiudi</button>
           </div>
         </div>
 
-        <div className="d-grid" key={index}>
+        <div className={turning ? 'd-grid turn' : 'd-grid'} key={index}>
           <div className="d-text" ref={textRef}>
             <div className="d-info">
               <h2 id="dossier-title" className="t-display d-title">{p.title}</h2>
@@ -340,9 +362,32 @@ export default function ProjectDossier({ projects, index, item, tag, onItem, onT
           <MediaSphere items={gallery} title={p.title} onOpen={onItem} focus={view} />
         </div>
 
-        {fig?.pages && <BookView fig={fig} pages={fig.pages} page={Math.min(page, fig.pages.length - 1)} full={FULL} onPage={setPage} onClose={onBack} />}
+        {fig?.clips && (
+          <div className="d-view" role="group" aria-label={`${fig.caption}, video ${page + 1} di ${fig.clips.length}`}>
+            <div className="d-view-back" onClick={() => onBack()} aria-hidden="true" />
+            <button type="button" className="send t-action d-view-close" autoFocus onClick={() => onBack()}>
+              Torna al progetto
+            </button>
+            <figure className="d-view-media" key={fig.clips[page] ?? fig.clips[0]} onClick={(e) => { if (e.target === e.currentTarget) onBack(); }}>
+              <Film src={fig.clips[page] ?? fig.clips[0]} label={`${fig.caption}, video ${page + 1}`} />
+            </figure>
+            <div className="d-view-bar t-ui" onClick={(e) => { if (e.target === e.currentTarget) onBack(); }}>
+              <span aria-live="polite">
+                {page + 1}/{fig.clips.length}
+              </span>
+              {fig.clips.length > 1 && (
+                <div className="d-actions">
+                  <button type="button" onClick={() => setPage((v) => (v - 1 + clipCount) % clipCount)}>Precedente</button>
+                  <button type="button" onClick={() => setPage((v) => (v + 1) % clipCount)}>Successivo</button>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
 
-        {fig && !fig.pages && (
+        {fig?.pages && !fig.clips && <BookView fig={fig} pages={fig.pages} page={Math.min(page, fig.pages.length - 1)} full={FULL} onPage={setPage} onClose={onBack} />}
+
+        {fig && !fig.pages && !fig.clips && (
           <div className="d-view" role="group" aria-label={fig.caption || fig.label}>
             <div className="d-view-back" onClick={() => onBack()} aria-hidden="true" />
             <button type="button" className="send t-action d-view-close" autoFocus onClick={() => onBack()}>

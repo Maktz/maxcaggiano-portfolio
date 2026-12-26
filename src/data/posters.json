@@ -53,12 +53,6 @@
   "width": 2624,
   "start": 0
  },
- "374a97bd12a20539240994f814421af8b2eaf560": {
-  "ratio": 0.749,
-  "seconds": 8,
-  "width": 1080,
-  "start": 0
- },
  "5035c0f8940e1f7cd819da86609ba47ea9693952": {
   "ratio": 0.7489,
   "seconds": 8,
@@ -107,18 +101,48 @@
   "width": 1080,
   "start": 0
  },
- "e70bec7bf72379b08d9ba32dd7e8f3ce9676794e": {
-  "ratio": 0.749,
-  "seconds": 8,
-  "width": 1080,
-  "start": 0
- },
  "5de3d193982f5490daadc2bfe88e51c97897d7fc": {
   "ratio": 0.5625,
   "seconds": 41,
   "width": 2160,
   "start": 12.25,
   "web": true
+ },
+ "9cc7d6426646875b2410b3aaa06c491014ffb0a9": {
+  "ratio": 0.749,
+  "seconds": 8,
+  "width": 1080,
+  "start": 0
+ },
+ "6004a2e84af9a1e04516be1dfd2dfbc5af4d8924": {
+  "ratio": 0.749,
+  "seconds": 8,
+  "width": 1080,
+  "start": 0
+ },
+ "691caef29c19221ba86117ecf3c027c346b21138": {
+  "ratio": 0.749,
+  "seconds": 8,
+  "width": 1080,
+  "start": 0
+ },
+ "8386543642e927941fec50ddab335339dbe8bae1": {
+  "ratio": 0.5625,
+  "seconds": 9,
+  "width": 1080,
+  "start": 0
+ },
+ "25af06f86ba4d90d2b82dcb74a8e8aedbaf740cf": {
+  "ratio": 0.5625,
+  "seconds": 8,
+  "width": 1080,
+  "start": 0
+ },
+ "107a6ec3fae3acda33c77ad8fd48d604a374b40a": {
+  "ratio": 0.5625,
+  "seconds": 8,
+  "width": 1080,
+  "start": 0
  },
  "c6556b8e1820daa200323b28fb45e7155370ee9e": {
   "ratio": 0.8,

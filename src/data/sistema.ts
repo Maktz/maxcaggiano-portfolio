@@ -16,14 +16,21 @@ export const STATIONS: StationTitle[] = [
   { id: 's2', wide: ['Costruisco', 'poi aggiustiamo'], narrow: ['Costruisco', 'poi aggiustiamo'], align: 'left' },
   { id: 's3', wide: ['Atterriamo', 'e misuriamo'], narrow: ['Atterriamo', 'e misuriamo'], align: 'left' },
   { id: 'about', wide: ['Progetto brand', 'dal 2017'], narrow: ['Progetto brand', 'dal 2017'], align: 'left' },
-  { id: 'press', wide: ['Ne parlo in giro'], narrow: ['Ne parlo', 'in giro'], align: 'left' },
+  { id: 'press', wide: ['Davanti a un microfono'], narrow: ['Davanti a', 'un microfono'], align: 'left' },
+  { id: 'talks', wide: ['Davanti a una platea'], narrow: ['Davanti a', 'una platea'], align: 'left' },
   { id: 'contact', wide: ['Avvia un', 'progetto'], narrow: ['Avvia un', 'progetto'], align: 'left' },
 ];
 
 /**
- * L'apertura: cosa faccio e dove, in quattro righe agli angoli bassi. Il titolo resta solo al centro della nebulosa.
+ * L'apertura: chi sono, cosa faccio e dove, agli angoli bassi. Il titolo resta solo al centro della nebulosa.
+ * È la frase da cui dipende tutto il resto: un universo serve a un brand perché le persone ci stiano dentro.
+ * `short` è per la barra del telefono, che ha una riga sola.
  */
-export const OPENING = { what: ['Direzione creativa', 'e world building'], where: ['Milano', 'Potenza'] };
+export const OPENING = {
+  what: ['Direttore creativo.', 'Costruisco universi in cui', 'i brand creano community'],
+  short: 'Universi in cui i brand creano community',
+  where: ['Milano', 'Potenza'],
+};
 
 /**
  * Didascalie: una frase sotto il titolo, dove la stazione non apre la colonna laterale.
@@ -31,7 +38,7 @@ export const OPENING = { what: ['Direzione creativa', 'e world building'], where
  */
 export const CAPTIONS: Record<string, string> = {
   // la polvere sono le idee del cliente: gli si parla direttamente, senza spiegare la metafora. Torna nei contatti
-  man: 'La tua, probabilmente, è un nome, due appunti e una scadenza. Per cominciare basta.',
+  man: 'La tua sarà un nome e due appunti. Io ne faccio un posto in cui le persone vogliono stare.',
 };
 
 /**
@@ -42,16 +49,17 @@ export const CAPTIONS: Record<string, string> = {
 export const SIDE = {
   about: {
     // le città non si ripetono qui: le dice l'anello accanto
-    body: "Ho cominciato con un'etichetta di musica elettronica, BASIC Records. Poi uno studio legale, un B&B, un Pride, una sala prove. Ogni volta cerco le regole di quell'universo: come parla, che colori ha, cosa non farebbe mai. Dal 2024 c'è anche LIFE Design Festival, di cui sono founder.",
+    body: "Il primo è stato BASIC Records, un'etichetta di musica elettronica: oggi ha i suoi format, le serate in piazza e dei soci con la tessera. LIFE Design Festival, di cui sono founder, è nato da una storia Instagram. Anche uno studio legale, un luxury hosting o una sala prove hanno la loro gente: insieme decidiamo come parla il brand, che colori ha, per chi è.",
   },
-  contact: { lead: 'Scrivimi anche se per ora hai solo un nome e una scadenza.' },
+  contact: { lead: 'Dimmi chi vorresti intorno al tuo brand. Se per ora hai solo un nome e una scadenza, va bene lo stesso.' },
 };
 
+// da telefono sotto il titolo ci stanno quattro righe: oltre le 145 battute il testo finisce sulla barra
 export const METHOD_COPY: string[] = [
-  'Leggo il settore, i concorrenti, le recensioni dei tuoi clienti. Prima di progettare voglio sapere dove sei e chi ti sta intorno.',
-  "Decidiamo cosa deve succedere quando il progetto esce e dove le persone entreranno nel tuo universo: un sito, un'etichetta, un palco, un feed.",
-  'Costruisco le regole: segni, voce, movimento. Ti faccio vedere il lavoro presto, anche quando è ancora storto, e lo sistemiamo insieme.',
-  'Il progetto esce. Qualche settimana dopo guardiamo i numeri e scegliamo cosa tenere e cosa cambiare.',
+  'Leggo il settore, i concorrenti, le recensioni dei tuoi clienti. Cerco chi ti vuole già bene: dove si trova, di cosa parla, chi si porta dietro.',
+  'Decidiamo dove le persone entreranno nel tuo universo, un sito, un palco, un feed, e che cosa ci faranno una volta dentro.',
+  'Costruisco le regole: segni, voce, movimento. Devono saperle usare anche il tuo team e chi ti segue. Ti faccio vedere tutto presto, anche storto.',
+  'Il progetto esce. Dopo qualche settimana guardiamo i numeri e chi è rimasto: chi torna, chi commenta, chi porta un amico. Poi si corregge.',
 ];
 
 /** Righe che si leggono da sole, senza etichetta davanti. Ruolo e città sono già nell'apertura. */

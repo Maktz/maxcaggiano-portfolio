@@ -1,4 +1,5 @@
-// Interviste, servizi e docenze: la tappa "Ne parlo in giro" del sito. Il CV prende da qui le righe dei talk, senza le foto.
+// Interviste e docenze: due tappe del sito, "Davanti a un microfono" e "Davanti a una platea".
+// Il CV prende da qui le righe dei talk, senza le foto.
 import type { CvMedia } from './cv';
 
 /** Un'intervista o un servizio: la testata, quando, il titolo, e il fotogramma che porta al video o all'articolo. */
@@ -25,13 +26,13 @@ export const PRESS_QUOTES: { text: string; source: string; about: string; href: 
   },
 ];
 
-/** Dalle storie in evidenza di Instagram. */
+/** Dalle storie in evidenza di Instagram, più il podcast di Yell! */
 export const PRESS: PressItem[] = [
   {
     outlet: 'TGR Basilicata, Rai',
     when: 'Giugno 2026',
     title: 'In studio a Buongiorno Regione per LIFE Design Festival 2026',
-    media: { src: '/cv-media/stampa-tgr-life.jpg', alt: 'Max Caggiano nello studio di Buongiorno Regione', href: 'https://www.instagram.com/reel/DZCxo0ki-Xj/' },
+    media: { src: '/cv-media/stampa-tgr-life.jpg', alt: 'LIFE Design Festival ospite nello studio di Buongiorno Regione', href: 'https://www.instagram.com/reel/DZCxo0ki-Xj/' },
   },
   {
     outlet: 'Basilicata Digital Channel',
@@ -43,14 +44,14 @@ export const PRESS: PressItem[] = [
     outlet: 'Basilicata Digital Channel',
     when: 'Giugno 2026',
     title: 'Al via il LIFE Festival 2026 tra identità lucana e connessioni globali',
-    media: { src: '/cv-media/stampa-bdc-apertura.jpg', alt: 'Max Caggiano presenta l’edizione 2026 del festival', href: 'https://www.basilicatadigitalchannel.com/news/interviste/25615-al-via-il-life-festival-2026-tra-identita-lucana-e-connessioni-globali.html' },
+    media: { src: '/cv-media/stampa-bdc-apertura.jpg', alt: 'La presentazione di LIFE Design Festival 2026, dietro il manifesto con le tracce', href: 'https://www.basilicatadigitalchannel.com/news/interviste/25615-al-via-il-life-festival-2026-tra-identita-lucana-e-connessioni-globali.html' },
   },
   {
     outlet: 'TGR, Rai',
     when: 'Agosto 2026',
     title: 'Servizio sul Potenza Basilicata Pride 2026',
     // il servizio non ha una pagina pubblica: si apre la storia in evidenza
-    media: { src: '/cv-media/stampa-tgr-pride.jpg', alt: 'Max Caggiano parla al TGR davanti alla Torre Guevara', href: 'https://www.instagram.com/s/aGlnaGxpZ2h0OjE4MDkzNjM1NzUwNDA4NDYw?story_media_id=3972534830494835097' },
+    media: { src: '/cv-media/stampa-tgr-pride.jpg', alt: 'Bandiere arcobaleno davanti al municipio di Potenza, nel servizio del TGR', href: 'https://www.instagram.com/s/aGlnaGxpZ2h0OjE4MDkzNjM1NzUwNDA4NDYw?story_media_id=3972534830494835097' },
   },
   {
     outlet: 'Basilicata Digital Channel',
@@ -62,28 +63,35 @@ export const PRESS: PressItem[] = [
     outlet: 'Le Cronache',
     when: 'Agosto 2026',
     title: 'Alla Torre Guevara il Gay Pride',
-    media: { src: '/cv-media/stampa-cronache.jpg', alt: 'Max Caggiano intervistato alla partenza del Pride', href: 'https://www.instagram.com/reel/DcWYpdLkZGo/' },
+    media: { src: '/cv-media/stampa-cronache.jpg', alt: 'Lo striscione “Tutte le forme dei corpi” steso a terra prima della partenza del Pride', href: 'https://www.instagram.com/reel/DcWYpdLkZGo/' },
+  },
+  {
+    outlet: 'Yell! Culture Digitali, il podcast',
+    when: 'Ottobre 2025',
+    title: 'In che modo il design crea valore nel Sud Italia? Con Michele Arleo',
+    media: { src: '/cv-media/stampa-yell.jpg', alt: 'La puntata 38 di Yell!, registrata al PUG! Design Fest con Max Caggiano e Michele Arleo', href: 'https://www.youtube.com/watch?v=qssF-ciNqTo' },
   },
 ];
 
-export interface Talk { when: string; what: string; media?: CvMedia & { href: string } }
+/** `what` è la riga del CV; `where` e `about` sono la didascalia sotto la foto, che è stretta. */
+export interface Talk { when: string; what: string; where: string; about: string; media?: CvMedia & { href: string } }
 
 export const TALKS: Talk[] = [
-  { when: '2026', what: 'Esperto esterno, Accademia di Belle Arti di Bari', media: { src: '/cv-media/bari.jpg', alt: 'Intervento sul metodo fiiico per progettare un festival del design, Accademia di Belle Arti di Bari', href: 'https://www.instagram.com/p/DYotD00iGIE/' } },
-  { when: '2026', what: 'Curatore con Studio FIIICO, hackathon Work/Life Balance, Università della Basilicata', media: { src: '/cv-media/unibas.jpg', alt: 'Presentazione dell’hackathon Work/Life Balance all’Università della Basilicata, giugno 2026', href: 'https://www.instagram.com/p/DZvME3HNyak/' } },
-  { when: '2026', what: 'Esperto di brand identity, Istituto Da Vinci Agherbino, Noci' },
-  { when: '2025', what: 'Speaker, PUG! Design Fest', media: { src: '/cv-media/pug.jpg', alt: 'Grafica di LIFE ospite del PUG! Design Fest', href: 'https://www.instagram.com/p/DOGPZUmiKuR/' } },
-  { when: '2025', what: 'Speaker, Festival Città delle 100 Scale', media: { src: '/cv-media/cento-scale.jpg', alt: 'Locandina di Vibrazioni Urbane al Festival Città delle 100 Scale', href: 'https://www.instagram.com/p/DQHFmHwCLB7/' } },
-  { when: '2024', what: 'Speaker, Festival delle Opportunità', media: { src: '/cv-media/opportunita.jpg', alt: 'Max Caggiano parla al Festival delle Opportunità', href: 'https://www.instagram.com/reel/DAJQhtDsFpf/' } },
+  { when: '2026', what: 'Esperto esterno, Accademia di Belle Arti di Bari', where: 'Accademia di Belle Arti di Bari', about: 'Come si progetta un festival di design', media: { src: '/cv-media/bari.jpg', alt: 'Intervento sul metodo fiiico per progettare un festival del design, Accademia di Belle Arti di Bari', href: 'https://www.instagram.com/p/DYotD00iGIE/' } },
+  { when: '2026', what: 'Curatore con Studio FIIICO, hackathon Work/Life Balance, Università della Basilicata', where: 'Università della Basilicata', about: 'Hackathon Work/Life Balance', media: { src: '/cv-media/unibas.jpg', alt: 'Presentazione dell’hackathon Work/Life Balance all’Università della Basilicata, giugno 2026', href: 'https://www.instagram.com/p/DZvME3HNyak/' } },
+  { when: '2026', what: 'Esperto di brand identity, Istituto Da Vinci Agherbino, Noci', where: 'Istituto Da Vinci Agherbino, Noci', about: 'Lezioni di brand identity' },
+  { when: '2025', what: 'Speaker, PUG! Design Fest', where: 'PUG! Design Fest', about: 'Il caso LIFE', media: { src: '/cv-media/pug.jpg', alt: 'Grafica di LIFE ospite del PUG! Design Fest', href: 'https://www.instagram.com/p/DOGPZUmiKuR/' } },
+  { when: '2025', what: 'Speaker, Festival Città delle 100 Scale', where: 'Città delle 100 Scale', about: 'Vibrazioni Urbane', media: { src: '/cv-media/cento-scale.jpg', alt: 'Locandina di Vibrazioni Urbane al Festival Città delle 100 Scale', href: 'https://www.instagram.com/p/DQHFmHwCLB7/' } },
+  { when: '2024', what: 'Speaker, Festival delle Opportunità', where: 'Festival delle Opportunità', about: 'Speaker', media: { src: '/cv-media/opportunita.jpg', alt: 'Max Caggiano parla al Festival delle Opportunità', href: 'https://www.instagram.com/reel/DAJQhtDsFpf/' } },
 ];
 
 /** Una scheda della striscia: una foto o una frase, chi l'ha pubblicata o quando, e dove porta. */
-export interface Voice { href: string; top: string; text: string; media?: CvMedia; /** larghezza su altezza della foto */ ratio?: number }
+export interface Voice { /** vuoto se non c'è una pagina da aprire */ href: string; top: string; text: string; media?: CvMedia; /** larghezza su altezza della foto */ ratio?: number }
 
 const press = (i: number): Voice => ({ href: PRESS[i].media.href, top: `${PRESS[i].outlet}, ${PRESS[i].when.toLowerCase()}`, text: PRESS[i].title, media: PRESS[i].media, ratio: 16 / 9 });
-const SHOWN = TALKS.filter((t) => t.media);
-const talk = (i: number): Voice => ({ href: SHOWN[i].media!.href, top: SHOWN[i].when, text: SHOWN[i].what, media: SHOWN[i].media, ratio: 4 / 5 });
+const talk = (i: number): Voice => ({ href: TALKS[i].media?.href ?? '', top: `${TALKS[i].where}, ${TALKS[i].when}`, text: TALKS[i].about, media: TALKS[i].media, ratio: TALKS[i].media ? 4 / 5 : undefined });
 const quote = (i: number): Voice => ({ href: PRESS_QUOTES[i].href, top: `${PRESS_QUOTES[i].source}, ${PRESS_QUOTES[i].about}`, text: PRESS_QUOTES[i].text });
 
-/** L'ordine della striscia: orizzontali, verticali e frasi si alternano. */
-export const VOICES: Voice[] = [press(0), talk(0), quote(0), press(1), talk(1), press(3), talk(2), quote(1), press(5), talk(3), press(2), talk(4), press(4)];
+/** L'ordine della striscia: le interviste davanti alla stessa torre stanno lontane fra loro, le frasi nel mezzo. */
+export const INTERVIEWS: Voice[] = [press(0), press(6), quote(0), press(2), press(5), press(1), quote(1), press(3), press(4)];
+export const LECTURES: Voice[] = TALKS.map((_, i) => talk(i));

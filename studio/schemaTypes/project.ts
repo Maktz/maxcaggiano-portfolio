@@ -240,7 +240,7 @@ export const project = defineType({
               name: 'kind',
               title: 'Tipo',
               type: 'string',
-              options: { list: ['Schizzo', 'Bozza', 'Griglia', 'Palette', 'Prima e dopo', 'Riferimento', 'Costruzione', 'Caratteri', 'Pittogrammi', 'Applicazioni', 'Manifesti', 'Copertine', 'Fotogrammi', 'Foto', 'Post', 'Storie', 'Dati', 'Presentazione', 'Planimetria', 'Brand book'], layout: 'radio', direction: 'horizontal' },
+              options: { list: ['Schizzo', 'Bozza', 'Griglia', 'Palette', 'Prima e dopo', 'Riferimento', 'Costruzione', 'Caratteri', 'Pittogrammi', 'Applicazioni', 'Manifesti', 'Copertine', 'Fotogrammi', 'Foto', 'Post', 'Storie', 'Dati', 'Presentazione', 'Planimetria', 'Brand book', 'Video', 'Archivio'], layout: 'radio', direction: 'horizontal' },
               validation: (Rule) => Rule.required(),
             }),
             defineField({
@@ -251,6 +251,14 @@ export const project = defineType({
               of: [{ type: 'image', options: { accept: 'image/jpeg,image/png,image/webp' } }],
               options: { layout: 'grid' },
               validation: (Rule) => Rule.max(60),
+            }),
+            defineField({
+              name: 'clips',
+              title: 'Video',
+              type: 'array',
+              description: 'Più video insieme, per esempio i momenti di un evento: MP4, tutti della stessa forma. Con tre, il primo si vede grande. L’immagine qui sopra resta obbligatoria: usa un fotogramma.',
+              of: [{ type: 'file', options: { accept: 'video/mp4,video/quicktime' } }],
+              validation: (Rule) => Rule.max(6),
             }),
           ],
           preview: { select: { title: 'tag', subtitle: 'kind', media: 'image' } },

@@ -89,7 +89,7 @@ a{color:inherit;text-decoration:none}
 .hud-nav{top:22px;left:50%;transform:translateX(-50%);display:flex;gap:34px}
 /* la voce attiva è sottolineata: una linea che entra da sinistra, nello stesso colore del testo */
 .hud-nav a{position:relative;padding:8px 2px;margin:-8px -2px}
-.hud-nav a::after{content:"";position:absolute;left:2px;right:2px;bottom:4px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:right;transition:transform .45s cubic-bezier(.6,0,.2,1)}
+.hud-nav a::after{content:"";position:absolute;left:2px;right:2px;bottom:4px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:right;transition:transform var(--slide,.45s) cubic-bezier(.6,0,.2,1)}
 .hud-nav a:hover::after,.hud-nav a.on::after{transform:scaleX(1);transform-origin:left}
 /* sul telefono il menu sta in basso, dove arriva il pollice: tutte le voci in vista, nessun pannello da aprire.
    La linea del percorso gli fa da bordo, con le sue tappe */
@@ -116,12 +116,12 @@ a{color:inherit;text-decoration:none}
 }
 /* la barra in basso, la stessa in ogni capitolo. Il capitolo in cui si è sta aperto, con i nomi delle sue tappe;
    gli altri restano trattini. Afferrata diventa un righello, con una tacca per tappa e la testa sotto il dito (lib/scene/bar.ts) */
-.bar{--slide:.55s cubic-bezier(.6,0,.2,1);position:fixed;left:var(--edge);right:var(--edge);bottom:36px;z-index:10;display:grid;grid-template-columns:minmax(0,1fr) minmax(112px,auto);column-gap:32px;align-items:start;justify-items:start;color:var(--ink);transition:opacity .35s,color .3s;touch-action:none;user-select:none;-webkit-user-select:none}
+.bar{--ease:cubic-bezier(.5,0,.2,1);position:fixed;left:var(--edge);right:var(--edge);bottom:36px;z-index:10;display:grid;grid-template-columns:minmax(0,1fr) minmax(112px,auto);column-gap:32px;align-items:start;justify-items:start;color:var(--ink);transition:opacity .35s,color .3s;touch-action:none;user-select:none;-webkit-user-select:none}
 .bar-lane{position:relative;width:100%;height:48px}
 .bar-lane::before{content:"";position:absolute;left:0;right:0;top:12px;height:1px;background:currentColor;opacity:0;transition:opacity .3s}
 .bar ol{margin:0;padding:0;list-style:none}
-.bar li{position:absolute;left:0;top:0;height:100%;width:var(--w);transform:translateX(var(--x));transition:transform var(--slide),width var(--slide)}
-.bar li::before,.bar li::after{content:"";position:absolute;left:0;top:12px;width:100%;height:1px;background:currentColor;opacity:.36;transition:height .3s,transform .45s cubic-bezier(.6,0,.2,1)}
+.bar li{position:absolute;left:0;top:0;height:100%;width:var(--w);transform:translateX(var(--x));transition:transform var(--slide) var(--ease),width var(--slide) var(--ease)}
+.bar li::before,.bar li::after{content:"";position:absolute;left:0;top:12px;width:100%;height:1px;background:currentColor;opacity:.36;transition:height .3s,transform var(--slide) var(--ease)}
 .bar li::after{opacity:1;transform:scaleX(0);transform-origin:right}
 .bar li:is(.past,.here)::after,.bar li:has(button:hover)::after{transform:none;transform-origin:left}
 .bar li button{position:absolute;inset:0;padding:22px 0 0;border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -131,7 +131,7 @@ a{color:inherit;text-decoration:none}
 .bar li:not(.open) button span{position:absolute;left:4px;bottom:calc(100% - 4px);overflow:visible;opacity:0;pointer-events:none;transform:translateX(calc(var(--r) * -100%))}
 .bar li:not(.open) button:is(:hover,:focus-visible) span{opacity:1}
 .bar li button:focus-visible{outline-offset:-2px}
-.bar-head{position:absolute;left:-4px;top:8px;width:9px;height:9px;border-radius:50%;background:currentColor;transform:translateX(var(--x,0px)) scale(0);transition:transform var(--slide);pointer-events:none}
+.bar-head{position:absolute;left:-4px;top:8px;width:9px;height:9px;border-radius:50%;background:currentColor;transform:translateX(var(--x,0px)) scale(0);transition:transform var(--slide) var(--ease);pointer-events:none}
 .bar-tool{position:relative;margin-top:22px;padding:0 0 6px;border:0;background:linear-gradient(currentColor,currentColor) 0 100%/100% 1px no-repeat;color:inherit;font:inherit;letter-spacing:inherit;text-align:left;cursor:pointer;transition:background-size .5s cubic-bezier(.6,0,.2,1);animation:tool-in .5s ease both;-webkit-tap-highlight-color:transparent}
 .bar-tool::before{content:"";position:absolute;inset:-14px -12px -12px}
 @keyframes tool-in{from{opacity:0}}
@@ -308,7 +308,7 @@ body.holding{user-select:none}
 /* la grana e l'ombra ai bordi sono della nebulosa: sopra una foto la sporcano */
 .vig,.grain{transition:opacity .3s}
 .in-works :is(.vig,.grain){opacity:0}
-.hud{color:var(--ink);transition:opacity .35s,color .3s}
+.hud{color:var(--ink);transition:opacity .4s ease .3s,visibility 0s .3s,color .3s}
 .pale-top .hud{--ink:#18181B;--ln:rgba(24,24,27,.3)}
 .pale-low .sb-work,.pale-bar .bar{--ink:#18181B}
 @media (max-width:1100px){
@@ -352,17 +352,18 @@ body.holding{user-select:none}
 .vo:active{cursor:grabbing}
 .vo ul{display:flex;flex:none;gap:24px;margin:0;padding:0 24px 0 0;list-style:none}
 .vo li{flex:none}
-.vo a{display:grid;gap:12px;color:inherit;cursor:inherit;outline-offset:-2px}
+.vo a,.vo-quote>div{display:grid;gap:12px;color:inherit;cursor:inherit;outline-offset:-2px}
 .vo img{display:block;width:100%;height:var(--vh);object-fit:cover}
-.vo blockquote{margin:0;height:var(--vh);padding:28px;box-sizing:border-box;display:grid;align-content:end;background:var(--ink);color:var(--bg);font:var(--display-weight) var(--h3)/1.1 var(--display-family),sans-serif;letter-spacing:var(--tracking-s);text-wrap:pretty}
+.vo blockquote,.vo-sign{margin:0;height:var(--vh);padding:28px;box-sizing:border-box;display:grid;align-content:end;background:var(--ink);color:var(--bg);font:var(--display-weight) var(--h3)/1.1 var(--display-family),sans-serif;letter-spacing:var(--tracking-s);text-wrap:pretty}
 .vo-quote{width:max(calc(var(--vh) * .96),280px)}
-.vo a>span{display:grid;gap:2px}
+.vo a>span,.vo-quote>div>span{display:grid;gap:2px}
 .vo a>span>span+span{text-wrap:pretty}
+.vo-sign{user-select:text;-webkit-user-select:text}
 @media (hover:hover){.vo:hover a{opacity:.5;transition:opacity .3s}.vo a:hover{opacity:1}}
-@media (max-aspect-ratio:1/1){.vo ul{gap:16px;padding-right:16px}.vo blockquote{padding:20px}}
-@media (max-height:519px) and (min-aspect-ratio:1/1){.vo a{gap:8px}.vo a>span>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vo a>span>span+span{display:none}.vo blockquote{font-size:18px;padding:16px}}
+@media (max-aspect-ratio:1/1){.vo ul{gap:16px;padding-right:16px}.vo blockquote,.vo-sign{padding:20px}}
+@media (max-height:519px) and (min-aspect-ratio:1/1){.vo a,.vo-quote>div{gap:8px}.vo a>span>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vo a>span>span+span{display:none}.vo blockquote,.vo-sign{font-size:18px;padding:16px}}
 .no-gl .vo{--vh:240px!important;margin:0;padding:0}
-.no-gl .vo blockquote{font-size:20px}
+.no-gl .vo blockquote,.no-gl .vo-sign{font-size:20px}
 
 /* ============ tutti i lavori ============
    I nomi di seguito, come un testo solo, alti quanto lo schermo; accanto le immagini di quello acceso, intere, mai ritagliate.
@@ -414,18 +415,66 @@ body.holding{user-select:none}
 body:has(.bar:hover,.bar.grab,:is(.hud,.sb-work) :is(a,button):hover) .ring.open{width:34px;height:34px;margin:-17px 0 0 -17px}
 body:has(.bar:hover,.bar.grab,:is(.hud,.sb-work) :is(a,button):hover) .ring.open::after{opacity:0}
 
+/* ============ i lavori sul telefono ============
+   un feed di reel: il montaggio a tutto schermo, il nome e la didascalia in basso, le azioni a lato */
+.reels{position:fixed;inset:0;z-index:6;overflow:hidden;pointer-events:none}
+.reel{position:absolute;inset:0;overflow:hidden;visibility:hidden;pointer-events:auto;cursor:pointer;background:var(--deep,var(--edge-c,var(--bg)));transition:background-color .2s;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.cut{position:absolute;overflow:hidden;visibility:hidden;transform-origin:0 0;pointer-events:none}
+.cut.on{visibility:inherit}
+.cut :is(img,video){display:block;width:100%;height:100%;max-width:none;object-fit:cover}
+/* un'immagine ferma si avvicina appena: fra un video e l'altro non deve sembrare bloccata */
+.cut.on img{animation:reel-in var(--ms) linear both}
+@keyframes reel-in{to{transform:scale(1.045)}}
+.held .cut.on img{animation-play-state:paused}
+/* il buio dietro i testi: sempre lo stesso, perché si leggano su qualunque immagine */
+.reel::before,.reel::after{content:"";position:absolute;left:0;right:0;z-index:1;pointer-events:none;opacity:var(--rest,1);transition:opacity .2s}
+.reel::before{top:0;height:110px;background:linear-gradient(rgb(15 15 17/.58),rgb(15 15 17/0))}
+.reel.pale::before{opacity:0}
+.reel::after{bottom:0;height:64%;background:linear-gradient(rgb(15 15 17/0),rgb(15 15 17/.5) 38%,rgb(15 15 17/.9) 72%,rgb(15 15 17/.96))}
+.reel-dusk{position:absolute;inset:0;background:rgb(15 15 17);opacity:var(--dusk,0)}
+.reel-over{position:absolute;z-index:2;left:var(--edge);right:var(--edge);bottom:calc(var(--nav-h) + 66px);max-width:560px;color:var(--ink);opacity:var(--rest,1);transition:opacity .2s}
+.held :is(.reel-over,.reel::before,.reel::after){opacity:0}
+.reel-row{display:flex;align-items:flex-end;justify-content:space-between;gap:20px}
+.reel-text{min-width:0;display:grid;gap:6px;justify-items:start}
+.reel-text :is(h2,p){margin:0}
+.reel .w-name{white-space:normal;text-wrap:balance}
+.reel-cap{padding:0;margin-top:4px;border:0;background:none;color:inherit;text-align:left;cursor:pointer}
+.reel-cap span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.reel-cap[aria-expanded=true] span{display:block}
+.reel-rail{flex:none;display:grid;gap:14px;justify-items:center}
+.reel-rail button{min-width:44px;padding:4px 0;border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;display:grid;justify-items:center;gap:4px;cursor:pointer}
+.reel-rail svg{width:27px;height:27px;stroke-width:1.75}
+.reel .send{height:52px;width:100%;margin:18px 0 0}
+/* con la scheda aperta resta solo il buio; le azioni non si toccano */
+.has-dossier .reel{pointer-events:none}
+/* il fondo della scheda lascia passare la grafica, ma due testi uno sull'altro non si leggono */
+.has-dossier .reel-over{opacity:0}
+@media (prefers-reduced-motion:reduce){.cut.on img{animation:none}}
+/* il trattino del lavoro davanti si riempie con il suo reel */
+@media (max-aspect-ratio:1/1){.in-works .bar li.here::after{transform:scaleX(var(--reel,0))!important;transition:none}}
+
 /* ============ scheda progetto ============
-   la scena resta viva dietro un vetro sfocato; a sinistra i dati fermi, a destra la galleria che scorre */
-.dossier{position:fixed;inset:0;z-index:20;animation:d-in .45s ease both}
-.d-back{position:absolute;inset:0;background:rgba(15,15,17,.72);backdrop-filter:blur(44px) saturate(.8);-webkit-backdrop-filter:blur(44px) saturate(.8)}
-/* con la scheda aperta l'interfaccia della scena si ritira: resta solo il vetro */
-.bar{transition:opacity .35s}
-/* la scena dietro si sfoca e si abbassa anche dove il vetro non è supportato */
-.gl{transition:filter .5s,opacity .5s ease}
+   A sinistra il racconto, a destra la sfera. Entrando da una foto il buio attorno lo fa la foto stessa, che si spegne nel
+   suo colore (photos.ts); da ogni altro punto lo stende il fondo della scheda. Nessuna sfocatura: sopra una scena
+   che si muove costa più di tutto il resto, e l'apertura andava a scatti */
+.dossier{position:fixed;inset:0;z-index:20}
+.d-back{position:absolute;inset:0;background:rgba(15,15,17,.93);animation:d-in .5s ease both;transition:opacity .5s ease}
+.dossier[data-from=photo] .d-back,.dossier[data-from=reel] .d-back{background:none}
+.lm .d-back{background:rgba(15,15,17,.8);animation-duration:.35s;transition-duration:.3s}
+/* si esce come si è entrati: prima il testo, poi il fondo */
+.dossier.out{pointer-events:none}
+.dossier.out .d-back,.dossier.out .lm-panel{opacity:0}
+.lm-panel{transition:opacity .25s ease,transform .3s ease}
+.dossier.out .lm-panel{transform:translateY(10px)}
+.d-bar,.d-text{transition:opacity .22s ease}
+.dossier.out :is(.d-bar,.d-text){opacity:0}
+/* l'interfaccia della scena si ritira subito e torna quando la grafica è di nuovo al suo posto */
+.bar{transition:opacity .4s ease .3s,visibility 0s .3s,color .3s}
+.has-dossier :is(.hud,.bar,.blocks,.cities,.hit){transition:opacity .22s ease,visibility 0s .22s!important}
+.gl{transition:opacity .5s ease}
 /* salto dal menu: la scena si spegne in un attimo, la pagina salta, si riaccende già sulla sezione */
-.is-jump .gl{opacity:0;transition:filter .5s,opacity .2s ease}
+.is-jump .gl{opacity:0;transition:opacity .2s ease}
 .is-jump .cap,.is-jump .blocks,.is-jump .cities{filter:opacity(0);transition:filter .2s ease}
-.has-dossier .gl{filter:blur(14px) brightness(.45)}
 .has-dossier .hud,.has-dossier .bar,.has-dossier .blocks,.has-dossier .cap,.has-dossier .hit,.has-dossier .cities{opacity:0!important;visibility:hidden!important}
 .d-sheet{position:absolute;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr);pointer-events:none}
 .d-sheet>*{pointer-events:auto}
@@ -434,7 +483,11 @@ body:has(.bar:hover,.bar.grab,:is(.hud,.sb-work) :is(a,button):hover) .ring.open
 .d-actions button{font:inherit;letter-spacing:inherit;color:var(--ink);background:none;border:0;padding:6px 0;cursor:pointer;text-decoration:underline 1px transparent;text-underline-offset:4px;transition:text-decoration-color .25s}
 .d-actions button:hover,.d-actions button:focus-visible{text-decoration-color:currentColor}
 /* il racconto a sinistra, stretto come una colonna di testo; la sfera dei lavori prende il resto */
-.d-grid{display:grid;grid-template-columns:minmax(320px,4fr) minmax(0,8fr);min-height:0;animation:d-up .55s cubic-bezier(.2,.7,.2,1) both}
+.d-grid{display:grid;grid-template-columns:minmax(320px,4fr) minmax(0,8fr);min-height:0;transition:opacity .2s ease}
+.d-grid.turn{opacity:0}
+/* il testo entra mentre la grafica è ancora in viaggio: si comincia a leggere senza aspettarla */
+.d-info{animation:d-up .6s cubic-bezier(.2,.7,.2,1) .3s both}
+.d-bar{animation:d-in .5s ease .3s both}
 .d-text{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:8px max(4vw,24px) 96px;-webkit-mask-image:linear-gradient(transparent,#000 32px,#000 calc(100% - 64px),transparent);mask-image:linear-gradient(transparent,#000 32px,#000 calc(100% - 64px),transparent)}
 .d-text::-webkit-scrollbar{display:none}
 .d-info{display:grid;gap:24px;max-width:46ch;padding-top:16px}
@@ -456,6 +509,15 @@ body:has(.bar:hover,.bar.grab,:is(.hud,.sb-work) :is(a,button):hover) .ring.open
 .d-fig-img img{display:block;width:100%;height:auto;max-height:70vh;object-fit:contain;transition:opacity .3s ease}
 .d-fig-img:hover img{opacity:.86}
 .d-fig figcaption{opacity:.62;text-wrap:pretty}
+/* più video insieme: con tre il primo è alto quanto gli altri due, e le loro forme combaciano da sole */
+.d-clips{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px}
+.d-clips.lead{grid-auto-flow:row;grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+.d-clips.lead>:first-child{grid-row:span 2}
+.d-clip{position:relative;display:block;padding:0;border:0;background:none;overflow:hidden;cursor:zoom-in}
+.d-clips.lead>:first-child img,.d-clips.lead>:first-child video{height:100%}
+.d-clip :is(img,video){display:block;width:100%;height:auto;object-fit:cover}
+/* l'archivio è un promemoria: metà colonna, dopo tutto il resto */
+.d-fig.past{width:min(100%,220px)}
 /* un documento da sfogliare: le pagine stanno in fila e la finestra ne mostra una. La linea sotto dice a che punto si è,
    come la barra del sito */
 .d-book-view{position:relative;cursor:zoom-in;overflow:hidden;width:100%;width:round(down,100%,1px)}
@@ -477,17 +539,18 @@ body:has(.bar:hover,.bar.grab,:is(.hud,.sb-work) :is(a,button):hover) .ring.open
 .d-list li{padding-top:10px;border-top:1px solid var(--ln)}
 .d-story strong{font-weight:inherit;color:var(--ink);background:linear-gradient(transparent 62%,color-mix(in srgb,var(--acc) 45%,transparent) 62%)}
 /* la sfera dei lavori */
-.ms-stage{position:relative;min-height:0;overflow:hidden;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+/* isolate: le immagini si ordinano fra loro per profondità, senza scavalcare la vista grande */
+.ms-stage{position:relative;isolation:isolate;min-height:0;overflow:hidden;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .ms-stage:active{cursor:grabbing}
 .ms-empty{display:grid;place-items:center;cursor:default}
 .ms-card{position:absolute;left:0;top:0;padding:0;border:0;background:none;overflow:hidden;cursor:pointer;will-change:transform,opacity;transition:outline-color .2s;outline:1px solid transparent;outline-offset:4px}
 .ms-card:hover,.ms-card:focus-visible{outline-color:var(--ink)}
 /* la sfera ingrandisce le schede davanti di una volta e mezza: la scritta nasce piccola per leggersi a misura */
 .ms-film{position:absolute;left:0;bottom:0;padding:16px 6px 4px;font-size:9px;line-height:13px;right:0;text-align:left;color:var(--ink);background:linear-gradient(transparent,rgba(15,15,17,.72));pointer-events:none}
-.ms-card :is(img,video),.d-film video,.d-plate .loop{position:absolute;inset:-1px;width:calc(100% + 2px);height:calc(100% + 2px);max-width:none;max-height:none;object-fit:cover;pointer-events:none}
+.ms-card :is(img,video),.d-film video,.d-plate .loop,.d-clip .loop{position:absolute;inset:-1px;width:calc(100% + 2px);height:calc(100% + 2px);max-width:none;max-height:none;object-fit:cover;pointer-events:none}
 /* l'anteprima che gira sopra la copertina: compare solo quando si muove davvero */
-.ms-card .loop,.d-plate .loop{opacity:0;transition:opacity .5s ease}
-.ms-card .loop.on,.d-plate .loop.on{opacity:1}
+.ms-card .loop,.d-plate .loop,.d-clip .loop{opacity:0;transition:opacity .5s ease}
+.ms-card .loop.on,.d-plate .loop.on,.d-clip .loop.on{opacity:1}
 /* un elemento aperto: contenuto nello schermo, mai più grande di quanto serve */
 .d-view{position:fixed;inset:0;z-index:5;display:grid;grid-template-rows:minmax(0,1fr) auto;animation:d-in .3s ease both}
 .d-view-back{position:absolute;inset:0;background:rgba(15,15,17,.94)}
@@ -538,13 +601,14 @@ body:has(.bar:hover,.bar.grab,:is(.hud,.sb-work) :is(a,button):hover) .ring.open
  .d-view-close{top:12px;right:16px;height:44px;padding:0 20px}
  .d-actions{gap:16px}
 }
-@media (prefers-reduced-motion:reduce){.dossier,.d-grid{animation:none}}
+@media (prefers-reduced-motion:reduce){.d-back,.d-info,.d-bar,.lm-panel{animation:none}}
 
 /* idle: quando nessuno tocca niente il testo si ritira e lascia la scena al sistema che gira.
    filter e non opacity, perché l'opacità di didascalie e blocchi la scrive la scena a ogni fotogramma.
    Al primo movimento torna subito; ci mette di più a ritirarsi, così non sembra un errore */
 /* al risveglio i testi rientrano insieme all'onda che parte dal gesto, non dopo */
-.cap,.blocks,.cities,.hud-tr{transition:filter .9s ease}
+.cap{transition:filter .9s ease}
+.blocks,.cities,.hud-tr{transition:filter .9s ease,opacity .4s ease .3s,visibility 0s .3s}
 .is-idle .cap,.is-idle .blocks,.is-idle .cities,.is-idle .hud-tr{filter:opacity(.25);transition:filter 2.4s ease}
 /* ai contatti l'idle lascia la nebulosa sola: nessun testo, solo il cuore che batte al centro.
    La dissolvenza la scrive la scena (--solo) sulla stessa curva dello spostamento al centro: niente transizione CSS */

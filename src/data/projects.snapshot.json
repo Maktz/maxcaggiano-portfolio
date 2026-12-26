@@ -331,6 +331,7 @@
   "processImages": [
    {
     "caption": "La storia Instagram da cui è nato Life.",
+    "clips": null,
     "height": 1350,
     "kind": "Riferimento",
     "pages": null,
@@ -340,6 +341,7 @@
    },
    {
     "caption": "Le ife del micelio, il nome e come si pronuncia.",
+    "clips": null,
     "height": 1350,
     "kind": "Riferimento",
     "pages": [
@@ -353,6 +355,7 @@
    },
    {
     "caption": "Un contorno alla volta, la scritta cresce come un micelio.",
+    "clips": null,
     "height": 1400,
     "kind": "Costruzione",
     "pages": null,
@@ -362,6 +365,7 @@
    },
    {
     "caption": "Lo studio dell’allestimento per il Terminal Gallitello: stendardo, totem e schermo.",
+    "clips": null,
     "height": 1800,
     "kind": "Applicazioni",
     "pages": [
@@ -374,6 +378,7 @@
    },
    {
     "caption": "Link, Flow ed Echo: una forma in 3D per tema, con i nomi degli ospiti.",
+    "clips": null,
     "height": 2265,
     "kind": "Manifesti",
     "pages": [
@@ -390,6 +395,7 @@
    },
    {
     "caption": "Quattro fotogrammi dello spot: il Terminal, poi Link, Flow ed Echo.",
+    "clips": null,
     "height": 1051,
     "kind": "Fotogrammi",
     "pages": null,
@@ -399,6 +405,7 @@
    },
    {
     "caption": "L’identità del 2026: linee e quadrati si spostano per stare in ogni formato.",
+    "clips": null,
     "height": 1697,
     "kind": "Applicazioni",
     "pages": null,
@@ -408,6 +415,7 @@
    },
    {
     "caption": "Open call per designer dai 18 ai 35 anni: i manifesti in mostra. Foto @eerotion e @jupiter.fotoproduzioni.",
+    "clips": null,
     "height": 1817,
     "kind": "Foto",
     "pages": null,
@@ -417,6 +425,7 @@
    },
    {
     "caption": "Il festival al Terminal Gallitello: talk, workshop e mostra.",
+    "clips": null,
     "height": 1700,
     "kind": "Foto",
     "pages": [
@@ -434,6 +443,7 @@
    },
    {
     "caption": "La prima presentazione, a febbraio 2025: un solo arancione e il micelio in 3D.",
+    "clips": null,
     "height": 1348,
     "kind": "Bozza",
     "pages": [
@@ -447,6 +457,7 @@
    },
    {
     "caption": "Le slide per il Comune di Potenza e per FAL, le Ferrovie Appulo Lucane.",
+    "clips": null,
     "height": 1348,
     "kind": "Presentazione",
     "pages": [
@@ -463,6 +474,7 @@
    },
    {
     "caption": "Il Terminal nel 2026 con i percorsi di pubblico e viaggiatori, lo schema del palco e la pianta del 2025.",
+    "clips": null,
     "height": 1348,
     "kind": "Planimetria",
     "pages": [
@@ -559,18 +571,6 @@
     "width": null
    },
    {
-    "_key": "a5e7f707c8d6",
-    "_type": "image",
-    "asset": {
-     "_ref": "image-c3043404d484e6cd8511bea3bc415010f7964fa3-3429x2572-jpg",
-     "_type": "reference"
-    },
-    "height": 2572,
-    "mimeType": "image/jpeg",
-    "url": "https://cdn.sanity.io/images/iu3awpfi/production/c3043404d484e6cd8511bea3bc415010f7964fa3-3429x2572.jpg",
-    "width": 3429
-   },
-   {
     "_key": "5ceb62622d0c",
     "_type": "image",
     "asset": {
@@ -581,18 +581,6 @@
     "mimeType": "image/jpeg",
     "url": "https://cdn.sanity.io/images/iu3awpfi/production/99f9acce69c59f91404c0975dc1a174222f7f9e7-5184x3456.jpg",
     "width": 5184
-   },
-   {
-    "_key": "prideiliomp4",
-    "_type": "file",
-    "asset": {
-     "_ref": "file-374a97bd12a20539240994f814421af8b2eaf560-mp4",
-     "_type": "reference"
-    },
-    "height": null,
-    "mimeType": "video/mp4",
-    "url": "https://cdn.sanity.io/files/iu3awpfi/production/374a97bd12a20539240994f814421af8b2eaf560.mp4",
-    "width": null
    },
    {
     "_key": "b84e75a7ab12",
@@ -703,18 +691,6 @@
     "width": null
    },
    {
-    "_key": "pridedomymp4",
-    "_type": "file",
-    "asset": {
-     "_ref": "file-e70bec7bf72379b08d9ba32dd7e8f3ce9676794e-mp4",
-     "_type": "reference"
-    },
-    "height": null,
-    "mimeType": "video/mp4",
-    "url": "https://cdn.sanity.io/files/iu3awpfi/production/e70bec7bf72379b08d9ba32dd7e8f3ce9676794e.mp4",
-    "width": null
-   },
-   {
     "_key": "c3b5ce1c1f55",
     "_type": "file",
     "asset": {
@@ -758,34 +734,128 @@
   "order": 2,
   "processImages": [
    {
-    "caption": "Quattro forme di base. Si sovrappongono e diventano cornici per le foto.",
-    "height": 1200,
+    "caption": "Le quattro forme di base.",
+    "clips": null,
+    "height": 2400,
     "kind": "Costruzione",
     "pages": null,
     "tag": "corpi",
-    "url": "https://cdn.sanity.io/images/iu3awpfi/production/a307e6d04022cc80a7bd80b723a24440a6328ab2-2400x1200.png",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/079b10b5f23947a22ed51021538f5d8693d43d81-2400x2400.png",
     "width": 2400
    },
    {
     "caption": "Martian Grotesk, dal sottile al nerissimo.",
-    "height": 1200,
+    "clips": null,
+    "height": 2400,
     "kind": "Caratteri",
     "pages": null,
     "tag": "caratteri",
-    "url": "https://cdn.sanity.io/images/iu3awpfi/production/c2133fdd48b530e8b112c595257cfb1c8758ce1a-2400x1200.png",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/645c77ec8de8c7a4cb63ed3cd84e45352d0b852d-2400x2400.png",
     "width": 2400
    },
    {
-    "caption": "Torre Guevara, il disegno e il logo.",
-    "height": 984,
+    "caption": "Tre post in movimento: due open call e “Perché siamo un Pride intersezionale”.",
+    "clips": [
+     "https://cdn.sanity.io/files/iu3awpfi/production/9cc7d6426646875b2410b3aaa06c491014ffb0a9.mp4",
+     "https://cdn.sanity.io/files/iu3awpfi/production/6004a2e84af9a1e04516be1dfd2dfbc5af4d8924.mp4",
+     "https://cdn.sanity.io/files/iu3awpfi/production/691caef29c19221ba86117ecf3c027c346b21138.mp4"
+    ],
+    "height": 1442,
+    "kind": "Video",
+    "pages": null,
+    "tag": "movimento",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/283080dbac4ae061ea6d9a3c6dbd93acd61ee64c-1080x1442.jpg",
+    "width": 1080
+   },
+   {
+    "caption": "Il disegno della torre sulla foto, e il logo.",
+    "clips": null,
+    "height": 2740,
     "kind": "Costruzione",
     "pages": null,
     "tag": "torre",
-    "url": "https://cdn.sanity.io/images/iu3awpfi/production/4aef7d388ad211248486b8f6eb99f8c887535a93-2384x984.jpg",
-    "width": 2384
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/931a919bc84981c5f19b5d1e413f5cb13d011123-2400x2740.jpg",
+    "width": 2400
+   },
+   {
+    "caption": "La presentazione per il Comune di Potenza.",
+    "clips": null,
+    "height": 1350,
+    "kind": "Presentazione",
+    "pages": [
+     "https://cdn.sanity.io/images/iu3awpfi/production/321b5544c55fbd1627df4f7404c5a3c5027b8ba3-2400x1350.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/11e67ce8d5edb27628e089805eb138105dae2f7e-2400x1350.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/04061a56968643f523f5481fdbbbad35e047c32e-2400x1350.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/8ea94c27257ef0ee5bd0702334f190f073b6103a-2400x1350.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/593f6f435ba2e5a266a39bdc221f81701ed08dfe-2400x1350.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/aa117d87f59b84be019ae23f2fcee7104733b2f3-2400x1350.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/8dd4e94eea6122cbdb8b27ad6373dc49c89b72f0-2400x1350.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/4cafe8bd6eead2be9a3e270aba62f7638726862e-2400x1350.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/712db969fe993bfc61e9b5ea461a3f3992cffc12-2400x1350.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/eefad201d8afb73c44930a9a40198f1b3285a81f-2400x1350.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/d34de7eda75b14c28d46699f540292d61cbf4425-2400x1350.jpg"
+    ],
+    "tag": "comune",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/321b5544c55fbd1627df4f7404c5a3c5027b8ba3-2400x1350.jpg",
+    "width": 2400
+   },
+   {
+    "caption": "Ogni artista dentro una forma: Lucy e Gama.",
+    "clips": null,
+    "height": 1602,
+    "kind": "Post",
+    "pages": null,
+    "tag": "artisti",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/355befae4e493c1d4a92900926d43af31bf618dc-2400x1602.jpg",
+    "width": 2400
+   },
+   {
+    "caption": "Il corteo di sera, in tre momenti.",
+    "clips": [
+     "https://cdn.sanity.io/files/iu3awpfi/production/8386543642e927941fec50ddab335339dbe8bae1.mp4",
+     "https://cdn.sanity.io/files/iu3awpfi/production/25af06f86ba4d90d2b82dcb74a8e8aedbaf740cf.mp4",
+     "https://cdn.sanity.io/files/iu3awpfi/production/107a6ec3fae3acda33c77ad8fd48d604a374b40a.mp4"
+    ],
+    "height": 1920,
+    "kind": "Video",
+    "pages": null,
+    "tag": "evento",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/219ee83827134095f4d4f23706a1c356071296a9-1080x1920.jpg",
+    "width": 1080
+   },
+   {
+    "caption": "Il file di stampa e la testa del corteo.",
+    "clips": null,
+    "height": 2799,
+    "kind": "Applicazioni",
+    "pages": null,
+    "tag": "striscione",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/5e0fcb3216f08372a1afa67fad90f399d85f4169-2400x2799.jpg",
+    "width": 2400
+   },
+   {
+    "caption": "Il percorso del corteo, da Torre Guevara a Parco Baden Powell.",
+    "clips": null,
+    "height": 2050,
+    "kind": "Applicazioni",
+    "pages": null,
+    "tag": "percorso",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/8dde830f14d0f0c78bdc62dac99a893e58825ee3-2400x2050.jpg",
+    "width": 2400
+   },
+   {
+    "caption": "Gli insight di Instagram del 2026.",
+    "clips": null,
+    "height": 1980,
+    "kind": "Dati",
+    "pages": null,
+    "tag": "dati",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/ccb98f1ecfc160a48105778ef5739a670897284d-2760x1980.jpg",
+    "width": 2760
    },
    {
     "caption": "I post del 2026: open call, intersezionalità e invito al corteo.",
+    "clips": null,
     "height": 2163,
     "kind": "Post",
     "pages": [
@@ -808,62 +878,178 @@
     "width": 1620
    },
    {
-    "caption": "Lo striscione: il file di stampa e la testa del corteo.",
-    "height": 2412,
-    "kind": "Applicazioni",
-    "pages": null,
-    "tag": "striscione",
-    "url": "https://cdn.sanity.io/images/iu3awpfi/production/cd10060c5228a69ccb3660893485b4a3431df498-2400x2412.jpg",
-    "width": 2400
-   },
-   {
-    "caption": "Il percorso del corteo, da Torre Guevara a Parco Baden Powell.",
-    "height": 2050,
-    "kind": "Applicazioni",
-    "pages": null,
-    "tag": "percorso",
-    "url": "https://cdn.sanity.io/images/iu3awpfi/production/8dde830f14d0f0c78bdc62dac99a893e58825ee3-2400x2050.jpg",
-    "width": 2400
-   },
-   {
-    "caption": "Gli insight di Instagram nel 2026, nel 2025 e nel 2024.",
+    "caption": "I post del 2025 e gli insight del 2025 e del 2024.",
+    "clips": null,
     "height": 1980,
-    "kind": "Dati",
+    "kind": "Archivio",
     "pages": [
-     "https://cdn.sanity.io/images/iu3awpfi/production/ccb98f1ecfc160a48105778ef5739a670897284d-2760x1980.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/e0356fd76d1ffd2a69485afec9103d054cedaa8e-2760x1980.jpg",
      "https://cdn.sanity.io/images/iu3awpfi/production/5f7dffe4183e721fbb6833d5faa3fd3ddc5b0aff-1080x774.jpg",
      "https://cdn.sanity.io/images/iu3awpfi/production/a72b4ec034bdd3b536aee5415e7e768e93e1fc15-2600x1865.jpg"
     ],
-    "tag": "dati",
-    "url": "https://cdn.sanity.io/images/iu3awpfi/production/ccb98f1ecfc160a48105778ef5739a670897284d-2760x1980.jpg",
+    "tag": "archivio",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/e0356fd76d1ffd2a69485afec9103d054cedaa8e-2760x1980.jpg",
     "width": 2760
-   },
-   {
-    "caption": "I post dell’edizione 2025.",
-    "height": 2700,
-    "kind": "Post",
-    "pages": [
-     "https://cdn.sanity.io/images/iu3awpfi/production/737efebc58d3f6e527cc5e5cea00c8675006d463-2160x2700.jpg",
-     "https://cdn.sanity.io/images/iu3awpfi/production/d76ba5ea4c8856635204c8cfc4c5ee2339409bc5-1620x2025.jpg",
-     "https://cdn.sanity.io/images/iu3awpfi/production/68ba093300efaf28d3fef0fd7123054e97d65440-1620x2025.jpg",
-     "https://cdn.sanity.io/images/iu3awpfi/production/19837a06f358c4b5b902150d4b42b7d08a3c2708-1620x2025.jpg",
-     "https://cdn.sanity.io/images/iu3awpfi/production/325874be8026efdd07beb0ddba2b0a157a7afb77-1620x2025.jpg",
-     "https://cdn.sanity.io/images/iu3awpfi/production/9eaa5b04789f08154c355ecf7f9d8bfd2c2f75c8-1620x2025.jpg",
-     "https://cdn.sanity.io/images/iu3awpfi/production/8ffe81de31b4f9752a2c791c75e21e562148da8a-1620x2025.jpg",
-     "https://cdn.sanity.io/images/iu3awpfi/production/fd8df331b47fed500b539d246c9681944f85b263-1620x2025.jpg"
-    ],
-    "tag": "edizione-2025",
-    "url": "https://cdn.sanity.io/images/iu3awpfi/production/737efebc58d3f6e527cc5e5cea00c8675006d463-2160x2700.jpg",
-    "width": 2160
    }
   ],
   "projectCode": "potenza_basilicata_pride",
   "role": "Art Director",
   "stageTall": null,
   "stageWide": null,
-  "statement": "Potenza Basilicata Pride usa il design e la programmazione culturale per dare visibilità alla comunità LGBTQ+ in Basilicata, una regione che si sta spopolando.\n\nL’identità del 2026 parte dai corpi: quattro forme, una palette accesa e un solo carattere, il Martian Grotesk. [[corpi]] [[caratteri]]\n\nIl pittogramma del logo è Torre Guevara, che a Potenza conoscono tutti. [[torre]]\n\nCon il team abbiamo deciso insieme sia la comunicazione sia gli artisti. Per la musica il riferimento era “Bring Your Love” di Madonna e Sabrina Carpenter. Attorno ci abbiamo messo Raffaella Carrà, Loredana Bertè, Queen, Cher, Lady Gaga, Britney Spears, Beyoncé e Charli xcx, poi sonorità latine e dance-pop di oggi. Volevamo che al corteo chiunque, a qualsiasi età, riconoscesse il pezzo al primo ascolto.\n\nHanno partecipato più di 500 persone. Il corteo ha attraversato il centro storico di Potenza e si è concluso a Parco Baden Powell. [[striscione]] [[percorso]]\n\nNei 30 giorni attorno all’evento l’account ha fatto oltre 221.000 visualizzazioni e 3.300 interazioni; in 90 giorni più di 241.000 e quasi 4.000. Quasi il 60% delle visualizzazioni arriva da chi non ci seguiva. [[dati]] [[post]]\n\nL’anno prima l’identità era un’altra. [[edizione-2025]]",
+  "statement": "Potenza Basilicata Pride è un Pride di provincia, in una regione che si sta spopolando. Il claim del 2026 è “Tutte le forme dei corpi”: quattro forme, un carattere solo e la torre da cui parte il corteo.",
   "statementLabel": null,
-  "story": null,
+  "story": [
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "Potenza Basilicata Pride è un Pride di provincia, in una regione che si sta spopolando. Uso il design e la programmazione culturale per dare visibilità alla comunità LGBTQ+ che ci vive, e a chi vorrebbe restarci."
+     }
+    ],
+    "listItem": null,
+    "style": "normal"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "Quattro forme"
+     }
+    ],
+    "listItem": null,
+    "style": "h3"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "Il claim del 2026 è “Tutte le forme dei corpi” e l’ho preso alla lettera. Una losanga, una barra, un cerchio e un fiore: cambiano colore, si sovrappongono, diventano la cornice di chi sale sul palco. [[corpi]]"
+     }
+    ],
+    "listItem": null,
+    "style": "normal"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "Il carattere fa la stessa cosa. È uno solo, il Martian Grotesk, e dentro una frase può passare dal sottile al nerissimo. [[caratteri]] Sui social non sta mai fermo niente: le forme girano, le parole cambiano peso. [[movimento]]"
+     }
+    ],
+    "listItem": null,
+    "style": "normal"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "Torre Guevara"
+     }
+    ],
+    "listItem": null,
+    "style": "h3"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "Nel logo c’è la torre da cui parte il corteo. A Potenza la conoscono tutti, anche chi a un Pride non è mai andato. [[torre]]"
+     }
+    ],
+    "listItem": null,
+    "style": "normal"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "In Comune"
+     }
+    ],
+    "listItem": null,
+    "style": "h3"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "Con la stessa identità ho preparato la presentazione per il Comune di Potenza, che ha dato il patrocinio. Comincia da chi se ne va: “dalla Basilicata non si scappa solo per il lavoro, ma anche perché non ci si sente accolti nella propria comunità”. Finisce con le cose pratiche, un percorso in discesa e accessibile in carrozzina, e i turisti che un Pride porta in città. [[comune]]"
+     }
+    ],
+    "listItem": null,
+    "style": "normal"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "La scaletta"
+     }
+    ],
+    "listItem": null,
+    "style": "h3"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "Con il team abbiamo scelto anche gli artisti e la musica. Il riferimento era “Bring Your Love” di Madonna e Sabrina Carpenter; attorno Raffaella Carrà, Loredana Bertè, Queen, Cher, Lady Gaga, Britney Spears, Beyoncé e Charli xcx, poi sonorità latine e dance-pop di oggi. Volevamo che al corteo chiunque, a qualsiasi età, riconoscesse il pezzo al primo ascolto. [[artisti]]"
+     }
+    ],
+    "listItem": null,
+    "style": "normal"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "22 agosto"
+     }
+    ],
+    "listItem": null,
+    "style": "h3"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "Più di 500 persone hanno attraversato il centro storico fino a Parco Baden Powell. [[evento]] In testa c’era lo striscione, con le quattro forme e il claim. [[striscione]] [[percorso]]"
+     }
+    ],
+    "listItem": null,
+    "style": "normal"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "Prima e dopo il corteo"
+     }
+    ],
+    "listItem": null,
+    "style": "h3"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "Nei 30 giorni attorno all’evento l’account ha fatto oltre 221.000 visualizzazioni e 3.300 interazioni; in 90 giorni più di 241.000 e quasi 4.000. Quasi il 60% arriva da chi non ci seguiva. [[dati]] [[post]]"
+     }
+    ],
+    "listItem": null,
+    "style": "normal"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "Nel 2024 e nel 2025 il Pride aveva un’altra identità. [[archivio]]"
+     }
+    ],
+    "listItem": null,
+    "style": "normal"
+   }
+  ],
   "tags": null,
   "timeline": null,
   "title": "Potenza Basilicata Pride",
@@ -871,7 +1057,7 @@
  },
  {
   "_id": "nucleo-sonoro",
-  "brief": "Nome, marchio e immagini per uno studio di registrazione e sala prove di Potenza.",
+  "brief": "Un’identità intera nata da una sola lettera, per uno studio di registrazione e sala prove di Potenza.",
   "client": "Nucleo Sonoro",
   "deliverables": [
    "Brand identity",
@@ -880,16 +1066,16 @@
   ],
   "gallery": [
    {
-    "_key": "ns-insegna",
+    "_key": "ns-umani-chiaro",
     "_type": "image",
     "asset": {
-     "_ref": "image-fb2df8568e23bebebcf95cd96e78448491fa5f1b-2400x1100-png",
+     "_ref": "image-0464cfbd3ada62229115dbb89b2f205bfc3b217a-3240x4320-jpg",
      "_type": "reference"
     },
-    "height": 1100,
-    "mimeType": "image/png",
-    "url": "https://cdn.sanity.io/images/iu3awpfi/production/fb2df8568e23bebebcf95cd96e78448491fa5f1b-2400x1100.png",
-    "width": 2400
+    "height": 4320,
+    "mimeType": "image/jpeg",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/0464cfbd3ada62229115dbb89b2f205bfc3b217a-3240x4320.jpg",
+    "width": 3240
    },
    {
     "_key": "g3",
@@ -904,39 +1090,15 @@
     "width": 2174
    },
    {
-    "_key": "ns-microfono",
+    "_key": "ns-pittogrammi-chiari",
     "_type": "image",
     "asset": {
-     "_ref": "image-bd8ef1659df39ac0c1553c262ef34fc96d2ec78f-2100x2800-jpg",
+     "_ref": "image-ce2715b92860827042e722157620b38c44407b6e-2400x1600-png",
      "_type": "reference"
     },
-    "height": 2800,
-    "mimeType": "image/jpeg",
-    "url": "https://cdn.sanity.io/images/iu3awpfi/production/bd8ef1659df39ac0c1553c262ef34fc96d2ec78f-2100x2800.jpg",
-    "width": 2100
-   },
-   {
-    "_key": "g4",
-    "_type": "image",
-    "asset": {
-     "_ref": "image-2bc46fd49f65aeb47d9b61f91c95baab428eb5d1-2436x1762-png",
-     "_type": "reference"
-    },
-    "height": 1762,
+    "height": 1600,
     "mimeType": "image/png",
-    "url": "https://cdn.sanity.io/images/iu3awpfi/production/2bc46fd49f65aeb47d9b61f91c95baab428eb5d1-2436x1762.png",
-    "width": 2436
-   },
-   {
-    "_key": "ns-volantini",
-    "_type": "image",
-    "asset": {
-     "_ref": "image-dd08d7116e0c985284995e4771fa4f8270e9834f-2400x1080-jpg",
-     "_type": "reference"
-    },
-    "height": 1080,
-    "mimeType": "image/jpeg",
-    "url": "https://cdn.sanity.io/images/iu3awpfi/production/dd08d7116e0c985284995e4771fa4f8270e9834f-2400x1080.jpg",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/ce2715b92860827042e722157620b38c44407b6e-2400x1600.png",
     "width": 2400
    },
    {
@@ -952,6 +1114,30 @@
     "width": 2268
    },
    {
+    "_key": "ns-volantino-2",
+    "_type": "image",
+    "asset": {
+     "_ref": "image-a7abf21915c4ae414b4319c97532599a605081e6-1787x2526-jpg",
+     "_type": "reference"
+    },
+    "height": 2526,
+    "mimeType": "image/jpeg",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/a7abf21915c4ae414b4319c97532599a605081e6-1787x2526.jpg",
+    "width": 1787
+   },
+   {
+    "_key": "ns-insegna-chiara",
+    "_type": "image",
+    "asset": {
+     "_ref": "image-ca0869a44a53f519747c802a839982db13428720-2400x1350-jpg",
+     "_type": "reference"
+    },
+    "height": 1350,
+    "mimeType": "image/jpeg",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/ca0869a44a53f519747c802a839982db13428720-2400x1350.jpg",
+    "width": 2400
+   },
+   {
     "_key": "ns-regia",
     "_type": "image",
     "asset": {
@@ -964,15 +1150,15 @@
     "width": 2800
    },
    {
-    "_key": "ns-slogan",
+    "_key": "ns-slogan-chiaro",
     "_type": "image",
     "asset": {
-     "_ref": "image-86dcc5967b3adb18616c4409b9621311cdeaf56f-2400x1350-png",
+     "_ref": "image-6fd474c97912ff1e6a23d0b41a92ce7a72dba0e2-2400x1350-png",
      "_type": "reference"
     },
     "height": 1350,
     "mimeType": "image/png",
-    "url": "https://cdn.sanity.io/images/iu3awpfi/production/86dcc5967b3adb18616c4409b9621311cdeaf56f-2400x1350.png",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/6fd474c97912ff1e6a23d0b41a92ce7a72dba0e2-2400x1350.png",
     "width": 2400
    },
    {
@@ -988,16 +1174,16 @@
     "width": 5289
    },
    {
-    "_key": "ns-pittogrammi",
+    "_key": "ns-volantino-3",
     "_type": "image",
     "asset": {
-     "_ref": "image-cefcb4cb8e697aa4db4ef7ea57a339ec72b72a20-2400x1600-png",
+     "_ref": "image-e85c74999ff8acab8f569eae529d09c723da670e-1787x2526-jpg",
      "_type": "reference"
     },
-    "height": 1600,
-    "mimeType": "image/png",
-    "url": "https://cdn.sanity.io/images/iu3awpfi/production/cefcb4cb8e697aa4db4ef7ea57a339ec72b72a20-2400x1600.png",
-    "width": 2400
+    "height": 2526,
+    "mimeType": "image/jpeg",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/e85c74999ff8acab8f569eae529d09c723da670e-1787x2526.jpg",
+    "width": 1787
    },
    {
     "_key": "ns-logo",
@@ -1012,16 +1198,28 @@
     "width": 2400
    },
    {
-    "_key": "g6",
+    "_key": "ns-retini",
     "_type": "image",
     "asset": {
-     "_ref": "image-7b85e30e1e4f445d8b85717e1557b21145c71390-8064x6048-jpg",
+     "_ref": "image-d9321539014f5f92be3c485c1d1fcb5370bfa924-2400x1600-jpg",
      "_type": "reference"
     },
-    "height": 6048,
+    "height": 1600,
     "mimeType": "image/jpeg",
-    "url": "https://cdn.sanity.io/images/iu3awpfi/production/7b85e30e1e4f445d8b85717e1557b21145c71390-8064x6048.jpg",
-    "width": 8064
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/d9321539014f5f92be3c485c1d1fcb5370bfa924-2400x1600.jpg",
+    "width": 2400
+   },
+   {
+    "_key": "g4",
+    "_type": "image",
+    "asset": {
+     "_ref": "image-2bc46fd49f65aeb47d9b61f91c95baab428eb5d1-2436x1762-png",
+     "_type": "reference"
+    },
+    "height": 1762,
+    "mimeType": "image/png",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/2bc46fd49f65aeb47d9b61f91c95baab428eb5d1-2436x1762.png",
+    "width": 2436
    },
    {
     "_key": "ns-storia",
@@ -1036,44 +1234,61 @@
     "width": 1080
    },
    {
-    "_key": "ns-tastiere",
+    "_key": "ns-microfono",
     "_type": "image",
     "asset": {
-     "_ref": "image-7d3d44f18f549fe73948c301a9f74fece23501da-2800x2100-jpg",
-     "_type": "reference"
-    },
-    "height": 2100,
-    "mimeType": "image/jpeg",
-    "url": "https://cdn.sanity.io/images/iu3awpfi/production/7d3d44f18f549fe73948c301a9f74fece23501da-2800x2100.jpg",
-    "width": 2800
-   },
-   {
-    "_key": "ns-umani",
-    "_type": "image",
-    "asset": {
-     "_ref": "image-ab3bf01136b6749462655849d2a6a755ba79192a-2400x1350-png",
-     "_type": "reference"
-    },
-    "height": 1350,
-    "mimeType": "image/png",
-    "url": "https://cdn.sanity.io/images/iu3awpfi/production/ab3bf01136b6749462655849d2a6a755ba79192a-2400x1350.png",
-    "width": 2400
-   },
-   {
-    "_key": "ns-rack",
-    "_type": "image",
-    "asset": {
-     "_ref": "image-e30da5c584056b553d972609582811fca0215939-2100x2800-jpg",
+     "_ref": "image-bd8ef1659df39ac0c1553c262ef34fc96d2ec78f-2100x2800-jpg",
      "_type": "reference"
     },
     "height": 2800,
     "mimeType": "image/jpeg",
-    "url": "https://cdn.sanity.io/images/iu3awpfi/production/e30da5c584056b553d972609582811fca0215939-2100x2800.jpg",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/bd8ef1659df39ac0c1553c262ef34fc96d2ec78f-2100x2800.jpg",
     "width": 2100
+   },
+   {
+    "_key": "ns-volantino-1",
+    "_type": "image",
+    "asset": {
+     "_ref": "image-976941fdc9efdab07d80f25c86b9759a482de03d-1786x2526-jpg",
+     "_type": "reference"
+    },
+    "height": 2526,
+    "mimeType": "image/jpeg",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/976941fdc9efdab07d80f25c86b9759a482de03d-1786x2526.jpg",
+    "width": 1786
+   },
+   {
+    "_key": "g6",
+    "_type": "image",
+    "asset": {
+     "_ref": "image-7b85e30e1e4f445d8b85717e1557b21145c71390-8064x6048-jpg",
+     "_type": "reference"
+    },
+    "height": 6048,
+    "mimeType": "image/jpeg",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/7b85e30e1e4f445d8b85717e1557b21145c71390-8064x6048.jpg",
+    "width": 8064
    }
   ],
   "instagramUrl": null,
-  "keyMetrics": null,
+  "keyMetrics": [
+   {
+    "label": "lettera da cui parte tutto",
+    "value": "1"
+   },
+   {
+    "label": "carattere, il Clash Display",
+    "value": "1"
+   },
+   {
+    "label": "colori, uno preso dai pannelli dello studio",
+    "value": "4"
+   },
+   {
+    "label": "pittogrammi sulla stessa griglia",
+    "value": "20"
+   }
+  ],
   "kpi": null,
   "liveUrl": null,
   "mainImage": {
@@ -1087,6 +1302,7 @@
   "processImages": [
    {
     "caption": "Dalla “o” del Clash Display al marchio: gli archi sui quattro lati, poi la rotazione di 45 gradi.",
+    "clips": null,
     "height": 1192,
     "kind": "Costruzione",
     "pages": null,
@@ -1095,7 +1311,18 @@
     "width": 2392
    },
    {
+    "caption": "Venti pittogrammi: spigoli vivi, linee dello stesso spessore e le curve del marchio.",
+    "clips": null,
+    "height": 1920,
+    "kind": "Pittogrammi",
+    "pages": null,
+    "tag": "pittogrammi",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/192bb8be73bfefb7cc6d800e722ccdba43644aa5-2400x1920.png",
+    "width": 2400
+   },
+   {
     "caption": "L’arancione dei pannelli, il giallo dei retini, il nero dei testi e la carta naturale.",
+    "clips": null,
     "height": 1350,
     "kind": "Palette",
     "pages": null,
@@ -1104,7 +1331,18 @@
     "width": 2400
    },
    {
+    "caption": "Il retino da vicino: i punti gialli sulla carta naturale.",
+    "clips": null,
+    "height": 1600,
+    "kind": "Costruzione",
+    "pages": null,
+    "tag": "retino",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/e69d5afdef1b0aa72ca51a6b02cdc4137525a72e-2400x1600.jpg",
+    "width": 2400
+   },
+   {
     "caption": "La sala prove, la strumentazione e il fondatore, Antonino De Natale.",
+    "clips": null,
     "height": 2100,
     "kind": "Foto",
     "pages": [
@@ -1122,16 +1360,23 @@
     "width": 2800
    },
    {
-    "caption": "Venti pittogrammi: spigoli vivi, linee dello stesso spessore e le curve del marchio.",
-    "height": 1920,
-    "kind": "Pittogrammi",
-    "pages": null,
-    "tag": "pittogrammi",
-    "url": "https://cdn.sanity.io/images/iu3awpfi/production/192bb8be73bfefb7cc6d800e722ccdba43644aa5-2400x1920.png",
-    "width": 2400
+    "caption": "I quattro volantini.",
+    "clips": null,
+    "height": 2526,
+    "kind": "Applicazioni",
+    "pages": [
+     "https://cdn.sanity.io/images/iu3awpfi/production/976941fdc9efdab07d80f25c86b9759a482de03d-1786x2526.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/a7abf21915c4ae414b4319c97532599a605081e6-1787x2526.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/e85c74999ff8acab8f569eae529d09c723da670e-1787x2526.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/d116d3a5406071b68e2e563a6ccaa94855c5e8cb-1787x2526.jpg"
+    ],
+    "tag": "volantini",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/976941fdc9efdab07d80f25c86b9759a482de03d-1786x2526.jpg",
+    "width": 1786
    },
    {
     "caption": "I post pubblicati sull’Instagram dello studio.",
+    "clips": null,
     "height": 3840,
     "kind": "Post",
     "pages": [
@@ -1166,17 +1411,7 @@
     "children": [
      {
       "marks": [],
-      "text": "Nucleo Sonoro è una sala prove e uno studio di registrazione, mixing e mastering in Viale del Basento, a Potenza. Lo spazio funzionava già, con i suoi "
-     },
-     {
-      "marks": [
-       "strong"
-      ],
-      "text": "pannelli acustici arancioni"
-     },
-     {
-      "marks": [],
-      "text": ". Mancava un marchio."
+      "text": "Nucleo Sonoro è una sala prove e uno studio di registrazione, mixing e mastering in Viale del Basento, a Potenza. Lo spazio funzionava già, con i suoi pannelli acustici arancioni. Mancava un’identità."
      }
     ],
     "listItem": null,
@@ -1186,7 +1421,7 @@
     "children": [
      {
       "marks": [],
-      "text": "Ho fatto tutto da zero: nome, segno, colori, caratteri, e poi volantini, manifesti, post e merchandising. Doveva parlare a due pubblici: i musicisti tra i 17 e i 25 anni e chi ascolta musica acustica da decenni."
+      "text": "L’ho costruita a partire da una lettera. Marchio, pittogrammi, volantini, manifesti, post e merchandising vengono tutti da lì, e parlano a due pubblici: i musicisti tra i 17 e i 25 anni e chi ascolta musica acustica da decenni."
      }
     ],
     "listItem": null,
@@ -1206,17 +1441,7 @@
     "children": [
      {
       "marks": [],
-      "text": "È la "
-     },
-     {
-      "marks": [
-       "strong"
-      ],
-      "text": "“o” minuscola del Clash Display"
-     },
-     {
-      "marks": [],
-      "text": ", ruotata di 45 gradi. Dai quattro lati escono degli archi, come quando si disegna un suono. [[costruzione]]"
+      "text": "La lettera è la “o” minuscola del Clash Display, ruotata di 45 gradi. Dai quattro lati escono degli archi, come quando si disegna un suono. [[costruzione]]"
      }
     ],
     "listItem": null,
@@ -1303,6 +1528,10 @@
      {
       "marks": [],
       "text": " in stile risograph. Il riferimento è la stampa degli anni Settanta, Ottanta e Novanta, anni buoni per la musica acustica."
+     },
+     {
+      "marks": [],
+      "text": " [[retino]]"
      }
     ],
     "listItem": null,
@@ -1342,7 +1571,7 @@
     "children": [
      {
       "marks": [],
-      "text": "Lo slogan è “Sit, Relax, Record”. Nei manifesti il tono è più diretto: “Ti sei mai sentito ascoltato?”, e sotto: “Ehmmm, non troverai uno psicologo, ma orecchie molto allenate”. [[post]]"
+      "text": "Lo slogan è “Sit, Relax, Record”. Nei manifesti il tono è più diretto: “Ti sei mai sentito ascoltato?”, e sotto: “Ehmmm, non troverai uno psicologo, ma orecchie molto allenate”. [[volantini]] [[post]]"
      }
     ],
     "listItem": null,
@@ -1356,39 +1585,17 @@
  },
  {
   "_id": "basic-records",
-  "brief": "Etichetta e associazione di musica elettronica in Basilicata. Ne curo l’immagine dal 2017.",
+  "brief": "Un’etichetta di musica elettronica in Basilicata. Dal 2017 ne curo la strategia: format, luoghi, comunità.",
   "client": "BASIC Records APS",
   "deliverables": [
    "Creative strategy",
+   "Event format",
+   "Community building",
    "Visual design",
    "Motion design",
    "Social media"
   ],
   "gallery": [
-   {
-    "_key": "ma",
-    "_type": "image",
-    "asset": {
-     "_ref": "image-e6442c1a4e261d765f665cc983ec0cc10a4d161e-2400x1800-jpg",
-     "_type": "reference"
-    },
-    "height": 1800,
-    "mimeType": "image/jpeg",
-    "url": "https://cdn.sanity.io/images/iu3awpfi/production/e6442c1a4e261d765f665cc983ec0cc10a4d161e-2400x1800.jpg",
-    "width": 2400
-   },
-   {
-    "_key": "n-tshirt",
-    "_type": "image",
-    "asset": {
-     "_ref": "image-ed2e91c258c2b7e5a8d835b7aa65433946070f80-2400x1500-jpg",
-     "_type": "reference"
-    },
-    "height": 1500,
-    "mimeType": "image/jpeg",
-    "url": "https://cdn.sanity.io/images/iu3awpfi/production/ed2e91c258c2b7e5a8d835b7aa65433946070f80-2400x1500.jpg",
-    "width": 2400
-   },
    {
     "_key": "g1",
     "_type": "file",
@@ -1399,150 +1606,6 @@
     "height": null,
     "mimeType": "video/mp4",
     "url": "https://cdn.sanity.io/files/iu3awpfi/production/c6556b8e1820daa200323b28fb45e7155370ee9e.mp4",
-    "width": null
-   },
-   {
-    "_key": "n-tessere",
-    "_type": "image",
-    "asset": {
-     "_ref": "image-a22ae5e64c8cdfe82d1bed92c37bf82507ffba59-1080x1080-jpg",
-     "_type": "reference"
-    },
-    "height": 1080,
-    "mimeType": "image/jpeg",
-    "url": "https://cdn.sanity.io/images/iu3awpfi/production/a22ae5e64c8cdfe82d1bed92c37bf82507ffba59-1080x1080.jpg",
-    "width": 1080
-   },
-   {
-    "_key": "mf",
-    "_type": "image",
-    "asset": {
-     "_ref": "image-02e54890e879ded8570156875a12ce285932d0f2-2400x1800-jpg",
-     "_type": "reference"
-    },
-    "height": 1800,
-    "mimeType": "image/jpeg",
-    "url": "https://cdn.sanity.io/images/iu3awpfi/production/02e54890e879ded8570156875a12ce285932d0f2-2400x1800.jpg",
-    "width": 2400
-   },
-   {
-    "_key": "n-muro-beyond",
-    "_type": "image",
-    "asset": {
-     "_ref": "image-082c33854b16b00b33e26980d51612bc77ec0e38-1950x2600-jpg",
-     "_type": "reference"
-    },
-    "height": 2600,
-    "mimeType": "image/jpeg",
-    "url": "https://cdn.sanity.io/images/iu3awpfi/production/082c33854b16b00b33e26980d51612bc77ec0e38-1950x2600.jpg",
-    "width": 1950
-   },
-   {
-    "_key": "me",
-    "_type": "image",
-    "asset": {
-     "_ref": "image-1f87c8c14a48bcfcd18ef6a24a18940656b3e033-2400x1906-jpg",
-     "_type": "reference"
-    },
-    "height": 1906,
-    "mimeType": "image/jpeg",
-    "url": "https://cdn.sanity.io/images/iu3awpfi/production/1f87c8c14a48bcfcd18ef6a24a18940656b3e033-2400x1906.jpg",
-    "width": 2400
-   },
-   {
-    "_key": "n-falling-stars",
-    "_type": "file",
-    "asset": {
-     "_ref": "file-e4fcda38e3443795eb1f21adaba1ab79862f4611-mp4",
-     "_type": "reference"
-    },
-    "height": null,
-    "mimeType": "video/mp4",
-    "url": "https://cdn.sanity.io/files/iu3awpfi/production/e4fcda38e3443795eb1f21adaba1ab79862f4611.mp4",
-    "width": null
-   },
-   {
-    "_key": "n-lucus-volantino",
-    "_type": "image",
-    "asset": {
-     "_ref": "image-41a2128345f02b57bca0122abe162a14bf83baa3-1080x1080-jpg",
-     "_type": "reference"
-    },
-    "height": 1080,
-    "mimeType": "image/jpeg",
-    "url": "https://cdn.sanity.io/images/iu3awpfi/production/41a2128345f02b57bca0122abe162a14bf83baa3-1080x1080.jpg",
-    "width": 1080
-   },
-   {
-    "_key": "mc",
-    "_type": "image",
-    "asset": {
-     "_ref": "image-43873785ed37110a9c1a591bfad80cdc9ffdaf09-2400x1700-jpg",
-     "_type": "reference"
-    },
-    "height": 1700,
-    "mimeType": "image/jpeg",
-    "url": "https://cdn.sanity.io/images/iu3awpfi/production/43873785ed37110a9c1a591bfad80cdc9ffdaf09-2400x1700.jpg",
-    "width": 2400
-   },
-   {
-    "_key": "n-biglietto",
-    "_type": "image",
-    "asset": {
-     "_ref": "image-2eb91c5384a71ef199a3e5d5783e7cb0f1c7f815-2400x1500-jpg",
-     "_type": "reference"
-    },
-    "height": 1500,
-    "mimeType": "image/jpeg",
-    "url": "https://cdn.sanity.io/images/iu3awpfi/production/2eb91c5384a71ef199a3e5d5783e7cb0f1c7f815-2400x1500.jpg",
-    "width": 2400
-   },
-   {
-    "_key": "g4",
-    "_type": "file",
-    "asset": {
-     "_ref": "file-35e5891283cc6cd76cd649dc644a56037ddeb6ee-mp4",
-     "_type": "reference"
-    },
-    "height": null,
-    "mimeType": "video/mp4",
-    "url": "https://cdn.sanity.io/files/iu3awpfi/production/35e5891283cc6cd76cd649dc644a56037ddeb6ee.mp4",
-    "width": null
-   },
-   {
-    "_key": "n-frattale",
-    "_type": "image",
-    "asset": {
-     "_ref": "image-ce87ef33b338ec47992ad2156dfc8183c8bc807e-2400x1800-jpg",
-     "_type": "reference"
-    },
-    "height": 1800,
-    "mimeType": "image/jpeg",
-    "url": "https://cdn.sanity.io/images/iu3awpfi/production/ce87ef33b338ec47992ad2156dfc8183c8bc807e-2400x1800.jpg",
-    "width": 2400
-   },
-   {
-    "_key": "md",
-    "_type": "image",
-    "asset": {
-     "_ref": "image-5ae718199dcb7edeaa0bb6335af86b92a3461b37-2400x1800-jpg",
-     "_type": "reference"
-    },
-    "height": 1800,
-    "mimeType": "image/jpeg",
-    "url": "https://cdn.sanity.io/images/iu3awpfi/production/5ae718199dcb7edeaa0bb6335af86b92a3461b37-2400x1800.jpg",
-    "width": 2400
-   },
-   {
-    "_key": "n-christmas-beats",
-    "_type": "file",
-    "asset": {
-     "_ref": "file-f07eec884a7b6bc9097a3739703dc48d448a686f-mp4",
-     "_type": "reference"
-    },
-    "height": null,
-    "mimeType": "video/mp4",
-    "url": "https://cdn.sanity.io/files/iu3awpfi/production/f07eec884a7b6bc9097a3739703dc48d448a686f.mp4",
     "width": null
    },
    {
@@ -1558,6 +1621,174 @@
     "width": 3000
    },
    {
+    "_key": "n-tshirt",
+    "_type": "image",
+    "asset": {
+     "_ref": "image-ed2e91c258c2b7e5a8d835b7aa65433946070f80-2400x1500-jpg",
+     "_type": "reference"
+    },
+    "height": 1500,
+    "mimeType": "image/jpeg",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/ed2e91c258c2b7e5a8d835b7aa65433946070f80-2400x1500.jpg",
+    "width": 2400
+   },
+   {
+    "_key": "mf",
+    "_type": "image",
+    "asset": {
+     "_ref": "image-02e54890e879ded8570156875a12ce285932d0f2-2400x1800-jpg",
+     "_type": "reference"
+    },
+    "height": 1800,
+    "mimeType": "image/jpeg",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/02e54890e879ded8570156875a12ce285932d0f2-2400x1800.jpg",
+    "width": 2400
+   },
+   {
+    "_key": "n-falling-stars",
+    "_type": "file",
+    "asset": {
+     "_ref": "file-e4fcda38e3443795eb1f21adaba1ab79862f4611-mp4",
+     "_type": "reference"
+    },
+    "height": null,
+    "mimeType": "video/mp4",
+    "url": "https://cdn.sanity.io/files/iu3awpfi/production/e4fcda38e3443795eb1f21adaba1ab79862f4611.mp4",
+    "width": null
+   },
+   {
+    "_key": "n-muro-beyond",
+    "_type": "image",
+    "asset": {
+     "_ref": "image-082c33854b16b00b33e26980d51612bc77ec0e38-1950x2600-jpg",
+     "_type": "reference"
+    },
+    "height": 2600,
+    "mimeType": "image/jpeg",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/082c33854b16b00b33e26980d51612bc77ec0e38-1950x2600.jpg",
+    "width": 1950
+   },
+   {
+    "_key": "n-lucus-volantino",
+    "_type": "image",
+    "asset": {
+     "_ref": "image-41a2128345f02b57bca0122abe162a14bf83baa3-1080x1080-jpg",
+     "_type": "reference"
+    },
+    "height": 1080,
+    "mimeType": "image/jpeg",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/41a2128345f02b57bca0122abe162a14bf83baa3-1080x1080.jpg",
+    "width": 1080
+   },
+   {
+    "_key": "me",
+    "_type": "image",
+    "asset": {
+     "_ref": "image-1f87c8c14a48bcfcd18ef6a24a18940656b3e033-2400x1906-jpg",
+     "_type": "reference"
+    },
+    "height": 1906,
+    "mimeType": "image/jpeg",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/1f87c8c14a48bcfcd18ef6a24a18940656b3e033-2400x1906.jpg",
+    "width": 2400
+   },
+   {
+    "_key": "g4",
+    "_type": "file",
+    "asset": {
+     "_ref": "file-35e5891283cc6cd76cd649dc644a56037ddeb6ee-mp4",
+     "_type": "reference"
+    },
+    "height": null,
+    "mimeType": "video/mp4",
+    "url": "https://cdn.sanity.io/files/iu3awpfi/production/35e5891283cc6cd76cd649dc644a56037ddeb6ee.mp4",
+    "width": null
+   },
+   {
+    "_key": "n-tessere",
+    "_type": "image",
+    "asset": {
+     "_ref": "image-a22ae5e64c8cdfe82d1bed92c37bf82507ffba59-1080x1080-jpg",
+     "_type": "reference"
+    },
+    "height": 1080,
+    "mimeType": "image/jpeg",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/a22ae5e64c8cdfe82d1bed92c37bf82507ffba59-1080x1080.jpg",
+    "width": 1080
+   },
+   {
+    "_key": "md",
+    "_type": "image",
+    "asset": {
+     "_ref": "image-5ae718199dcb7edeaa0bb6335af86b92a3461b37-2400x1800-jpg",
+     "_type": "reference"
+    },
+    "height": 1800,
+    "mimeType": "image/jpeg",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/5ae718199dcb7edeaa0bb6335af86b92a3461b37-2400x1800.jpg",
+    "width": 2400
+   },
+   {
+    "_key": "mc",
+    "_type": "image",
+    "asset": {
+     "_ref": "image-43873785ed37110a9c1a591bfad80cdc9ffdaf09-2400x1700-jpg",
+     "_type": "reference"
+    },
+    "height": 1700,
+    "mimeType": "image/jpeg",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/43873785ed37110a9c1a591bfad80cdc9ffdaf09-2400x1700.jpg",
+    "width": 2400
+   },
+   {
+    "_key": "n-frattale",
+    "_type": "image",
+    "asset": {
+     "_ref": "image-ce87ef33b338ec47992ad2156dfc8183c8bc807e-2400x1800-jpg",
+     "_type": "reference"
+    },
+    "height": 1800,
+    "mimeType": "image/jpeg",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/ce87ef33b338ec47992ad2156dfc8183c8bc807e-2400x1800.jpg",
+    "width": 2400
+   },
+   {
+    "_key": "n-christmas-beats",
+    "_type": "file",
+    "asset": {
+     "_ref": "file-f07eec884a7b6bc9097a3739703dc48d448a686f-mp4",
+     "_type": "reference"
+    },
+    "height": null,
+    "mimeType": "video/mp4",
+    "url": "https://cdn.sanity.io/files/iu3awpfi/production/f07eec884a7b6bc9097a3739703dc48d448a686f.mp4",
+    "width": null
+   },
+   {
+    "_key": "n-biglietto",
+    "_type": "image",
+    "asset": {
+     "_ref": "image-2eb91c5384a71ef199a3e5d5783e7cb0f1c7f815-2400x1500-jpg",
+     "_type": "reference"
+    },
+    "height": 1500,
+    "mimeType": "image/jpeg",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/2eb91c5384a71ef199a3e5d5783e7cb0f1c7f815-2400x1500.jpg",
+    "width": 2400
+   },
+   {
+    "_key": "ma",
+    "_type": "image",
+    "asset": {
+     "_ref": "image-e6442c1a4e261d765f665cc983ec0cc10a4d161e-2400x1800-jpg",
+     "_type": "reference"
+    },
+    "height": 1800,
+    "mimeType": "image/jpeg",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/e6442c1a4e261d765f665cc983ec0cc10a4d161e-2400x1800.jpg",
+    "width": 2400
+   },
+   {
     "_key": "n-sticker",
     "_type": "image",
     "asset": {
@@ -1571,7 +1802,24 @@
    }
   ],
   "instagramUrl": "https://www.instagram.com/basicrecordsofficial/",
-  "keyMetrics": null,
+  "keyMetrics": [
+   {
+    "label": "persone al Lucus Fest, il festival di BASIC",
+    "value": "Oltre 300"
+   },
+   {
+    "label": "artisti in tre giorni",
+    "value": "Oltre 30"
+   },
+   {
+    "label": "follower su Instagram",
+    "value": "Oltre 2.000"
+   },
+   {
+    "label": "di serate, uscite e incontri",
+    "value": "11 anni"
+   }
+  ],
   "kpi": null,
   "liveUrl": "https://basicrecords.it/",
   "mainImage": {
@@ -1584,7 +1832,80 @@
   "order": 4,
   "processImages": [
    {
+    "caption": "Lucus Fest, il festival di BASIC Records: il pieghevole del 2022.",
+    "clips": null,
+    "height": 1080,
+    "kind": "Applicazioni",
+    "pages": null,
+    "tag": "lucus",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/41a2128345f02b57bca0122abe162a14bf83baa3-1080x1080.jpg",
+    "width": 1080
+   },
+   {
+    "caption": "I manifesti di Synapse, Techlodic, Beyond the beat e Summer Lounge.",
+    "clips": null,
+    "height": 2263,
+    "kind": "Manifesti",
+    "pages": [
+     "https://cdn.sanity.io/images/iu3awpfi/production/8a4c6d9bfe855be06d4b585e54dd9d16a100e361-1600x2263.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/b6b9f672a754886a46ba9f542a1364adec04a9f3-1584x2247.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/a0a52d28cbf6d189284e9a9facc4f66c212d4e64-1592x2255.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/eb7a021ac49b4dffcca2076c2a15c79627a260c6-1592x2255.jpg"
+    ],
+    "tag": "manifesti",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/8a4c6d9bfe855be06d4b585e54dd9d16a100e361-1600x2263.jpg",
+    "width": 1600
+   },
+   {
+    "caption": "Le storie: le istruzioni per entrare al party, gli annunci, le uscite.",
+    "clips": null,
+    "height": 1920,
+    "kind": "Storie",
+    "pages": [
+     "https://cdn.sanity.io/images/iu3awpfi/production/51f4002cc70def422b7497030e81cd33c9a63ced-1080x1920.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/8d8f27ffd2b68949bb496cec5ac23505657938e1-1080x1920.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/1de274cd6bcd6e20f9502071acc0eda33299a5d3-1080x1920.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/64a15302379d3100f0a0ed366977414bd4d014d4-1080x1920.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/51e4515389fe9cec91617efdae68849d8c54783e-1080x1920.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/075a82c42be13bb2eb7786a5a31c9e1509508224-1080x1920.jpg"
+    ],
+    "tag": "storie",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/51f4002cc70def422b7497030e81cd33c9a63ced-1080x1920.jpg",
+    "width": 1080
+   },
+   {
+    "caption": "La tessera dell’associazione.",
+    "clips": null,
+    "height": 1080,
+    "kind": "Applicazioni",
+    "pages": null,
+    "tag": "tessere",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/a22ae5e64c8cdfe82d1bed92c37bf82507ffba59-1080x1080.jpg",
+    "width": 1080
+   },
+   {
+    "caption": "Data, titolo, nomi, luogo e marchio stanno sempre nello stesso punto.",
+    "clips": null,
+    "height": 2400,
+    "kind": "Griglia",
+    "pages": null,
+    "tag": "griglia",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/5a9d5eb5c22b61b4fbf2f655d92a57ba90e8f7d9-1800x2400.png",
+    "width": 1800
+   },
+   {
+    "caption": "Falling Stars: la luce attraversa l’asteroide e il titolo cambia colore.",
+    "clips": null,
+    "height": 1408,
+    "kind": "Fotogrammi",
+    "pages": null,
+    "tag": "fotogrammi",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/07028f81711d9b183f43ca39dcfb5be271bf5609-2400x1408.jpg",
+    "width": 2400
+   },
+   {
     "caption": "Cinque copertine per le uscite dell’etichetta, da Satipatthana a Voyageur.",
+    "clips": null,
     "height": 2000,
     "kind": "Copertine",
     "pages": [
@@ -1599,76 +1920,28 @@
     "width": 2000
    },
    {
-    "caption": "Data, titolo, nomi, luogo e marchio stanno sempre nello stesso punto.",
-    "height": 2400,
-    "kind": "Griglia",
-    "pages": null,
-    "tag": "griglia",
-    "url": "https://cdn.sanity.io/images/iu3awpfi/production/5a9d5eb5c22b61b4fbf2f655d92a57ba90e8f7d9-1800x2400.png",
-    "width": 1800
-   },
-   {
-    "caption": "Falling Stars: la luce attraversa l’asteroide e il titolo cambia colore.",
-    "height": 1408,
-    "kind": "Fotogrammi",
-    "pages": null,
-    "tag": "fotogrammi",
-    "url": "https://cdn.sanity.io/images/iu3awpfi/production/07028f81711d9b183f43ca39dcfb5be271bf5609-2400x1408.jpg",
-    "width": 2400
-   },
-   {
-    "caption": "I post per Instagram: serate, uscite e la storia di BASIC in un carosello.",
-    "height": 2017,
+    "caption": "La storia di BASIC in un carosello, poi serate e uscite.",
+    "clips": null,
+    "height": 2025,
     "kind": "Post",
     "pages": [
-     "https://cdn.sanity.io/images/iu3awpfi/production/1a6bac22234fb7336e05f47c1d4e24c4209caf53-1612x2017.jpg",
      "https://cdn.sanity.io/images/iu3awpfi/production/cb47b7756f07eabdbde792c57cf7a5bef237d4b9-1620x2025.jpg",
      "https://cdn.sanity.io/images/iu3awpfi/production/8569054e5233677d909e2516ed4df6faa2ad9095-1620x2025.jpg",
      "https://cdn.sanity.io/images/iu3awpfi/production/3cc27da25ecf864dcdda7f280dd87c4d0d2739a7-1620x2025.jpg",
      "https://cdn.sanity.io/images/iu3awpfi/production/c4683cbf6fd63d09f5cb6006771918930e8a62ce-1620x2025.jpg",
      "https://cdn.sanity.io/images/iu3awpfi/production/9394900d1a7914f825657401f7a224ccf32120ab-1620x2025.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/ca94601846ba014dec5e2d3c5c111a9066fcdecb-1620x2025.jpg",
      "https://cdn.sanity.io/images/iu3awpfi/production/c9a1cd78ac201d12dbf1dccc90a200c3a96c764b-1620x2025.jpg",
      "https://cdn.sanity.io/images/iu3awpfi/production/f56d8c3911df94215418311eeeccd1e324bc0251-1620x2025.jpg",
-     "https://cdn.sanity.io/images/iu3awpfi/production/ca94601846ba014dec5e2d3c5c111a9066fcdecb-1620x2025.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/1a6bac22234fb7336e05f47c1d4e24c4209caf53-1612x2017.jpg",
      "https://cdn.sanity.io/images/iu3awpfi/production/88099cde1b666a5416078b0e3f5f9c68e950419d-1620x2025.jpg",
      "https://cdn.sanity.io/images/iu3awpfi/production/fa38736dcdbef13130f18c481177007f5ed47ea3-1620x2025.jpg",
      "https://cdn.sanity.io/images/iu3awpfi/production/cd7233855ba19dcfe6eeea822a5037249f8e757f-1620x2025.jpg",
      "https://cdn.sanity.io/images/iu3awpfi/production/fb18604ac20523184918de7383c0718d59eba43f-1620x2025.jpg"
     ],
     "tag": "post",
-    "url": "https://cdn.sanity.io/images/iu3awpfi/production/1a6bac22234fb7336e05f47c1d4e24c4209caf53-1612x2017.jpg",
-    "width": 1612
-   },
-   {
-    "caption": "I manifesti di Synapse, Techlodic, Beyond the beat e Summer Lounge.",
-    "height": 2263,
-    "kind": "Manifesti",
-    "pages": [
-     "https://cdn.sanity.io/images/iu3awpfi/production/8a4c6d9bfe855be06d4b585e54dd9d16a100e361-1600x2263.jpg",
-     "https://cdn.sanity.io/images/iu3awpfi/production/b6b9f672a754886a46ba9f542a1364adec04a9f3-1584x2247.jpg",
-     "https://cdn.sanity.io/images/iu3awpfi/production/a0a52d28cbf6d189284e9a9facc4f66c212d4e64-1592x2255.jpg",
-     "https://cdn.sanity.io/images/iu3awpfi/production/eb7a021ac49b4dffcca2076c2a15c79627a260c6-1592x2255.jpg"
-    ],
-    "tag": "manifesti",
-    "url": "https://cdn.sanity.io/images/iu3awpfi/production/8a4c6d9bfe855be06d4b585e54dd9d16a100e361-1600x2263.jpg",
-    "width": 1600
-   },
-   {
-    "caption": "Le storie: annunci, uscite e le istruzioni per entrare al party.",
-    "height": 1920,
-    "kind": "Storie",
-    "pages": [
-     "https://cdn.sanity.io/images/iu3awpfi/production/376932fe0c68a54c5d69f34b289a5ee534378edf-1080x1920.jpg",
-     "https://cdn.sanity.io/images/iu3awpfi/production/51f4002cc70def422b7497030e81cd33c9a63ced-1080x1920.jpg",
-     "https://cdn.sanity.io/images/iu3awpfi/production/8d8f27ffd2b68949bb496cec5ac23505657938e1-1080x1920.jpg",
-     "https://cdn.sanity.io/images/iu3awpfi/production/1de274cd6bcd6e20f9502071acc0eda33299a5d3-1080x1920.jpg",
-     "https://cdn.sanity.io/images/iu3awpfi/production/64a15302379d3100f0a0ed366977414bd4d014d4-1080x1920.jpg",
-     "https://cdn.sanity.io/images/iu3awpfi/production/51e4515389fe9cec91617efdae68849d8c54783e-1080x1920.jpg",
-     "https://cdn.sanity.io/images/iu3awpfi/production/075a82c42be13bb2eb7786a5a31c9e1509508224-1080x1920.jpg"
-    ],
-    "tag": "storie",
-    "url": "https://cdn.sanity.io/images/iu3awpfi/production/376932fe0c68a54c5d69f34b289a5ee534378edf-1080x1920.jpg",
-    "width": 1080
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/cb47b7756f07eabdbde792c57cf7a5bef237d4b9-1620x2025.jpg",
+    "width": 1620
    }
   ],
   "projectCode": "basic_records",
@@ -1682,17 +1955,7 @@
     "children": [
      {
       "marks": [],
-      "text": "BASIC Records è un’etichetta e un’associazione di promozione sociale che dal 2015 porta in Basilicata la musica elettronica: serate, uscite discografiche, incontri. Ne curo la "
-     },
-     {
-      "marks": [
-       "strong"
-      ],
-      "text": "strategia creativa"
-     },
-     {
-      "marks": [],
-      "text": " dal 2017, e ci suono come Maktz. [[copertine]]"
+      "text": "BASIC Records è un’etichetta e un’associazione di promozione sociale che dal 2015 porta in Basilicata la musica elettronica. Ne curo la strategia creativa dal 2017, e ci suono come Maktz."
      }
     ],
     "listItem": null,
@@ -1702,27 +1965,7 @@
     "children": [
      {
       "marks": [],
-      "text": "La griglia delle locandine"
-     }
-    ],
-    "listItem": null,
-    "style": "h3"
-   },
-   {
-    "children": [
-     {
-      "marks": [],
-      "text": "Per ogni serata disegno un’immagine nuova sulla "
-     },
-     {
-      "marks": [
-       "strong"
-      ],
-      "text": "stessa griglia"
-     },
-     {
-      "marks": [],
-      "text": ": data in alto, titolo grande al centro, nomi in colonna, luogo e marchio in basso. Per Synapse è un liquido blu, per Techlodic una goccia elettrica, per Falling Stars un asteroide. [[griglia]] [[manifesti]]"
+      "text": "Qui la grafica arriva per ultima. Prima c’è da decidere che cosa fa BASIC, in quali posti, e perché uno dovrebbe tornarci."
      }
     ],
     "listItem": null,
@@ -1732,7 +1975,7 @@
     "children": [
      {
       "marks": [],
-      "text": "Le locandine animate"
+      "text": "Un festival suo"
      }
     ],
     "listItem": null,
@@ -1742,27 +1985,7 @@
     "children": [
      {
       "marks": [],
-      "text": "Le disegno pensando già al video: la stessa immagine va "
-     },
-     {
-      "marks": [
-       "strong"
-      ],
-      "text": "animata"
-     },
-     {
-      "marks": [],
-      "text": " sui social, ferma sulla copertina dell’evento e in stampa sul manifesto. Synapse, il 5 gennaio 2026, è comparsa tra gli eventi popolari del Sud Italia su "
-     },
-     {
-      "marks": [
-       "strong"
-      ],
-      "text": "Resident Advisor"
-     },
-     {
-      "marks": [],
-      "text": ". [[fotogrammi]] [[storie]]"
+      "text": "Il Lucus Fest è il festival organizzato da BASIC Records: tre giorni di musica a Vaglio, all’Agriturismo Costa San Bernardo, con oltre 30 artisti italiani e internazionali e più di 300 persone da tutta Europa. L’invito del 2022 era “The Sacred Forest waits for You”. [[lucus]]"
      }
     ],
     "listItem": null,
@@ -1782,7 +2005,77 @@
     "children": [
      {
       "marks": [],
-      "text": "BASIC ha suonato in piazza, in un birrificio e, la vigilia di Natale, in un centro commerciale. Cura l’after party del Potenza Basilicata Pride e nel 2026 ha partecipato all’OFF_festival di LIFE. [[post]]"
+      "text": "Una serata sempre nello stesso posto la frequenta chi la conosce già. BASIC ha suonato in piazza, in un birrificio e, la vigilia di Natale, in un centro commerciale. Con Beyond the beat la serata è diventata un’installazione, un “happening delle identità”. Nel 2024 l’etichetta ha organizzato con Potenza Basilicata Pride una street parade, e nel 2026 era all’OFF_festival di LIFE. [[manifesti]]"
+     }
+    ],
+    "listItem": null,
+    "style": "normal"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "Dal pubblico ai soci"
+     }
+    ],
+    "listItem": null,
+    "style": "h3"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "BASIC è un’associazione, quindi chi entra può farne parte. Per Synapse, il 5 gennaio 2026, il luogo era segreto: lo chiedevi in DM, ti registravi su Resident Advisor e al cancello ritiravi la tessera scontata. La serata è comparsa tra gli eventi popolari del Sud Italia sulla piattaforma. [[storie]] [[tessere]]"
+     }
+    ],
+    "listItem": null,
+    "style": "normal"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "Una griglia per tutto"
+     }
+    ],
+    "listItem": null,
+    "style": "h3"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "Con tanti format serve qualcosa che li faccia riconoscere. Data in alto, titolo grande al centro, nomi in colonna, luogo e marchio in basso: la griglia non cambia mai, l’immagine sempre. Per Synapse è un liquido blu, per Techlodic una goccia elettrica, per Falling Stars un asteroide. [[griglia]]"
+     }
+    ],
+    "listItem": null,
+    "style": "normal"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "Le disegno pensando già al video: la stessa immagine va animata sui social, ferma sulla copertina dell’evento e in stampa sul manifesto. [[fotogrammi]]"
+     }
+    ],
+    "listItem": null,
+    "style": "normal"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "Le uscite"
+     }
+    ],
+    "listItem": null,
+    "style": "h3"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "Il catalogo ha un’immagine per ogni artista: Keng~, Anku’s Journey, Dynamic Stasis. [[copertine]] La storia di BASIC, dalla prima uscita del 2015 a oggi, sta in un carosello. [[post]]"
      }
     ],
     "listItem": null,
@@ -1806,28 +2099,16 @@
   ],
   "gallery": [
    {
-    "_key": "cartellone",
+    "_key": "sito-clienti",
     "_type": "image",
     "asset": {
-     "_ref": "image-afec0a646255e7696694d6b961b24615b83d7257-3584x2389-jpg",
+     "_ref": "image-4cac4fb639f042191e5b45e1b6e59486213db39c-2600x1800-jpg",
      "_type": "reference"
     },
-    "height": 2389,
+    "height": 1800,
     "mimeType": "image/jpeg",
-    "url": "https://cdn.sanity.io/images/iu3awpfi/production/afec0a646255e7696694d6b961b24615b83d7257-3584x2389.jpg",
-    "width": 3584
-   },
-   {
-    "_key": "g2",
-    "_type": "image",
-    "asset": {
-     "_ref": "image-617f4c4815007b664f160d07ce63f53483b76b3e-1920x1280-jpg",
-     "_type": "reference"
-    },
-    "height": 1280,
-    "mimeType": "image/jpeg",
-    "url": "https://cdn.sanity.io/images/iu3awpfi/production/617f4c4815007b664f160d07ce63f53483b76b3e-1920x1280.jpg",
-    "width": 1920
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/4cac4fb639f042191e5b45e1b6e59486213db39c-2600x1800.jpg",
+    "width": 2600
    },
    {
     "_key": "tote",
@@ -1854,16 +2135,16 @@
     "width": 3840
    },
    {
-    "_key": "g4",
+    "_key": "sito-telefoni",
     "_type": "image",
     "asset": {
-     "_ref": "image-caf9e4350831396223b4a627de60f4cf786671f9-1920x1080-jpg",
+     "_ref": "image-204e36fe9c9aee492c25d31838e1f74b98fd10d3-2600x1800-jpg",
      "_type": "reference"
     },
-    "height": 1080,
+    "height": 1800,
     "mimeType": "image/jpeg",
-    "url": "https://cdn.sanity.io/images/iu3awpfi/production/caf9e4350831396223b4a627de60f4cf786671f9-1920x1080.jpg",
-    "width": 1920
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/204e36fe9c9aee492c25d31838e1f74b98fd10d3-2600x1800.jpg",
+    "width": 2600
    },
    {
     "_key": "g5",
@@ -1890,28 +2171,16 @@
     "width": 4000
    },
    {
-    "_key": "cartellone-blu",
+    "_key": "sito-servizi",
     "_type": "image",
     "asset": {
-     "_ref": "image-4ecb3c2134e27fe00b75379e797aacf666e8ab3e-3584x2389-jpg",
+     "_ref": "image-532ddb66239dd994705be3f684c056277c77d8a9-2600x1800-jpg",
      "_type": "reference"
     },
-    "height": 2389,
+    "height": 1800,
     "mimeType": "image/jpeg",
-    "url": "https://cdn.sanity.io/images/iu3awpfi/production/4ecb3c2134e27fe00b75379e797aacf666e8ab3e-3584x2389.jpg",
-    "width": 3584
-   },
-   {
-    "_key": "g3",
-    "_type": "image",
-    "asset": {
-     "_ref": "image-ab8f08366e1844625bfae35751b1f90a6c12e51c-1920x1047-jpg",
-     "_type": "reference"
-    },
-    "height": 1047,
-    "mimeType": "image/jpeg",
-    "url": "https://cdn.sanity.io/images/iu3awpfi/production/ab8f08366e1844625bfae35751b1f90a6c12e51c-1920x1047.jpg",
-    "width": 1920
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/532ddb66239dd994705be3f684c056277c77d8a9-2600x1800.jpg",
+    "width": 2600
    },
    {
     "_key": "insegna-bianca",
@@ -1936,6 +2205,18 @@
     "mimeType": "image/jpeg",
     "url": "https://cdn.sanity.io/images/iu3awpfi/production/7622ac3a49c27c74a0b4b175dc36152492ef3413-4000x4000.jpg",
     "width": 4000
+   },
+   {
+    "_key": "g4",
+    "_type": "image",
+    "asset": {
+     "_ref": "image-caf9e4350831396223b4a627de60f4cf786671f9-1920x1080-jpg",
+     "_type": "reference"
+    },
+    "height": 1080,
+    "mimeType": "image/jpeg",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/caf9e4350831396223b4a627de60f4cf786671f9-1920x1080.jpg",
+    "width": 1920
    },
    {
     "_key": "biglietto-arancio",
@@ -2003,6 +2284,7 @@
   "processImages": [
    {
     "caption": "Il brand book, dalla costruzione del marchio alle applicazioni.",
+    "clips": null,
     "height": 1350,
     "kind": "Brand book",
     "pages": [
@@ -2034,9 +2316,7 @@
      "https://cdn.sanity.io/images/iu3awpfi/production/6c24699503e05cfa3a7e8689e9c9d5d96392c34a-2400x1350.png",
      "https://cdn.sanity.io/images/iu3awpfi/production/6f98ff88fe988b3d06036c945c531fed30b9e3bb-2400x1350.png",
      "https://cdn.sanity.io/images/iu3awpfi/production/d8f94d0cf4444b2e0c64786d3f26846232b67e92-2400x1350.png",
-     "https://cdn.sanity.io/images/iu3awpfi/production/f4826f6ed5eb7ee46ea70f247710833a61d22d15-2400x1350.png",
-     "https://cdn.sanity.io/images/iu3awpfi/production/a070d7da8e9bd8f81e9c111f3706d33c173c1155-2400x1350.png",
-     "https://cdn.sanity.io/images/iu3awpfi/production/d3d5ce4e5522dc758557baa165b5f2d9b103e953-2400x1350.png"
+     "https://cdn.sanity.io/images/iu3awpfi/production/f4826f6ed5eb7ee46ea70f247710833a61d22d15-2400x1350.png"
     ],
     "tag": "brand-book",
     "url": "https://cdn.sanity.io/images/iu3awpfi/production/9157b64d5fb277563666159e42bd3e43e62b33d0-2400x1350.png",
@@ -2110,7 +2390,7 @@
     "children": [
      {
       "marks": [],
-      "text": "Il sito, prima dal telefono"
+      "text": "Approccio mobile-ready"
      }
     ],
     "listItem": null,
@@ -2150,17 +2430,7 @@
     "children": [
      {
       "marks": [],
-      "text": "Alla fine ho raccolto tutto in un "
-     },
-     {
-      "marks": [
-       "strong"
-      ],
-      "text": "brand book"
-     },
-     {
-      "marks": [],
-      "text": " di 31 pagine: grandi formati, web, stampati e merchandising. [[brand-book]]"
+      "text": "Alla fine ho raccolto tutto in un brand book: grandi formati, web, stampati e merchandising. [[brand-book]]"
      }
     ],
     "listItem": null,
@@ -2174,7 +2444,7 @@
  },
  {
   "_id": "magnolia",
-  "brief": "L’identità di un B&B di Bologna, con una “g” disegnata come una magnolia.",
+  "brief": "L’identità di un luxury hosting di Bologna, con una “g” disegnata come una magnolia.",
   "client": "Magnolia Italian Hostings",
   "deliverables": [
    "Brand design",
@@ -2204,6 +2474,18 @@
     "mimeType": "image/jpeg",
     "url": "https://cdn.sanity.io/images/iu3awpfi/production/8d4b1e203ba9849453ba469a2417c2d60064ef2e-2197x1237.jpg",
     "width": 2197
+   },
+   {
+    "_key": "booking-airbnb",
+    "_type": "image",
+    "asset": {
+     "_ref": "image-a0338c526d8fd97dc38da75da8268ecbd81c651c-2400x1800-jpg",
+     "_type": "reference"
+    },
+    "height": 1800,
+    "mimeType": "image/jpeg",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/a0338c526d8fd97dc38da75da8268ecbd81c651c-2400x1800.jpg",
+    "width": 2400
    },
    {
     "_key": "g3",
@@ -2300,18 +2582,6 @@
     "mimeType": "image/png",
     "url": "https://cdn.sanity.io/images/iu3awpfi/production/9f90b4675bf952e13aa450ce8df2673b58e31f4c-3000x2000.png",
     "width": 3000
-   },
-   {
-    "_key": "n-penna",
-    "_type": "image",
-    "asset": {
-     "_ref": "image-68598ca7ae06093117514487ddd494009d0d76f1-3000x2250-jpg",
-     "_type": "reference"
-    },
-    "height": 2250,
-    "mimeType": "image/jpeg",
-    "url": "https://cdn.sanity.io/images/iu3awpfi/production/68598ca7ae06093117514487ddd494009d0d76f1-3000x2250.jpg",
-    "width": 3000
    }
   ],
   "instagramUrl": null,
@@ -2329,6 +2599,7 @@
   "processImages": [
    {
     "caption": "La “g” del monogramma, disegnata come una magnolia.",
+    "clips": null,
     "height": 1200,
     "kind": "Costruzione",
     "pages": null,
@@ -2338,6 +2609,7 @@
    },
    {
     "caption": "Roxie Rossa per i titoli, Orkney Light per i testi.",
+    "clips": null,
     "height": 1200,
     "kind": "Caratteri",
     "pages": null,
@@ -2347,6 +2619,7 @@
    },
    {
     "caption": "Gli oggetti della stanza: lettera di benvenuto, cartellino, sapone e taccuino.",
+    "clips": null,
     "height": 1711,
     "kind": "Applicazioni",
     "pages": [
@@ -2358,6 +2631,16 @@
     "tag": "stanza",
     "url": "https://cdn.sanity.io/images/iu3awpfi/production/f0de5adc80aaea3a9ad877f61587456b9e0079b9-1368x1711.jpg",
     "width": 1368
+   },
+   {
+    "caption": "Gli annunci di Magnolia su Booking e su Airbnb.",
+    "clips": null,
+    "height": 1800,
+    "kind": "Applicazioni",
+    "pages": null,
+    "tag": "annunci",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/a0338c526d8fd97dc38da75da8268ecbd81c651c-2400x1800.jpg",
+    "width": 2400
    }
   ],
   "projectCode": "magnolia",
@@ -2371,7 +2654,7 @@
     "children": [
      {
       "marks": [],
-      "text": "Magnolia Italian Hostings è un B&B di Bologna per chi si ferma poche notti e cerca una fascia alta, anche dall’estero. Ho curato la parte che si tocca: insegna, carta, oggetti della stanza."
+      "text": "Magnolia Italian Hostings è un luxury hosting nel centro di Bologna: camere e appartamenti in via Oberdan, per chi si ferma poche notti e cerca una fascia alta, anche dall’estero. Ho curato la parte che si tocca: insegna, carta, oggetti della stanza."
      }
     ],
     "listItem": null,
@@ -2432,6 +2715,26 @@
      {
       "marks": [],
       "text": ", più piccolo, sta sui biglietti da visita, sui cuscini e sugli altri oggetti della stanza. [[stanza]]"
+     }
+    ],
+    "listItem": null,
+    "style": "normal"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "Su Booking e Airbnb"
+     }
+    ],
+    "listItem": null,
+    "style": "h3"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "L’insegna è anche la prima foto dell’annuncio su Booking, dove Magnolia ha 8,8 su 10 con 434 recensioni. Su Airbnb ci sono gli appartamenti, con lo stesso nome. [[annunci]]"
      }
     ],
     "listItem": null,

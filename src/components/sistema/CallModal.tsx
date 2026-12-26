@@ -3,7 +3,7 @@ import { useModal } from '@/hooks/useModal';
 import { CAL_LINK, showCalendar } from '@/lib/booking';
 
 /** Il calendario delle call, sopra la scena come la lettera: si chiude da "Chiudi", con Esc o con un clic fuori. */
-export default function CallModal({ onClose }: { onClose: () => void }) {
+export default function CallModal({ onClose, leaving }: { onClose: () => void; leaving: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   const host = useRef<HTMLDivElement>(null);
   const [state, setState] = useState<'wait' | 'ready' | 'fail'>('wait');
@@ -22,7 +22,7 @@ export default function CallModal({ onClose }: { onClose: () => void }) {
   }, []);
 
   return (
-    <div className="dossier lm" role="dialog" aria-modal="true" aria-labelledby="cm-t" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+    <div className={leaving ? 'dossier lm out' : 'dossier lm'} role="dialog" aria-modal="true" aria-labelledby="cm-t" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div className="d-back" onClick={onClose} aria-hidden="true" />
       <div className="lm-panel cm-panel" ref={ref}>
         <div className="lm-bar t-ui">

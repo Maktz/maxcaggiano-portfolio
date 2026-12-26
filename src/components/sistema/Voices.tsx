@@ -1,5 +1,5 @@
 import { useEffect, useRef, type MouseEvent, type PointerEvent } from 'react';
-import { VOICES, type Voice } from '@/data/press';
+import type { Voice } from '@/data/press';
 import { reducedMotion } from '@/lib/motionPreference';
 import { stripHeight } from '@/lib/scene/journey';
 import { viewportSize } from '@/lib/viewport';
@@ -12,6 +12,14 @@ const REST = 2600;
 const GRAB = 6;
 
 function Card({ v, copy }: { v: Voice; copy: boolean }) {
+  // una docenza senza foto e senza pagina da aprire: resta un cartello, con lo stesso peso degli altri
+  if (!v.href) {
+    return (
+      <li className="vo-quote">
+        <div><p className="vo-sign">{v.text}</p><span className="t-ui"><span>{v.top}</span></span></div>
+      </li>
+    );
+  }
   return (
     <li className={v.media ? undefined : 'vo-quote'} style={v.ratio ? { width: `calc(var(--vh) * ${v.ratio.toFixed(3)})` } : undefined}>
       <a href={v.href} target="_blank" rel="noreferrer" draggable={false} tabIndex={copy ? -1 : undefined}>
@@ -25,10 +33,11 @@ function Card({ v, copy }: { v: Voice; copy: boolean }) {
 }
 
 /**
- * Interviste, servizi e docenze in una striscia sola che scorre piano da sé. Il cursore sopra la ferma, il mouse la trascina,
- * il dito la muove come ogni cosa che si scorre di lato. È scritta due volte: arrivata in fondo alla prima copia ricomincia senza salti.
+ * Una striscia di interviste, o di docenze, che scorre piano da sé. Il cursore sopra la ferma, il mouse la trascina,
+ * il dito la muove come ogni cosa che si scorre di lato. È scritta più volte: arrivata in fondo alla prima copia ricomincia senza salti.
+ * Se è corta ne servono tre, altrimenti su uno schermo largo la seconda copia finirebbe prima del bordo.
  */
-export default function Voices() {
+export default function Voices({ items, label, copies = 2 }: { items: Voice[]; label: string; copies?: number }) {
   const box = useRef<HTMLDivElement>(null);
   const hold = useRef(false);
   const drag = useRef<{ id: number; x: number; from: number; moved: boolean } | null>(null);
@@ -92,8 +101,11 @@ export default function Voices() {
       onBlur={() => { hold.current = false; }}
       onClickCapture={(e: MouseEvent) => { if (moved.current) { e.preventDefault(); e.stopPropagation(); moved.current = false; } }}
     >
-      <ul aria-label="Interviste e docenze">{VOICES.map((v) => <Card key={v.href + v.top} v={v} copy={false} />)}</ul>
-      <ul aria-hidden="true">{VOICES.map((v) => <Card key={v.href + v.top} v={v} copy />)}</ul>
+      {Array.from({ length: copies }, (_, n) => (
+        <ul key={n} aria-label={n ? undefined : label} aria-hidden={n ? true : undefined}>
+          {items.map((v) => <Card key={v.top + v.text} v={v} copy={n > 0} />)}
+        </ul>
+      ))}
     </div>
   );
 }

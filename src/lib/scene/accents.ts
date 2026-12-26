@@ -29,6 +29,7 @@ export const STATION_ACCENT: Record<string, number> = {
   s3: 1,
   about: 0,
   press: 1,
+  talks: 0,
   contact: 0,
 };
 

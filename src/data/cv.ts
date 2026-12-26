@@ -95,7 +95,7 @@ export const CV_ENTRIES: CvEntry[] = [
     period: '2017, in corso',
     org: 'BASIC Records',
     role: 'Creative strategist',
-    body: 'Strategia creativa per l’associazione di promozione sociale.',
+    body: 'Strategia creativa per l’etichetta: format, luoghi, soci e il Lucus Fest.',
     media: { src: '/cv-media/basic.jpg', alt: 'Grafica di Synapse, serata BASIC Records, su uno schermo LED' },
   },
   {
@@ -133,7 +133,7 @@ export const CV_ENTRIES: CvEntry[] = [
 export const CV_INTRO = {
   name: 'Max Caggiano',
   role: 'Creative director e brand designer, tra Milano e Potenza.',
-  body: 'Costruisco identità, sistemi visivi e strategie creative per aziende, festival e istituzioni. Seguo un progetto da solo, dall’idea ai file di stampa, o guido il team che lo realizza.',
+  body: 'Costruisco universi in cui i brand creano community: identità, sistemi visivi e strategie per aziende, festival e istituzioni. Lavoro da solo, dall’idea ai file di stampa, o guido il team.',
 };
 
 /** Le righe brevi dopo le esperienze: a sinistra il quando o il cosa, a destra il resto. */
@@ -177,7 +177,7 @@ export const SATELLITES: { title: string; body: string; credit: string; media: C
   },
   {
     title: 'DJ, come Maktz',
-    body: 'Techno melodica e psytrance, con il rock sotto. Ho suonato al Lucus Fest, al Rave delle Comete e al Link di Bologna. Nel 2024 è uscito “Reality Is Nothing”, con Keng.',
+    body: 'Techno melodica e psytrance, con il rock sotto. Ho suonato al Lucus Fest, il festival di BASIC Records, al Rave delle Comete e al Link di Bologna. Nel 2024 è uscito “Reality Is Nothing”, con Keng.',
     credit: 'Lucus Fest, 2021. Il video del 2026 è di @faggiolino98',
     media: [
       { src: '/cv-media/satellite-lucus.jpg', alt: 'Max Caggiano alla console del Lucus Fest, di notte, sotto una luce verde' },

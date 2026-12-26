@@ -71,7 +71,7 @@ export const OTHER_WORKS: OtherWork[] = [
   },
   {
     name: 'Lucus Fest',
-    what: 'Volantini e social, Basilicata, 2022',
+    what: 'Il festival di BASIC Records, a Vaglio: volantini e social, 2022',
     media: [
       m('lucus-volantino', 'Il pieghevole del Lucus Fest 2022'),
       m('lucus-marchio', 'L’albero e il colibrì del Lucus Fest'),

@@ -4,9 +4,12 @@
 //
 // I posti sono in fila: prima del primo e dopo l'ultimo ("Il tuo progetto qui") non c'è una foto ma la nebulosa,
 // disegnata sotto. Per questo si entra nei lavori e se ne esce con la stessa onda.
+//
+// In verticale le foto non si disegnano: lì i lavori sono un feed di reel (Reels.tsx), che legge da qui solo a che punto è.
 
 import type { Shot, Shots } from '@/data/stage';
 import { BG } from './shaders';
+import { duskOf, handOf, lerpRect, travelOf, type Rect } from '@/lib/passage';
 import { clamp, ss } from './math';
 
 /** Quanto dura il passaggio, in millisecondi. */
@@ -50,17 +53,32 @@ uniform vec4 uDrop[${DROPS}];
 uniform float uWet;
 // la pressione: dove, e quanto
 uniform vec3 uPress;
+// il passaggio verso la scheda (passage.ts): quanto si è spenta la foto, quanto è partita la grafica e quanto si vede;
+// dov'è adesso, quale parte della foto è, e se sta nella prima o nella seconda
+uniform vec3 uGo;
+uniform vec4 uBox, uCrop;
+uniform float uSecond;
+// le due foto ridotte a una macchia di colore: è quello che resta dietro la scheda
+uniform sampler2D uGa, uGb;
 out vec4 o;
 const vec3 BG = vec3(${BG.map((v) => v.toFixed(4)).join(', ')});
+const vec3 DEEP = vec3(.059, .059, .067);
+// dove passano testo e menu una foto scura si abbassa ancora un po'; una chiara resta com'è, e si scurisce il testo
+vec3 lit(vec3 col, vec4 c, float y){
+  vec3 low = mix(mix(col, BG * .55, smoothstep(.42, 1., y) * .86), BG * .55, smoothstep(.2, 0., y) * .78);
+  return mix(BG, mix(low, col, c.z), c.w);
+}
+vec3 glow(sampler2D t, float on){
+  vec2 u = gl_FragCoord.xy / uR; u.y = 1. - u.y;
+  vec3 s = vec3(0.);
+  for (int i = -1; i < 2; i++) for (int j = -1; j < 2; j++) s += texture(t, u + vec2(i, j) * .07).rgb;
+  return s / 9. * on;
+}
 vec4 photo(sampler2D t, vec4 f, vec4 c, vec4 part, float on, vec2 px){
   if (on < .5) return vec4(0.);
   vec2 v = f.xy * max(uR.x / f.x, uR.y / f.y) * c.x;
   vec3 col = texture(t, ((px + (v - uR) * f.zw) / v - part.xy) / part.zw).rgb * (1. - c.y);
-  // dove passano testo e menu una foto scura si abbassa ancora un po'; una chiara resta com'è, e si scurisce il testo
-  float y = px.y / uR.y;
-  vec3 low = mix(mix(col, BG * .55, smoothstep(.42, 1., y) * .86), BG * .55, smoothstep(.2, 0., y) * .78);
-  col = mix(low, col, c.z);
-  return vec4(mix(BG, col, c.w), 1.);
+  return vec4(lit(col, c, px.y / uR.y), 1.);
 }
 void main(){
   vec2 px = vec2(gl_FragCoord.x, uR.y - gl_FragCoord.y);
@@ -96,14 +114,30 @@ void main(){
     c = mix(photo(uA, uFa, uCa, uPa, uOn.x, px - k * (1. - b)), photo(uB, uFb, uCb, uPb, uOn.y, px + k * b), b);
   }
   c.rgb += crest * .045 * c.a;
+  if (uGo.x > 0.) {
+    // attorno la foto si spegne in un colore; la grafica se ne stacca intera e va dove la sfera la aspetta
+    vec3 deep = DEEP + mix(glow(uGa, uOn.x), glow(uGb, uOn.y), smoothstep(0., 1., uP)) * .13;
+    c = mix(c, vec4(deep, 1.), uGo.x);
+    vec2 q = (px - uBox.xy) / uBox.zw;
+    vec2 e = min(px - uBox.xy, uBox.xy + uBox.zw - px);
+    float in1 = clamp(min(e.x, e.y) + .5, 0., 1.) * uGo.z;
+    if (in1 > 0.) {
+      vec2 u = uCrop.xy + clamp(q, 0., 1.) * uCrop.zw;
+      vec4 k = uSecond > .5 ? uCb : uCa;
+      vec3 a = (uSecond > .5 ? texture(uB, (u - uPb.xy) / uPb.zw) : texture(uA, (u - uPa.xy) / uPa.zw)).rgb * (1. - k.y);
+      c = mix(c, vec4(mix(lit(a, k, px.y / uR.y), a, uGo.y), 1.), in1);
+    }
+  }
   o = c * uOp;
 }`;
 
-const UNIFORMS = ['uA', 'uB', 'uR', 'uFa', 'uFb', 'uCa', 'uCb', 'uPa', 'uPb', 'uOn', 'uP', 'uOp', 'uDrop', 'uWet', 'uPress'] as const;
+const UNIFORMS = ['uA', 'uB', 'uR', 'uFa', 'uFb', 'uCa', 'uCb', 'uPa', 'uPb', 'uOn', 'uP', 'uOp', 'uDrop', 'uWet', 'uPress', 'uGo', 'uBox', 'uCrop', 'uSecond', 'uGa', 'uGb'] as const;
 
 type Box = [number, number, number, number];
 interface Loaded {
   tex: WebGLTexture;
+  /** la stessa foto ridotta a pochi pixel: la luce che resta dietro la scheda aperta */
+  glow: WebGLTexture;
   /** la foto intera, in pixel, e la parte che si è scaricata, da 0 a 1 */
   size: [number, number];
   part: Box;
@@ -116,14 +150,14 @@ interface Slot { shots: Shots | null; wide?: Loaded | null; tall?: Loaded | null
 
 /** Le misure stanno nel nome del file su Sanity, o nel ritaglio scelto nello Studio. */
 const RECT = /([?&])rect=(\d+),(\d+),(\d+),(\d+)/;
-const sizeOf = (url: string): [number, number] => {
+export const sizeOf = (url: string): [number, number] => {
   const rect = url.match(RECT);
   const m = rect ? [0, rect[4], rect[5]] : url.match(/-(\d+)x(\d+)\.\w+(?:\?|$)/);
   return m ? [Number(m[1]), Number(m[2])] : [1600, 1000];
 };
 
 /** Lo spazio libero fra il menu e il nome del lavoro, in pixel dall'alto e dal basso. */
-const roomOf = (W: number, H: number): [number, number] => (H < 520 ? [58, 104] : W < H ? [72, 284] : [84, W > 1100 ? 176 : 160]);
+const roomOf = (W: number, H: number): [number, number] => (H < 520 ? [58, 104] : W < H ? [72, 330] : [84, W > 1100 ? 176 : 160]);
 /** Quanto schermo occupa al massimo una grafica: più grande incombe, e i lavori fra loro sembrano a scale diverse. */
 const shareOf = (W: number, H: number): number => (W < H ? 0.48 : 0.54);
 
@@ -135,7 +169,7 @@ interface Frame { zoom: number; focus: [number, number] }
  * solo se altrimenti toccherebbe il menu o il nome. Una foto deve comunque
  * riempire lo schermo; di una grafica su fondo piatto (`whole`) invece si allunga il fondo.
  */
-const frameOf = (shot: Shot, W: number, H: number): Frame => {
+export const frameOf = (shot: Shot, W: number, H: number): Frame => {
   const [w, h] = sizeOf(shot.url);
   const cover = Math.max(W / w, H / h);
   if (!shot.art) return { zoom: (shot.whole ? Math.min(W / w, H / h) / cover : 1) * (shot.zoom ?? 1), focus: shot.focus };
@@ -208,6 +242,10 @@ export class Photos {
   }
 
   private get side(): 'wide' | 'tall' { return this.H > this.W ? 'tall' : 'wide'; }
+  /** In verticale i lavori li mostra il feed: qui si tiene solo il conto della posizione. */
+  get reels(): boolean { return this.H > this.W; }
+  /** Le due voci in vista e a che punto è il passaggio fra l'una e l'altra. */
+  get slide(): { a: number; b: number; p: number } { return { a: this.a, b: this.b, p: this.p }; }
 
   /** Il lavoro che si vede di più, o -1 se è la nebulosa. */
   get front(): number { return this.p < 0.5 ? this.a : this.b; }
@@ -221,7 +259,7 @@ export class Photos {
   get floor(): number { return this.p < 0.18 ? this.a : this.b; }
   get top(): number { return this.p < 0.8 ? this.a : this.b; }
   /** La prima foto che si vedrà è arrivata, o non arriverà. */
-  get first(): boolean { const s = this.slots[this.want]; return !s?.shots || s[this.side] !== undefined; }
+  get first(): boolean { if (this.reels) return true; const s = this.slots[this.want]; return !s?.shots || s[this.side] !== undefined; }
 
   set(shots: (Shots | null)[], first: number): void {
     const same = shots.length === this.slots.length && shots.every((s, i) => JSON.stringify(s) === JSON.stringify(this.slots[i].shots));
@@ -297,7 +335,7 @@ export class Photos {
   /** Prima il lavoro davanti, poi quelli accanto, poi gli altri: uno per volta, senza rubare banda alla pagina. */
   private async fetchAll(): Promise<void> {
     const token = this.queue;
-    if (this.running === token) return;
+    if (this.running === token || this.reels) return;
     this.running = token;
     for (;;) {
       const side = this.side;
@@ -321,7 +359,7 @@ export class Photos {
       if (!el && old) { this.running = -1; return; }
       next.s[side] = el ? this.upload(el, shot, part) : null;
       if (!el) continue;
-      if (old) { next.s[side]!.seen = old.seen; this.gl.deleteTexture(old.tex); }
+      if (old) { next.s[side]!.seen = old.seen; this.free(old); }
       this.onLoad(next.i, el);
       if ('close' in el) el.close();
     }
@@ -330,6 +368,18 @@ export class Photos {
   private get moving(): boolean { return !!this.leap || (this.look.k <= 0 && this.p > 0.01 && this.p < 0.99); }
 
   private upload(el: ImageBitmap | HTMLImageElement, shot: Shot, part: Box): Loaded {
+    const tex = this.texture(el);
+    const tiny = document.createElement('canvas');
+    tiny.width = 24;
+    tiny.height = 16;
+    tiny.getContext('2d')?.drawImage(el, 0, 0, 24, 16);
+    const size = sizeOf(shot.url);
+    // la più grande delle larghezze pronte è il meglio che c'è: non va richiesta di nuovo
+    const best = shot.widths && el.width >= shot.widths[shot.widths.length - 1];
+    return { tex, glow: this.texture(tiny), size, part, scale: best ? 1 : el.width / (part[2] * size[0]), pale: this.paleAt(el, shot, part), seen: 0 };
+  }
+
+  private texture(el: TexImageSource): WebGLTexture {
     const gl = this.gl;
     const tex = gl.createTexture()!;
     gl.activeTexture(gl.TEXTURE0);
@@ -339,10 +389,27 @@ export class Photos {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    const size = sizeOf(shot.url);
-    // la più grande delle larghezze pronte è il meglio che c'è: non va richiesta di nuovo
-    const best = shot.widths && el.width >= shot.widths[shot.widths.length - 1];
-    return { tex, size, part, scale: best ? 1 : el.width / (part[2] * size[0]), pale: this.paleAt(el, shot, part), seen: 0 };
+    return tex;
+  }
+
+  private free(l: Loaded): void {
+    this.gl.deleteTexture(l.tex);
+    this.gl.deleteTexture(l.glow);
+  }
+
+  /**
+   * La grafica della foto davanti: dove sta sullo schermo, e che parte della foto è (0–1). Chi non sa dove sia
+   * la grafica usa tutto ciò che si vede.
+   */
+  private art(i: number): { box: Rect; crop: Rect; size: [number, number] } | null {
+    const s = this.slots[i]?.shots?.[this.side];
+    if (!s) return null;
+    const [w, h] = sizeOf(s.url);
+    const { zoom, focus } = frameOf(s, this.W, this.H);
+    const k = Math.max(this.W / w, this.H / h) * zoom;
+    const x = (this.W - w * k) * focus[0], y = (this.H - h * k) * focus[1];
+    const [x0, y0, x1, y1] = s.art ?? [clamp(-x / (w * k)), clamp(-y / (h * k)), clamp((this.W - x) / (w * k)), clamp((this.H - y) / (h * k))];
+    return { box: { x: x + x0 * w * k, y: y + y0 * h * k, w: (x1 - x0) * w * k, h: (y1 - y0) * h * k }, crop: { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }, size: [w, h] };
   }
 
   /** Se la foto è chiara proprio dove stanno il testo, in basso a sinistra, e il menu, in alto. */
@@ -425,7 +492,7 @@ export class Photos {
   }
 
   /** Premuta in un punto, e lasciata: restituisce quanto si era caricata. */
-  press(x: number, y: number): void { if (this.on(this.front)) Object.assign(this.hold, { x, y, on: true }); }
+  press(x: number, y: number): void { if (!this.reels && this.on(this.front)) Object.assign(this.hold, { x, y, on: true }); }
   release(): number { this.hold.on = false; return this.hold.k; }
 
   /** Fa salire o scendere la foto affacciata. Falso se non ce n'è nessuna. */
@@ -442,6 +509,7 @@ export class Photos {
 
   /** Il cursore che passa lascia increspature: una ogni tanto spazio, più forti se va svelto. */
   brush(x: number, y: number, t: number): void {
+    if (this.reels) return;
     const b = this.brushAt;
     const d = Math.hypot(x - b.x, y - b.y) / this.H;
     if (d < BRUSH && t - b.t < 400) return;
@@ -461,7 +529,7 @@ export class Photos {
   private on(i: number): boolean { return !!this.slots[i]?.shots && this.slots[i][this.side] !== null; }
 
   /** Quanto è chiara la foto di un lavoro: se lo è, il testo sopra diventa scuro. */
-  pale(i: number): boolean { return !!this.of(i)?.pale; }
+  pale(i: number): boolean { return !this.reels && !!this.of(i)?.pale; }
 
   /** Fermi davanti a una foto, o fermi davanti alla nebulosa; null mentre passa l'onda. */
   get resting(): 'photo' | 'nebula' | null { return this.moving ? null : this.on(this.front) ? 'photo' : 'nebula'; }
@@ -471,7 +539,9 @@ export class Photos {
     return (this.p >= 1 || this.on(this.a)) && (this.p <= 0 || this.on(this.b));
   }
 
-  draw(op: number): void {
+  /** `k`: a che punto è il passaggio verso la scheda, e dove deve posarsi la grafica. */
+  draw(op: number, k = 0, to: Rect | null = null): void {
+    if (this.reels) return;
     const { gl, U } = this;
     const show = (this.p < 1 && this.on(this.a)) || (this.p > 0 && this.on(this.b));
     if (op < 0.004 || !show) return;
@@ -490,12 +560,29 @@ export class Photos {
       gl.uniform4fv(U.uDrop, buf);
     }
     gl.uniform2f(U.uOn, this.on(this.a) ? 1 : 0, this.on(this.b) ? 1 : 0);
-    ([[this.a, 0, U.uA, U.uFa, U.uCa, U.uPa], [this.b, 1, U.uB, U.uFb, U.uCb, U.uPb]] as const).forEach(([i, unit, tex, f, c, part]) => {
+    const art = k > 0 ? this.art(this.front) : null;
+    // la grafica in viaggio passa la mano alla scheda della sfera e solo dopo svanisce: fra le due non c'è mai un vuoto
+    const live = art && to && k < 1 ? 1 - ss(0.4, 1, handOf(k)) * ss(0.7, 0.84, k) : 0;
+    gl.uniform3f(U.uGo, duskOf(k), travelOf(k), live);
+    if (art && live > 0) {
+      const at = lerpRect(art.box, to!, travelOf(k));
+      gl.uniform4f(U.uBox, at.x * px, at.y * px, at.w * px, at.h * px);
+      // il riquadro cambia proporzioni lungo la strada: la grafica lo riempie sempre, senza deformarsi
+      const own = (art.crop.w * art.size[0]) / (art.crop.h * art.size[1]);
+      const r = at.w / at.h;
+      const cw = Math.min(1, r / own), ch = Math.min(1, own / r);
+      gl.uniform4f(U.uCrop, art.crop.x + (art.crop.w * (1 - cw)) / 2, art.crop.y + (art.crop.h * (1 - ch)) / 2, art.crop.w * cw, art.crop.h * ch);
+      gl.uniform1f(U.uSecond, this.front === this.b && this.p > 0.5 ? 1 : 0);
+    }
+    ([[this.a, 0, U.uA, U.uFa, U.uCa, U.uPa, U.uGa], [this.b, 1, U.uB, U.uFb, U.uCb, U.uPb, U.uGb]] as const).forEach(([i, unit, tex, f, c, part, glow]) => {
       const l = this.of(i);
       const s = this.slots[i]?.shots?.[this.side];
       gl.activeTexture(gl.TEXTURE0 + unit);
       gl.bindTexture(gl.TEXTURE_2D, l?.tex ?? null);
       gl.uniform1i(tex, unit);
+      gl.activeTexture(gl.TEXTURE2 + unit);
+      gl.bindTexture(gl.TEXTURE_2D, l?.glow ?? null);
+      gl.uniform1i(glow, unit + 2);
       const { zoom, focus } = s ? frameOf(s, this.W, this.H) : { zoom: 1, focus: [0.5, 0.5] };
       gl.uniform4f(f, l?.size[0] ?? 1, l?.size[1] ?? 1, focus[0], focus[1]);
       gl.uniform4fv(part, l?.part ?? [0, 0, 1, 1]);
@@ -508,7 +595,7 @@ export class Photos {
   private drop(): void {
     this.queue++;
     clearTimeout(this.late);
-    for (const s of this.slots) for (const l of [s.wide, s.tall]) if (l) this.gl.deleteTexture(l.tex);
+    for (const s of this.slots) for (const l of [s.wide, s.tall]) if (l) this.free(l);
     this.slots = [];
   }
 

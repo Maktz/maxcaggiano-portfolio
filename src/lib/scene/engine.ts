@@ -18,6 +18,8 @@ import { coverColors, forScreen, toHex } from './coverColors';
 import { viewportSize } from '@/lib/viewport';
 import { slugOf } from '@/lib/projectPath';
 import type { Shots } from '@/data/stage';
+import { passage } from '@/lib/passage';
+import { nearestStop } from './steps';
 import { PASS_MS, Photos, passEase } from './photos';
 import { BG, MAX_STATIONS, PLANE_FS, PLANE_VS, POINT_FS, POINT_VS } from './shaders';
 import { CITIES } from '@/data/cities';
@@ -54,6 +56,12 @@ export interface FrameInfo {
   inWorks: boolean;
   workText: number;
   veil: number;
+  /** la tappa in cui si è, o verso cui si sta andando: la barra e il menu partono insieme al gesto, non a viaggio finito */
+  stop: number;
+  /** quanto dura quel viaggio, in millisecondi: la barra ci mette lo stesso tempo */
+  pace: number;
+  /** le due voci dei lavori in vista e a che punto è il passaggio: lo segue il feed del telefono */
+  slide: { a: number; b: number; p: number };
   /** la foto è chiara: in alto dove sta il menu, in basso dove sta il testo, e proprio sul fondo dov'è la barra */
   pale: { top: boolean; low: boolean; bar: boolean };
   /** dove sta sullo schermo il testo di ogni titolo visibile: le didascalie si appoggiano sotto */
@@ -74,7 +82,7 @@ export type NavTarget = keyof ReturnType<typeof navTargets>;
 export interface ScreenBlock { x: number; y: number; w: number; align: 'left' | 'right' | 'center' }
 
 /** La stazione a cui porta ogni voce del menu: l'impulso parte da lì appena si clicca. */
-const NAV_STATION: Record<NavTarget, string> = { works: 'work', method: 's0', about: 'about', press: 'press', all: 'work', contact: 'contact' };
+const NAV_STATION: Record<NavTarget, string> = { works: 'work', method: 's0', about: 'about', press: 'press', talks: 'talks', all: 'work', contact: 'contact' };
 
 /** La vista della camera nell'ultimo fotogramma: serve a trovare il punto della sfera sotto un clic. */
 interface CameraView { eye: Vec3; x: Vec3; y: Vec3; z: Vec3; tanH: number; shift: number; shiftY: number }
@@ -265,6 +273,7 @@ export class Scene {
     const land = () => {
       clearTimeout(this.snapTimer);
       this.trip = null;
+      this.landing = null;
       window.scrollTo({ top, behavior: 'instant' as ScrollBehavior });
       this.s.sy = scrollY;
       this.s.sv = 0;
@@ -275,6 +284,7 @@ export class Scene {
     clearTimeout(this.jumpTimer);
     if (this.reduced) { land(); return; }
     root.classList.add('is-jump');
+    this.landing = top;
     this.jumpTimer = window.setTimeout(land, 220);
   }
 
@@ -684,6 +694,19 @@ export class Scene {
     return stops.reduce((a, s, i) => (Math.abs(s - y) < Math.abs(stops[a] - y) ? i : a), 0);
   }
 
+  /**
+   * La tappa da mostrare nella barra. Con la posizione della scena, che insegue la pagina, la barra arrivava dopo le foto
+   * e un salto lungo la faceva passare per tutte le tappe in mezzo: conta dove si sta andando.
+   */
+  private heading(): { stop: number; pace: number } {
+    const y = this.landing ?? this.trip?.to ?? scrollY;
+    const stop = nearestStop(y / this.H, this.stops());
+    // fuori dai lavori la scena finisce di posarsi un po' dopo la pagina
+    return { stop, pace: this.trip ? Math.round(this.trip.dur + (this.trip.photo ? 0 : 260)) : 420 };
+  }
+  /** dove porta un salto dal menu, mentre la scena si spegne */
+  private landing: number | null = null;
+
   /** La pagina si può muovere: niente aperto sopra, caricamento finito. */
   private get free(): boolean { return !this.doss && this.released; }
 
@@ -783,7 +806,7 @@ export class Scene {
     const dy = g.y - f.clientY;
     if (!g.live) {
       // un dito che preme non sta mai del tutto fermo: sopra una foto un tremolio non è ancora uno scroll
-      if (this.held instanceof Element && this.held.matches('.hit') && Math.hypot(f.clientX - g.x, dy) < 7) {
+      if (this.held instanceof Element && this.held.closest('.hit,.reel') && Math.hypot(f.clientX - g.x, dy) < 7) {
         g.shaky = true;
         e.preventDefault();
         return;
@@ -804,7 +827,10 @@ export class Scene {
     const stops = this.stopsPx();
     const to = stops[g.at + g.dir];
     // la pagina segue il dito da dove si trovava; in fondo e in cima non c'è altro e resta ferma
-    if (to !== undefined) window.scrollTo({ top: g.base + (to - g.base) * dragShare(dy, this.H), behavior: 'instant' as ScrollBehavior });
+    if (to === undefined) return;
+    // nel feed un reel sta attaccato al dito; altrove la scena lo segue con un po' di resistenza
+    const feed = !!this.photos?.reels && this.amongWorks(stops[g.at]) && this.amongWorks(to);
+    window.scrollTo({ top: g.base + (to - g.base) * (feed ? clamp(Math.abs(dy) / this.H) : dragShare(dy, this.H)), behavior: 'instant' as ScrollBehavior });
   };
 
   private onTouchEnd = (e: TouchEvent): void => {
@@ -813,9 +839,12 @@ export class Scene {
     this.touch = null;
     this.dropTouch();
     // tenendo il dito a lungo, o con un tremolio, il telefono può non mandare il clic: la foto si apre lo stesso, e una volta sola
-    if (g && !g.live && e.type === 'touchend' && (g.shaky || e.timeStamp - g.lt > 450) && el instanceof Element && el.matches('.hit')) {
+    const slow = !!g && e.timeStamp - g.lt > 450;
+    const hit = el instanceof Element ? el.closest('.hit,.reel') : null;
+    // su un reel tenere premuto lo mette in pausa, come nei social: lasciandolo riprende, non si apre
+    if (g && !g.live && e.type === 'touchend' && hit && (hit.matches('.hit') ? g.shaky || slow : g.shaky && !slow)) {
       if (e.cancelable) e.preventDefault();
-      el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: g.x, clientY: g.y }));
+      el!.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: g.x, clientY: g.y }));
       return;
     }
     if (!g?.live) return;
@@ -866,7 +895,7 @@ export class Scene {
       this.els.ring?.classList.add('press');
     }
     // sui comandi e dentro la scheda di un progetto la presa non parte
-    if (el?.closest?.('a,button,input,textarea,label,form,[data-nohold]')) return;
+    if (el?.closest?.('a,button,input,textarea,label,form,.reel,[data-nohold]')) return;
     this.s.holding = true;
     this.s.holdT = 1;
     document.body.classList.add('holding');
@@ -951,7 +980,7 @@ export class Scene {
     // né davanti a una foto: lì c'è da guardare e da leggere, e la nebulosa non si vede
     // davanti a tutti i lavori e alle interviste le immagini girano da sole: chi le guarda senza toccare niente non è distratto
     const at = photos?.front ?? -1;
-    const wall = at >= 0 && at < this.works.length - 1 && !this.works[at]?.shots && T < this.tl.workEnd || (w.press ?? 0) > 0.5;
+    const wall = at >= 0 && at < this.works.length - 1 && !this.works[at]?.shots && T < this.tl.workEnd || Math.max(w.press ?? 0, w.talks ?? 0) > 0.5;
     const idleT = this.released && !this.doss && !wall && !typing && !photos?.solid && now - this.lastInput > IDLE_MS ? 1 : 0;
     // entra con calma; torna più svelta, perché si richiuda insieme all'onda del risveglio (wake)
     this.idle += (idleT - this.idle) * (1 - Math.exp(-dt * (idleT ? 0.7 : 2.6)));
@@ -1013,6 +1042,8 @@ export class Scene {
       inWorks,
       workText: inWorks ? ss(0.3, 0.95, photos!.calm) * (1 - leaving) : 0,
       veil: photos?.veil ?? 0,
+      ...this.heading(),
+      slide: photos?.slide ?? { a: -1, b: 0, p: 0 },
       pale: { top: !!photos?.pale(photos.top), low: !!photos?.pale(photos.low), bar: !!photos?.pale(photos.floor) },
       anchors: this.anchors,
       aligns: this.aligns,
@@ -1257,8 +1288,9 @@ export class Scene {
       const blur = 3.4 * (1 - ss(0, 1, st.focus));
       plane(st.tex, st.dpos ?? st.pos, [st.size[0] * (st.k ?? 1), st.size[1] * (st.k ?? 1)], st.frame.r, st.frame.u, op * (0.35 + 0.65 * ss(0, 0.6, st.focus)), 1 / (st.upp * (st.k ?? 1)), blur);
     }
-    // 3. i lavori: una foto copre tutto, l'onda passa davanti alla nebulosa e ai titoli
-    this.photos?.draw(1);
+    // 3. i lavori: una foto copre tutto, l'onda passa davanti alla nebulosa e ai titoli.
+    // Aprendo una scheda la foto si spegne e la sua grafica va a posarsi sulla sfera (passage.ts)
+    this.photos?.draw(1, passage.origin?.kind === 'photo' ? passage.at(performance.now()) : 0, passage.to);
   }
 
   /** L'anello delle città: le fasce escono dal pianeta all'arrivo, poi restano; una sola si accende per volta. */

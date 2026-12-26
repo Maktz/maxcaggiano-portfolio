@@ -12,7 +12,8 @@ interface Props {
   tall: boolean;
   /** sopra c'è una finestra: qui sotto non scorre niente */
   paused: boolean;
-  onOpen: (href: string) => void;
+  /** `from`: l'immagine da cui si entra nella scheda, dov'è adesso sullo schermo */
+  onOpen: (href: string, from: HTMLElement | null) => void;
 }
 
 /** Quanto resta un'immagine, e quanto un video, prima di passare alla prossima. */
@@ -38,6 +39,7 @@ export default function AllWorks({ works, tall, paused, onOpen }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const text = useRef<HTMLUListElement>(null);
   const strip = useRef<HTMLDivElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
   // in fila si mostrano le immagini del lavoro la cui prima foto è pronta: fino a quel momento restano quelle di prima
   const row = works.find((w) => w.media.includes(shown.cur)) ?? work;
 
@@ -85,6 +87,13 @@ export default function AllWorks({ works, tall, paused, onOpen }: Props) {
     if (el && !held) strip.current?.scrollTo({ left: el.offsetLeft, behavior: still ? 'auto' : 'smooth' });
   }, [shot, held, shown]);
 
+  /** L'immagine che si sta guardando: da lì parte la scheda. In fila è quella più vicina al bordo sinistro. */
+  const view = (): HTMLElement | null => {
+    const all = [...(stage.current?.querySelectorAll<HTMLElement>('.aw-shot:not(.out)') ?? [])];
+    const left = strip.current?.getBoundingClientRect().left ?? 0;
+    return all.sort((a, b) => Math.abs(a.getBoundingClientRect().left - left) - Math.abs(b.getBoundingClientRect().left - left))[0] ?? null;
+  };
+
   const point = (i: number) => {
     setHeld(true);
     if (i !== at) { setAt(i); setShot(0); }
@@ -94,7 +103,7 @@ export default function AllWorks({ works, tall, paused, onOpen }: Props) {
     e.preventDefault();
     const { href } = works[i];
     // col dito il primo tocco mostra il lavoro, il secondo apre la scheda. Il cursore l'ha già mostrato passandoci sopra
-    if (i === at && href) onOpen(href);
+    if (i === at && href) onOpen(href, view());
     else point(i);
   };
 
@@ -122,7 +131,7 @@ export default function AllWorks({ works, tall, paused, onOpen }: Props) {
         </ul>
       </div>
       <figure className="aw-view">
-        <div className={work.href ? 'aw-stage open' : 'aw-stage'} onClick={() => { if (work.href) onOpen(work.href); }}>
+        <div className={work.href ? 'aw-stage open' : 'aw-stage'} ref={stage} onClick={() => { if (work.href) onOpen(work.href, view()); }}>
           {tall ? (
             <div key={row.name} ref={strip} className="aw-strip" role="group" aria-label={`Immagini di ${work.name}`} tabIndex={0} onPointerDown={() => setHeld(true)}>
               {row.media.map((m) => <Shot key={m.src} media={m} />)}
@@ -136,7 +145,7 @@ export default function AllWorks({ works, tall, paused, onOpen }: Props) {
         </div>
         <figcaption className="t-body">
           <span>{work.what}</span>
-          {work.href && <a href={work.href} className="t-action" onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); onOpen(work.href!); }}>Apri il progetto</a>}
+          {work.href && <a href={work.href} className="t-action" onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); onOpen(work.href!, view()); }}>Apri il progetto</a>}
         </figcaption>
       </figure>
     </div>

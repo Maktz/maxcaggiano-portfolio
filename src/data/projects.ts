@@ -17,6 +17,8 @@ export interface ProcessFigure {
   ratio?: number;
   /** Le pagine, se è un documento da sfogliare invece di una grafica sola. */
   pages?: string[];
+  /** I video, se il punto si racconta in movimento. */
+  clips?: string[];
 }
 
 /** Un blocco del Racconto: paragrafo, titoletto, citazione o voce di elenco, con i pezzi in grassetto. */

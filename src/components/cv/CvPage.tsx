@@ -199,7 +199,7 @@ export default function CvPage() {
                 <dl className="cv-rows cv-rows-s t-body">
                   {sec.rows.map(([k, v]) => <div key={k + v}><dt>{k}</dt><dd>{v}</dd></div>)}
                 </dl>
-                {sec.title === 'Talk e docenze' && <a className="o-open t-action" href="/#interviste">Guarda interviste e docenze</a>}
+                {sec.title === 'Talk e docenze' && <a className="o-open t-action" href="/#docenze">Guarda docenze e interviste</a>}
               </section>
             ))}
           </div>

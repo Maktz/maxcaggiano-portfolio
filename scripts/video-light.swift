@@ -1,4 +1,5 @@
-// Una versione leggera di un video: <in> <out> <larghezza> <kbps> <secondi> [audio]
+// Una versione leggera di un video: <in> <out> <larghezza> <kbps> <secondi> [audio | da=<secondo>]
+// Con "da" il pezzo comincia lì: sono i tagli dei reel del telefono (public/reel, scelti in src/data/reels.ts).
 // Senza "audio" è l'anteprima muta che gira da sola nelle schede; con "audio" la versione per il web di un originale troppo pesante.
 import AVFoundation
 let a = CommandLine.arguments
@@ -15,7 +16,9 @@ Task {
   let w = min(CGFloat(Double(a[3])!), (full.width / 2).rounded(.down) * 2), k = w / full.width, h = (full.height * k / 2).rounded() * 2
   let want = Double(a[5])!
   // i video corti si vedono interi, dei lunghi si prende il pezzo da cui viene la copertina
-  let len = dur <= want + 1.5 ? dur : want, t0 = dur <= want + 1.5 ? 0 : min(dur * 0.3, dur - want)
+  let from = a.last!.hasPrefix("da=") ? Double(a.last!.dropFirst(3)) : nil
+  let whole = from == nil && dur <= want + 1.5
+  let len = whole ? dur : min(want, dur - (from ?? 0)), t0 = whole ? 0 : from ?? min(dur * 0.3, dur - want)
   let comp = AVMutableVideoComposition()
   comp.renderSize = CGSize(width: w, height: h)
   comp.frameDuration = CMTime(value: 1, timescale: CMTimeScale(min(30, max(12, fps.rounded()))))
@@ -34,7 +37,7 @@ Task {
     AVVideoCompressionPropertiesKey: [AVVideoAverageBitRateKey: Int(Double(a[4])! * 1000), AVVideoProfileLevelKey: AVVideoProfileLevelH264HighAutoLevel, AVVideoMaxKeyFrameIntervalKey: 90]])
   wr.add(wi)
   var ao: AVAssetReaderTrackOutput?, ai: AVAssetWriterInput?
-  if a.count > 6, let t = try await asset.loadTracks(withMediaType: .audio).first {
+  if a.contains("audio"), let t = try await asset.loadTracks(withMediaType: .audio).first {
     ao = AVAssetReaderTrackOutput(track: t, outputSettings: [AVFormatIDKey: kAudioFormatLinearPCM]); rd.add(ao!)
     ai = AVAssetWriterInput(mediaType: .audio, outputSettings: [AVFormatIDKey: kAudioFormatMPEG4AAC, AVNumberOfChannelsKey: 2, AVSampleRateKey: 48000, AVEncoderBitRateKey: 128000]); wr.add(ai!)
   }

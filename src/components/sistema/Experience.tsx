@@ -1,20 +1,26 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type MouseEvent } from 'react';
 import { Scene, type FrameInfo, type NavTarget } from '@/lib/scene/engine';
 import { ABOUT_FACTS, CAPTIONS, METHOD_COPY, OPENING, SIDE, STATIONS, toWorkEntries } from '@/data/sistema';
+import { useExit } from '@/hooks/useExit';
 import { useLayers } from '@/hooks/useLayers';
 import { useProjects } from '@/hooks/useProjects';
 import { paletteOf } from '@/lib/brandPalette';
 import { pathOf, projectOf, slugOf } from '@/lib/projectPath';
 import { edgeMargin, margins } from '@/lib/scene/journey';
-import { nearestStop, stepsOf } from '@/lib/scene/steps';
+import { stepsOf } from '@/lib/scene/steps';
+import { warm } from '@/lib/mediaSphere';
+import { CLOSE_MS, passage, type Origin } from '@/lib/passage';
+import { reducedMotion } from '@/lib/motionPreference';
 import { viewportSize } from '@/lib/viewport';
 import { CITIES } from '@/data/cities';
 import { OTHER_WORKS } from '@/data/allWorks';
 import CityLabels from './CityLabels';
 import ProjectDossier from './ProjectDossier';
+import Reels, { type ReelsHandle } from './Reels';
 import RouteBar, { type Tool } from './RouteBar';
 import AllWorks, { type WallWork } from './AllWorks';
 import Voices from './Voices';
+import { INTERVIEWS, LECTURES } from '@/data/press';
 import WorkMark from './WorkMark';
 import YourBrand from './YourBrand';
 import LetterModal, { Letter } from './Letter';
@@ -22,14 +28,14 @@ import CallModal from './CallModal';
 import { CAL_LINK } from '@/lib/booking';
 
 const NAV: { label: string; target: NavTarget; chapter: number }[] = [
-  { label: 'Lavori', target: 'works', chapter: 2 },
-  { label: 'Metodo', target: 'method', chapter: 3 },
-  { label: 'Chi sono', target: 'about', chapter: 4 },
-  { label: 'Contatti', target: 'contact', chapter: 5 },
+  { label: 'Lavori', target: 'works', chapter: 1 },
+  { label: 'Metodo', target: 'method', chapter: 2 },
+  { label: 'Chi sono', target: 'about', chapter: 3 },
+  { label: 'Contatti', target: 'contact', chapter: 4 },
 ];
 
 /** Gli indirizzi diretti alle sezioni, usati dalle altre pagine: /#contatti apre il sito già lì. */
-const HASH: Record<string, NavTarget> = { '#lavori': 'works', '#metodo': 'method', '#chi-sono': 'about', '#interviste': 'press', '#tutti-i-lavori': 'all', '#contatti': 'contact' };
+const HASH: Record<string, NavTarget> = { '#lavori': 'works', '#metodo': 'method', '#chi-sono': 'about', '#interviste': 'press', '#docenze': 'talks', '#tutti-i-lavori': 'all', '#contatti': 'contact' };
 
 /** La tappa del primo lavoro: prima ci sono l'apertura e la polvere. */
 const FIRST_WORK = 2;
@@ -117,12 +123,13 @@ export default function Experience() {
   const typedRef = useRef(0);
   const citiesRef = useRef<HTMLUListElement>(null);
   const cityTimer = useRef(0);
+  const reelsRef = useRef<ReelsHandle>(null);
   const openRef = useRef(false);
   const fineRef = useRef(typeof matchMedia !== 'undefined' && matchMedia('(hover: hover) and (pointer: fine)').matches);
 
-  const [chapter, setChapter] = useState(0);
   const [work, setWork] = useState(0);
   const [stop, setStop] = useState(0);
+  const [pace, setPace] = useState(420);
   const [tall, setTall] = useState(() => { const [w, h] = viewportSize(); return h > w; });
   const [clock, setClock] = useState(romeTime);
   const [brand, setBrand] = useState('');
@@ -140,6 +147,15 @@ export default function Experience() {
   const call = pre !== 'load' && layers.call && !!CAL_LINK;
   const foundRef = useRef(found);
   foundRef.current = found;
+  // le finestre restano in pagina il tempo di uscire
+  const sheet = useExit(open, reducedMotion ? 0 : CLOSE_MS);
+  const mail = useExit(letter || null, reducedMotion ? 0 : 320);
+  const plan = useExit(call || null, reducedMotion ? 0 : 320);
+  // da dove si entra nella scheda: lo dice chi è stato toccato; con Avanti del browser, quello che c'è davanti
+  const entry = useRef<{ path: string; from: Origin }>({ path: '', from: null });
+  const wasOpen = useRef(false);
+  const facing = (i: number): Origin => (pre === 'done' && work === i && works[i]?.shots && steps[stop]?.chapter === 1 ? (tall ? { kind: 'reel', ...passage.face } : { kind: 'photo' }) : null);
+  if (open !== null && !wasOpen.current) passage.origin = entry.current.path === location.pathname ? entry.current.from : facing(open);
   const [note, setNote] = useState('Il modulo non è ancora attivo.');
 
   useEffect(() => {
@@ -170,7 +186,6 @@ export default function Experience() {
     let lastT = born;
     let lastRing = false;
     let lastTall: boolean | null = null;
-    let lastChapter = -1;
     let lastWork = -1;
     let lastStop = -1;
     let lastAccent = '';
@@ -204,13 +219,14 @@ export default function Experience() {
       if (ring !== lastRing) ringRef.current?.classList.toggle('open', (lastRing = ring));
       // ai lavori l'interfaccia lascia spazio alla foto, e dove la foto è chiara diventa scura
       flag('in-works', f.inWorks);
-      flag('pale-top', f.pale.top);
       flag('pale-low', f.pale.low);
       flag('pale-bar', f.pale.bar);
       if (workRowRef.current) { show(workRowRef.current, f.workText); workRowRef.current.inert = f.workText < 0.5; }
       if (openingRef.current) show(openingRef.current, (f.weights.hero ?? 0) * Math.max(0, 1 - f.veil * 4));
-      if (hitRef.current) hitRef.current.style.display = f.inWorks && f.work !== wallAtRef.current ? 'block' : 'none';
       const [W, H] = viewportSize();
+      const reelPale = reelsRef.current?.tick(f.slide) ?? false;
+      flag('pale-top', f.pale.top || (f.inWorks && reelPale));
+      if (hitRef.current) hitRef.current.style.display = f.inWorks && f.work !== wallAtRef.current && (W >= H || f.work > wallAtRef.current) ? 'block' : 'none';
       if (H > W !== lastTall) setTall((lastTall = H > W));
       // ogni blocco di testo sta dove la sua sezione lo aggancia, e si sposta con la camera:
       // la sfera cambia posto da una sezione all'altra e il testo la segue nello spazio libero
@@ -274,10 +290,8 @@ export default function Experience() {
           li.style.transform = `translate(${(left ? s.x - li.offsetWidth : s.x).toFixed(1)}px,${s.y.toFixed(1)}px) translateY(-50%)`;
         });
       }
-      // la tappa più vicina è quella accesa nella barra
-      const at = nearestStop(f.T, scene.stops());
-      if (at !== lastStop) setStop((lastStop = at));
-      if (f.chapter !== lastChapter) setChapter((lastChapter = f.chapter));
+      // barra e menu dicono dove si sta andando, dallo stesso istante e con lo stesso passo della scena
+      if (f.stop !== lastStop) { setStop((lastStop = f.stop)); setPace(f.pace); }
       if (f.work !== lastWork) setWork((lastWork = f.work));
       // la tinta del momento sale sulla radice: serve al bordo del fuoco e alla selezione del testo
       if (f.accent !== lastAccent) document.documentElement.style.setProperty('--acc', (lastAccent = f.accent));
@@ -340,10 +354,24 @@ export default function Experience() {
   const current = works[work] ?? works[0];
   const isProject = work < projects.length;
   const isWall = work === wallAt;
+  // nella barra il trattino del lavoro davanti si riempie mentre il suo reel va avanti
+  const progress = useCallback((v: number) => { rootRef.current?.querySelector<HTMLElement>('.bar')?.style.setProperty('--reel', v.toFixed(3)); }, []);
+  const enter = (path: string, from: Origin) => {
+    // un doppio tocco non apre due volte: per uscire servirebbe chiudere altrettante volte
+    if (location.pathname === path) return;
+    entry.current = { path, from };
+    push({ layer: 'sheet' }, path);
+  };
+  // dalla parete si entra dall'immagine che si stava guardando
+  const enterFrom = (href: string, el: HTMLElement | null) => {
+    const r = el?.getBoundingClientRect();
+    const url = el instanceof HTMLImageElement ? el.src : '';
+    enter(href, r && url ? { kind: 'image', rect: { x: r.left, y: r.top, w: r.width, h: r.height }, url } : null);
+  };
   // il lavoro davanti: un progetto apre la sua scheda, "Il tuo progetto" porta il cursore nel suo campo
   const activate = (e: MouseEvent) => {
     e.preventDefault();
-    if (isProject) push({ layer: 'sheet' }, pathOf(projects[work]));
+    if (isProject) enter(pathOf(projects[work]), facing(work));
     // sul telefono aprirebbe la tastiera a ogni tocco: lì si tocca il campo
     else if (fineRef.current) brandRef.current?.focus({ preventScroll: true });
   };
@@ -355,9 +383,10 @@ export default function Experience() {
     sceneRef.current?.pulseFrom('work', 0.45);
   };
   // l'azione a destra nella barra: la cosa più utile da fare nel punto in cui si è
+  const atProject = stop - FIRST_WORK < projects.length;
   const tool: Tool = [
     { label: 'Vedi i lavori', onClick: () => sceneRef.current?.goTo(FIRST_WORK) },
-    isProject
+    atProject
       ? { label: 'Tutti i lavori', onClick: () => sceneRef.current?.glide(wallAt) }
       : { label: 'Avvia un progetto', onClick: () => push({ layer: 'letter' }) },
     { label: 'Avvia un progetto', onClick: () => push({ layer: 'letter' }) },
@@ -396,7 +425,7 @@ export default function Experience() {
     let tries = 0;
     // il testo del lavoro ricompare al primo fotogramma utile della scena
     const seek = () => {
-      const el = actRef.current ?? workRowRef.current?.querySelector<HTMLElement>('.aw-name[aria-current]') ?? (fineRef.current ? brandRef.current : null);
+      const el = actRef.current ?? rootRef.current?.querySelector<HTMLElement>('.reel [data-front]') ?? workRowRef.current?.querySelector<HTMLElement>('.aw-name[aria-current]') ?? (fineRef.current ? brandRef.current : null);
       if (document.activeElement && document.activeElement !== document.body) return;
       if (el && !workRowRef.current?.inert) el.focus({ preventScroll: true });
       else if (tries++ < 60) raf = requestAnimationFrame(seek);
@@ -405,8 +434,16 @@ export default function Experience() {
     return () => cancelAnimationFrame(raf);
   }, [layered]);
   useEffect(() => {
-    sceneRef.current?.setDossier(open !== null || letter);
-  }, [open, letter]);
+    sceneRef.current?.setDossier(sheet.shown !== null || letter);
+  }, [sheet.shown, letter]);
+  useEffect(() => {
+    const on = open !== null;
+    if (on === wasOpen.current) return;
+    wasOpen.current = on;
+    // chi era arrivato da un link diretto chiudendo trova la foto del progetto che stava guardando
+    if (!on && passage.origin?.kind !== 'image') passage.origin = sheet.shown !== null ? facing(sheet.shown) : null;
+    passage.go(on ? 1 : 0, reducedMotion);
+  });
   // durante il caricamento la pagina sta ferma in cima: si parte sempre dall'apertura
   useEffect(() => {
     const el = document.documentElement;
@@ -417,9 +454,20 @@ export default function Experience() {
     el.classList.toggle('is-loading', pre === 'load');
     return () => el.classList.remove('is-loading');
   }, [pre]);
+  // chi si ferma su un lavoro probabilmente lo apre: le sue prime immagini si preparano intanto
+  useEffect(() => {
+    if (pre !== 'done' || !isProject || steps[stop]?.chapter !== 1) return undefined;
+    const id = window.setTimeout(() => warm(projects[work].galleryImages), 700);
+    return () => clearTimeout(id);
+  }, [pre, isProject, stop, steps, work, projects]);
   // fra un progetto e l'altro l'indirizzo cambia ma la cronologia no: Indietro torna al sito, non a tutti quelli sfogliati
   const step = useCallback(
-    (d: number) => { if (open !== null) swap(null, pathOf(projects[(open + d + projects.length) % projects.length])); },
+    (d: number) => {
+      if (open === null) return;
+      // l'immagine toccata nella parete era di un altro progetto: chiudendo non ci si torna sopra
+      if (passage.origin?.kind === 'image') passage.origin = null;
+      swap(null, pathOf(projects[(open + d + projects.length) % projects.length]));
+    },
     [open, projects, swap],
   );
   // dietro il vetro la scena segue il progetto aperto: chiudendo ci si ritrova lì, con i suoi colori
@@ -432,7 +480,11 @@ export default function Experience() {
     document.title = `${projects[open].title}, Max Caggiano`;
     const sc = sceneRef.current;
     // dalla parete si torna alla parete
-    if (sc && preRef.current === 'done' && workRef.current !== open && workRef.current !== wallAtRef.current) sc.jump(sc.workTop(open));
+    if (sc && preRef.current === 'done' && workRef.current !== open && workRef.current !== wallAtRef.current) {
+      // a scheda aperta la foto dietro cambia con la stessa onda dei lavori, senza spegnere la scena
+      if (passage.at(performance.now()) >= 1) sc.glide(open);
+      else sc.jump(sc.workTop(open));
+    }
     return () => { document.title = title; };
   }, [open, projects]);
   // un indirizzo che non corrisponde a nessun progetto torna quello del sito
@@ -441,7 +493,7 @@ export default function Experience() {
   }, [pre, layers.slug, found, swap]);
 
   return (
-    <div ref={rootRef} className={[open !== null || letter || call ? 'has-dossier' : '', pre === 'load' ? 'pre-load' : ''].join(' ').trim() || undefined}>
+    <div ref={rootRef} style={{ '--slide': `${pace}ms` } as CSSProperties} className={[layered ? 'has-dossier' : '', pre === 'load' ? 'pre-load' : ''].join(' ').trim() || undefined}>
       {pre !== 'done' && (
         <div className={pre === 'out' ? 'pre out' : 'pre'} aria-hidden="true">
           <span ref={countRef} className="pre-n">0</span>
@@ -462,7 +514,7 @@ export default function Experience() {
           <Fragment key={n.target}>
             {/* il CV è una pagina sua; nel menu sta prima dei contatti, che chiudono sempre */}
             {n.target === 'contact' && <a href="/cv">CV</a>}
-            <a href="#" className={chapter === n.chapter ? 'on' : undefined} onClick={go(n.target)}>
+            <a href="#" className={steps[stop]?.chapter === n.chapter ? 'on' : undefined} onClick={go(n.target)}>
               {n.label}
             </a>
           </Fragment>
@@ -476,7 +528,7 @@ export default function Experience() {
         steps={steps}
         active={stop}
         tool={tool}
-        intro={OPENING.what.join(' ')}
+        intro={OPENING.short}
         onGo={(i) => sceneRef.current?.goTo(i)}
         onPeek={(i) => sceneRef.current?.peek(i !== null && steps[i].chapter === 1 && steps[stop].chapter === 1 ? i - FIRST_WORK : null)}
         onScrub={(pos) => sceneRef.current?.scrub(pos)}
@@ -485,6 +537,18 @@ export default function Experience() {
       <main>
       {/* nei lavori tutta la foto si clicca, o si tocca: per la tastiera c'è il link accanto al nome */}
       <button ref={hitRef} type="button" className="hit" tabIndex={-1} aria-hidden="true" onClick={(e) => { sceneRef.current?.ripple(e.clientX, e.clientY); activate(e); }} />
+
+      {/* sul telefono i lavori sono un feed: un reel per progetto, spinto dal dito */}
+      {tall && !noGL && (
+        <Reels
+          handle={reelsRef}
+          projects={projects}
+          works={works}
+          covered={layered}
+          onOpen={(i) => enter(pathOf(projects[i]), { kind: 'reel', ...passage.face })}
+          onProgress={progress}
+        />
+      )}
 
       {/* Didascalie: una frase sotto il titolo, nella polvere */}
       {CAPS.map(([id, text]) => (
@@ -500,20 +564,20 @@ export default function Experience() {
           <Rows rows={OPENING.where} />
         </div>
         <div ref={workRowRef} className={isProject ? 'sb-work' : isWall ? 'sb-work all' : 'sb-work free'}>
-          {isProject ? (
+          {isProject && tall ? null : isProject ? (
             <>
               <WorkMark work={current} tall={tall} />
               {current.role && <p className="t-body">{current.role}</p>}
               <a ref={actRef} href={pathOf(projects[work])} className="send t-action" onClick={activate}>Apri il progetto</a>
             </>
           ) : isWall ? (
-            <AllWorks works={wall} tall={tall} paused={layered} onOpen={(href) => push({ layer: 'sheet' }, href)} />
+            <AllWorks works={wall} tall={tall} paused={layered} onOpen={enterFrom} />
           ) : (
             <YourBrand ref={brandRef} name={brand} onName={named} onStart={() => push({ layer: 'letter' })} />
           )}
         </div>
         {/* senza WebGL non c'è un percorso da scorrere: la parete sta sempre in vista */}
-        {noGL && <div className="sb-work all"><AllWorks works={wall} tall={tall} paused={layered} onOpen={(href) => push({ layer: 'sheet' }, href)} /></div>}
+        {noGL && <div className="sb-work all"><AllWorks works={wall} tall={tall} paused={layered} onOpen={enterFrom} /></div>}
         {METHOD_COPY.map((text, j) => (
           <div key={j} className="sb" data-w={`s${j}`}>
             <Words className="t-lead" text={text} />
@@ -531,7 +595,7 @@ export default function Experience() {
                   <ul className="t-body">
                     {CITIES[city].brands.map((b) => {
                       const p = projectOf(b, projects);
-                      return <li key={b}>{p ? <a href={pathOf(p)} onClick={(e) => { e.preventDefault(); push({ layer: 'sheet' }, pathOf(p)); }}>{b}</a> : b}</li>;
+                      return <li key={b}>{p ? <a href={pathOf(p)} onClick={(e) => { e.preventDefault(); enter(pathOf(p), null); }}>{b}</a> : b}</li>;
                     })}
                   </ul>
                 </div>
@@ -542,7 +606,10 @@ export default function Experience() {
           <a href="/cv" className="o-open t-action">Leggi il CV</a>
         </div>
         <div className="sb sb-press" data-w="press">
-          <Voices />
+          <Voices items={INTERVIEWS} label="Interviste" />
+        </div>
+        <div className="sb sb-press" data-w="talks">
+          <Voices items={LECTURES} label="Docenze e talk" copies={3} />
         </div>
         <div className="sb sb-contact" data-w="contact">
           <Letter id="f" note={note} onSubmit={submit} onInput={typed} onCall={CAL_LINK ? () => push({ layer: 'call' }) : undefined} />
@@ -557,13 +624,14 @@ export default function Experience() {
         <h2 className="sr">Lavori: {works.map((w) => w.title).join(', ')}</h2>
         <h2 className="sr">Metodo: mappo il territorio, fisso la rotta, costruisco e poi aggiustiamo, atterriamo e misuriamo</h2>
         <h2 className="sr">Chi sono: progetto brand dal 2017</h2>
-        <h2 className="sr">Ne parlo in giro: interviste e docenze</h2>
+        <h2 className="sr">Interviste: davanti a un microfono</h2>
+        <h2 className="sr">Docenze e talk: davanti a una platea</h2>
         <h2 className="sr">Avvia un progetto</h2>
       </div>
       </main>
-      {open !== null && <ProjectDossier projects={projects} index={open} item={layers.item} tag={layers.tag} onItem={(item) => (layers.item === null ? push : swap)({ layer: 'view', item })} onTag={(tag) => push({ layer: 'view', tag })} onBack={back} onStep={step} />}
-      {letter && <LetterModal project={!isProject && brand ? brand : undefined} note={note} onSubmit={submit} onInput={typed} onCall={CAL_LINK ? () => swap({ layer: 'call' }) : undefined} onClose={back} />}
-      {call && <CallModal onClose={back} />}
+      {sheet.shown !== null && <ProjectDossier from={passage.origin?.kind ?? 'none'} leaving={sheet.leaving} projects={projects} index={sheet.shown} item={layers.item} tag={layers.tag} onItem={(item) => (layers.item === null ? push : swap)({ layer: 'view', item })} onTag={(tag) => push({ layer: 'view', tag })} onBack={back} onStep={step} />}
+      {mail.shown && <LetterModal leaving={mail.leaving} project={!isProject && brand ? brand : undefined} note={note} onSubmit={submit} onInput={typed} onCall={CAL_LINK ? () => swap({ layer: 'call' }) : undefined} onClose={back} />}
+      {plan.shown && <CallModal leaving={plan.leaving} onClose={back} />}
       <div ref={curRef} className="cur" aria-hidden="true" />
       <div ref={ringRef} className="ring" data-label={isProject ? 'Apri' : 'Scrivi'} aria-hidden="true" />
     </div>

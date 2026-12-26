@@ -2,6 +2,7 @@
 // come la polvere della scena ma fatta di output. Qui solo la geometria, senza DOM:
 // dove sta ogni elemento, come ruota la sfera e come si porta un elemento davanti.
 
+import type { GalleryItem } from '@/data/projects';
 import ALT from '@/data/mediaAlt.json';
 import POSTERS from '@/data/posters.json';
 
@@ -22,6 +23,21 @@ export const fibonacciDirs = (n: number): Dir[] => {
     out.push([Math.sin(a) * r, y, Math.cos(a) * r]);
   }
   return out;
+};
+
+/**
+ * I posti sulla sfera nell'ordine in cui si leggono: il primo davanti e al centro, poi quelli più vicini, in fondo quelli
+ * che stanno dietro. Così la galleria di un progetto si compone dal suo ordine: chi è in cima si vede appena si apre.
+ * `lead` è l'elemento da cui si entra: prende il posto davanti, e lo scambia con chi c'era.
+ */
+export const placeDirs = (n: number, lead = 0): Dir[] => {
+  const all = fibonacciDirs(n);
+  if (!n) return all;
+  const front = all.reduce((a, d) => (Math.abs(d[1]) < Math.abs(a[1]) ? d : a));
+  const near = (d: Dir) => d[0] * front[0] + d[1] * front[1] + d[2] * front[2];
+  const seats = [...all].sort((a, b) => near(b) - near(a));
+  if (lead > 0 && lead < n) [seats[0], seats[lead]] = [seats[lead], seats[0]];
+  return seats;
 };
 
 /** Ruota una direzione: prima attorno all'asse verticale (yaw), poi a quello orizzontale (pitch). */
@@ -86,6 +102,24 @@ export const stepSpring = (s: Spring, target: number, w: number, dt: number): vo
     s.v += (w * w * (target - s.x) - 2 * w * s.v) * h;
     s.x += s.v * h;
   }
+};
+
+/** Le misure di una scheda della sfera. `big` per quella che arriva dalla foto: a metà strada è la più grande e non deve essere sfocata. */
+export const cardSet = (url: string, big: boolean): { src: string; srcSet: string } => ({
+  src: thumbOf(url, 560),
+  srcSet: `${thumbOf(url, big ? 960 : 560)} 1x, ${thumbOf(url, big ? 1400 : 960)} 2x`,
+});
+
+/**
+ * Mentre si guarda un lavoro le prime schede della sua sfera si caricano: quando la scheda si apre sono già lì,
+ * e la grafica non arriva in uno spazio vuoto.
+ */
+export const warm = (items: GalleryItem[], count = 7): void => {
+  items.slice(0, count).forEach((g, i) => {
+    const im = new Image();
+    if (g.tipo === 'video') { const p = posterOf(g.url); if (p) im.src = p.src; return; }
+    Object.assign(im, { srcset: cardSet(g.url, i === 0).srcSet, src: cardSet(g.url, i === 0).src });
+  });
 };
 
 /** Miniatura di un'immagine Sanity: la sfera non ha bisogno di file da 1400 px. */

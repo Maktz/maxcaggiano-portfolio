@@ -48,7 +48,8 @@ export const homeText = (all: Saved[]): string =>
       `<section><h2>Lavori</h2>${workLinks(all)}<h3>Tutti gli altri</h3>${li(OTHER_WORKS.map((w) => `${esc(w.name)}: ${esc(w.what)}`))}</section>`,
       `<section><h2>Metodo</h2>${['s0', 's1', 's2', 's3'].map((id, i) => `<h3>${esc(titleOf(id))}</h3>${p(METHOD_COPY[i])}`).join('')}</section>`,
       `<section><h2>${esc(titleOf('about'))}</h2>${p(SIDE.about.body)}${li(ABOUT_FACTS.map(esc))}<h3>Dove sono i brand con cui ho lavorato</h3>${li(CITIES.map((c) => `${esc(c.full ?? c.name)}: ${esc(c.brands.join(', '))}`))}</section>`,
-      `<section><h2>${esc(titleOf('press'))}</h2><h3>Interviste e servizi</h3>${PRESS_QUOTES.map((q) => `<blockquote>${esc(q.text)}</blockquote><p>${a(q.href, q.source)}, ${esc(q.about)}</p>`).join('')}${li(PRESS.map((i) => `${a(i.media.href, i.title)}. ${esc(i.outlet)}, ${esc(i.when)}`))}<h3>Docenze e talk</h3>${li(TALKS.map((t) => `${esc(t.when)}: ${esc(t.what)}`))}</section>`,
+      `<section><h2>Interviste: ${esc(titleOf('press').toLowerCase())}</h2>${PRESS_QUOTES.map((q) => `<blockquote>${esc(q.text)}</blockquote><p>${a(q.href, q.source)}, ${esc(q.about)}</p>`).join('')}${li(PRESS.map((i) => `${a(i.media.href, i.title)}. ${esc(i.outlet)}, ${esc(i.when)}`))}</section>`,
+      `<section><h2>Docenze e talk: ${esc(titleOf('talks').toLowerCase())}</h2>${li(TALKS.map((t) => `${esc(t.when)}: ${esc(t.what)}`))}</section>`,
       `<section><h2>${esc(titleOf('contact'))}</h2>${p(SIDE.contact.lead)}</section>`,
     ].join(''),
   );

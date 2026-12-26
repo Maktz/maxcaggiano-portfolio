@@ -1,0 +1,99 @@
+// Il feed del telefono, la parte senza interfaccia: di quali tagli è fatto il reel di un progetto e dove sta
+// ciascuno sullo schermo. Le misure servono anche al passaggio verso la scheda, che parte da ciò che si vede.
+
+import type { Project } from '@/data/projects';
+import { REELS, type Cut } from '@/data/reels';
+import type { Shot } from '@/data/stage';
+import { posterOf, thumbOf } from './mediaSphere';
+import { slugOf } from './projectPath';
+import type { Rect } from './passage';
+import { frameOf, sizeOf } from './scene/photos';
+
+/** Un taglio pronto da mostrare. `url` è l'immagine della galleria da cui viene; la copertina non ne ha una. */
+export interface ReelCut {
+  key: string;
+  ms: number;
+  ratio: number;
+  url?: string;
+  image?: string;
+  video?: string;
+  shot?: Shot;
+  focus: [number, number];
+  flat?: { color: string; width?: number };
+}
+
+const COVER_MS = 2200;
+const PHOTO_MS = 1900;
+/** Quanti tagli per un progetto montato da solo. */
+const AUTO = 4;
+
+const cutOf = (url: string, video: boolean, ratio: number, c?: Cut): ReelCut => ({
+  key: c?.clip ?? url,
+  ms: c?.ms ?? (video ? 4000 : PHOTO_MS),
+  ratio: c?.ratio ?? (c?.clip ? 9 / 16 : ratio),
+  url,
+  focus: c?.focus ?? [0.5, 0.5],
+  flat: c?.flat,
+  ...(video ? { video: c?.clip ? `/reel/${c.clip}.mp4` : posterOf(url)?.loop ?? url } : { image: url }),
+});
+
+/** Il montaggio di un progetto: la copertina, poi i suoi tagli. */
+export const reelOf = (p: Project, cover: Shot | undefined): ReelCut[] => {
+  const pick = REELS[slugOf(p.title)];
+  const items = p.galleryImages.map((g) => ({ ...g, ratio: posterOf(g.url)?.ratio ?? g.ratio ?? 1 }));
+  const cuts = pick
+    ? pick.flatMap((c) => { const g = items.find((it) => it.url.includes(`/${c.id}`)); return g ? [cutOf(g.url, g.tipo === 'video', g.ratio, c)] : []; })
+    // da solo: prima quello che è già verticale, che sul telefono riempie lo schermo senza perdere niente
+    : [...items].sort((a, b) => Number(a.ratio > 0.85) - Number(b.ratio > 0.85)).slice(0, AUTO).map((g) => cutOf(g.url, g.tipo === 'video', g.ratio));
+  if (!cover) return cuts;
+  const [w, h] = sizeOf(cover.url);
+  return [{ key: 'cover', ms: COVER_MS, ratio: w / h, shot: cover, image: cover.url, focus: cover.focus }, ...cuts];
+};
+
+/** Dove sta un taglio sullo schermo, e quale sua parte è la grafica: di solito tutto, nella copertina il riquadro indicato. */
+export const placeCut = (c: ReelCut, W: number, H: number): { box: Rect; art: [number, number, number, number] } => {
+  if (c.shot) {
+    const [w, h] = sizeOf(c.shot.url);
+    const { zoom, focus } = frameOf(c.shot, W, H);
+    const k = Math.max(W / w, H / h) * zoom;
+    return { box: { x: (W - w * k) * focus[0], y: (H - h * k) * focus[1], w: w * k, h: h * k }, art: c.shot.art ?? [0, 0, 1, 1] };
+  }
+  if (c.flat) {
+    const w = W * (c.flat.width ?? 1), h = w / c.ratio;
+    // intera e un po' in alto: sotto ci sono il nome e la didascalia
+    return { box: { x: (W - w) / 2, y: Math.max(64, (H - 330 + 72 - h) / 2), w, h }, art: [0, 0, 1, 1] };
+  }
+  const w = Math.max(W, H * c.ratio), h = w / c.ratio;
+  return { box: { x: (W - w) * c.focus[0], y: (H - h) * c.focus[1], w, h }, art: [0, 0, 1, 1] };
+};
+
+const eye = typeof document === 'undefined' ? null : document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+
+/**
+ * Quanto è chiaro un taglio in cima allo schermo, da 0 a 1: lì passano il nome del sito e l'ora, che su un fondo chiaro
+ * diventano scuri. Null se non si può leggere (l'immagine non è ancora arrivata).
+ */
+export const topLight = (el: HTMLImageElement | HTMLVideoElement, c: ReelCut, W: number, H: number): number | null => {
+  const [w, h] = el instanceof HTMLVideoElement ? [el.videoWidth, el.videoHeight] : [el.naturalWidth, el.naturalHeight];
+  if (!eye || !w || !h) return null;
+  const { box } = placeCut(c, W, H);
+  const k = w / box.w;
+  const x = Math.max(0, -box.x * k), y = Math.max(0, -box.y * k);
+  try {
+    eye.drawImage(el, x, y, Math.min(w - x, W * k), Math.min(h - y, 60 * k), 0, 0, 12, 2);
+    const d = eye.getImageData(0, 0, 12, 2).data;
+    let sum = 0;
+    for (let i = 0; i < d.length; i += 4) sum += d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114;
+    return sum / (d.length / 4) / 255;
+  } catch { return null; }
+};
+
+/** L'indirizzo di un'immagine alla misura che serve a questo schermo, a scatti di 200 pixel perché resti in cache. */
+export const cutSrc = (c: ReelCut, W: number, H: number): string => {
+  const need = placeCut(c, W, H).box.w * Math.min(typeof devicePixelRatio === 'number' ? devicePixelRatio : 1, 2.5);
+  if (c.shot?.widths) {
+    const px = c.shot.widths.find((v) => v >= need * 0.9) ?? c.shot.widths[c.shot.widths.length - 1];
+    return c.shot.url.replace(/-\d+x\d+(\.\w+)$/, `-${px}$1`);
+  }
+  return thumbOf(c.image ?? '', Math.min(2400, Math.ceil(need / 200) * 200));
+};

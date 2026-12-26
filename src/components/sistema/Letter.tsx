@@ -38,13 +38,14 @@ export function Letter({ id, note, onSubmit, onInput, onCall, project }: LetterP
 
 interface ModalProps extends Omit<LetterProps, 'id'> {
   onClose: () => void;
+  leaving: boolean;
 }
 
 /**
  * "Il tuo progetto qui" apre la lettera in un modal sopra la scena, invece di portare ai contatti
  * attraversando tutto il sito. Si chiude da "Chiudi", con Esc o con un clic fuori dal pannello.
  */
-export default function LetterModal({ onClose, ...letter }: ModalProps) {
+export default function LetterModal({ onClose, leaving, ...letter }: ModalProps) {
   const firstRef = useRef<HTMLDivElement>(null);
   useModal(firstRef, onClose);
   useEffect(() => {
@@ -52,7 +53,7 @@ export default function LetterModal({ onClose, ...letter }: ModalProps) {
   }, []);
 
   return (
-    <div className="dossier lm" role="dialog" aria-modal="true" aria-labelledby="lm-t" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+    <div className={leaving ? 'dossier lm out' : 'dossier lm'} role="dialog" aria-modal="true" aria-labelledby="lm-t" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div className="d-back" onClick={onClose} aria-hidden="true" />
       <div className="lm-panel" ref={firstRef}>
         <div className="lm-bar t-ui">

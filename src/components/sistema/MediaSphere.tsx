@@ -2,7 +2,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { GalleryItem } from '@/data/projects';
 import { canLoop, runLoop } from '@/lib/loops';
 import { reducedMotion } from '@/lib/motionPreference';
-import { PITCH_MAX, altOf, facing, fibonacciDirs, hasRoom, posterOf, rotate, stepSpring, thumbOf, type Box, type Spring } from '@/lib/mediaSphere';
+import { clamp } from '@/lib/scene/math';
+import { bloomOf, handOf, passage, travelOf, type Rect } from '@/lib/passage';
+import { PITCH_MAX, altOf, facing, hasRoom, placeDirs, posterOf, rotate, stepSpring, cardSet, type Box, type Spring } from '@/lib/mediaSphere';
 import LoopClip from './LoopClip';
 
 /** Durata come la scrive un lettore video: 1:05. */
@@ -54,6 +56,9 @@ interface Props {
   focus: number | null;
 }
 
+/** Il passaggio da un progetto all'altro, a scheda già aperta: qui non c'è una foto da cui partire. */
+const BLOOM_MS = 900;
+
 /**
  * Gli output di un progetto disposti su una sfera. Gli elementi guardano sempre chi legge:
  * la sfera si legge dalla profondità, con quelli dietro più piccoli e più spenti.
@@ -68,11 +73,28 @@ export default function MediaSphere({ items, title, onOpen, focus }: Props) {
   // con un elemento aperto in grande la sfera è coperta: le anteprime si fermano
   const covered = useRef(false);
   covered.current = focus !== null;
-  const dirs = useMemo(() => fibonacciDirs(items.length), [items.length]);
+  // si entra dalla copertina, o dall'immagine toccata nella parete: quella sta davanti
+  const lead = useMemo(() => {
+    const o = passage.origin;
+    const same = (u: string) => u.split('?')[0];
+    const url = o && 'url' in o ? o.url : undefined;
+    return Math.max(0, url ? items.findIndex((g) => same(g.url) === same(url)) : 0);
+  }, [items]);
+  // la grafica in arrivo è già stata scaricata, a un'altra misura: si usa quel file. Chiederne uno nuovo a Sanity può
+  // richiedere un secondo, e la grafica sparirebbe proprio quando si posa
+  const [skin] = useState(() => {
+    const o = passage.origin;
+    if (o?.kind === 'image') return { src: o.url };
+    return o?.kind === 'reel' && o.skin ? { src: o.skin, crossOrigin: 'anonymous' as const } : null;
+  });
+  const dirs = useMemo(() => placeDirs(items.length, lead), [items.length, lead]);
+  const face = useMemo(() => (dirs[lead] ? facing(dirs[lead], 0) : { yaw: 0, pitch: 0 }), [dirs, lead]);
   // rotazione: valore attuale (molla) e bersaglio
-  const yaw = useRef<Spring>({ x: 0.4, v: 0 });
-  const pitch = useRef<Spring>({ x: -0.12, v: 0 });
-  const target = useRef({ yaw: 0.4, pitch: -0.12, idleAt: 0 });
+  const yaw = useRef<Spring>({ x: face.yaw, v: 0 });
+  const pitch = useRef<Spring>({ x: face.pitch, v: 0 });
+  // finita l'apertura resta ferma un momento: prima si guarda, poi gira
+  const target = useRef({ yaw: face.yaw, pitch: face.pitch, idleAt: performance.now() + 2600 });
+  const born = useRef(performance.now());
   // formato misurato al caricamento, per i video e le immagini di cui il CMS non lo dice
   const ratios = useRef<(number | undefined)[]>([]);
   const measureRef = useRef<() => void>(() => {});
@@ -107,6 +129,16 @@ export default function MediaSphere({ items, title, onOpen, focus }: Props) {
     let raf = 0;
     let last = performance.now();
     let W = 0, H = 0, R = 0, P = 0;
+    // chi sta davanti sboccia per primo
+    const rank = dirs.map((d) => (1 - (d[0] * dirs[lead][0] + d[1] * dirs[lead][1] + d[2] * dirs[lead][2])) / 2);
+    /** Dove si posa la grafica in arrivo: davanti e al centro, alla misura che ha lì la sua scheda. */
+    const landing = (box: DOMRect): Rect | null => {
+      const el = cardRefs.current[lead];
+      if (!el) return null;
+      const k = (P / (P - R)) * 0.92;
+      const w = el.offsetWidth * k, h = el.offsetHeight * k;
+      return { x: box.left + (W - w) / 2, y: box.top + (H - h) / 2, w, h };
+    };
 
     const measure = () => {
       W = stage.clientWidth;
@@ -143,6 +175,13 @@ export default function MediaSphere({ items, title, onOpen, focus }: Props) {
         stepSpring(yaw.current, tg.yaw, 5, dt);
         stepSpring(pitch.current, tg.pitch, 5, dt);
       }
+      // il passaggio dal sito alla scheda, o lo sbocciare di un progetto aperto da un altro
+      const go = passage.at(now);
+      const own = clamp((now - born.current) / (reducedMotion ? 1 : BLOOM_MS));
+      const still = go >= 1 && own >= 1;
+      const origin = passage.origin;
+      const box = still ? null : stage.getBoundingClientRect();
+      if (box) passage.to = landing(box);
       const seen: { i: number; t: number; el: HTMLButtonElement; box: Box }[] = [];
       dirs.forEach((d, i) => {
         const el = cardRefs.current[i];
@@ -150,14 +189,36 @@ export default function MediaSphere({ items, title, onOpen, focus }: Props) {
         const v = rotate(d, yaw.current.x, pitch.current.x);
         const z = v[2] * R;
         const s = P / (P - z);
-        const x = W / 2 + v[0] * R * s;
-        const y = H / 2 - v[1] * R * s;
         // profondità 0 (dietro) → 1 (davanti)
         const t = (v[2] + 1) / 2;
-        el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%) scale(${(s * 0.92).toFixed(3)})`;
         // dietro si spengono presto: grandi come sono, piene si sovrapporrebbero in un collage
-        el.style.opacity = (0.05 + 0.95 * t ** 2.4).toFixed(3);
-        el.style.zIndex = String(Math.round(t * 1000));
+        let op = 0.05 + 0.95 * t ** 2.4;
+        let x = W / 2 + v[0] * R * s;
+        let y = H / 2 - v[1] * R * s;
+        let size = s * 0.92;
+        if (!still) {
+          const b = Math.min(bloomOf(go, rank[i]), bloomOf(0.34 + own * 0.66, rank[i]));
+          x = W / 2 + (x - W / 2) * b;
+          y = H / 2 + (y - H / 2) * b;
+          if (i === lead && origin && go < 1) {
+            // la grafica da cui si entra non sboccia: arriva, e resta davanti alle altre
+            size += ((P / (P - R)) * 0.92 - size) * (1 - b);
+            op = origin.kind === 'image' ? 1 : handOf(go);
+            if (origin.kind === 'image' && box && passage.to) {
+              const m = 1 - travelOf(go);
+              const o = origin.rect;
+              x += (o.x + o.w / 2 - box.left - W / 2) * m;
+              y += (o.y + o.h / 2 - box.top - H / 2) * m;
+              size += (Math.max(o.w / el.offsetWidth, o.h / el.offsetHeight) - size) * m;
+            }
+          } else {
+            size *= 0.72 + 0.28 * b;
+            op *= b;
+          }
+        }
+        el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%) scale(${size.toFixed(3)})`;
+        el.style.opacity = op.toFixed(3);
+        el.style.zIndex = String(i === lead && origin && go < 0.9 ? 2000 : Math.round(t * 1000));
         // dietro la sfera le schede non si cliccano: si clicca quello che si vede
         const front = t > 0.42;
         el.style.pointerEvents = front ? 'auto' : 'none';
@@ -224,7 +285,7 @@ export default function MediaSphere({ items, title, onOpen, focus }: Props) {
       removeEventListener('pointerup', onUp);
       removeEventListener('pointercancel', onUp);
     };
-  }, [dirs, items]);
+  }, [dirs, items, lead]);
 
   if (!items.length) return <div className="ms-stage ms-empty t-body">Le immagini di questo progetto arrivano presto.</div>;
 
@@ -257,10 +318,9 @@ export default function MediaSphere({ items, title, onOpen, focus }: Props) {
             <Clip url={g.url} onSize={(w, h) => measured(i, w, h)} onLoop={(v) => { loops.current[i] = v; }} />
           ) : (
             <img
-              src={thumbOf(g.url, 560)}
-              srcSet={`${thumbOf(g.url, 560)} 1x, ${thumbOf(g.url, 960)} 2x`}
+              {...(i === lead && skin ? skin : cardSet(g.url, i === lead))}
               alt={altOf(g.url, '')}
-              loading="lazy"
+              loading={i === lead ? 'eager' : 'lazy'}
               decoding="async"
               draggable={false}
               onLoad={(e) => g.ratio || measured(i, e.currentTarget.naturalWidth, e.currentTarget.naturalHeight)}
