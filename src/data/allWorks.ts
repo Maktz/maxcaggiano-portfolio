@@ -111,6 +111,7 @@ export const OTHER_WORKS: OtherWork[] = [
       m('aba-napoli-pianta', 'La pianta del piano accanto alla scala'),
       m('aba-napoli-pianta-dettaglio', 'La pianta da vicino, con la legenda'),
       m('aba-napoli-segreteria', 'Il corridoio della segreteria con la targa'),
+      m('aba-napoli-ingresso', 'L’ingresso dell’Accademia prima del progetto: la scritta sulla lapide di marmo si legge appena'),
     ],
   },
   {
