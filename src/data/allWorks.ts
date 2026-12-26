@@ -113,6 +113,21 @@ export const OTHER_WORKS: OtherWork[] = [
     ],
   },
   {
+    name: 'Borghi del gusto',
+    what: 'Guida enogastronomica della Basilicata, 2022',
+    more: 'Tesi all’Accademia di Belle Arti di Napoli: 42 indirizzi in cinque itinerari, ognuno con un colore. Rosso per l’Aglianico, giallo per il pane di Matera.',
+    media: [
+      m('borghi-logo', 'Il marchio di Borghi del gusto: cerchi e mezzi cerchi verdi che formano una b'),
+      m('borghi-dolomiti', 'L’apertura dell’itinerario Dolomiti, con il nome in dialetto e Pietrapertosa in bianco e nero'),
+      m('borghi-matera', 'La mappa della Murgia materana e la pagina sul pane dei Sassi'),
+      m('borghi-colori', 'I cinque itinerari con i loro colori e gli otto pittogrammi della guida'),
+      m('borghi-castelmezzano', 'La mappa di Castelmezzano e la pagina sul Volo dell’angelo'),
+      m('borghi-vino', 'Gli indirizzi per il vino, con i cerchi che fanno da voto'),
+      m('borghi-costruzione', 'La costruzione del marchio: un cerchio per i borghi storici, uno per i sapori tipici'),
+      m('borghi-crusco', 'La mappa del Pollino e la pagina sul peperone crusco'),
+    ],
+  },
+  {
     name: 'Dynamic Stasis',
     what: 'Copertina di Polysequence',
     media: [m('dynamic-stasis-polysequence', 'La copertina di Polysequence, di Dynamic Stasis')],
