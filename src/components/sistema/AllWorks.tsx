@@ -4,7 +4,7 @@ import { fitText } from '@/lib/fitText';
 import { reducedMotion as still } from '@/lib/motionPreference';
 
 /** Una voce della parete: con `href` ha una scheda sua, senza si guarda soltanto. */
-export interface WallWork { name: string; what: string; media: WorkMedia[]; href?: string }
+export interface WallWork { name: string; what: string; more?: string; media: WorkMedia[]; href?: string }
 
 interface Props {
   works: WallWork[];
@@ -144,7 +144,10 @@ export default function AllWorks({ works, tall, paused, onOpen }: Props) {
           )}
         </div>
         <figcaption className="t-body">
-          <span>{work.what}</span>
+          <span>
+            {work.what}
+            {work.more && <span className="aw-more">{work.more}</span>}
+          </span>
           {work.href && <a href={work.href} className="t-action" onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); onOpen(work.href!, view()); }}>Apri il progetto</a>}
         </figcaption>
       </figure>

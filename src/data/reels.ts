@@ -26,6 +26,7 @@ export const REELS: Record<string, Cut[]> = {
   ],
   'potenza-basilicata-pride': [
     { id: 'f9401366', clip: 'pride-torre', ms: 4600 },
+    { id: '1af08525', clip: 'pride-striscione', ms: 3300, focus: [0.4, 0.5] },
     { id: '1298c93e', clip: 'pride-manifesto', ms: 3200 },
     { id: '85a0245c', clip: 'pride-gama', ratio: 0.7484, ms: 2800 },
     { id: '5de3d193', clip: 'pride-piazza', ms: 4000 },
@@ -37,7 +38,9 @@ export const REELS: Record<string, Cut[]> = {
     { id: 'bd8ef165', ms: 1700 },
   ],
   'basic-records': [
+    { id: 'c1f8fa77', clip: 'basic-lucus', ms: 4000 },
     { id: 'e4fcda38', clip: 'basic-falling-stars', ms: 4000 },
+    { id: 'dcf7370a', clip: 'basic-luciano', ratio: 0.8353, ms: 3200 },
     { id: '35e58912', clip: 'basic-techlodic', ms: 3400 },
     { id: '082c3385', ms: 1800 },
   ],

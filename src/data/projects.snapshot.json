@@ -485,6 +485,42 @@
     "tag": "spazi",
     "url": "https://cdn.sanity.io/images/iu3awpfi/production/6392523e8091cb4f2fd7f7f5c4d98228807e0873-2400x1348.jpg",
     "width": 2400
+   },
+   {
+    "caption": "I tre passi delle campagne a pagamento del 2026.",
+    "clips": null,
+    "height": 2000,
+    "kind": "Costruzione",
+    "pages": null,
+    "tag": "campagne",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/070b90ef89fdd5cfde63833194ffe89fc18903a9-1600x2000.png",
+    "width": 1600
+   },
+   {
+    "caption": "Le storie per vendere il Life pass.",
+    "clips": null,
+    "height": 2080,
+    "kind": "Storie",
+    "pages": [
+     "https://cdn.sanity.io/images/iu3awpfi/production/b4d0e18055d278f14ca56cc4ac4e2fa3d9eb715f-1170x2080.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/9454da5f9d4e38ba651b089765b1fd608f1506e9-1170x2080.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/b8b786a7e8cb41af68dae8ad1c5230738faf6c16-1170x2080.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/cf02dcc20d8238d34510f6259837da724bf83c75-1170x2080.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/8d9adb48b6defb1839f7bf4ca9da9e71875587b8-1170x2080.jpg"
+    ],
+    "tag": "ticket",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/b4d0e18055d278f14ca56cc4ac4e2fa3d9eb715f-1170x2080.jpg",
+    "width": 1170
+   },
+   {
+    "caption": "Dati aggregati di Eventbrite, 2025. Potenza e Milano non ci sono: molti ingressi non erano tracciati.",
+    "clips": null,
+    "height": 2000,
+    "kind": "Dati",
+    "pages": null,
+    "tag": "biglietti",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/5455a41faff50502495ea9dbb6b667b39bbbae7e-1600x2000.png",
+    "width": 1600
    }
   ],
   "projectCode": "life_design_festival",
@@ -493,7 +529,188 @@
   "stageWide": null,
   "statement": "Un concept che ha risuonato con la community italiana di designer. Life nasce da una storia Instagram, una provocazione che raccoglie attorno a sé professionisti della comunicazione visiva. [[storia-instagram]] Come le ife del micelio colonizzano il substrato così il design modella il territorio. Life è la visione di una regione che sa generare valore attraverso la cultura visiva, connette idee, persone e territori attraverso talk, workshop, mostre e stand che favoriscono il networking e contribuiscono a definire una cultura progettuale lucana. \n\nIl naming è una crasi tra \"Le\" e \"Ife\", quale immaginario migliore del mondo fungino in una regione rurale, dominata da boschi e verde incontaminato, come la Basilicata? [[naming]] L'identità visiva è di anno in anno in evoluzione, ma mantiene una componente di proliferazione sia nel logo che nell'approccio motion. [[proposta]] [[marchio]]\n\nCome Creative Director ho guidato un team di 12 designer attraverso la creazione di output visivi, con un approccio hands-on. Al mio fianco Michele Arleo sempre nella direzione creativa, Rossana Zaccagnino e Federico Luciani alla direzione artistica. [[presentazione]] [[allestimento]] [[spazi]]\n\nIl primo anno (2025) i temi erano tre, \"Link\" (dedicato ad agenzie ed eventi creativi locali), \"Flow\" (dedicato a realtà che si occupano di UI/UX) ed \"Echo\" (dedicato a realtà che hanno avuto un impatto a livello nazionale): hanno definito le categorie entro le quali gli ospiti si sono cimentati in talk e workshop. [[temi]]\n\nHo anche diretto il video promozionale, lavorato sul sound design dei post social di motion design, collaborato con Andrea Balì sul sound design dei 3d motion e con KENG~ sulla colonna sonora del video spot commerciale. [[spot]]\n\nNel 2026 il tema è stato \"Traccia\", un concetto unico che ha coinvolto gli ospiti e gli speaker ingaggiandoli nella sfida di definire cosa ha prodotto o lasciato un segno nel loro percorso professionale. [[formati]] [[open-call]]\n\nAll'inizio del 2026 Grafica Magazine ha inserito Life Design Festival tra i 5 festival di design più influenti in Italia. A ottobre, alla Biennale Internazionale Grafica di Milano, Life è stato presentato tra le nove realtà della Rete dei Festival, promossa da AIAP, BIG, Desina e Graphic Days.\n\nNel complesso le due edizioni hanno coinvolto agenzie come LePub (con Mauro Mazzei), RocketPanda, docenti accademici come Enrica D'Aguanno (coordinatrice del corso di design della comunicazione presso l'Accademia di Belle Arti di Napoli), artisti visuali come Silvio Giordano e altri festival come Desina (con Nicola Feo), Pug Design Fest e Festival Città delle 100 scale con Donato Faurolo (docente di graphic design in ABA Foggia) e Visioni Verticali Festival con Attilio Giuliani. [[festival]]",
   "statementLabel": null,
-  "story": null,
+  "story": [
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "Un concept che ha risuonato con la community italiana di designer. Life nasce da una storia Instagram, una provocazione che raccoglie attorno a sé professionisti della comunicazione visiva. [[storia-instagram]] Come le ife del micelio colonizzano il substrato così il design modella il territorio. Life è la visione di una regione che sa generare valore attraverso la cultura visiva, connette idee, persone e territori attraverso talk, workshop, mostre e stand che favoriscono il networking e contribuiscono a definire una cultura progettuale lucana."
+     }
+    ],
+    "listItem": null,
+    "style": "normal"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "Il nome"
+     }
+    ],
+    "listItem": null,
+    "style": "h3"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "Il naming è una crasi tra \"Le\" e \"Ife\", quale immaginario migliore del mondo fungino in una regione rurale, dominata da boschi e verde incontaminato, come la Basilicata? [[naming]] L'identità visiva è di anno in anno in evoluzione, ma mantiene una componente di proliferazione sia nel logo che nell'approccio motion. [[proposta]] [[marchio]]"
+     }
+    ],
+    "listItem": null,
+    "style": "normal"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "La squadra"
+     }
+    ],
+    "listItem": null,
+    "style": "h3"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "Come Creative Director ho guidato un team di 12 designer attraverso la creazione di output visivi, con un approccio hands-on. Al mio fianco Michele Arleo sempre nella direzione creativa, Rossana Zaccagnino e Federico Luciani alla direzione artistica. [[presentazione]] [[allestimento]] [[spazi]]"
+     }
+    ],
+    "listItem": null,
+    "style": "normal"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "Link, Flow, Echo"
+     }
+    ],
+    "listItem": null,
+    "style": "h3"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "Il primo anno (2025) i temi erano tre, \"Link\" (dedicato ad agenzie ed eventi creativi locali), \"Flow\" (dedicato a realtà che si occupano di UI/UX) ed \"Echo\" (dedicato a realtà che hanno avuto un impatto a livello nazionale): hanno definito le categorie entro le quali gli ospiti si sono cimentati in talk e workshop. [[temi]]"
+     }
+    ],
+    "listItem": null,
+    "style": "normal"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "Ho anche diretto il video promozionale, lavorato sul sound design dei post social di motion design, collaborato con Andrea Balì sul sound design dei 3d motion e con KENG~ sulla colonna sonora del video spot commerciale. [[spot]]"
+     }
+    ],
+    "listItem": null,
+    "style": "normal"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "Traccia"
+     }
+    ],
+    "listItem": null,
+    "style": "h3"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "Nel 2026 il tema è stato \"Traccia\", un concetto unico che ha coinvolto gli ospiti e gli speaker ingaggiandoli nella sfida di definire cosa ha prodotto o lasciato un segno nel loro percorso professionale. [[formati]]"
+     }
+    ],
+    "listItem": null,
+    "style": "normal"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "All'inizio del 2026 Grafica Magazine ha inserito Life Design Festival tra i 5 festival di design più influenti in Italia. A ottobre, alla Biennale Internazionale Grafica di Milano, Life è stato presentato tra le nove realtà della Rete dei Festival, promossa da AIAP, BIG, Desina e Graphic Days."
+     }
+    ],
+    "listItem": null,
+    "style": "normal"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "Digital marketing"
+     }
+    ],
+    "listItem": null,
+    "style": "h3"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "Il digital marketing di Life l’ho seguito io, dai testi dei post alle campagne a pagamento. Per il team ho scritto due guide, una sui copy e una sulle sponsorizzate, così chiunque pubblicasse aveva la stessa voce: giovane, diretta, con frasi tipo “Ogni font è un ecosistema”."
+     }
+    ],
+    "listItem": null,
+    "style": "normal"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "Le campagne del 2026 avevano tre passi: farsi conoscere, dare un motivo per venire, vendere il biglietto a chi era già passato dal sito. [[campagne]] Le storie servivano all’ultimo. [[ticket]]"
+     }
+    ],
+    "listItem": null,
+    "style": "normal"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "Sui biglietti ho i dati del 2025. Due su tre sono arrivati dalle sponsorizzate, quasi tutti gli altri dai social senza spendere niente. Chi comprava aveva un’età mediana di 26 anni, e partiva soprattutto da Napoli, Roma e Bari. [[biglietti]]"
+     }
+    ],
+    "listItem": null,
+    "style": "normal"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "La community"
+     }
+    ],
+    "listItem": null,
+    "style": "h3"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "Nel 2025 i partecipanti erano oltre 140, nel 2026 oltre 350. Tra un’edizione e l’altra il gruppo si è ritrovato in tre serate WanderWork con Cosmico, per freelance. Poi l’open call ha portato in mostra i manifesti di designer tra i 18 e i 35 anni. [[open-call]]"
+     }
+    ],
+    "listItem": null,
+    "style": "normal"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "Nel complesso le due edizioni hanno coinvolto agenzie come LePub (con Mauro Mazzei), RocketPanda, docenti accademici come Enrica D'Aguanno (coordinatrice del corso di design della comunicazione presso l'Accademia di Belle Arti di Napoli), artisti visuali come Silvio Giordano e altri festival come Desina (con Nicola Feo), Pug Design Fest e Festival Città delle 100 scale con Donato Faurolo (docente di graphic design in ABA Foggia) e Visioni Verticali Festival con Attilio Giuliani. [[festival]]"
+     }
+    ],
+    "listItem": null,
+    "style": "normal"
+   }
+  ],
   "tags": null,
   "timeline": null,
   "title": "Life Design Festival",
@@ -521,6 +738,18 @@
     "mimeType": "image/jpeg",
     "url": "https://cdn.sanity.io/images/iu3awpfi/production/2c350a1f05360426b4c5207a8e47c844a63eaf9d-2000x1714.jpg",
     "width": 2000
+   },
+   {
+    "_key": "foto-sottopasso",
+    "_type": "image",
+    "asset": {
+     "_ref": "image-d50543df10df9674c78ba4c5ac782de7ced32861-1500x2000-jpg",
+     "_type": "reference"
+    },
+    "height": 2000,
+    "mimeType": "image/jpeg",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/d50543df10df9674c78ba4c5ac782de7ced32861-1500x2000.jpg",
+    "width": 1500
    },
    {
     "_key": "1eaec02e748b",
@@ -556,6 +785,18 @@
     "height": null,
     "mimeType": "video/mp4",
     "url": "https://cdn.sanity.io/files/iu3awpfi/production/336216c16fa0cf6e661e6021dd60faaf3af24852.mp4",
+    "width": null
+   },
+   {
+    "_key": "video-striscione",
+    "_type": "file",
+    "asset": {
+     "_ref": "file-1af085253b5d0285234f73680016652b34ebee7f-mp4",
+     "_type": "reference"
+    },
+    "height": null,
+    "mimeType": "video/mp4",
+    "url": "https://cdn.sanity.io/files/iu3awpfi/production/1af085253b5d0285234f73680016652b34ebee7f.mp4",
     "width": null
    },
    {
@@ -810,17 +1051,41 @@
     "width": 2400
    },
    {
-    "caption": "Il corteo di sera, in tre momenti.",
+    "caption": "Il corteo nel sottopasso, dietro il carro.",
+    "clips": null,
+    "height": 2000,
+    "kind": "Foto",
+    "pages": null,
+    "tag": "sottopasso",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/d50543df10df9674c78ba4c5ac782de7ced32861-1500x2000.jpg",
+    "width": 1500
+   },
+   {
+    "caption": "La testa del corteo, la musica in piazza, il corteo di sera.",
     "clips": [
-     "https://cdn.sanity.io/files/iu3awpfi/production/8386543642e927941fec50ddab335339dbe8bae1.mp4",
-     "https://cdn.sanity.io/files/iu3awpfi/production/25af06f86ba4d90d2b82dcb74a8e8aedbaf740cf.mp4",
-     "https://cdn.sanity.io/files/iu3awpfi/production/107a6ec3fae3acda33c77ad8fd48d604a374b40a.mp4"
+     "https://cdn.sanity.io/files/iu3awpfi/production/1af085253b5d0285234f73680016652b34ebee7f.mp4",
+     "https://cdn.sanity.io/files/iu3awpfi/production/b1d02b5d9f13c5e366642b5fd4a329cf697e9d97.mp4",
+     "https://cdn.sanity.io/files/iu3awpfi/production/8386543642e927941fec50ddab335339dbe8bae1.mp4"
     ],
     "height": 1920,
     "kind": "Video",
     "pages": null,
     "tag": "evento",
-    "url": "https://cdn.sanity.io/images/iu3awpfi/production/219ee83827134095f4d4f23706a1c356071296a9-1080x1920.jpg",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/4fb7b9ee89cdd2438660d1c85bfdabd694a1cf98-1080x1920.jpg",
+    "width": 1080
+   },
+   {
+    "caption": "La festa: pole dance, dj set, il pubblico.",
+    "clips": [
+     "https://cdn.sanity.io/files/iu3awpfi/production/04fd98d0c87e876deceba017e5ba16b365a52e85.mp4",
+     "https://cdn.sanity.io/files/iu3awpfi/production/25b12d5c2c308d84fe6717df9e5201baf2628e58.mp4",
+     "https://cdn.sanity.io/files/iu3awpfi/production/d76c71420742ddc5d4eed305bb280b9907551962.mp4"
+    ],
+    "height": 1920,
+    "kind": "Video",
+    "pages": null,
+    "tag": "festa",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/bc2a5c768b7d87230f6d5a1e22cc6248603d5573-1080x1920.jpg",
     "width": 1080
    },
    {
@@ -933,7 +1198,7 @@
     "children": [
      {
       "marks": [],
-      "text": "Il carattere fa la stessa cosa. È uno solo, il Martian Grotesk, e dentro una frase può passare dal sottile al nerissimo. [[caratteri]] Sui social non sta mai fermo niente: le forme girano, le parole cambiano peso. [[movimento]]"
+      "text": "Il carattere fa la stessa cosa. È uno solo, il Martian Grotesk, e dentro una frase può passare dal sottile al nerissimo. [[caratteri]] Sui social non sta mai fermo niente: le forme girano, le parole cambiano peso."
      }
     ],
     "listItem": null,
@@ -954,6 +1219,26 @@
      {
       "marks": [],
       "text": "Nel logo c’è la torre da cui parte il corteo. A Potenza la conoscono tutti, anche chi a un Pride non è mai andato. [[torre]]"
+     }
+    ],
+    "listItem": null,
+    "style": "normal"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "La community"
+     }
+    ],
+    "listItem": null,
+    "style": "h3"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "Un Pride in una città piccola ha bisogno di sapere chi c’è. Due open call, una per chi si esibisce e una per le associazioni, sono uscite sui social con la stessa identità del corteo: chiunque poteva proporsi. Un terzo post spiega perché è un Pride intersezionale. [[movimento]]"
      }
     ],
     "listItem": null,
@@ -1013,7 +1298,17 @@
     "children": [
      {
       "marks": [],
-      "text": "Più di 500 persone hanno attraversato il centro storico fino a Parco Baden Powell. [[evento]] In testa c’era lo striscione, con le quattro forme e il claim. [[striscione]] [[percorso]]"
+      "text": "Più di 500 persone hanno attraversato il centro storico fino a Parco Baden Powell. [[sottopasso]] In testa c’era lo striscione, con le quattro forme e il claim. [[evento]] [[striscione]] [[percorso]]"
+     }
+    ],
+    "listItem": null,
+    "style": "normal"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "Dopo il tramonto si è continuato a ballare, con lo striscione appeso davanti al palco. [[festa]]"
      }
     ],
     "listItem": null,
@@ -1150,16 +1445,16 @@
     "width": 2800
    },
    {
-    "_key": "ns-slogan-chiaro",
+    "_key": "ns-sit-relax-record",
     "_type": "image",
     "asset": {
-     "_ref": "image-6fd474c97912ff1e6a23d0b41a92ce7a72dba0e2-2400x1350-png",
+     "_ref": "image-4c8d2ca5ce169321c710ab5764b75acf4cef2e97-2880x3840-jpg",
      "_type": "reference"
     },
-    "height": 1350,
-    "mimeType": "image/png",
-    "url": "https://cdn.sanity.io/images/iu3awpfi/production/6fd474c97912ff1e6a23d0b41a92ce7a72dba0e2-2400x1350.png",
-    "width": 2400
+    "height": 3840,
+    "mimeType": "image/jpeg",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/4c8d2ca5ce169321c710ab5764b75acf4cef2e97-2880x3840.jpg",
+    "width": 2880
    },
    {
     "_key": "g5",
@@ -1561,7 +1856,7 @@
     "children": [
      {
       "marks": [],
-      "text": "I testi partono dalla storia del fondatore. Ha suonato per anni a Bologna, ha lavorato come fonico live e direttore tecnico, e si è accorto che le scuole di musica ci sono ancora, mentre spariscono i posti dove i ragazzi si incontravano e facevano prove. Il suo è aperto a chiunque cerchi uno spazio per lavorare."
+      "text": "I testi partono dalla storia del fondatore. Ha suonato per anni a Bologna, ha lavorato come fonico live e direttore tecnico, e si è accorto che le scuole di musica ci sono ancora, mentre spariscono i posti dove i ragazzi si incontravano e facevano prove. Il suo è aperto a chiunque cerchi uno spazio per lavorare. La community dello studio parte da lì: gente che vuole suonare con altra gente."
      }
     ],
     "listItem": null,
@@ -1609,6 +1904,18 @@
     "width": null
    },
    {
+    "_key": "n-sacred-forest",
+    "_type": "image",
+    "asset": {
+     "_ref": "image-096ee7a4c8da4c65efcfed9ce53d0eaf9b7bcdf6-1440x1440-jpg",
+     "_type": "reference"
+    },
+    "height": 1440,
+    "mimeType": "image/jpeg",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/096ee7a4c8da4c65efcfed9ce53d0eaf9b7bcdf6-1440x1440.jpg",
+    "width": 1440
+   },
+   {
     "_key": "n-lucus-instagram",
     "_type": "image",
     "asset": {
@@ -1631,6 +1938,18 @@
     "mimeType": "image/jpeg",
     "url": "https://cdn.sanity.io/images/iu3awpfi/production/ed2e91c258c2b7e5a8d835b7aa65433946070f80-2400x1500.jpg",
     "width": 2400
+   },
+   {
+    "_key": "n-luciano-locandina",
+    "_type": "file",
+    "asset": {
+     "_ref": "file-dcf7370a944fda5be2a4b29fae584360edb317ec-mp4",
+     "_type": "reference"
+    },
+    "height": null,
+    "mimeType": "video/mp4",
+    "url": "https://cdn.sanity.io/files/iu3awpfi/production/dcf7370a944fda5be2a4b29fae584360edb317ec.mp4",
+    "width": null
    },
    {
     "_key": "mf",
@@ -1681,6 +2000,18 @@
     "width": 1080
    },
    {
+    "_key": "n-lucus-tramonto",
+    "_type": "file",
+    "asset": {
+     "_ref": "file-c1f8fa7785962c49634d17c93929a200c88e6adb-mp4",
+     "_type": "reference"
+    },
+    "height": null,
+    "mimeType": "video/mp4",
+    "url": "https://cdn.sanity.io/files/iu3awpfi/production/c1f8fa7785962c49634d17c93929a200c88e6adb.mp4",
+    "width": null
+   },
+   {
     "_key": "me",
     "_type": "image",
     "asset": {
@@ -1727,6 +2058,18 @@
     "mimeType": "image/jpeg",
     "url": "https://cdn.sanity.io/images/iu3awpfi/production/5ae718199dcb7edeaa0bb6335af86b92a3461b37-2400x1800.jpg",
     "width": 2400
+   },
+   {
+    "_key": "n-sacred-notte",
+    "_type": "image",
+    "asset": {
+     "_ref": "image-317353b4f31c08dbac751404d7693a4d84c62965-1440x1440-jpg",
+     "_type": "reference"
+    },
+    "height": 1440,
+    "mimeType": "image/jpeg",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/317353b4f31c08dbac751404d7693a4d84c62965-1440x1440.jpg",
+    "width": 1440
    },
    {
     "_key": "mc",
@@ -1842,6 +2185,20 @@
     "width": 1080
    },
    {
+    "caption": "La Sacred Forest di giorno e di notte, e il secondo palco.",
+    "clips": null,
+    "height": 1440,
+    "kind": "Foto",
+    "pages": [
+     "https://cdn.sanity.io/images/iu3awpfi/production/096ee7a4c8da4c65efcfed9ce53d0eaf9b7bcdf6-1440x1440.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/317353b4f31c08dbac751404d7693a4d84c62965-1440x1440.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/be9a852164f06c337228abf4055dba0f2925e444-1440x1440.jpg"
+    ],
+    "tag": "sacred-forest",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/096ee7a4c8da4c65efcfed9ce53d0eaf9b7bcdf6-1440x1440.jpg",
+    "width": 1440
+   },
+   {
     "caption": "I manifesti di Synapse, Techlodic, Beyond the beat e Summer Lounge.",
     "clips": null,
     "height": 2263,
@@ -1904,6 +2261,32 @@
     "width": 2400
    },
    {
+    "caption": "La locandina animata di Luciano Esse.",
+    "clips": [
+     "https://cdn.sanity.io/files/iu3awpfi/production/dcf7370a944fda5be2a4b29fae584360edb317ec.mp4"
+    ],
+    "height": 862,
+    "kind": "Video",
+    "pages": null,
+    "tag": "luciano",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/983120e157a2404ec9ab060de921c1979d065e5f-720x862.jpg",
+    "width": 720
+   },
+   {
+    "caption": "Il ledwall durante la serata, i biglietti, la scheda dell’artista.",
+    "clips": null,
+    "height": 1350,
+    "kind": "Applicazioni",
+    "pages": [
+     "https://cdn.sanity.io/images/iu3awpfi/production/95f7d083ae6704dcd2d227f614903f18ab21d2e6-1080x1350.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/d1cb9695a727cb357dc8bd8839de81f2bfc5cf2c-1440x1800.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/d33bfb004379aebd44ae47ff9f5dbb433cad1250-1440x1800.jpg"
+    ],
+    "tag": "serata",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/95f7d083ae6704dcd2d227f614903f18ab21d2e6-1080x1350.jpg",
+    "width": 1080
+   },
+   {
     "caption": "Cinque copertine per le uscite dell’etichetta, da Satipatthana a Voyageur.",
     "clips": null,
     "height": 2000,
@@ -1933,7 +2316,6 @@
      "https://cdn.sanity.io/images/iu3awpfi/production/ca94601846ba014dec5e2d3c5c111a9066fcdecb-1620x2025.jpg",
      "https://cdn.sanity.io/images/iu3awpfi/production/c9a1cd78ac201d12dbf1dccc90a200c3a96c764b-1620x2025.jpg",
      "https://cdn.sanity.io/images/iu3awpfi/production/f56d8c3911df94215418311eeeccd1e324bc0251-1620x2025.jpg",
-     "https://cdn.sanity.io/images/iu3awpfi/production/1a6bac22234fb7336e05f47c1d4e24c4209caf53-1612x2017.jpg",
      "https://cdn.sanity.io/images/iu3awpfi/production/88099cde1b666a5416078b0e3f5f9c68e950419d-1620x2025.jpg",
      "https://cdn.sanity.io/images/iu3awpfi/production/fa38736dcdbef13130f18c481177007f5ed47ea3-1620x2025.jpg",
      "https://cdn.sanity.io/images/iu3awpfi/production/cd7233855ba19dcfe6eeea822a5037249f8e757f-1620x2025.jpg",
@@ -1985,7 +2367,17 @@
     "children": [
      {
       "marks": [],
-      "text": "Il Lucus Fest è il festival organizzato da BASIC Records: tre giorni di musica a Vaglio, all’Agriturismo Costa San Bernardo, con oltre 30 artisti italiani e internazionali e più di 300 persone da tutta Europa. L’invito del 2022 era “The Sacred Forest waits for You”. [[lucus]]"
+      "text": "Il Lucus Fest è il festival organizzato da BASIC Records: tre giorni di musica a Vaglio, all’Agriturismo Costa San Bernardo, con oltre 30 artisti italiani e internazionali e più di 300 persone da tutta Europa. [[lucus]]"
+     }
+    ],
+    "listItem": null,
+    "style": "normal"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "Il claim del Lucus è “The Sacred Forest waits for You”, la foresta sacra ti aspetta. La foresta c’è davvero: è il palco principale, sotto gli alberi, fra teli bucati e stoffe fluo. Nel reel di fine festival BASIC lo riassume così: “3 giorni, 2 stage musicali, una comunità danzante”. [[sacred-forest]]"
      }
     ],
     "listItem": null,
@@ -2025,7 +2417,7 @@
     "children": [
      {
       "marks": [],
-      "text": "BASIC è un’associazione, quindi chi entra può farne parte. Per Synapse, il 5 gennaio 2026, il luogo era segreto: lo chiedevi in DM, ti registravi su Resident Advisor e al cancello ritiravi la tessera scontata. La serata è comparsa tra gli eventi popolari del Sud Italia sulla piattaforma. [[storie]] [[tessere]]"
+      "text": "Nel carosello che racconta la sua storia BASIC scrive “Through our community, we innovate sound experience in Basilicata”. In pratica è un’associazione, quindi chi entra può farne parte. Per Synapse, il 5 gennaio 2026, il luogo era segreto: lo chiedevi in DM, ti registravi su Resident Advisor e al cancello ritiravi la tessera scontata. La serata è comparsa tra gli eventi popolari del Sud Italia sulla piattaforma. [[storie]] [[tessere]]"
      }
     ],
     "listItem": null,
@@ -2056,6 +2448,26 @@
      {
       "marks": [],
       "text": "Le disegno pensando già al video: la stessa immagine va animata sui social, ferma sulla copertina dell’evento e in stampa sul manifesto. [[fotogrammi]]"
+     }
+    ],
+    "listItem": null,
+    "style": "normal"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "Luciano Esse al Basiliko’s"
+     }
+    ],
+    "listItem": null,
+    "style": "h3"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "Il 7 dicembre 2024 BASIC ha portato in consolle Luciano Esse, insieme a KPlay Records. Tutta la serata ha una sola immagine, una sfera di linee su un cielo viola: sui social gira, sui 500 biglietti numerati sta ferma. Al Basiliko’s il nome scorreva sul ledwall, sopra le teste. [[luciano]] [[serata]]"
      }
     ],
     "listItem": null,
@@ -2724,7 +3136,7 @@
     "children": [
      {
       "marks": [],
-      "text": "Su Booking e Airbnb"
+      "text": "Chi arriva da un annuncio"
      }
     ],
     "listItem": null,
@@ -2734,7 +3146,7 @@
     "children": [
      {
       "marks": [],
-      "text": "L’insegna è anche la prima foto dell’annuncio su Booking, dove Magnolia ha 8,8 su 10 con 434 recensioni. Su Airbnb ci sono gli appartamenti, con lo stesso nome. [[annunci]]"
+      "text": "La prima volta Magnolia si vede su un telefono, in mezzo a decine di altre camere di Bologna. Su Booking la prima foto non è il letto, è l’insegna, con la “g” aperta come un fiore. Chi prenota la ritrova quando arriva in via Oberdan, e poi sulla chiave, sul sapone, sulla lettera di benvenuto. Quando va via lascia un voto: per ora la media è 8,8, su 434 recensioni. [[annunci]]"
      }
     ],
     "listItem": null,

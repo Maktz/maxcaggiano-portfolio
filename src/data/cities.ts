@@ -1,5 +1,5 @@
 // Dove stanno i brand con cui ho lavorato. Solo committenti: i talk stanno nel CV.
-// Le città vengono dalle voci di src/data/cv.ts e da Max; un brand senza città confermata non si mette (manca Busami Beauty).
+// Le città vengono dalle voci di src/data/cv.ts e da Max; un brand senza città confermata non si mette.
 // BASIC Records ha la sede legale a Picerno, ma lavora quasi sempre a Potenza: conta dove succedono le cose.
 
 export interface City {
@@ -17,7 +17,7 @@ export const CITIES: City[] = [
   {
     name: 'Potenza',
     km: 0,
-    brands: ['LIFE Design Festival', 'Potenza Basilicata Pride', 'Dido ADV', 'Nucleo Sonoro', 'BASIC Records', 'Next Be', 'Cosmico', 'BeQui', 'Festival delle Opportunità', 'Orienta Sport', 'Consulte studentesche', 'Studio Legale De Bonis', 'Luci e Forme', 'Pipistrello Pub', 'Glove'],
+    brands: ['LIFE Design Festival', 'Potenza Basilicata Pride', 'Dido ADV', 'Nucleo Sonoro', 'BASIC Records', 'Next Be', 'Cosmico', 'BeQui', 'Festival delle Opportunità', 'Orienta Sport', 'Consulte studentesche', 'Studio Legale De Bonis', 'Luci e Forme', 'Pipistrello Pub', 'Glove', 'Busami Beauty'],
   },
   { name: 'Tito', full: 'Tito, in Basilicata', km: 10, brands: ['DolceLupo'] },
   { name: 'Bari', km: 110, brands: ['PUG!'] },

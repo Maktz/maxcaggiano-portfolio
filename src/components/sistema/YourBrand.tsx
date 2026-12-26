@@ -36,7 +36,7 @@ const YourBrand = forwardRef<HTMLInputElement, Props>(({ name, onName, onStart }
         </span>
         <span>merita il suo universo</span>
       </p>
-      <p className="yb-p t-body">Questo posto è libero. Scrivi il nome, poi raccontami chi vuoi portarci dentro e da dove cominciamo: un marchio, un sito, un festival.</p>
+      <p className="yb-p t-body">Questo posto è libero. Scrivi il nome, poi raccontami chi vuoi portarci dentro. Il world building comincia da lì, che si tratti di un marchio, un sito o un festival.</p>
       <button type="submit" className="send t-action">Avvia il progetto</button>
     </form>
   );

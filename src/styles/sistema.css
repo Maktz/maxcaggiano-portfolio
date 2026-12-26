@@ -384,12 +384,13 @@ body.holding{user-select:none}
 .aw-shot.out{animation:aw-out .35s ease both}
 @keyframes aw-in{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0)}}
 @keyframes aw-out{to{opacity:0}}
-.aw-view figcaption{display:flex;justify-content:space-between;align-items:baseline;gap:24px;min-height:32px}
+.aw-view figcaption{display:flex;justify-content:space-between;align-items:baseline;gap:24px;min-height:80px}
+.aw-more{display:block;max-width:60ch;text-wrap:pretty}
 .aw-view figcaption a{white-space:nowrap;padding-bottom:4px;background:linear-gradient(currentColor,currentColor) 0 100%/100% 1px no-repeat}
 @media (max-aspect-ratio:1/1){
  .aw{top:72px;bottom:calc(var(--nav-h) + 64px);grid-template-columns:none;grid-template-rows:minmax(0,1fr) minmax(0,1.02fr);gap:16px}
  .aw-view{order:-1;gap:8px}
- .aw-view figcaption{min-height:48px;gap:16px}
+ .aw-view figcaption{min-height:96px;gap:16px}
  /* le immagini in fila, alte uguali: escono dal bordo destro e si scorrono col dito */
  .aw-strip{display:flex;gap:8px;height:100%;margin:0 calc(-1*var(--edge));padding:0 var(--edge);scroll-padding:0 var(--edge);overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;animation:d-in .4s ease both}
  .aw-strip .aw-shot{position:static;flex:none;height:100%;width:auto;max-width:none;scroll-snap-align:start;animation:none}
@@ -527,8 +528,11 @@ body:has(.bar:hover,.bar.grab,:is(.hud,.sb-work) :is(a,button):hover) .ring.open
 /* la linea sta sotto la pagina, staccata: sul suo bordo sembrava un difetto dell'immagine */
 .d-book-line{display:block;height:1px;background:linear-gradient(var(--ink),var(--ink)) 0/var(--at) 100% no-repeat var(--ln);transition:background-size .2s}
 .d-book figcaption{display:flex;justify-content:space-between;gap:16px;opacity:1}
-.d-book-go{flex:none;align-self:start;position:relative;padding:0 0 4px;border:0;background:linear-gradient(currentColor,currentColor) 0 100%/100% 1px no-repeat;color:inherit;font:inherit;letter-spacing:inherit;font-variant-numeric:tabular-nums;cursor:pointer}
-.d-book-go::before{content:"";position:absolute;inset:-12px -8px}
+.d-book-nav{flex:none;display:flex;align-items:center;gap:14px;align-self:start;font-variant-numeric:tabular-nums}
+.d-book-nav button{position:relative;display:block;padding:0;border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;cursor:pointer;transition:opacity .2s}
+.d-book-nav button::before{content:"";position:absolute;inset:-13px -7px}
+.d-book-nav button:disabled{opacity:.3;cursor:default}
+.d-book-nav svg{display:block;width:18px;height:18px;stroke-width:1.75}
 .d-view-book{touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .d-view-media.d-view-book img{width:min(88vw,1200px,calc((100svh - 170px) * var(--r,1.7778)));background-size:cover;cursor:e-resize}
 .d-label{color:var(--ink)}

@@ -49,7 +49,7 @@ export const CV_ENTRIES: CvEntry[] = [
     org: 'LIFE Design Festival',
     role: 'Founder e creative director',
     place: 'Potenza',
-    body: 'Il primo festival di design della comunicazione in Basilicata. Dirigo identità, comunicazione e contenuti dal vivo, coordino 12 designer e curo i rapporti con istituzioni e stampa.',
+    body: 'Il primo festival di design della comunicazione in Basilicata. Dirigo identità, comunicazione, digital marketing e contenuti dal vivo, coordino 12 designer e curo i rapporti con istituzioni e stampa.',
     media: { src: '/cv-media/life.jpg', alt: 'Il gruppo di LIFE Design Festival sul palco, alla chiusura del 2026' },
     stats: [['350+', 'partecipanti nel 2026'], ['25', 'speaker'], ['22', 'partner']],
     points: [
@@ -107,7 +107,7 @@ export const CV_ENTRIES: CvEntry[] = [
     role: 'Visual e UX/UI designer',
     place: 'Potenza',
     body: 'Contenuti social, siti, campagne Google e Meta e file di stampa per cinque clienti dell’agenzia, tra cui Busami Beauty, Fiera del Cicloturismo e Orienta Sport.',
-    media: { src: '/cv-media/nextbe.jpg', alt: 'Open Day Nails e Corso acrygel per Busami Beauty: due locandine che affiancate formano un solo volto' },
+    media: { src: '/cv-media/nextbe.jpg', alt: 'Open Day Nails e Corso acrygel per Busami Beauty: due post di un carosello che affiancati formano un solo volto' },
     points: [
       'Busami Beauty: campagne Meta e Google su un funnel a tre step, con un ROAS del 230%',
     ],
@@ -133,7 +133,7 @@ export const CV_ENTRIES: CvEntry[] = [
 export const CV_INTRO = {
   name: 'Max Caggiano',
   role: 'Creative director e brand designer, tra Milano e Potenza.',
-  body: 'Costruisco universi in cui i brand creano community: identità, sistemi visivi e strategie per aziende, festival e istituzioni. Lavoro da solo, dall’idea ai file di stampa, o guido il team.',
+  body: 'Il mio lavoro è il world building: universi in cui i brand creano community. Identità, sistemi visivi e strategie per aziende, festival e istituzioni, da solo o alla guida di un team.',
 };
 
 /** Le righe brevi dopo le esperienze: a sinistra il quando o il cosa, a destra il resto. */
@@ -160,7 +160,7 @@ export const CV_SECTIONS: { title: string; rows: [string, string][] }[] = [
     title: 'In breve',
     rows: [
       ['Associazioni', 'Delegato ADCI per la Basilicata'],
-      ['Faccio', 'Direzione creativa, brand identity, brand book, editoria, packaging, motion 2D, UX/UI, strategia social'],
+      ['Faccio', 'World building, direzione creativa, brand identity, editoria, packaging, motion 2D, UX/UI, strategia social'],
       ['Uso', 'Photoshop, Illustrator, InDesign, Premiere Pro, Figma, Cavalry, Resolume Arena, WordPress, Google Ads, Meta Business Suite, Claude, ChatGPT, Firefly'],
       ['Parlo', 'Italiano, madrelingua. Inglese, B2'],
     ],

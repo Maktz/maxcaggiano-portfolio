@@ -27,8 +27,8 @@ export const STATIONS: StationTitle[] = [
  * `short` è per la barra del telefono, che ha una riga sola.
  */
 export const OPENING = {
-  what: ['Direttore creativo.', 'Costruisco universi in cui', 'i brand creano community'],
-  short: 'Universi in cui i brand creano community',
+  what: ['World building e direzione creativa.', 'Costruisco universi in cui', 'i brand creano community'],
+  short: 'World building per brand e community',
   where: ['Milano', 'Potenza'],
 };
 
@@ -49,7 +49,7 @@ export const CAPTIONS: Record<string, string> = {
 export const SIDE = {
   about: {
     // le città non si ripetono qui: le dice l'anello accanto
-    body: "Il primo è stato BASIC Records, un'etichetta di musica elettronica: oggi ha i suoi format, le serate in piazza e dei soci con la tessera. LIFE Design Festival, di cui sono founder, è nato da una storia Instagram. Anche uno studio legale, un luxury hosting o una sala prove hanno la loro gente: insieme decidiamo come parla il brand, che colori ha, per chi è.",
+    body: "Il primo è stato BASIC Records, un'etichetta di musica elettronica: oggi ha i suoi format, le serate in piazza e dei soci con la tessera. LIFE Design Festival, di cui sono founder, è nato da una storia Instagram. Il mio lavoro si chiama world building: decidere come parla un brand, che colori ha, dove si incontra la sua gente. L’ho fatto anche per uno studio legale, un luxury hosting e una sala prove.",
   },
   contact: { lead: 'Dimmi chi vorresti intorno al tuo brand. Se per ora hai solo un nome e una scadenza, va bene lo stesso.' },
 };

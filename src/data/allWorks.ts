@@ -11,6 +11,8 @@ export interface WorkMedia {
 export interface OtherWork {
   name: string;
   what: string;
+  /** Una frase in più, solo sulla parete: nel CV non c'è posto. */
+  more?: string;
   media: WorkMedia[];
 }
 
@@ -26,7 +28,14 @@ export const OTHER_WORKS: OtherWork[] = [
   {
     name: 'Cosmico',
     what: 'WanderWork, eventi e video, Potenza, 2025–2026',
-    media: [old('freelance-cosmico', 'Video del primo WanderWork in Basilicata, con Cosmico e LIFE', true)],
+    more: 'Tre serate per freelance, organizzate con LIFE e Studio FIIICO. Niente scaletta: si arriva e si parla di lavoro.',
+    media: [
+      m('cosmico-badge', 'I badge e la tazza del WanderWork di Potenza'),
+      old('freelance-cosmico', 'Video del primo WanderWork in Basilicata, con Cosmico e LIFE', true),
+      m('cosmico-locandina', 'La locandina del secondo WanderWork, il 20 febbraio al BeQui Smart Café'),
+      m('cosmico-primo', 'Una storia della prima serata, sul profilo di LIFE'),
+      m('cosmico-serata', 'I tavoli del WanderWork in una storia di Studio FIIICO'),
+    ],
   },
   {
     name: 'Glove',
@@ -49,15 +58,6 @@ export const OTHER_WORKS: OtherWork[] = [
     name: 'Studio Legale De Bonis',
     what: 'Brand, Potenza, 2024',
     media: [m('de-bonis-vetro', 'Il marchio dello Studio Legale De Bonis sulla porta a vetri'), m('de-bonis-carta', 'Il marchio in rilievo su un cartoncino blu')],
-  },
-  {
-    name: 'Poche Parole',
-    what: 'Marchio, menu e insegna per un caffè',
-    media: [
-      m('poche-parole-bicchiere', 'Il bicchiere da asporto di Poche Parole'),
-      m('poche-parole-insegna', 'L’insegna di Poche Parole'),
-      m('poche-parole-menu', 'Il menu pieghevole di Poche Parole'),
-    ],
   },
   {
     name: 'Q-Factor',
@@ -86,30 +86,52 @@ export const OTHER_WORKS: OtherWork[] = [
   {
     name: 'Pipistrello Pub',
     what: 'Identità digitale, Potenza, 2022–2025',
+    more: 'Le stesse caselle nere tengono tutto: i dj di Bosco Elettronico appesi a un albero, un panino, la storia di una birra.',
     media: [
-      m('pipistrello-beer-forest', 'Locandina di Beer Forest per il Pipistrello Pub'),
-      m('pipistrello-aperipark', 'Locandina di Aperipark per il Pipistrello Pub'),
-      old('freelance-pipistrello', 'Locandine di Bosco Elettronico e del concerto di Leanna'),
+      m('pipistrello-logo', 'Il marchio del Pipistrello Pub'),
+      m('pipistrello-bosco-nero', 'Bosco Elettronico, Urban jungle vol. 2: i nomi dei dj sui rami di un albero nero e arancione'),
+      m('pipistrello-bosco-blu', 'Bosco Elettronico, Deep & tech: l’albero azzurro'),
+      m('pipistrello-burger', 'Lo Special Angus nel format dei post del Pipistrello'),
+      m('pipistrello-bosco-verde', 'Bosco Elettronico, Urban jungle vol. 3: l’albero fatto di foglie'),
+      m('pipistrello-stout', 'La Poppels Stout con la sua storia'),
+      m('pipistrello-bosco-rosso', 'Bosco Elettronico, House in the wood: l’albero rosso'),
+      m('pipistrello-sound-system', 'La serata con Sfinge Sound System'),
     ],
   },
   {
     name: 'Accademia di Belle Arti di Napoli',
-    what: 'Progetto di segnaletica',
-    media: [m('aba-napoli-teatro', 'La targa del teatro, Accademia di Belle Arti di Napoli'), m('aba-napoli-pianta', 'La pianta dell’Accademia accanto alla scala')],
-  },
-  {
-    name: 'Dynamic Stasis',
-    what: 'Marchio e copertina di Polysequence',
+    what: 'Segnaletica: targhe, frecce, pianta dei piani',
+    more: 'Progetto d’esame del corso di segnaletica, per il diploma di secondo livello in Design della comunicazione pubblica e d’impresa.',
     media: [
-      m('dynamic-stasis-polysequence', 'La copertina di Polysequence, di Dynamic Stasis'),
-      m('dynamic-stasis-adesivi', 'Adesivi con il marchio Dynamic Stasis'),
-      m('dynamic-stasis-vinile', 'Il marchio Dynamic Stasis su un vinile bianco'),
+      m('aba-napoli-segreteria-vicino', 'La targa della segreteria studenti, sopra lo zoccolo di pietra'),
+      m('aba-napoli-targa', 'La targa da vicino: il piano, l’ufficio principale e gli altri sotto'),
+      m('aba-napoli-uscita-vicino', 'La freccia dell’uscita su un pilastro'),
+      m('aba-napoli-pianta', 'La pianta del piano accanto alla scala'),
+      m('aba-napoli-pianta-dettaglio', 'La pianta da vicino, con la legenda'),
+      m('aba-napoli-teatro-vicino', 'La targa del teatro, di fianco alla porta'),
+      m('aba-napoli-segreteria', 'Il corridoio della segreteria con la targa'),
     ],
   },
   {
+    name: 'Dynamic Stasis',
+    what: 'Copertina di Polysequence',
+    media: [m('dynamic-stasis-polysequence', 'La copertina di Polysequence, di Dynamic Stasis')],
+  },
+  {
     name: 'Luci e Forme',
-    what: 'Identità digitale, foto e video, Potenza, 2024–2025',
-    media: [old('freelance-luci-e-forme', 'Lampade a sospensione dorate fotografate per Luci e Forme')],
+    what: 'Strategia digitale, foto e video, Potenza, 2024–2025',
+    more: 'Per il Black Friday 2025 le lampade sono finite su un altro pianeta. A novembre le vendite online sono salite del 114% sul mese prima.',
+    media: [
+      { ...m('luci-e-forme-space', 'Il video di Space Black Month: una lampada in volo su un deserto arancione'), video: '/tutti/luci-e-forme-space.mp4' },
+      m('luci-e-forme-pipistrello', 'Space Black Month: la lampada Pipistrello accesa fra le rocce'),
+      m('luci-e-forme-nesso', 'Space Black Month: la Nesso viola'),
+      m('luci-e-forme-risultati', 'Il pannello del negozio online, novembre 2025: vendite +114%, ordini +65%, prodotti venduti +33%'),
+      m('luci-e-forme-kd28', 'Space Black Month: le KD28 di Kartell'),
+      m('luci-e-forme-arco', 'Space Black Month: la Arco sotto due soli'),
+      m('luci-e-forme-eclisse', 'Space Black Month: la Eclisse arancione'),
+      m('luci-e-forme-taccia', 'Space Black Month: la Taccia'),
+      old('freelance-luci-e-forme', 'Lampade a sospensione dorate fotografate per Luci e Forme'),
+    ],
   },
   {
     name: 'Taste of Italy',
@@ -118,12 +140,13 @@ export const OTHER_WORKS: OtherWork[] = [
   },
   {
     name: 'Number One',
-    what: 'Menu e biglietti per un community bar',
-    media: [m('number-one-menu', 'Il menu pieghevole di Number One')],
+    what: 'Logo e menu per un community bar',
+    media: [m('number-one-logo', 'Il logo di Number One: la E di ONE è fatta di tre barre, l’ultima gialla'), m('number-one-menu', 'Il menu pieghevole di Number One')],
   },
   {
     name: 'Busami Beauty',
-    what: 'Campagne e locandine, con l’agenzia Next Be',
-    media: [old('nextbe', 'Open Day Nails e Corso acrygel per Busami Beauty: due locandine che affiancate formano un solo volto')],
+    what: 'Contenuti social, Potenza, con l’agenzia Next Be, 2025',
+    more: 'Un carosello per due appuntamenti, un open day e un corso. Affiancati, i due post fanno un volto solo.',
+    media: [m('busami-carosello', 'Carosello Instagram per Busami Beauty: Open Day Nails e Corso acrygel, due post che insieme formano un volto')],
   },
 ];
