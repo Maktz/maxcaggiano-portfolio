@@ -105,10 +105,11 @@ export const OTHER_WORKS: OtherWork[] = [
     media: [
       m('aba-napoli-segreteria-vicino', 'La targa della segreteria studenti, sopra lo zoccolo di pietra'),
       m('aba-napoli-targa', 'La targa da vicino: il piano, l’ufficio principale e gli altri sotto'),
+      m('aba-napoli-teatro', 'L’ingresso del teatro con la sua targa, e la statua di Ercole dietro il vetro'),
+      m('aba-napoli-teatro-targa', 'La targa del teatro da vicino'),
       m('aba-napoli-uscita-vicino', 'La freccia dell’uscita su un pilastro'),
       m('aba-napoli-pianta', 'La pianta del piano accanto alla scala'),
       m('aba-napoli-pianta-dettaglio', 'La pianta da vicino, con la legenda'),
-      m('aba-napoli-teatro-vicino', 'La targa del teatro, di fianco alla porta'),
       m('aba-napoli-segreteria', 'Il corridoio della segreteria con la targa'),
     ],
   },
