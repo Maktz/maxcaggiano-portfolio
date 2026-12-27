@@ -24,6 +24,8 @@ interface Props {
   /** chiude l'ultima cosa aperta: la grafica in grande, altrimenti la scheda */
   onBack: () => void;
   onStep: (delta: number) => void;
+  onShare: () => void;
+  onCall: () => void;
   /** da dove si è entrati: dalla foto o dal reel dietro la scheda c'è già il loro buio, altrimenti lo stende lei */
   from: 'photo' | 'reel' | 'image' | 'none';
   /** si sta chiudendo: il testo se ne va subito, la sfera si raccoglie nella sua grafica */
@@ -184,7 +186,7 @@ const facts = (p: Project): [string, string][] =>
  * disposti su una sfera, come la polvere della scena. Un elemento si apre in grande, contenuto
  * nello schermo: su computer mai immagini a tutta pagina da scorrere (sul telefono sì, fra una parte e l'altra).
  */
-export default function ProjectDossier({ projects, index, item, tag, onItem, onTag, onBack, onStep, from, leaving }: Props) {
+export default function ProjectDossier({ projects, index, item, tag, onItem, onTag, onBack, onStep, onShare, onCall, from, leaving }: Props) {
   const p = projects[index];
   const closeRef = useRef<HTMLButtonElement>(null);
   const sheetRef = useRef<HTMLDivElement>(null);
@@ -342,20 +344,24 @@ export default function ProjectDossier({ projects, index, item, tag, onItem, onT
                   />
                 </div>
               )}
-              {(p.liveUrl || p.instagramUrl) && (
-                <div className="d-links">
-                  {p.liveUrl && (
-                    <a className="d-link t-action" href={p.liveUrl} target="_blank" rel="noreferrer">
-                      Visita il sito ↗
-                    </a>
-                  )}
-                  {p.instagramUrl && (
-                    <a className="d-link t-action" href={p.instagramUrl} target="_blank" rel="noreferrer">
-                      Instagram ↗
-                    </a>
-                  )}
-                </div>
-              )}
+              <div className="d-links">
+                {p.liveUrl && (
+                  <a className="d-link t-action" href={p.liveUrl} target="_blank" rel="noreferrer">
+                    Visita il sito ↗
+                  </a>
+                )}
+                {p.instagramUrl && (
+                  <a className="d-link t-action" href={p.instagramUrl} target="_blank" rel="noreferrer">
+                    Instagram ↗
+                  </a>
+                )}
+                <button type="button" className="d-link t-action" onClick={onShare}>Condividi</button>
+              </div>
+              {/* chi arriva in fondo a un progetto è il più vicino a volerne uno */}
+              <div className="d-end">
+                <p className="t-lead">Vuoi parlarne per il tuo brand?</p>
+                <button type="button" className="send t-action" onClick={onCall}>Prenota una call</button>
+              </div>
             </div>
           </div>
 

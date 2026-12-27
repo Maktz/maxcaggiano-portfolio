@@ -89,11 +89,24 @@ export const topLight = (el: HTMLImageElement | HTMLVideoElement, c: ReelCut, W:
 };
 
 /** L'indirizzo di un'immagine alla misura che serve a questo schermo, a scatti di 200 pixel perché resti in cache. */
-export const cutSrc = (c: ReelCut, W: number, H: number): string => {
-  const need = placeCut(c, W, H).box.w * Math.min(typeof devicePixelRatio === 'number' ? devicePixelRatio : 1, 2.5);
+export const cutSrc = (c: ReelCut, W: number, H: number, density = Math.min(typeof devicePixelRatio === 'number' ? devicePixelRatio : 1, 2.5)): string => {
+  const need = placeCut(c, W, H).box.w * density;
   if (c.shot?.widths) {
     const px = c.shot.widths.find((v) => v >= need * 0.9) ?? c.shot.widths[c.shot.widths.length - 1];
     return c.shot.url.replace(/-\d+x\d+(\.\w+)$/, `-${px}$1`);
   }
   return thumbOf(c.image ?? '', Math.min(2400, Math.ceil(need / 200) * 200));
+};
+
+/** Il colore del bordo di una grafica su fondo piatto: attorno si continua con quello. */
+export const edgeOf = (im: HTMLImageElement): string | undefined => {
+  const cv = document.createElement('canvas');
+  cv.width = cv.height = 8;
+  const g = cv.getContext('2d');
+  if (!g) return undefined;
+  try {
+    g.drawImage(im, 0, 0, 8, 8);
+    const [r, v, b] = g.getImageData(0, 0, 1, 1).data;
+    return `rgb(${r} ${v} ${b})`;
+  } catch { return undefined; }
 };

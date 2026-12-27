@@ -8,6 +8,7 @@
 // a ogni fotogramma tramite `onFrame`, senza passare per lo stato di React.
 
 import { clamp, cross3, dot3, lookAt, madd, multiply, norm3, perspective, scale3, screenRect, ss, type Mat4, type ScreenRect, type Vec3 } from './math';
+import { LAND, LAND_TILT, LandMarks } from './land';
 import { ROUTE, RS, STATION_IDS, STOPS, cameraAt, margins, snapStops, chapterAt, local, makeLayout, makeTimeline, methodPhase, moveAt, navTargets, nodeOf, photoAt, routeAt, weightsAt, workAt, type Frame, type Layout, type Timeline, type Weights } from './journey';
 import { WheelReader, dragShare, keyStep, ownTouch, swiped, wheelPixels } from './gestures';
 import { ATTRIBUTES, STRIDE, buildDust, buildPassing, buildRoute, buildScribes, buildSphere, type PlacedTitle } from './particles';
@@ -81,8 +82,11 @@ export type NavTarget = keyof ReturnType<typeof navTargets>;
 /** Un blocco di testo sullo schermo: il punto a cui si aggancia, la sua larghezza e da che lato si allinea. */
 export interface ScreenBlock { x: number; y: number; w: number; align: 'left' | 'right' | 'center' }
 
+/** Quanti secondi resta sola la prima metà della frase sulla polvere. */
+const FORM_AT = 0.9;
+
 /** La stazione a cui porta ogni voce del menu: l'impulso parte da lì appena si clicca. */
-const NAV_STATION: Record<NavTarget, string> = { works: 'work', method: 's0', about: 'about', press: 'press', talks: 'talks', all: 'work', contact: 'contact' };
+const NAV_STATION: Record<NavTarget, string> = { works: 'work', method: 's0', about: 'born', land: 'land', press: 'press', talks: 'talks', all: 'work', contact: 'contact' };
 
 /** La vista della camera nell'ultimo fotogramma: serve a trovare il punto della sfera sotto un clic. */
 interface CameraView { eye: Vec3; x: Vec3; y: Vec3; z: Vec3; tanH: number; shift: number; shiftY: number }
@@ -94,7 +98,7 @@ const MAX_WORKS = 13;
 
 // idle dopo 18 secondi di quiete: con 7 arrivava mentre si stava ancora leggendo
 const IDLE_MS = 18000;
-const POINT_UNIFORMS = ['uView', 'uProj', 'uRead', 'uTime', 'uFocus', 'uAperture', 'uPx', 'uSurprise', 'uHold', 'uSet', 'uAspect', 'uMouseOn', 'uMaxPt', 'uRs', 'uMouse', 'uInk', 'uTL', 'uRoute', 'uPulse', 'uPulseK', 'uPulseC', 'uWaveC', 'uWave', 'uWaveK', 'uAcc', 'uPass', 'uGather', 'uShape', 'uBreath', 'uSpread', 'uRipple', 'uSplash', 'uCamR', 'uCamU', 'uCamN', 'uBand', 'uBandO', 'uBandAny', 'uTilt', 'uRingGain'];
+const POINT_UNIFORMS = ['uView', 'uProj', 'uRead', 'uTime', 'uFocus', 'uAperture', 'uPx', 'uSurprise', 'uHold', 'uSet', 'uAspect', 'uMouseOn', 'uMaxPt', 'uRs', 'uMouse', 'uInk', 'uTL', 'uRoute', 'uPulse', 'uPulseK', 'uPulseC', 'uWaveC', 'uWave', 'uWaveK', 'uAcc', 'uPass', 'uGather', 'uShape', 'uBreath', 'uSpread', 'uRipple', 'uSplash', 'uCamR', 'uCamU', 'uCamN', 'uBand', 'uBandO', 'uBandAny', 'uTilt', 'uRingGain', 'uMark'];
 const PLANE_UNIFORMS = ['uView', 'uProj', 'uPos', 'uSize', 'uRight', 'uUp', 'uTex', 'uOp', 'uFocus', 'uAperture', 'uPx', 'uTexPerUnit', 'uBias', 'uInk'];
 const UP: Vec3 = [0, 1, 0];
 type Uniforms = Record<string, WebGLUniformLocation | null>;
@@ -138,7 +142,11 @@ export class Scene {
   private gatherT = 0;
   private released = false;
   // la forma della nebulosa: pesi di nube, anello, spirale, disco e nucleo, ammorbiditi
-  private shape = [0, 0, 0, 0, 0, 0];
+  private shape = [0, 0, 0, 0, 0, 0, 0];
+  /** le tracce di chi modella il territorio */
+  private land = new LandMarks();
+  /** secondi passati davanti alla polvere: dopo un attimo la frase continua, e la polvere prende forma */
+  private formT = 0;
   // l'anello delle città: le fasce, quale è accesa, da quanto si sta aprendo
   private bands = bandsOf(CITIES);
   private bandLit = this.bands.map(() => 0);
@@ -551,20 +559,30 @@ export class Scene {
     for (const t of this.tstate) if (t.tex) gl.deleteTexture(t.tex);
     this.titles = this.stations.map((s) => makeTitle(s.id, s.wide, s.narrow, lay.st[s.id].left !== undefined ? 'left' : 'center'));
     const placed: PlacedTitle[] = [];
-    this.tstate = this.titles.map((t) => {
+    const drawn = this.titles.map((t) => {
       t.lines = lay.wide ? t.wide : t.narrow;
       t.measured = false;
       const st = lay.st[t.id];
       // il manifesto del telefono è grande il doppio: con la stessa crenatura le lettere si fonderebbero
       const poster = st.bottom !== undefined;
       const c = drawTitle(t, poster ? { ...this.tok, tracking: this.tok.tracking * 0.82 } : this.tok);
-      const lineH = Math.min(st.lineH, st.maxW / ((c.width - PAD * 2) / (FPX * this.tok.leading)), (st.maxH ?? 1e9) / t.lines.length);
+      const mate = st.stack && this.titles.find((o) => o.id === st.stack!.with);
+      const rows = t.lines.length + (mate ? (lay.wide ? mate.wide : mate.narrow).length : 0);
+      return { t, st, poster, c, rows, lineH: Math.min(st.lineH, st.maxW / ((c.width - PAD * 2) / (FPX * this.tok.leading)), (st.maxH ?? 1e9) / rows) };
+    });
+    this.tstate = drawn.map(({ t, st, poster, c, rows, lineH: own }) => {
+      // le due metà di una frase hanno lo stesso corpo: quello della più lunga
+      const lineH = st.stack ? Math.min(own, drawn.find((o) => o.t.id === st.stack!.with)?.lineH ?? own) : own;
+      const rest = (rows - t.lines.length) * lineH;
       const upp = lineH / (FPX * this.tok.leading);
       const size: [number, number] = [c.width * upp, c.height * upp];
       // a quel corpo il bianco a sinistra delle lettere è di 6 px: senza toglierlo il titolo sembra rientrato rispetto al resto
       const hang = poster ? 0.055 * FPX * upp : 0;
       const cx = st.left !== undefined ? st.left + size[0] / 2 - PAD * upp - hang : st.cx ?? 0;
-      const pos = local(st.frame, cx, st.bottom !== undefined ? st.bottom + (t.lines.length * lineH) / 2 : st.y);
+      const y = st.bottom !== undefined
+        ? st.bottom + (st.stack?.below ? 0 : rest) + (t.lines.length * lineH) / 2
+        : st.y + (st.stack ? ((st.stack.below ? -1 : 1) * rest) / 2 : 0);
+      const pos = local(st.frame, cx, y);
       placed.push({ canvas: c, pos, size, frame: st.frame, chars: t.lines.join('').length });
       return { tex: this.texture(c), pos, size, frame: st.frame, upp, hang, focus: 1, shown: false };
     });
@@ -879,6 +897,7 @@ export class Scene {
       this.s.on = true;
       this.s.px = e.clientX;
       this.s.py = e.clientY;
+      this.sculpt(e.clientX, e.clientY, 0.8);
       // sopra una foto il cursore passa come su un pelo d'acqua
       if (!this.reduced && this.free) this.photos?.brush(e.clientX, e.clientY, e.timeStamp);
       if (this.els.cursor) this.els.cursor.style.transform = `translate(${e.clientX}px,${e.clientY}px)`;
@@ -894,6 +913,8 @@ export class Scene {
       this.photos?.press(e.clientX, e.clientY);
       this.els.ring?.classList.add('press');
     }
+    // un tocco sul territorio alza una montagna: sul telefono è il modo di modellarlo
+    this.sculpt(e.clientX, e.clientY, 1.5);
     // sui comandi e dentro la scheda di un progetto la presa non parte
     if (el?.closest?.('a,button,input,textarea,label,form,.reel,[data-nohold]')) return;
     this.s.holding = true;
@@ -919,13 +940,36 @@ export class Scene {
     }
   };
 
-  /** Il punto della sfera sotto un punto dello schermo, o il più vicino se il raggio la manca. */
-  private pointOnSphere(x: number, y: number): Vec3 | null {
+  /** La direzione in cui guarda la camera attraverso un punto dello schermo. */
+  private rayTo(x: number, y: number): Vec3 | null {
     const c = this.cam;
     if (!c) return null;
     const X = ((x / this.W) * 2 - 1 + c.shift) * (this.W / this.H) * c.tanH;
     const Y = (-((y / this.H) * 2 - 1) + c.shiftY) * c.tanH;
-    const d = norm3(madd(madd(scale3(c.z, -1), c.x, X), c.y, Y));
+    return norm3(madd(madd(scale3(c.z, -1), c.x, X), c.y, Y));
+  }
+
+  /** Alza il territorio sotto un punto dello schermo: lo stesso piano inclinato di shapeLand. */
+  private sculpt(x: number, y: number, k: number): void {
+    const c = this.cam;
+    if (this.shape[6] < 0.5 || !c) return;
+    const d = this.rayTo(x, y);
+    if (!d) return;
+    const [r, u, n] = this.camB;
+    const cs = Math.cos(LAND_TILT), sn = Math.sin(LAND_TILT);
+    const up = madd(scale3(u, cs), n, sn);
+    const deep = madd(scale3(n, cs), u, -sn);
+    const slope = dot3(d, up);
+    if (Math.abs(slope) < 1e-3) return;
+    const p = madd(c.eye, d, (LAND.low * RS - dot3(c.eye, up)) / slope);
+    this.land.touch(dot3(p, r) / RS, dot3(p, deep) / RS, performance.now() / 1000, k);
+  }
+
+  /** Il punto della sfera sotto un punto dello schermo, o il più vicino se il raggio la manca. */
+  private pointOnSphere(x: number, y: number): Vec3 | null {
+    const c = this.cam;
+    const d = this.rayTo(x, y);
+    if (!c || !d) return null;
     const b = dot3(c.eye, d);
     const disc = b * b - (dot3(c.eye, c.eye) - RS * RS);
     return norm3(madd(c.eye, d, disc > 0 ? -b - Math.sqrt(disc) : -b));
@@ -972,8 +1016,13 @@ export class Scene {
     const manE = this.tl.transfers[1];
     const bridge = ss(manE - 0.2, manE, T) * (1 - ss(this.tl.workStart, this.tl.workStart + 0.2, T));
     // dietro "Il tuo progetto qui" è a metà fra polvere e sfera, e si chiude man mano che si scrive il nome
-    const shT = [Math.max(w.man ?? 0, 0.5 * (1 - this.yours) * (w.work ?? 0), bridge, burstAt(T, this.tl)), mw(0), mw(1), mw(2), mw(3), w.about ?? 0];
-    for (let i = 0; i < 6; i++) this.shape[i] = RM || this.settle ? shT[i] : this.shape[i] + (shT[i] - this.shape[i]) * (1 - Math.exp(-dt * 2.2));
+    // la seconda metà della frase arriva da sé, un attimo dopo la prima: mentre si legge, la polvere si stringe nel nodo del metodo
+    this.formT = (w.man ?? 0) < 0.1 ? 0 : this.formT + ((w.man ?? 0) > 0.9 ? dt : 0);
+    const form = RM ? 1 : ss(FORM_AT, FORM_AT + 0.8, this.formT);
+    w.form = (w.man ?? 0) * form;
+    w.out_form = (w.out_man ?? 0) * form;
+    const shT = [Math.max((w.man ?? 0) * (1 - form), 0.5 * (1 - this.yours) * (w.work ?? 0), bridge, burstAt(T, this.tl)), mw(0), mw(1), mw(2), Math.max(mw(3), w.form), w.about ?? 0, w.land ?? 0];
+    for (let i = 0; i < 7; i++) this.shape[i] = RM || this.settle ? shT[i] : this.shape[i] + (shT[i] - this.shape[i]) * (1 - Math.exp(-dt * 2.2));
     // idle: dopo IDLE_MS di quiete. Mai con una scheda aperta, durante il caricamento o mentre si scrive
     const ae = document.activeElement;
     const typing = !!ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA');
@@ -1201,9 +1250,11 @@ export class Scene {
     // un disco fuori fuoco non supera pochi pixel: la sfocatura resta grana, non diventa un alone
     gl.uniform1f(PU.uMaxPt, 12 * this.DPR);
     gl.uniform2f(PU.uMouse, s.mx, s.my);
+    // il nodo che nasce dalla polvere esce dal raggio della sfera: si stringe, per restare fra menu e barra
     // in idle la nebulosa si espande; da sola ai contatti meno, perché il battito resti leggibile come forma
-    gl.uniform1f(PU.uRs, RS * (1 + 0.22 * this.idle - 0.1 * this.soloMove));
+    gl.uniform1f(PU.uRs, RS * (1 + 0.22 * this.idle - 0.1 * this.soloMove - 0.2 * (w.form ?? 0)));
     gl.uniform1fv(PU.uShape, this.shape);
+    if (this.shape[6] > 1e-3) gl.uniform4fv(PU.uMark, this.land.step(t, RM));
     this.rings(w.about ?? 0, dt, vp, !lay.wide || lay.short);
     gl.uniform4fv(PU.uBand, this.bandBuf);
     gl.uniform1fv(PU.uBandO, this.openBuf);

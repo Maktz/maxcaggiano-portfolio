@@ -20,12 +20,12 @@ import Reels, { type ReelsHandle } from './Reels';
 import RouteBar, { type Tool } from './RouteBar';
 import AllWorks, { type WallWork } from './AllWorks';
 import Voices from './Voices';
-import { INTERVIEWS, LECTURES } from '@/data/press';
+import { INTERVIEWS, LECTURES, ORIGINS } from '@/data/press';
 import WorkMark from './WorkMark';
 import YourBrand from './YourBrand';
 import LetterModal, { Letter } from './Letter';
+import ShareSheet from './ShareSheet';
 import CallModal from './CallModal';
-import { CAL_LINK } from '@/lib/booking';
 
 const NAV: { label: string; target: NavTarget; chapter: number }[] = [
   { label: 'Lavori', target: 'works', chapter: 1 },
@@ -35,10 +35,12 @@ const NAV: { label: string; target: NavTarget; chapter: number }[] = [
 ];
 
 /** Gli indirizzi diretti alle sezioni, usati dalle altre pagine: /#contatti apre il sito già lì. */
-const HASH: Record<string, NavTarget> = { '#lavori': 'works', '#metodo': 'method', '#chi-sono': 'about', '#interviste': 'press', '#docenze': 'talks', '#tutti-i-lavori': 'all', '#contatti': 'contact' };
+const HASH: Record<string, NavTarget> = { '#lavori': 'works', '#metodo': 'method', '#chi-sono': 'about', '#territorio': 'land', '#interviste': 'press', '#docenze': 'talks', '#tutti-i-lavori': 'all', '#contatti': 'contact' };
 
 /** La tappa del primo lavoro: prima ci sono l'apertura e la polvere. */
 const FIRST_WORK = 2;
+/** I due lavori che hanno cambiato un posto: si aprono da "Scolpisco il territorio". */
+const TERRITORY: [string, string][] = [['life-design-festival', 'Apri LIFE'], ['potenza-basilicata-pride', 'Apri il Pride']];
 
 /** Le fasi del metodo, con i nomi che hanno nei titoli della scena. */
 const PHASES = STATIONS.filter((s) => /^s\d$/.test(s.id)).map((s) => s.wide.join(' '));
@@ -148,13 +150,15 @@ export default function Experience() {
   // finché il preloader raccoglie la polvere non si apre niente: chi arriva da un link vede prima il sito nascere
   const open = pre !== 'load' && found >= 0 ? found : null;
   const letter = pre !== 'load' && layers.letter;
-  const call = pre !== 'load' && layers.call && !!CAL_LINK;
+  const call = pre !== 'load' && layers.call;
+  const toShare = pre !== 'load' && layers.share ? projects.findIndex((p) => slugOf(p.title) === layers.share) : -1;
   const foundRef = useRef(found);
   foundRef.current = found;
   // le finestre restano in pagina il tempo di uscire
   const sheet = useExit(open, reducedMotion ? 0 : CLOSE_MS);
   const mail = useExit(letter || null, reducedMotion ? 0 : 320);
   const plan = useExit(call || null, reducedMotion ? 0 : 320);
+  const send = useExit(toShare >= 0 ? toShare : null, reducedMotion ? 0 : 320);
   // da dove si entra nella scheda: lo dice chi è stato toccato; con Avanti del browser, quello che c'è davanti
   const entry = useRef<{ path: string; from: Origin }>({ path: '', from: null });
   const wasOpen = useRef(false);
@@ -396,11 +400,12 @@ export default function Experience() {
     atProject
       ? { label: 'Tutti i lavori', onClick: () => sceneRef.current?.glide(wallAt) }
       : { label: 'Avvia un progetto', onClick: () => push({ layer: 'letter' }) },
-    { label: 'Avvia un progetto', onClick: () => push({ layer: 'letter' }) },
+    // dopo il metodo la domanda è come si comincia: con una chiacchierata
+    { label: 'Prenota una call', onClick: () => push({ layer: 'call' }) },
     { label: 'Scarica il CV', href: '/max-caggiano-cv.pdf' },
-    CAL_LINK ? { label: 'Prenota una call', onClick: () => push({ layer: 'call' }) } : { label: 'Torna all’inizio', onClick: () => sceneRef.current?.jump(0) },
+    { label: 'Torna all’inizio', onClick: () => sceneRef.current?.jump(0) },
   ][steps[stop]?.chapter ?? 0];
-  openRef.current = open !== null || letter || call;
+  openRef.current = open !== null || letter || call || toShare >= 0;
   useEffect(() => {
     sceneRef.current?.setCity(city ?? -1);
   }, [city]);
@@ -557,6 +562,7 @@ export default function Experience() {
           works={works}
           covered={layered}
           onOpen={(i) => enter(pathOf(projects[i]), { kind: 'reel', ...passage.face })}
+          onShare={(i) => push({ layer: 'share', of: slugOf(projects[i].title) })}
           onProgress={progress}
         />
       )}
@@ -594,6 +600,18 @@ export default function Experience() {
             <Words className="t-lead" text={text} />
           </div>
         ))}
+        <div className="sb sb-press" data-w="born">
+          <Voices items={ORIGINS} label="Le mie foto, dal 2014, e le opere che ne sono nate" />
+        </div>
+        <div className="sb sb-land" data-w="land">
+          <Words className="t-body" text={SIDE.land.body} />
+          <p className="sb-links">
+            {TERRITORY.map(([slug, label]) => {
+              const p = projects.find((q) => slugOf(q.title) === slug);
+              return p && <a key={slug} href={pathOf(p)} className="o-open t-action" onClick={(e) => { e.preventDefault(); enter(pathOf(p), null); }}>{label}</a>;
+            })}
+          </p>
+        </div>
         <div className="sb sb-about" data-w="about">
           <div className={city === null ? 'swap' : 'swap has-city'}>
             <div className="swap-base">
@@ -623,7 +641,7 @@ export default function Experience() {
           <Voices items={LECTURES} label="Docenze e talk" copies={3} />
         </div>
         <div className="sb sb-contact" data-w="contact">
-          <Letter id="f" note={note} onSubmit={submit} onInput={typed} onCall={CAL_LINK ? () => push({ layer: 'call' }) : undefined} />
+          <Letter id="f" note={note} onSubmit={submit} onInput={typed} onCall={() => push({ layer: 'call' })} />
         </div>
       </section>
 
@@ -631,17 +649,20 @@ export default function Experience() {
 
       <div ref={trackRef} className="track">
         <h1 className="sr">Ogni brand merita il suo universo</h1>
-        <h2 className="sr">Un'idea all'inizio è polvere</h2>
+        <h2 className="sr">Un'idea all'inizio è polvere, il metodo le dà forma</h2>
         <h2 className="sr">Lavori: {works.map((w) => w.title).join(', ')}</h2>
         <h2 className="sr">Metodo: mappo il territorio, fisso la rotta, costruisco e poi aggiustiamo, atterriamo e misuriamo</h2>
-        <h2 className="sr">Chi sono: progetto brand dal 2017</h2>
+        <h2 className="sr">Chi sono: nasco fotografo</h2>
+        <h2 className="sr">Installazioni relazionali e new media: scolpisco il territorio</h2>
+        <h2 className="sr">Progetto brand dal 2017</h2>
         <h2 className="sr">Interviste: davanti a un microfono</h2>
         <h2 className="sr">Docenze e talk: davanti a una platea</h2>
         <h2 className="sr">Avvia un progetto</h2>
       </div>
       </main>
-      {sheet.shown !== null && <ProjectDossier from={passage.origin?.kind ?? 'none'} leaving={sheet.leaving} projects={projects} index={sheet.shown} item={layers.item} tag={layers.tag} onItem={(item) => (layers.item === null ? push : swap)({ layer: 'view', item })} onTag={(tag) => push({ layer: 'view', tag })} onBack={back} onStep={step} />}
-      {mail.shown && <LetterModal leaving={mail.leaving} project={!isProject && brand ? brand : undefined} note={note} onSubmit={submit} onInput={typed} onCall={CAL_LINK ? () => swap({ layer: 'call' }) : undefined} onClose={back} />}
+      {sheet.shown !== null && <ProjectDossier from={passage.origin?.kind ?? 'none'} leaving={sheet.leaving} projects={projects} index={sheet.shown} item={layers.item} tag={layers.tag} onItem={(item) => (layers.item === null ? push : swap)({ layer: 'view', item })} onTag={(tag) => push({ layer: 'view', tag })} onBack={back} onStep={step} onShare={() => push({ layer: 'share', of: slugOf(projects[sheet.shown ?? 0].title) })} onCall={() => push({ layer: 'call' })} />}
+      {mail.shown && <LetterModal leaving={mail.leaving} project={!isProject && brand ? brand : undefined} note={note} onSubmit={submit} onInput={typed} onCall={() => swap({ layer: 'call' })} onClose={back} />}
+      {send.shown !== null && <ShareSheet project={projects[send.shown]} role={works[send.shown]?.role ?? ''} cover={works[send.shown]?.shots?.tall} leaving={send.leaving} onClose={back} />}
       {plan.shown && <CallModal leaving={plan.leaving} onClose={back} />}
       <div ref={curRef} className="cur" aria-hidden="true" />
       <div ref={ringRef} className="ring" data-label={isProject ? 'Apri' : 'Scrivi'} aria-hidden="true" />

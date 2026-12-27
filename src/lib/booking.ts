@@ -1,7 +1,7 @@
 // La prenotazione delle call con Cal.com. Il loro codice arriva da un altro sito e può lasciare cookie:
 // si carica solo quando qualcuno apre il calendario, mai prima.
 
-/** L'evento da prenotare, per esempio "nome/call-30". Finché manca, sul sito l'invito a prenotare non compare. */
+/** L'evento da prenotare, per esempio "nome/call-30". Finché manca, "Prenota una call" manda a LinkedIn (CallModal.tsx): si accende da VITE_CAL_LINK, su Vercel. */
 export const CAL_LINK: string = (import.meta.env.VITE_CAL_LINK ?? '').trim().replace(/^https?:\/\/(www\.)?cal\.com\//, '').replace(/^\/|\/$/g, '');
 
 const SRC = 'https://app.cal.com/embed/embed.js';

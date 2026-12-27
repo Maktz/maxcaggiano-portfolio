@@ -12,7 +12,18 @@ const REST = 2600;
 const GRAB = 6;
 
 function Card({ v, copy }: { v: Voice; copy: boolean }) {
-  // una docenza senza foto e senza pagina da aprire: resta un cartello, con lo stesso peso degli altri
+  // una foto che non porta da nessuna parte: si guarda e basta
+  if (!v.href && v.media) {
+    return (
+      <li style={{ width: `calc(var(--vh) * ${(v.ratio ?? 1).toFixed(3)})` }}>
+        <figure className="vo-shot">
+          <img src={v.media.src} alt={copy ? '' : v.media.alt} loading="lazy" draggable={false} />
+          <figcaption className="t-ui"><span>{v.top}</span><span>{v.text}</span></figcaption>
+        </figure>
+      </li>
+    );
+  }
+  // senza foto e senza pagina da aprire: resta un cartello, con lo stesso peso degli altri
   if (!v.href) {
     return (
       <li className="vo-quote">

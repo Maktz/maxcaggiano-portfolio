@@ -3,6 +3,7 @@
 // la luce sta nei punti, e la sfocatura resta grana. Il colore non è mai un dettaglio appoggiato:
 // sono onde che attraversano la sfera e impulsi che rispondono alle azioni.
 
+import { LAND_GLSL } from './land';
 import { MAX_BANDS, PLANET, PLANET_SHARE, ROLL } from './rings';
 
 // grafite in tutto il sito, la stessa di --bg in sistema.css
@@ -31,8 +32,8 @@ uniform float uWave, uWaveK;
 uniform float uPass;
 // il preloader: quanto la polvere si è raccolta nella sfera (0 sparsa nello spazio, 1 sfera intera)
 uniform float uGather;
-// forme della nebulosa per sezione: nube, anello, spirale, cubo, nodo, pianeta. Il resto del peso è la sfera
-uniform float uShape[6];
+// forme della nebulosa per sezione: nube, anello, spirale, cubo, nodo, pianeta, territorio. Il resto del peso è la sfera
+uniform float uShape[7];
 // l'anello delle città: raggio, mezza larghezza, quota di granelli, quanto è accesa; e quanto ogni fascia si è aperta
 uniform vec4 uBand[${MAX_BANDS}]; uniform float uBandO[${MAX_BANDS}]; uniform float uBandAny, uTilt, uRingGain;
 uniform float uBreath;
@@ -163,6 +164,7 @@ vec3 shapeSaturn(vec3 d, float lo, float rnd, out float lit){
   lit *= uRingGain;
   return inCam(p);
 }
+${LAND_GLSL}
 // la parte di un granello in una forma pesata w: quasi a caso, con un'onda larga che la attraversa.
 // A pesi pieni sono tutti lì; in mezzo c'è chi è già partito e chi aspetta
 float share(float w, float i, vec3 d){
@@ -210,13 +212,13 @@ void main(){
     float lo = atan(d0.z, d0.x) + 3.1416, la = asin(clamp(d0.y, -1., 1.));
     // quanto questo granello appartiene a ogni forma. Mescolandole tutte nella stessa misura, anello e spirale
     // si tagliavano in due lembi netti: qui ogni granello parte quando tocca a lui, e la forma si scioglie in polvere
-    float ws = 0., k[6];
-    for (int i = 1; i < 6; i++) ws += uShape[i];
+    float ws = 0., k[7];
+    for (int i = 1; i < 7; i++) ws += uShape[i];
     k[0] = share(max(0., 1. - ws), 0., d0);
     float sum = k[0], top = k[0];
-    for (int i = 1; i < 6; i++) { k[i] = uShape[i] > .001 ? share(uShape[i], float(i), d0) : 0.; sum += k[i]; top = max(top, k[i]); }
-    for (int i = 0; i < 6; i++) k[i] /= sum;
-    vec3 q = vec3(0.); float lit = 1.;
+    for (int i = 1; i < 7; i++) { k[i] = uShape[i] > .001 ? share(uShape[i], float(i), d0) : 0.; sum += k[i]; top = max(top, k[i]); }
+    for (int i = 0; i < 7; i++) k[i] /= sum;
+    vec3 q = vec3(0.); float lit = 1., lay = 1.;
     // sfera e nube sono lo stesso guscio più o meno aperto: fra loro non c'è niente da sciogliere.
     // Attorno a "Il tuo progetto qui" la nube si allarga oltre la sfera: deve ancora prendere forma
     if (k[0] > 0.) q += mix(aA, shapeCloud(d0, aRand) * (1. + uSpread * (.45 + .75 * fract(aRand * 7.31))), min(1., uShape[0] / max(uShape[0], max(1. - ws, 1e-3)))) * k[0];
@@ -225,6 +227,7 @@ void main(){
     if (k[3] > 0.) q += shapeCube(d0, aRand) * k[3];
     if (k[4] > 0.) q += shapeKnot(lo, la) * k[4];
     if (k[5] > 0.) q += shapeSaturn(d0, lo, aRand, lit) * k[5];
+    if (k[6] > 0.) q += shapeLand(d0, aRand, lay) * k[6];
     // chi è in viaggio gira attorno al centro invece di tagliarlo in linea retta: una corrente, non un collasso
     float go = smoothstep(0., .5, 1. - top / sum);
     if (go > 0.) {
@@ -238,7 +241,7 @@ void main(){
     // le onde: la polvere sale e scende lungo la normale della forma, e una luce radente
     // accende le creste e lascia in ombra gli avvallamenti. È questo a darle il volume di un materiale
     float lum = 1., crest = 0.;
-    if (aGroup < .5 && (uRipple > .001 || uSplash.w >= 0.)) {
+    if (aGroup < .5 && k[6] < .5 && (uRipple > .001 || uSplash.w >= 0.)) {
       vec3 n = normalize(q + 1e-4);
       float h; vec3 g;
       ripple(n, uTime, h, g);
@@ -268,16 +271,16 @@ void main(){
     }
     // gli spigoli restano accesi anche negli avvallamenti: sono loro a dire che è un cubo
     if (k[3] > 0.) lum = mix(lum, onEdge(aRand) ? max(lum, 1.) * 1.9 : lum * 1.4, k[3]);
-    lum *= mix(1., lit, k[5]);
+    lum *= mix(1., lit, k[5]) * mix(1., lay, k[6]);
     // le fasce sono sottili: lo stesso tremolio delle altre forme le scioglierebbe
-    q += vec3(sin(q.y * 3.1 + tt), sin(q.z * 2.7 + tt * 1.2), sin(q.x * 2.9 + tt * .8)) * .022 * (1. - .8 * k[5]);
+    q += vec3(sin(q.y * 3.1 + tt), sin(q.z * 2.7 + tt * 1.2), sin(q.x * 2.9 + tt * .8)) * .022 * (1. - .8 * k[5]) * (1. - .85 * k[6]);
     vec3 dn = normalize(q + d0 * 1e-3);
     // le onde di colore passano sul guscio; dove passa un impulso la polvere si solleva, si accende e ne prende la tinta
     float pl = aGroup > .5 ? 0. : pulse(dn, pc);
     float wv = aGroup > .5 ? 0. : wave(dn, tint);
     tk = wv;
     tint = mix(tint, pc, clamp(pl * 1.5, 0., 1.)); tk = max(tk, clamp(pl * 1.1, 0., .85));
-    p = q * uRs * (1. + .02 * pl) + drift(aRand, .02);
+    p = q * uRs * (1. + .02 * pl) + drift(aRand, .02) * (1. - .7 * k[6]);
     // prima che il sito sia pronto la polvere è sparsa lontano e arriva un granello dopo l'altro:
     // la sfera si forma mentre carica, ed è lei la barra di avanzamento
     float g = ease(uGather * 1.7 - aRand * .7);

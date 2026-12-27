@@ -11,10 +11,14 @@ import { slugOf } from '../lib/projectPath';
 export const STATIONS: StationTitle[] = [
   { id: 'hero', wide: ['Ogni brand merita', 'il suo universo'], narrow: ['Ogni', 'brand', 'merita', 'il suo', 'universo'], align: 'center' },
   { id: 'man', wide: ["Un'idea all'inizio", 'è polvere'], narrow: ["Un'idea", "all'inizio", 'è polvere'], align: 'center' },
+  // la stessa frase che continua: arriva da sé, un attimo dopo, mentre la polvere si stringe in una forma
+  { id: 'form', wide: ['il metodo', 'le dà forma'], narrow: ['il metodo', 'le dà forma'], align: 'center' },
   { id: 's0', wide: ['Mappo il', 'territorio'], narrow: ['Mappo il', 'territorio'], align: 'left' },
   { id: 's1', wide: ['Fisso la rotta'], narrow: ['Fisso', 'la rotta'], align: 'left' },
   { id: 's2', wide: ['Costruisco', 'poi aggiustiamo'], narrow: ['Costruisco', 'poi aggiustiamo'], align: 'left' },
   { id: 's3', wide: ['Atterriamo', 'e misuriamo'], narrow: ['Atterriamo', 'e misuriamo'], align: 'left' },
+  { id: 'born', wide: ['Nasco fotografo'], narrow: ['Nasco', 'fotografo'], align: 'left' },
+  { id: 'land', wide: ['Scolpisco', 'il territorio'], narrow: ['Scolpisco', 'il territorio'], align: 'left' },
   { id: 'about', wide: ['Progetto brand', 'dal 2017'], narrow: ['Progetto brand', 'dal 2017'], align: 'left' },
   { id: 'press', wide: ['Davanti a un microfono'], narrow: ['Davanti a', 'un microfono'], align: 'left' },
   { id: 'talks', wide: ['Davanti a una platea'], narrow: ['Davanti a', 'una platea'], align: 'left' },
@@ -27,8 +31,8 @@ export const STATIONS: StationTitle[] = [
  * `short` è per la barra del telefono, che ha una riga sola.
  */
 export const OPENING = {
-  what: ['World building e direzione creativa.', 'Costruisco universi in cui', 'i brand creano community'],
-  short: 'World building per brand e community',
+  what: ['Creative director. Costruisco universi', 'in cui i brand creano community.', 'World building, new media,', 'installazioni relazionali'],
+  short: 'Creative director, world building, new media',
   where: ['Milano', 'Potenza'],
 };
 
@@ -38,7 +42,7 @@ export const OPENING = {
  */
 export const CAPTIONS: Record<string, string> = {
   // la polvere sono le idee del cliente: gli si parla direttamente, senza spiegare la metafora. Torna nei contatti
-  man: 'La tua sarà un nome e due appunti. Io ne faccio un posto in cui le persone vogliono stare.',
+  form: 'La tua sarà un nome e due appunti. Io ne faccio un posto in cui le persone vogliono stare.',
 };
 
 /**
@@ -47,6 +51,10 @@ export const CAPTIONS: Record<string, string> = {
  * con BASIC Records, quando entrerà fra i lavori.
  */
 export const SIDE = {
+  // si legge davanti a una terra di polvere che si alza sotto il dito: il testo dice cosa sono, la scena lo fa provare
+  land: {
+    body: 'Con LIFE una stazione di Potenza è diventata per due giorni un festival di design, con il Pride il municipio si è acceso dei colori dei manifesti. Le chiamo installazioni antropologiche relazionali: l’opera la fa chi ci passa. Lavoro così anche con i new media. Prova con questa terra: se la tocchi, si alza.',
+  },
   about: {
     // le città non si ripetono qui: le dice l'anello accanto
     body: "Il primo è stato BASIC Records, un'etichetta di musica elettronica: oggi ha i suoi format, le serate in piazza e dei soci con la tessera. LIFE Design Festival, di cui sono founder, è nato da una storia Instagram. Il mio lavoro si chiama world building: decidere come parla un brand, che colori ha, dove si incontra la sua gente. L’ho fatto anche per uno studio legale, un luxury hosting e una sala prove.",

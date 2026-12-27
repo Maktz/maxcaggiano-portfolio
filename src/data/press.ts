@@ -81,7 +81,7 @@ export const TALKS: Talk[] = [
   { when: '2026', what: 'Curatore con Studio FIIICO, hackathon Work/Life Balance, Università della Basilicata', where: 'Università della Basilicata', about: 'Hackathon Work/Life Balance', media: { src: '/cv-media/unibas.jpg', alt: 'Presentazione dell’hackathon Work/Life Balance all’Università della Basilicata, giugno 2026', href: 'https://www.instagram.com/p/DZvME3HNyak/' } },
   { when: '2026', what: 'Esperto esterno in branding per l’orientamento, Istituto Da Vinci Agherbino, Noci', where: 'Da Vinci Agherbino, Noci', about: 'Branding per l’orientamento e FSL', media: { src: '/cv-media/noci.jpg', alt: 'Uno studente al computer lavora ai manifesti “Leave your print wherever you can”, durante l’FSL con Studio FIIICO', href: 'https://www.instagram.com/fiii.co/reel/DZPV78uNfw3/' } },
   { when: '2025', what: 'Speaker, PUG! Design Fest', where: 'PUG! Design Fest', about: 'Il caso LIFE', media: { src: '/cv-media/pug.jpg', alt: 'Grafica di LIFE ospite del PUG! Design Fest', href: 'https://www.instagram.com/p/DOGPZUmiKuR/' } },
-  { when: '2025', what: 'Speaker, Festival Città delle 100 Scale', where: 'Città delle 100 Scale', about: 'Vibrazioni Urbane', media: { src: '/cv-media/cento-scale.jpg', alt: 'Locandina di Vibrazioni Urbane al Festival Città delle 100 Scale', href: 'https://www.instagram.com/p/DQHFmHwCLB7/' } },
+  { when: '2025', what: 'Performance “E-Migrazioni”, Festival Città delle 100 Scale', where: 'Città delle 100 Scale', about: 'La performance E-Migrazioni', media: { src: '/cv-media/cento-scale.jpg', alt: 'Locandina di Vibrazioni Urbane al Festival Città delle 100 Scale', href: 'https://www.instagram.com/p/DQHFmHwCLB7/' } },
   { when: '2024', what: 'Speaker, Festival delle Opportunità', where: 'Festival delle Opportunità', about: 'Speaker', media: { src: '/cv-media/opportunita.jpg', alt: 'Max Caggiano parla al Festival delle Opportunità', href: 'https://www.instagram.com/reel/DAJQhtDsFpf/' } },
 ];
 
@@ -94,4 +94,21 @@ const quote = (i: number): Voice => ({ href: PRESS_QUOTES[i].href, top: `${PRESS
 
 /** L'ordine della striscia: le interviste davanti alla stessa torre stanno lontane fra loro, le frasi nel mezzo. */
 export const INTERVIEWS: Voice[] = [press(0), press(6), quote(0), press(2), press(5), press(1), quote(1), press(3), press(4)];
+/**
+ * "Nasco fotografo": dal 2014 a oggi, in ordine. Le prime foto sono sue, dagli album di quegli anni;
+ * dall'Accademia in poi si vede la fotografia diventare opere da fare in tanti.
+ */
+const shot = (src: string, ratio: number, top: string, text: string, alt: string): Voice => ({ href: '', top, text, ratio, media: { src: `/storia/${src}.jpg`, alt } });
+export const ORIGINS: Voice[] = [
+  shot('bmx', 4 / 3, 'Marzo 2014', 'BMX di notte, in un parcheggio', 'Un ragazzo in BMX in controluce, di notte, sotto la luce gialla di un parcheggio'),
+  { href: '', top: 'Dal 2014 a oggi', text: 'Fotografavo la strada: skater, cortei, vicoli. All’Accademia di Napoli ho cominciato a fare opere con le persone, invece di fotografarle.' },
+  shot('corteo', 1.7, 'Ottobre 2014', 'Il corteo degli studenti', 'Un corteo in bianco e nero, dietro lo striscione “Anima forte che cerchi miglior sorte”'),
+  shot('vicolo', 1.05, 'Potenza, ottobre 2014', 'Un vicolo del centro', 'Un vicolo di Potenza coperto di manifesti, graffiti e adesivi'),
+  shot('sblocca-italia', 0.72, 'Potenza, dicembre 2014', 'La protesta contro lo Sblocca Italia', 'La folla di spalle riempie un viale di Potenza, sotto un cielo di nuvole'),
+  shot('genova', 0.72, 'Genova, gennaio 2015', 'La sera, nei vicoli', 'Un vicolo di Genova pieno di gente, sotto un’insegna al neon letta al contrario'),
+  shot('fuoco', 1.5, 'Giugno 2016', 'Giocolieri di fuoco, a tempi lunghi', 'Cerchi di fuoco disegnati nel buio da una posa lunga'),
+  shot('cuore', 0.8, 'Accademia di Belle Arti di Napoli', '#cuoredinapoli, l’opera collettiva di Nuove tecnologie dell’arte', 'Max Caggiano ai Quartieri Spagnoli con la maglietta di #cuoredinapoli'),
+  shot('never-again', 0.75, 'Agosto 2025', 'Never Again, per Striker Collective', 'Le due stampe di Never Again appese a una cancellata, all’aperto'),
+  shot('e-migrazioni', 1.8, 'Città delle 100 Scale, ottobre 2025', 'E-Migrazioni, performance con danza e paesaggi sonori', 'Due danzatori in una luce magenta, durante la performance E-Migrazioni'),
+];
 export const LECTURES: Voice[] = TALKS.map((_, i) => talk(i));

@@ -1,11 +1,12 @@
 import { useEffect, useImperativeHandle, useMemo, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent, type Ref } from 'react';
+import { Send } from 'lucide-react';
 import type { Project } from '@/data/projects';
 import type { WorkEntry } from '@/data/sistema';
 import { canLoop, runLoop } from '@/lib/loops';
 import { altOf, posterOf } from '@/lib/mediaSphere';
 import { duskOf, handOf, passage, travelOf } from '@/lib/passage';
 import { pathOf } from '@/lib/projectPath';
-import { cutSrc, placeCut, reelOf, topLight, type ReelCut } from '@/lib/reels';
+import { cutSrc, edgeOf, placeCut, reelOf, topLight, type ReelCut } from '@/lib/reels';
 import { ss } from '@/lib/scene/math';
 import { viewportSize } from '@/lib/viewport';
 
@@ -22,6 +23,7 @@ interface Props {
   /** sopra c'è una finestra: il montaggio si ferma */
   covered: boolean;
   onOpen: (i: number) => void;
+  onShare: (i: number) => void;
   /** a che punto è il reel davanti, da 0 a 1: lo mostra la barra */
   onProgress: (v: number) => void;
 }
@@ -36,9 +38,9 @@ const WAIT_MS = 1600;
 /**
  * I lavori sul telefono: un feed di reel. Uno per progetto, a tutto schermo; il dito li spinge su e giù e la pagina
  * si ferma su uno alla volta. Un tocco apre il progetto, tenere premuto mette in pausa.
- * Sull'immagine restano nome, ruolo e pulsante: numeri, icone e didascalia la coprivano, e sono già nella scheda.
+ * Sull'immagine restano nome, ruolo e due azioni sulla stessa riga: aprire e condividere. Il resto è già nella scheda.
  */
-export default function Reels({ handle, projects, works, covered, onOpen, onProgress }: Props) {
+export default function Reels({ handle, projects, works, covered, onOpen, onShare, onProgress }: Props) {
   const reels = useMemo(() => projects.map((p, i) => reelOf(p, works[i]?.shots?.tall)), [projects, works]);
   const [front, setFront] = useState(0);
   const [cut, setCut] = useState(0);
@@ -174,7 +176,12 @@ export default function Reels({ handle, projects, works, covered, onOpen, onProg
             <div className="reel-over">
               <h2 className="w-name t-display">{p.title}</h2>
               {works[i]?.role && <p className="t-body">{works[i].role}</p>}
-              <a href={pathOf(p)} className="send t-action" data-front={on || undefined} onClick={open(i)}>Apri il progetto</a>
+              <div className="reel-go">
+                <a href={pathOf(p)} className="send t-action" data-front={on || undefined} onClick={open(i)}>Apri il progetto</a>
+                <button type="button" className="send plain" aria-label={`Condividi ${p.title}`} onClick={(e) => { e.stopPropagation(); onShare(i); }}>
+                  <Send size={20} strokeWidth={1.6} aria-hidden="true" />
+                </button>
+              </div>
             </div>
           </article>
         );
@@ -237,16 +244,3 @@ function Take({ c, i, on, size: [W, H], title }: { c: ReelCut; i: number; on: bo
     </div>
   );
 }
-
-/** Il colore del bordo di una grafica su fondo piatto: attorno si continua con quello. */
-const edgeOf = (im: HTMLImageElement): string | undefined => {
-  const cv = document.createElement('canvas');
-  cv.width = cv.height = 8;
-  const g = cv.getContext('2d');
-  if (!g) return undefined;
-  try {
-    g.drawImage(im, 0, 0, 8, 8);
-    const [r, v, b] = g.getImageData(0, 0, 1, 1).data;
-    return `rgb(${r} ${v} ${b})`;
-  } catch { return undefined; }
-};
