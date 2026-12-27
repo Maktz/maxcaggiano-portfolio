@@ -26,7 +26,7 @@ export const PRESS_QUOTES: { text: string; source: string; about: string; href: 
   },
 ];
 
-/** Dalle storie in evidenza di Instagram, più il podcast di Yell! */
+/** Dalle storie in evidenza di Instagram, più i podcast su YouTube. */
 export const PRESS: PressItem[] = [
   {
     outlet: 'TGR Basilicata, Rai',
@@ -71,6 +71,12 @@ export const PRESS: PressItem[] = [
     title: 'In che modo il design crea valore nel Sud Italia? Con Michele Arleo',
     media: { src: '/cv-media/stampa-yell.jpg', alt: 'La puntata 38 di Yell!, registrata al PUG! Design Fest con Max Caggiano e Michele Arleo', href: 'https://www.youtube.com/watch?v=qssF-ciNqTo' },
   },
+  {
+    outlet: 'Argomenta, il podcast di UnIdea',
+    when: 'Novembre 2026',
+    title: 'Con Michele Arleo sull’hackathon Work/Life Balance all’Università della Basilicata',
+    media: { src: '/cv-media/stampa-argomenta.jpg', alt: 'Max Caggiano e Michele Arleo con chi conduce Argomenta, sotto le luci al neon', href: 'https://www.youtube.com/watch?v=UtkzkQ-zsv0' },
+  },
 ];
 
 /** `what` è la riga del CV; `where` e `about` sono la didascalia sotto la foto, che è stretta. */
@@ -93,7 +99,7 @@ const talk = (i: number): Voice => ({ href: TALKS[i].media?.href ?? '', top: `${
 const quote = (i: number): Voice => ({ href: PRESS_QUOTES[i].href, top: `${PRESS_QUOTES[i].source}, ${PRESS_QUOTES[i].about}`, text: PRESS_QUOTES[i].text });
 
 /** L'ordine della striscia: le interviste davanti alla stessa torre stanno lontane fra loro, le frasi nel mezzo. */
-export const INTERVIEWS: Voice[] = [press(0), press(6), quote(0), press(2), press(5), press(1), quote(1), press(3), press(4)];
+export const INTERVIEWS: Voice[] = [press(0), press(7), quote(0), press(2), press(6), press(1), quote(1), press(5), press(3), press(4)];
 /**
  * "Nasco fotografo": dal 2014 a oggi, in ordine. Le prime foto sono sue, dagli album di quegli anni;
  * dall'Accademia in poi si vede la fotografia diventare opere da fare in tanti.

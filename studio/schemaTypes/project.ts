@@ -203,7 +203,7 @@ export const project = defineType({
       description:
         'Grafiche che spiegano un punto preciso del racconto: schizzi, bozze, griglie, palette. Ognuna ha un nome; nel testo scrivi [[nome]] dove deve comparire. Da 0 a 12 per progetto.',
       validation: (Rule) =>
-        Rule.max(12).custom((items: { tag?: string }[] | undefined) => {
+        Rule.max(30).custom((items: { tag?: string }[] | undefined) => {
           const tags = (items ?? []).map((i) => i.tag).filter(Boolean);
           const dup = tags.filter((t, i) => tags.indexOf(t) !== i);
           return dup.length ? `Nome usato più volte: ${[...new Set(dup)].join(', ')}` : true;
@@ -240,7 +240,7 @@ export const project = defineType({
               name: 'kind',
               title: 'Tipo',
               type: 'string',
-              options: { list: ['Schizzo', 'Bozza', 'Griglia', 'Palette', 'Prima e dopo', 'Riferimento', 'Costruzione', 'Caratteri', 'Pittogrammi', 'Applicazioni', 'Manifesti', 'Copertine', 'Fotogrammi', 'Foto', 'Post', 'Storie', 'Dati', 'Presentazione', 'Planimetria', 'Brand book', 'Video', 'Archivio'], layout: 'radio', direction: 'horizontal' },
+              options: { list: ['Schizzo', 'Bozza', 'Griglia', 'Palette', 'Prima e dopo', 'Riferimento', 'Costruzione', 'Caratteri', 'Pittogrammi', 'Applicazioni', 'Manifesti', 'Copertine', 'Fotogrammi', 'Foto', 'Post', 'Storie', 'Dati', 'Presentazione', 'Planimetria', 'Brand book', 'Video', 'Backstage', 'Laboratori', 'Partner', 'Archivio'], layout: 'radio', direction: 'horizontal' },
               validation: (Rule) => Rule.required(),
             }),
             defineField({

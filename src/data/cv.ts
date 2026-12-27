@@ -160,7 +160,7 @@ export const CV_SECTIONS: { title: string; rows: [string, string][] }[] = [
     title: 'In breve',
     rows: [
       ['Associazioni', 'Delegato ADCI per la Basilicata'],
-      ['Faccio', 'World building, direzione creativa, brand identity, editoria, packaging, motion 2D, UX/UI, strategia social'],
+      ['Faccio', 'World building, direzione creativa, new media, installazioni relazionali, brand identity, editoria, packaging, motion 2D, UX/UI, strategia social'],
       ['Uso', 'Photoshop, Illustrator, InDesign, Premiere Pro, Figma, Cavalry, Resolume Arena, WordPress, Google Ads, Meta Business Suite, Claude, ChatGPT, Firefly'],
       ['Parlo', 'Italiano, madrelingua. Inglese, B2'],
     ],

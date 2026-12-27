@@ -41,7 +41,7 @@ function Figure({ fig, onOpen }: { fig: ProcessFigure; onOpen: (f: ProcessFigure
     <figure className="d-fig">
       {fig.label && <span className="d-fig-kind t-ui">{fig.label}</span>}
       <button type="button" className="d-fig-img" onClick={() => onOpen(fig)} aria-label={`Apri in grande: ${fig.caption || fig.label}`}>
-        <img src={thumbOf(fig.url, 1400)} alt={fig.caption} loading="lazy" style={fig.ratio ? { aspectRatio: String(fig.ratio) } : undefined} />
+        <img src={thumbOf(fig.url, 1400)} alt={altOf(fig.url, fig.caption)} loading="lazy" style={fig.ratio ? { aspectRatio: String(fig.ratio) } : undefined} />
       </button>
       {fig.caption && <figcaption className="t-ui">{fig.caption}</figcaption>}
     </figure>
@@ -400,7 +400,7 @@ export default function ProjectDossier({ projects, index, item, tag, onItem, onT
               Torna al progetto
             </button>
             <figure className="d-view-media" onClick={(e) => { if (e.target === e.currentTarget) onBack(); }}>
-              <img src={thumbOf(fig.url, FULL)} alt={fig.caption} />
+              <img src={thumbOf(fig.url, FULL)} alt={altOf(fig.url, fig.caption)} />
             </figure>
             <div className="d-view-bar t-ui" onClick={(e) => { if (e.target === e.currentTarget) onBack(); }}>
               <span>{[fig.label, fig.caption].filter(Boolean).join(' · ')}</span>

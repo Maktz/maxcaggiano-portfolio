@@ -307,7 +307,7 @@
    },
    {
     "label": null,
-    "value": "250.000 view social"
+    "value": "Oltre 560.000 visualizzazioni su Instagram in tre mesi"
    },
    {
     "label": null,
@@ -364,14 +364,11 @@
     "width": 2400
    },
    {
-    "caption": "Lo studio dell’allestimento per il Terminal Gallitello: stendardo, totem e schermo.",
+    "caption": "Lo studio dell’allestimento per il Terminal Gallitello: stendardo sulla facciata e totem all’ingresso.",
     "clips": null,
     "height": 1800,
     "kind": "Applicazioni",
-    "pages": [
-     "https://cdn.sanity.io/images/iu3awpfi/production/53e9523489999482c77062d3e479710ab776e244-2400x1800.jpg",
-     "https://cdn.sanity.io/images/iu3awpfi/production/a697119b155ab448f3453119584e4de78f4161a0-1920x1440.jpg"
-    ],
+    "pages": null,
     "tag": "allestimento",
     "url": "https://cdn.sanity.io/images/iu3awpfi/production/53e9523489999482c77062d3e479710ab776e244-2400x1800.jpg",
     "width": 2400
@@ -524,6 +521,100 @@
     "tag": "biglietti",
     "url": "https://cdn.sanity.io/images/iu3awpfi/production/642ede26fec3c0fdb40c80898aece9f6afebef17-1600x2000.png",
     "width": 1600
+   },
+   {
+    "caption": "La stessa navata: lo studio di febbraio 2025 e il festival di giugno 2026.",
+    "clips": null,
+    "height": 2424,
+    "kind": "Prima e dopo",
+    "pages": null,
+    "tag": "confronto",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/8cb771781622dbc96af4c91564bc47c40cc8c8c0-1800x2424.jpg",
+    "width": 1800
+   },
+   {
+    "caption": "Sponsor, patrocini e chi ha portato un pezzo del programma, nel 2025 e nel 2026.",
+    "clips": null,
+    "height": 2000,
+    "kind": "Partner",
+    "pages": [
+     "https://cdn.sanity.io/images/iu3awpfi/production/d59f8cce220b89ea10c9744198004e79f4173324-1600x2000.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/b23ce6d87d0105719ca6c21e14b8cf56a7c56b1d-1600x2000.jpg"
+    ],
+    "tag": "micelio",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/d59f8cce220b89ea10c9744198004e79f4173324-1600x2000.jpg",
+    "width": 1600
+   },
+   {
+    "caption": "Archivio Materico di Progetto 131: il libro finito, lo striscione sui binari, i materiali.",
+    "clips": null,
+    "height": 2000,
+    "kind": "Laboratori",
+    "pages": [
+     "https://cdn.sanity.io/images/iu3awpfi/production/792ae8063796fc89152641edad93fea43c6662c0-1600x2000.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/163e386cde96f2fffd2f472c847a43865af8977f-1600x2000.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/5cbde8b759e93a1041661bfebb2d72bf091cbe8d-1600x2000.jpg"
+    ],
+    "tag": "archivio-materico",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/792ae8063796fc89152641edad93fea43c6662c0-1600x2000.jpg",
+    "width": 1600
+   },
+   {
+    "caption": "Archivio Materico, Lines of Life di Cosystem e il laboratorio di Enrica D’Aguanno. Foto @eerotion e Cosystem.",
+    "clips": null,
+    "height": 1400,
+    "kind": "Laboratori",
+    "pages": [
+     "https://cdn.sanity.io/images/iu3awpfi/production/cdc1ac46aaf3fbd8bdc4921187e18b6b6af7d5eb-2100x1400.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/8a8d229babdfc4fc1d7ac51b8d3e4f9dbb3b9ab9-2100x1400.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/45c1c09bd4e20ed4c5f537b477056a03fcaee4a5-2100x1400.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/db7c74d77860f54333e05b11984249752a0361ee-2100x1400.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/9ad5f83fabe0ce14fef16d25248184935bc705d3-2100x1400.jpg"
+    ],
+    "tag": "laboratori",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/cdc1ac46aaf3fbd8bdc4921187e18b6b6af7d5eb-2100x1400.jpg",
+    "width": 2100
+   },
+   {
+    "caption": "MSD Design monta la lounge, il Terminal il giorno prima, le porte che si aprono.",
+    "clips": [
+     "https://cdn.sanity.io/files/iu3awpfi/production/08adeeef56f3e4e9545699e03e3465e23e25396e.mp4",
+     "https://cdn.sanity.io/files/iu3awpfi/production/197a988fb51804e9e5b393ebe7ed2e94fa7b1bea.mp4",
+     "https://cdn.sanity.io/files/iu3awpfi/production/9f82e4a88774d61b542cfd3a7de2f7cb3e128ca9.mp4"
+    ],
+    "height": 1280,
+    "kind": "Backstage",
+    "pages": null,
+    "tag": "quinte",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/c565ff22a99de6e3240f6d42ec01d64aa1cb1e7c-720x1280.jpg",
+    "width": 720
+   },
+   {
+    "caption": "Le mie storie e quelle di chi ha taggato il festival, 2026.",
+    "clips": null,
+    "height": 2080,
+    "kind": "Storie",
+    "pages": [
+     "https://cdn.sanity.io/images/iu3awpfi/production/8d7adf03581148ef3fa1a4a04e37cc97d2d094e4-1170x2080.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/8aa466a48d466e0d5096376169fd9bca4253cb76-1170x2080.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/e4c6d209a8c14894e5e85ab30bbbc8f4a75c22f3-1170x2080.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/4847a64e3637d3a70bfc6cc93a67edf24e1990e0-1170x2080.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/70a529bfd0ac16c46e97bb27320acfbce453f979-1170x2080.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/1ef0aac0f03f894a3bc3b06f051a1813f4602c44-1170x2080.jpg"
+    ],
+    "tag": "backstage",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/8d7adf03581148ef3fa1a4a04e37cc97d2d094e4-1170x2080.jpg",
+    "width": 1170
+   },
+   {
+    "caption": "Dati aggregati di Meta Business Suite, account @life.designfestival.",
+    "clips": null,
+    "height": 1760,
+    "kind": "Dati",
+    "pages": null,
+    "tag": "instagram",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/d4136b08fa04d34a45103e12e6f23ad15ef950e6-1600x1760.png",
+    "width": 1600
    }
   ],
   "projectCode": "life_design_festival",
@@ -577,7 +668,7 @@
     "children": [
      {
       "marks": [],
-      "text": "Come Creative Director ho guidato un team di 12 designer attraverso la creazione di output visivi, con un approccio hands-on. Al mio fianco Michele Arleo sempre nella direzione creativa, Rossana Zaccagnino e Federico Luciani alla direzione artistica. [[presentazione]] [[allestimento]] [[spazi]]"
+      "text": "Come Creative Director ho guidato un team di 12 designer attraverso la creazione di output visivi, con un approccio hands-on. Al mio fianco Michele Arleo sempre nella direzione creativa, Rossana Zaccagnino e Federico Luciani alla direzione artistica. [[presentazione]] [[allestimento]] [[confronto]] [[spazi]]"
      }
     ],
     "listItem": null,
@@ -647,6 +738,76 @@
     "children": [
      {
       "marks": [],
+      "text": "Il micelio"
+     }
+    ],
+    "listItem": null,
+    "style": "h3"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "La prima edizione era autoprodotta e autofinanziata. Per farla ho chiamato chi in Basilicata produce già cultura: il Festival Città delle 100 Scale, Visioni Verticali, UnIdea, 17 Studio, BASIC Records. Il mio approccio è inclusivo, quindi nessuno ha dovuto adattarsi a un programma già scritto. 17 Studio ha portato una performance, BASIC la festa di chiusura. [[micelio]]"
+     }
+    ],
+    "listItem": null,
+    "style": "normal"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "L’anno dopo da quelle relazioni sono nate delle partnership. Progetto 131, che mette insieme gruppi creativi lucani, ha aperto Archivio Materico: si andava a caccia di texture al Terminal Gallitello e ogni gruppo scriveva un capitolo dello stesso libro. Lo tengono insieme dei bulloni, come quello di Depero. [[archivio-materico]]"
+     }
+    ],
+    "listItem": null,
+    "style": "normal"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "Amos Pierotti è venuto da Perugia con Cosystem Design Studio e ha chiesto a chi passava di disegnare la propria vita con una linea sola. Enrica D’Aguanno, dell’Accademia di Belle Arti di Napoli, ha tenuto un laboratorio sull’immagine coordinata per la cultura. [[laboratori]]"
+     }
+    ],
+    "listItem": null,
+    "style": "normal"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "Un micelio scompone quello che trova, lo rende fertile e mette in contatto piante lontane. Qui la materia era una stazione, e i treni delle Appulo Lucane passavano accanto ai tavoli. MSD Design nel 2025 era tra gli sponsor, nel 2026 ha arredato la lounge con i suoi pezzi. Avena, AutoElite e UnIdea sono tornati; con loro sono arrivati BCC Basilicata, Il Salone di Gino, l’Ordine degli Architetti e il B&B Al Convento."
+     }
+    ],
+    "listItem": null,
+    "style": "normal"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "Dietro le quinte"
+     }
+    ],
+    "listItem": null,
+    "style": "h3"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "Il giorno prima il Terminal è vuoto, e qualcuno ci porta a spasso il cane. Poi arriva il furgone dei divani, e sulla scaletta qualcuno aggiunge a mano “Prova in Pausona”. [[quinte]] Molte di queste storie le hanno pubblicate gli altri, relatori, volontari e pubblico, taggando il festival. [[backstage]]"
+     }
+    ],
+    "listItem": null,
+    "style": "normal"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
       "text": "Digital marketing"
      }
     ],
@@ -668,6 +829,16 @@
      {
       "marks": [],
       "text": "Le campagne del 2026 avevano tre passi: farsi conoscere, dare un motivo per venire, vendere il biglietto a chi era già passato dal sito. [[campagne]] Le storie servivano all’ultimo. [[ticket]]"
+     }
+    ],
+    "listItem": null,
+    "style": "normal"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "Su Instagram, tra aprile e giugno 2026, Life ha fatto oltre 560.000 visualizzazioni. Metà di chi segue il festival ha tra i 25 e i 34 anni. Potenza è la prima città, ma vale l’11%: poi vengono Roma, Milano, Napoli, Bari e Torino. [[instagram]]"
      }
     ],
     "listItem": null,
@@ -1321,11 +1492,21 @@
     "children": [
      {
       "marks": [],
-      "text": "Prima e dopo il corteo"
+      "text": "Digital marketing"
      }
     ],
     "listItem": null,
     "style": "h3"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "Sui social il Pride è cominciato settimane prima: le open call, gli artisti uno alla volta, poi il percorso."
+     }
+    ],
+    "listItem": null,
+    "style": "normal"
    },
    {
     "children": [
@@ -1874,6 +2055,26 @@
     ],
     "listItem": null,
     "style": "normal"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "Digital marketing"
+     }
+    ],
+    "listItem": null,
+    "style": "h3"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "L’account Instagram è partito il 17 ottobre 2026, con l’identità già pronta. Nelle prime dieci settimane ha fatto quasi 25.000 visualizzazioni. Quasi metà di chi lo segue è di Potenza, uno su dieci di Roma."
+     }
+    ],
+    "listItem": null,
+    "style": "normal"
    }
   ],
   "tags": null,
@@ -2159,7 +2360,7 @@
    },
    {
     "label": "follower su Instagram",
-    "value": "Oltre 2.000"
+    "value": "Quasi 2.000"
    },
    {
     "label": "di serate, uscite e incontri",
@@ -2327,6 +2528,44 @@
     "tag": "post",
     "url": "https://cdn.sanity.io/images/iu3awpfi/production/cb47b7756f07eabdbde792c57cf7a5bef237d4b9-1620x2025.jpg",
     "width": 1620
+   },
+   {
+    "caption": "Sylvatica Nox, Oppido Lucano, 21 agosto 2025.",
+    "clips": [
+     "https://cdn.sanity.io/files/iu3awpfi/production/6522a17cf4f984a280c2540233f2e68f7ba2fc41.mp4",
+     "https://cdn.sanity.io/files/iu3awpfi/production/55b7fc2097921ef56d1e39983a3b813234a94874.mp4",
+     "https://cdn.sanity.io/files/iu3awpfi/production/6c27dd31a074aa17ab84859c19810e794160c7c2.mp4"
+    ],
+    "height": 960,
+    "kind": "Video",
+    "pages": null,
+    "tag": "oppido",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/346f1b28a27858fa1caa87e72053a01e08b07dac-720x960.jpg",
+    "width": 720
+   },
+   {
+    "caption": "Techlodic davanti a Number One, e la locandina animata di Live Sequences al Pipistrello Pub.",
+    "clips": [
+     "https://cdn.sanity.io/files/iu3awpfi/production/cc6d493f992aad0d1bd16f3e06c3c2937e6e72d9.mp4",
+     "https://cdn.sanity.io/files/iu3awpfi/production/36fbc517b8121c66a8bcb2b95d0fe2f0a08c91cb.mp4",
+     "https://cdn.sanity.io/files/iu3awpfi/production/51b84e754e91ee191900f93efa14e6daa3e13432.mp4"
+    ],
+    "height": 900,
+    "kind": "Video",
+    "pages": null,
+    "tag": "incontri",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/e04f2dddbbb0b3f2cfd0ae65e8e843e1f076882d-720x900.jpg",
+    "width": 720
+   },
+   {
+    "caption": "Dati aggregati di Meta Business Suite, da agosto 2025 a dicembre 2026.",
+    "clips": null,
+    "height": 1440,
+    "kind": "Dati",
+    "pages": null,
+    "tag": "instagram",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/837bbb907a6ad9ea77df47cbb46f29559ca2d774-1600x1440.png",
+    "width": 1600
    }
   ],
   "projectCode": "basic_records",
@@ -2410,6 +2649,26 @@
     "children": [
      {
       "marks": [],
+      "text": "Il 21 agosto 2025 il bosco era un altro, sul Monte Belvedere di Oppido Lucano, per Sylvatica Nox. Il set cominciava alle tre di notte: in consolle io e Scarj, con Keng~ a sorpresa. [[oppido]]"
+     }
+    ],
+    "listItem": null,
+    "style": "normal"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "A volte i miei lavori si incontrano. Al Pipistrello Pub, di cui ho curato l’identità digitale, BASIC ha aperto il 2024 con Live Sequences, techno suonata dal vivo, ed è tornata per Halloween 2025. Number One è il community bar per cui ho disegnato logo e menu: nella piazza davanti BASIC ha fatto Ravemas, il 24 e 25 dicembre 2024, e poi Techlodic. [[incontri]]"
+     }
+    ],
+    "listItem": null,
+    "style": "normal"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
       "text": "Dal pubblico ai soci"
      }
     ],
@@ -2451,6 +2710,36 @@
      {
       "marks": [],
       "text": "Le disegno pensando già al video: la stessa immagine va animata sui social, ferma sulla copertina dell’evento e in stampa sul manifesto. [[fotogrammi]]"
+     }
+    ],
+    "listItem": null,
+    "style": "normal"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "Digital marketing"
+     }
+    ],
+    "listItem": null,
+    "style": "h3"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "Ogni serata esce in più versioni: il video sui social, l’evento su Resident Advisor, il manifesto in città. Molti post li pubblichiamo insieme al posto che ci ospita, così la serata arriva anche a chi segue loro e non noi."
+     }
+    ],
+    "listItem": null,
+    "style": "normal"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "A gennaio 2026, il mese di Synapse, l’account Instagram ha fatto oltre 70.000 visualizzazioni. Chi lo segue sta soprattutto a Potenza, ma uno su quattro è all’estero, fra Stati Uniti, Spagna e Regno Unito. [[instagram]]"
      }
     ],
     "listItem": null,
@@ -2835,6 +3124,36 @@
     "children": [
      {
       "marks": [],
+      "text": "Digital marketing"
+     }
+    ],
+    "listItem": null,
+    "style": "h3"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "Chi vuole fare pubblicità scrive su Google che cosa gli serve e in quale città. Quindi ogni servizio ha la sua pagina: affissioni statiche, affissioni dinamiche su bus e camion vela, billboard, stendardi, ricamo industriale. Il titolo risponde alla ricerca, per esempio “Affissioni dinamiche a Potenza”."
+     }
+    ],
+    "listItem": null,
+    "style": "normal"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "A Google il sito dà anche sede, orari e zona servita, scritti in dati strutturati. Chi è convinto chiama dal menu, prenota uno spazio o ordina i manifesti nel negozio online."
+     }
+    ],
+    "listItem": null,
+    "style": "normal"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
       "text": "Il brand book"
      }
     ],
@@ -3139,7 +3458,7 @@
     "children": [
      {
       "marks": [],
-      "text": "Chi arriva da un annuncio"
+      "text": "Digital marketing"
      }
     ],
     "listItem": null,

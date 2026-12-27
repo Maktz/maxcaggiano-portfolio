@@ -86,7 +86,7 @@ export const OTHER_WORKS: OtherWork[] = [
   {
     name: 'Pipistrello Pub',
     what: 'Identità digitale, Potenza, 2022–2025',
-    more: 'Le stesse caselle nere tengono tutto: i dj di Bosco Elettronico appesi a un albero, un panino, la storia di una birra.',
+    more: 'Le stesse caselle nere tengono tutto: i dj di Bosco Elettronico appesi a un albero, un panino, la storia di una birra. BASIC Records ci ha suonato per Live Sequences e per Halloween.',
     media: [
       m('pipistrello-logo', 'Il marchio del Pipistrello Pub'),
       m('pipistrello-bosco-nero', 'Bosco Elettronico, Urban jungle vol. 2: i nomi dei dj sui rami di un albero nero e arancione'),
@@ -158,6 +158,7 @@ export const OTHER_WORKS: OtherWork[] = [
   {
     name: 'Number One',
     what: 'Logo e menu per un community bar',
+    more: 'Nella piazza davanti BASIC Records ha organizzato Ravemas e Techlodic.',
     media: [m('number-one-logo', 'Il logo di Number One: la E di ONE è fatta di tre barre, l’ultima gialla'), m('number-one-menu', 'Il menu pieghevole di Number One')],
   },
   {
