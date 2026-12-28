@@ -580,7 +580,7 @@ export default function Experience() {
             <p className="t-lead">{OPENING.claim.map((r) => <span key={r}>{r} </span>)}</p>
             <p className="t-ui">{OPENING.tools}</p>
           </div>
-          <p className="t-ui">{OPENING.where.join(', ')}</p>
+          <p className="t-ui so-where"><span>{OPENING.member}</span><span>{OPENING.where.join(', ')}</span></p>
         </div>
         <div ref={workRowRef} className={isProject ? 'sb-work' : isWall ? 'sb-work all' : 'sb-work free'}>
           {isProject && tall ? null : isProject ? (
@@ -603,7 +603,7 @@ export default function Experience() {
           </div>
         ))}
         <div className="sb sb-press" data-w="born">
-          <Voices items={ORIGINS} label="Le mie foto, dal 2014, e le opere che ne sono nate" />
+          <Voices items={ORIGINS} label="Le mie foto, dal 2013 al 2016" photos />
         </div>
         <div className="sb sb-land" data-w="land">
           <Words className="t-body" text={SIDE.land.body} />

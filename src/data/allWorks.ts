@@ -39,39 +39,55 @@ export const OTHER_WORKS: OtherWork[] = [
   },
   {
     name: 'Glove',
-    what: 'Identità digitale e packaging, Potenza, 2020–2022',
+    what: 'Marchio, digitale e packaging, Potenza, 2020–2022',
+    more: 'Nel 2016 era un ingranaggio con una G dentro. Nel 2021 l’ho ridisegnato con un solo spessore e qualche cerchio, e ho tenuto la elle che abbraccia la o.',
+    // la costruzione è misurata sul marchio pubblicato il 31 marzo 2021: la o e la e hanno lo stesso cerchio, la G è il doppio
     media: [
-      m('glove-sicura', 'I flaconi di Sicura, la linea per capelli di Glove'),
       m('glove-insegna', 'L’insegna di Glove'),
-      m('glove-essere', 'Un lookbook di Glove aperto'),
+      m('glove-storia', 'I quattro marchi di Glove: l’ingranaggio del 2016, le versioni con la G graziata del 2017 e del 2019, quello ridisegnato del 2021'),
+      m('glove-costruzione', 'La costruzione del marchio Glove: ogni lettera nasce da un cerchio e ha lo stesso spessore'),
+      m('glove-abbraccio', 'Il dettaglio della elle: la coda è lo spazio fra due cerchi e gira attorno alla o'),
+      m('glove-salone', 'Il salone di Glove, con i marchi Glove e Sicura montati alle pareti'),
+      m('glove-sicura', 'I flaconi di Sicura, la linea per capelli di Glove'),
+      m('glove-wedding', 'Le wedding card di Glove, con il marchio in oro'),
+      m('glove-profilo', 'Il profilo Instagram di Glove, con le icone disegnate per le storie in evidenza'),
     ],
   },
   {
     name: 'DolceLupo',
-    what: 'Video e packaging, Tito, 2023',
-    media: [
-      m('dolcelupo-scatola', 'Le confezioni di cioccolato DolceLupo dentro una scatola di legno'),
-      old('freelance-dolcelupo', 'Video DolceLupo: il tagliere prende forma in falegnameria e accoglie le confezioni', true),
-    ],
+    what: 'Video, Tito, 2023',
+    more: 'Siamo in falegnameria. Una sagoma ripassata a matita, la sega a nastro, e l’asse diventa una testa di lupo su cui si taglia il cioccolato.',
+    media: [old('freelance-dolcelupo', 'Video DolceLupo: in falegnameria un’asse di legno diventa il tagliere per il cioccolato', true)],
   },
   {
     name: 'Studio Legale De Bonis',
     what: 'Brand, Potenza, 2024',
-    media: [m('de-bonis-vetro', 'Il marchio dello Studio Legale De Bonis sulla porta a vetri'), m('de-bonis-carta', 'Il marchio in rilievo su un cartoncino blu')],
+    more: 'Le iniziali dello studio sono diventate una colonna: due aste e due barre sopra, tutte dello stesso spessore. Sta sulla porta, sui biglietti e in testa alle lettere.',
+    media: [
+      m('de-bonis-vetro', 'Il marchio dello Studio Legale De Bonis sulla porta a vetri'),
+      m('de-bonis-colonna', 'La costruzione del monogramma: la D e la B sono le aste di una colonna, sopra ci sono due barre sullo stesso asse'),
+      m('de-bonis-biglietti', 'I biglietti da visita dello studio, uno blu e uno avorio'),
+      m('de-bonis-lettere', 'La carta intestata nelle due versioni, avorio e blu'),
+      m('de-bonis-marchio', 'Il marchio completo dello Studio Legale De Bonis'),
+      m('de-bonis-carta', 'Il marchio in rilievo su un cartoncino blu'),
+    ],
   },
   {
     name: 'Q-Factor',
     what: 'Vinile e manifesti',
+    more: 'Una struttura arancio e viola, disturbata come un segnale che va e viene. È la copertina del disco e il manifesto della serata.',
     media: [m('q-factor-vinile', 'Il vinile di Q-Factor fra i dischi di un negozio'), m('q-factor-manifesti', 'I manifesti di Q-Factor attaccati in un ascensore')],
   },
   {
     name: 'BeQui Smart Café',
     what: 'Grafiche e menu, art direction di Michele Arleo, 2026',
+    more: 'Il bar accetta i buoni pasto, e due mani ne reggono uno come un trofeo. Il menu cambia ogni giorno, il blu e il rosa restano.',
     media: [old('freelance-bequi', 'Grafiche per BeQui Smart Café: menu del giorno, buoni pasto e Sit-in Coffee')],
   },
   {
     name: 'Lucus Fest',
-    what: 'Il festival di BASIC Records, a Vaglio: volantini e social, 2022',
+    what: 'Festival di BASIC Records, volantini e social, 2022',
+    more: 'Tre giorni di luglio in un agriturismo di Vaglio, sotto un albero e un colibrì. Nel pieghevole ci sono gli artisti, i laboratori e dove piantare la tenda.',
     media: [
       m('lucus-volantino', 'Il pieghevole del Lucus Fest 2022'),
       m('lucus-marchio', 'L’albero e il colibrì del Lucus Fest'),
@@ -81,6 +97,7 @@ export const OTHER_WORKS: OtherWork[] = [
   {
     name: 'Consulte studentesche',
     what: 'Logo per il 30° anniversario, Potenza, 2026',
+    more: 'Trent’anni di studenti che si fanno sentire, festeggiati con un convegno in un liceo. Il marchio è il numero, con il tricolore sotto.',
     media: [old('freelance-consulte', 'Marchio e locandina per il 30° anniversario delle consulte studentesche')],
   },
   {
@@ -115,23 +132,9 @@ export const OTHER_WORKS: OtherWork[] = [
     ],
   },
   {
-    name: 'Borghi del gusto',
-    what: 'Guida enogastronomica della Basilicata, 2022',
-    more: 'Tesi all’Accademia di Belle Arti di Napoli: 42 indirizzi in cinque itinerari, ognuno con un colore. Rosso per l’Aglianico, giallo per il pane di Matera.',
-    media: [
-      m('borghi-logo', 'Il marchio di Borghi del gusto: cerchi e mezzi cerchi verdi che formano una b'),
-      m('borghi-dolomiti', 'L’apertura dell’itinerario Dolomiti, con il nome in dialetto e Pietrapertosa in bianco e nero'),
-      m('borghi-matera', 'La mappa della Murgia materana e la pagina sul pane dei Sassi'),
-      m('borghi-colori', 'I cinque itinerari con i loro colori e gli otto pittogrammi della guida'),
-      m('borghi-castelmezzano', 'La mappa di Castelmezzano e la pagina sul Volo dell’angelo'),
-      m('borghi-vino', 'Gli indirizzi per il vino, con i cerchi che fanno da voto'),
-      m('borghi-costruzione', 'La costruzione del marchio: un cerchio per i borghi storici, uno per i sapori tipici'),
-      m('borghi-crusco', 'La mappa del Pollino e la pagina sul peperone crusco'),
-    ],
-  },
-  {
     name: 'Dynamic Stasis',
     what: 'Copertina di Polysequence',
+    more: 'Punti rossi e blu che si disturbano a vicenda. Guardala un momento: il disegno si muove, e lei è ferma.',
     media: [m('dynamic-stasis-polysequence', 'La copertina di Polysequence, di Dynamic Stasis')],
   },
   {
@@ -153,13 +156,8 @@ export const OTHER_WORKS: OtherWork[] = [
   {
     name: 'Taste of Italy',
     what: 'Packaging, Volketswil, 2021',
+    more: 'Pasta italiana venduta in Svizzera. La confezione è trasparente: prima del nome vedi il formato.',
     media: [old('freelance-taste-of-italy', 'Confezioni di pasta Taste of Italy')],
-  },
-  {
-    name: 'Number One',
-    what: 'Logo e menu per un community bar',
-    more: 'Nella piazza davanti BASIC Records ha organizzato Ravemas e Techlodic.',
-    media: [m('number-one-logo', 'Il logo di Number One: la E di ONE è fatta di tre barre, l’ultima gialla'), m('number-one-menu', 'Il menu pieghevole di Number One')],
   },
   {
     name: 'Busami Beauty',

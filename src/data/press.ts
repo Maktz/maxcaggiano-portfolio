@@ -92,7 +92,7 @@ export const TALKS: Talk[] = [
 ];
 
 /** Una scheda della striscia: una foto o una frase, chi l'ha pubblicata o quando, e dove porta. */
-export interface Voice { /** vuoto se non c'è una pagina da aprire */ href: string; top: string; text: string; media?: CvMedia; /** larghezza su altezza della foto */ ratio?: number }
+export interface Voice { /** vuoto se non c'è una pagina da aprire */ href: string; top: string; text: string; media?: CvMedia; /** larghezza su altezza della foto */ ratio?: number; /** quanto è alta rispetto alla striscia: 1, se manca */ scale?: number }
 
 const press = (i: number): Voice => ({ href: PRESS[i].media.href, top: `${PRESS[i].outlet}, ${PRESS[i].when.toLowerCase()}`, text: PRESS[i].title, media: PRESS[i].media, ratio: 16 / 9 });
 const talk = (i: number): Voice => ({ href: TALKS[i].media?.href ?? '', top: `${TALKS[i].where}, ${TALKS[i].when}`, text: TALKS[i].about, media: TALKS[i].media, ratio: TALKS[i].media ? 4 / 5 : undefined });
@@ -101,23 +101,18 @@ const quote = (i: number): Voice => ({ href: PRESS_QUOTES[i].href, top: `${PRESS
 /** L'ordine della striscia: le interviste davanti alla stessa torre stanno lontane fra loro, le frasi nel mezzo. */
 export const INTERVIEWS: Voice[] = [press(0), press(7), quote(0), press(2), press(6), press(1), quote(1), press(5), press(3), press(4)];
 /**
- * "Nasco fotografo": dal 2014 a oggi, in ordine. Le prime foto sono sue, dagli album di quegli anni;
- * dall'Accademia in poi si vede la fotografia diventare opere da fare in tanti.
+ * "Nasco fotografo": sei foto sue, in ordine di data. Poche e grandi: le più forti prendono tutta l'altezza della striscia,
+ * le altre due terzi, come in un libro di fotografia. Le opere e i progetti stanno nelle loro sezioni.
  */
-const shot = (src: string, ratio: number, top: string, text: string, alt: string): Voice => ({ href: '', top, text, ratio, media: { src: `/storia/${src}.jpg`, alt } });
+const SMALL = 0.66;
+const shot = (src: string, ratio: number, top: string, text: string, alt: string, scale?: number): Voice => ({ href: '', top, text, ratio, scale, media: { src: `/storia/${src}.jpg`, alt } });
 export const ORIGINS: Voice[] = [
-  shot('bmx', 4 / 3, 'Marzo 2014', 'BMX di notte, in un parcheggio', 'Un ragazzo in BMX in controluce, di notte, sotto la luce gialla di un parcheggio'),
-  { href: '', top: 'Dal 2014 a oggi', text: 'Fotografavo la strada: skater, cortei, vicoli. All’Accademia di Napoli ho cominciato a fare opere con le persone, invece di fotografarle.' },
-  shot('corteo', 1.7, 'Ottobre 2014', 'Il corteo degli studenti', 'Un corteo in bianco e nero, dietro lo striscione “Anima forte che cerchi miglior sorte”'),
-  shot('vicolo', 1.05, 'Potenza, ottobre 2014', 'Un vicolo del centro', 'Un vicolo di Potenza coperto di manifesti, graffiti e adesivi'),
-  shot('sblocca-italia', 0.72, 'Potenza, dicembre 2014', 'La protesta contro lo Sblocca Italia', 'La folla di spalle riempie un viale di Potenza, sotto un cielo di nuvole'),
-  shot('genova', 0.72, 'Genova, gennaio 2015', 'La sera, nei vicoli', 'Un vicolo di Genova pieno di gente, sotto un’insegna al neon letta al contrario'),
-  shot('fuoco', 1.5, 'Giugno 2016', 'Giocolieri di fuoco, a tempi lunghi', 'Cerchi di fuoco disegnati nel buio da una posa lunga'),
-  shot('cemento', 1.5, 'Potenza, settembre 2016', 'Il cemento', 'Un palazzo in cemento a vista, in bianco e nero, in fondo alle linee di una copertura'),
-  shot('galleria', 1.5, 'Febbraio 2017', 'Una galleria, dall’altezza delle scarpe', 'Passanti mossi in una galleria pedonale, fotografata da terra'),
-  shot('metro', 1.78, 'Aprile 2017', 'La banchina della metro', 'Passeggeri mossi sulla banchina di una metropolitana'),
-  shot('cuore', 0.8, 'Accademia di Belle Arti di Napoli', '#cuoredinapoli, l’opera collettiva di Nuove tecnologie dell’arte', 'Max Caggiano ai Quartieri Spagnoli con la maglietta di #cuoredinapoli'),
-  shot('never-again', 0.75, 'Agosto 2025', 'Never Again, per Striker Collective', 'Le due stampe di Never Again appese a una cancellata, all’aperto'),
-  shot('e-migrazioni', 1.8, 'Città delle 100 Scale, ottobre 2025', 'E-Migrazioni, performance con danza e paesaggi sonori', 'Due danzatori in una luce magenta, durante la performance E-Migrazioni'),
+  shot('skate', 1, 'Ottobre 2013', 'Tre spettatori in prima fila', 'Uno skater a mezz’aria, tagliato dall’inquadratura, davanti a tre anziani seduti su una panchina'),
+  shot('bmx', 1.11, 'Marzo 2014', 'Di notte, al coperto', 'Un ragazzo in BMX in volo sopra una rampa gialla, di notte, sotto un soffitto di cemento'),
+  { href: '', top: 'Dal 2013', scale: SMALL, text: 'Avevo una macchina fotografica e aspettavo che succedesse qualcosa: un salto, una protesta, una sera a Genova. Poi ho voluto costruire i posti in cui le cose succedono.' },
+  shot('rampa', 1.5, 'Settembre 2014', 'Un secondo prima della rampa', 'Una BMX sulla ruota posteriore davanti a una rampa di legno, in controluce', SMALL),
+  shot('protesta', 0.667, 'Potenza, dicembre 2014', 'Il corteo contro lo Sblocca Italia', 'La folla di spalle riempie un viale di Potenza, sotto un cielo di nuvole'),
+  shot('genova', 0.667, 'Genova, gennaio 2015', 'La trattoria, vista da dietro', 'Un vicolo di Genova pieno di gente, sotto un’insegna al neon letta al contrario', SMALL),
+  shot('cemento', 1.5, 'Potenza, settembre 2016', 'Cemento a vista, in fondo alle linee di una copertura', 'Un palazzo in cemento a vista, in bianco e nero, in fondo alle linee di una copertura'),
 ];
 export const LECTURES: Voice[] = TALKS.map((_, i) => talk(i));

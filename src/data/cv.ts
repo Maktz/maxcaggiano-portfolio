@@ -132,8 +132,8 @@ export const CV_ENTRIES: CvEntry[] = [
 
 export const CV_INTRO = {
   name: 'Max Caggiano',
-  role: 'Creative director e brand designer, tra Milano e Potenza.',
-  body: 'Il mio lavoro è il world building: universi in cui i brand creano community. Identità, sistemi visivi e strategie per aziende, festival e istituzioni, da solo o alla guida di un team.',
+  role: 'Creative director e brand designer, delegato ADCI per la Basilicata.',
+  body: 'Tra Milano e Potenza faccio world building: universi in cui i brand creano community. Identità, sistemi visivi e strategie per aziende, festival e istituzioni, da solo o alla guida di un team.',
 };
 
 /** Le righe brevi dopo le esperienze: a sinistra il quando o il cosa, a destra il resto. */
@@ -159,7 +159,7 @@ export const CV_SECTIONS: { title: string; rows: [string, string][] }[] = [
   {
     title: 'In breve',
     rows: [
-      ['Associazioni', 'Delegato ADCI per la Basilicata'],
+      ['Associazioni', 'ADCI, Art Directors Club Italiano'],
       ['Faccio', 'World building, direzione creativa, new media, installazioni relazionali, brand identity, editoria, packaging, motion 2D, UX/UI, strategia social'],
       ['Uso', 'Photoshop, Illustrator, InDesign, Premiere Pro, Figma, Cavalry, Resolume Arena, WordPress, Google Ads, Meta Business Suite, Claude, ChatGPT, Firefly'],
       ['Parlo', 'Italiano, madrelingua. Inglese, B2'],

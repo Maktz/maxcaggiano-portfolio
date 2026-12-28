@@ -301,6 +301,7 @@ body.holding{user-select:none}
 /* e dove il blocco c'è, la riga sopra la barra lo ripeterebbe */
 @media (min-aspect-ratio:1001/1000){.bar .bar-now.is-intro{opacity:0}}
 .sb-open span{display:block}
+.so-where{text-align:right}
 /* "Il tuo progetto qui": la frase dell'apertura, nello stesso punto e nella stessa misura, con il soggetto da scrivere */
 .sb-work.free{inset:0 var(--edge) 4vh;display:grid;place-content:center;justify-items:center;gap:0}
 .yb{display:grid;justify-items:center;gap:28px;text-align:center}
@@ -359,17 +360,18 @@ body.holding{user-select:none}
 .vo{display:flex;margin:0 calc(-1*var(--edge));padding:0 var(--edge);overflow-x:auto;scrollbar-width:none;cursor:grab;pointer-events:auto;user-select:none;-webkit-user-select:none}
 .vo:active{cursor:grabbing}
 .vo ul{display:flex;flex:none;gap:24px;margin:0;padding:0 24px 0 0;list-style:none}
-.vo li{flex:none}
+/* le voci più basse poggiano sulla stessa linea delle altre: le didascalie partono tutte alla stessa quota */
+.vo li{flex:none;margin-top:calc(var(--vh) - var(--h,var(--vh)))}
 .vo a,.vo-shot,.vo-quote>div{display:grid;gap:12px;margin:0;color:inherit;cursor:inherit;outline-offset:-2px}
-.vo img{display:block;width:100%;height:var(--vh);object-fit:cover}
-.vo blockquote,.vo-sign{margin:0;height:var(--vh);padding:28px;box-sizing:border-box;display:grid;align-content:end;background:var(--ink);color:var(--bg);font:var(--display-weight) min(var(--h3),calc(var(--vh)*.088))/1.1 var(--display-family),sans-serif;letter-spacing:var(--tracking-s);text-wrap:pretty}
-.vo-quote{width:max(calc(var(--vh) * 1.08),280px)}
+.vo img{display:block;width:100%;height:var(--h,var(--vh));object-fit:cover}
+.vo blockquote,.vo-sign{margin:0;height:var(--h,var(--vh));padding:28px;box-sizing:border-box;display:grid;align-content:end;background:var(--ink);color:var(--bg);font:var(--display-weight) min(var(--h3),calc(var(--h,var(--vh))*.088))/1.1 var(--display-family),sans-serif;letter-spacing:var(--tracking-s);text-wrap:pretty}
+.vo-quote{width:max(calc(var(--h,var(--vh)) * 1.08),280px)}
 .vo a>span,.vo-shot>figcaption,.vo-quote>div>span{display:grid;gap:2px}
 .vo a>span>span+span,.vo-shot span+span{text-wrap:pretty}
 .vo-sign{user-select:text;-webkit-user-select:text}
 @media (hover:hover){.vo:hover a{opacity:.5;transition:opacity .3s}.vo a:hover{opacity:1}}
 @media (max-aspect-ratio:1/1){.vo ul{gap:16px;padding-right:16px}.vo blockquote,.vo-sign{padding:20px}}
-@media (max-height:519px) and (min-aspect-ratio:1/1){.vo a,.vo-shot,.vo-quote>div{gap:8px}.vo a>span>span,.vo-shot span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vo a>span>span+span,.vo-shot span+span{display:none}.vo blockquote,.vo-sign{font-size:18px;padding:16px}.sb-open{bottom:56px}.sb-open .t-lead{font:var(--ui);margin:4px 0 0}.sb-open div .t-ui{display:none}}
+@media (max-height:519px) and (min-aspect-ratio:1/1){.vo a,.vo-shot,.vo-quote>div{gap:8px}.vo a>span>span,.vo-shot span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vo a>span>span+span,.vo-shot span+span{display:none}.vo blockquote,.vo-sign{font-size:18px;padding:16px}.vo-quote{--h:var(--vh)!important}.sb-open{bottom:56px}.sb-open .t-lead{font:var(--ui);margin:4px 0 0}.sb-open div .t-ui{display:none}}
 .no-gl .vo{--vh:240px!important;margin:0;padding:0}
 .no-gl .vo blockquote,.no-gl .vo-sign{font-size:20px}
 

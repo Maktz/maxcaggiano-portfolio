@@ -37,6 +37,8 @@ export const OPENING = {
   tools: 'World building, new media, installazioni relazionali',
   short: 'Creative director, world building, new media',
   where: ['Milano', 'Potenza'],
+  // Art Directors Club Italiano: in "Progetto brand" stava in una riga che sui portatili non entrava, quindi non si leggeva mai
+  member: 'Delegato ADCI per la Basilicata',
 };
 
 /**
@@ -56,21 +58,21 @@ export const CAPTIONS: Record<string, string> = {
 export const SIDE = {
   // si legge davanti a una terra di polvere che si alza sotto il dito: il testo dice cosa sono, la scena lo fa provare
   land: {
-    body: 'Con LIFE una stazione di Potenza è diventata per due giorni un festival di design, con il Pride il municipio si è acceso dei colori dei manifesti. Le chiamo installazioni antropologiche relazionali: l’opera la fa chi ci passa. Lavoro così anche con i new media. Prova con questa terra: se la tocchi, si alza.',
+    body: 'Per due giorni, con LIFE, una stazione di Potenza è diventata un festival di design. Con il Pride il municipio si è acceso dei colori dei manifesti. Poi si smonta tutto e restano le persone che si sono conosciute lì. Le chiamo installazioni antropologiche relazionali: l’opera la fa chi ci passa. Con i new media è lo stesso, e anche con questa terra: se la tocchi, si alza.',
   },
   about: {
     // le città non si ripetono qui: le dice l'anello accanto
-    body: "Il primo è stato BASIC Records, un'etichetta di musica elettronica: oggi ha i suoi format, le serate in piazza e dei soci con la tessera. LIFE Design Festival, di cui sono founder, è nato da una storia Instagram. Il mio lavoro si chiama world building: decidere come parla un brand, che colori ha, dove si incontra la sua gente. L’ho fatto anche per uno studio legale, un luxury hosting e una sala prove.",
+    body: 'Ho cominciato con BASIC Records, un’etichetta di musica elettronica che oggi fa serate in piazza e ha dei soci con la tessera. Poi una storia Instagram è diventata LIFE Design Festival, di cui sono founder. Ogni volta si decide come parla un brand, che colori ha, dove si incontra la sua gente: si chiama world building. Sono delegato per la Basilicata dell’ADCI, l’Art Directors Club Italiano.',
   },
   contact: { lead: 'Dimmi chi vorresti intorno al tuo brand. Se per ora hai solo un nome e una scadenza, va bene lo stesso.' },
 };
 
 // da telefono sotto il titolo ci stanno quattro righe: oltre le 145 battute il testo finisce sulla barra
 export const METHOD_COPY: string[] = [
-  'Leggo il settore, i concorrenti, le recensioni dei tuoi clienti. Cerco chi ti vuole già bene: dove si trova, di cosa parla, chi si porta dietro.',
-  'Decidiamo dove le persone entreranno nel tuo universo, un sito, un palco, un feed, e che cosa ci faranno una volta dentro.',
-  'Costruisco le regole: segni, voce, movimento. Devono saperle usare anche il tuo team e chi ti segue. Ti faccio vedere tutto presto, anche storto.',
-  'Il progetto esce. Dopo qualche settimana guardiamo i numeri e chi è rimasto: chi torna, chi commenta, chi porta un amico. Poi si corregge.',
+  'Prima di disegnare ascolto. Leggo le recensioni dei tuoi clienti, guardo chi fa il tuo mestiere, cerco chi ti vuole già bene e dove si ritrova.',
+  'Poi scegliamo la porta d’ingresso: un sito, un palco, un feed. Chi entra deve capire dove si trova e avere un motivo per restare.',
+  'Nascono il marchio, la voce, le prime pagine. Te le mostro quando sono ancora a matita, così le cambiamo insieme finché non le senti tue.',
+  'Un giorno si apre. Dopo qualche settimana contiamo chi è rimasto, chi è tornato, chi ha portato un amico. E sistemiamo quello che non va.',
 ];
 
 /** Righe che si leggono da sole, senza etichetta davanti. Ruolo e città sono già nell'apertura. */
