@@ -26,12 +26,15 @@ export const STATIONS: StationTitle[] = [
 ];
 
 /**
- * L'apertura: chi sono, cosa faccio e dove, agli angoli bassi. Il titolo resta solo al centro della nebulosa.
- * È la frase da cui dipende tutto il resto: un universo serve a un brand perché le persone ci stiano dentro.
+ * L'apertura, agli angoli bassi: il titolo resta solo al centro della nebulosa. Si legge su tre livelli,
+ * chi sono (`role`), cosa faccio (`claim`) e con che strumenti (`tools`): in un paragrafo unico pesavano tutti uguale.
+ * `claim` è la frase da cui dipende tutto il resto: un universo serve a un brand perché le persone ci stiano dentro.
  * `short` è per la barra del telefono, che ha una riga sola.
  */
 export const OPENING = {
-  what: ['Creative director. Costruisco universi', 'in cui i brand creano community.', 'World building, new media,', 'installazioni relazionali'],
+  role: 'Creative director',
+  claim: ['Costruisco universi', 'in cui i brand creano community'],
+  tools: 'World building, new media, installazioni relazionali',
   short: 'Creative director, world building, new media',
   where: ['Milano', 'Potenza'],
 };

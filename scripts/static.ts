@@ -44,7 +44,7 @@ export const homeText = (all: Saved[]): string =>
   wrap(
     [
       `<h1>${esc(titleOf('hero'))}</h1>`,
-      p(`${OPENING.what.join(' ')}. ${OPENING.where.join(' e ')}.`),
+      p(`${OPENING.role}. ${OPENING.claim.join(' ')}. ${OPENING.tools}. ${OPENING.where.join(' e ')}.`),
       `<section><h2>Lavori</h2>${workLinks(all)}<h3>Tutti gli altri</h3>${li(OTHER_WORKS.map((w) => `${esc(w.name)}: ${esc(w.what)}${w.more ? `. ${esc(w.more)}` : ''}`))}</section>`,
       `<section><h2>Metodo</h2><p>${esc(titleOf('man'))}, ${esc(titleOf('form'))}.</p>${['s0', 's1', 's2', 's3'].map((id, i) => `<h3>${esc(titleOf(id))}</h3>${p(METHOD_COPY[i])}`).join('')}</section>`,
       `<section><h2>${esc(titleOf('born'))}</h2>${li(ORIGINS.map((o) => `${esc(o.top)}: ${esc(o.text)}`))}</section>`,

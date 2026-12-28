@@ -115,7 +115,7 @@ export default function RouteBar({ steps, active, tool, slim, intro, onGo, onPee
       onPointerCancel={up}
       onClickCapture={(e) => { if (dragged.current) { e.preventDefault(); e.stopPropagation(); dragged.current = false; } }}
     >
-      <p className="bar-now" aria-hidden="true">{grip ? [here.tag, here.short === here.tag ? '' : here.short].join('  ') : active === 0 ? intro : alone || slim ? '' : here.tag}</p>
+      <p className={!grip && active === 0 ? 'bar-now is-intro' : 'bar-now'} aria-hidden="true">{grip ? [here.tag, here.short === here.tag ? '' : here.short].join('  ') : active === 0 ? intro : alone || slim ? '' : here.tag}</p>
       <div ref={lane} className="bar-lane">
         <ol>
           {steps.map((s, i) => {

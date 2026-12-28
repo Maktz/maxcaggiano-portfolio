@@ -56,8 +56,6 @@ const romeTime = () => new Date().toLocaleTimeString('it-IT', { timeZone: 'Europ
  */
 const CAPS = Object.entries(CAPTIONS);
 
-const Rows = ({ rows }: { rows: string[] }) => <p>{rows.map((r) => <span key={r}>{r} </span>)}</p>;
-
 /** Un testo che si accende parola per parola quando la sua stazione arriva a fuoco. */
 function Words({ text, className }: { text: string; className: string }) {
   return (
@@ -576,9 +574,13 @@ export default function Experience() {
 
       {/* I testi delle sezioni: blocchi sciolti, ognuno agganciato alla scena */}
       <section className="blocks" aria-label="Testo della sezione">
-        <div ref={openingRef} className="sb-open t-lead">
-          <Rows rows={OPENING.what} />
-          <Rows rows={OPENING.where} />
+        <div ref={openingRef} className="sb-open">
+          <div>
+            <p className="so-role">{OPENING.role}</p>
+            <p className="t-lead">{OPENING.claim.map((r) => <span key={r}>{r} </span>)}</p>
+            <p className="t-ui">{OPENING.tools}</p>
+          </div>
+          <p className="t-ui">{OPENING.where.join(', ')}</p>
         </div>
         <div ref={workRowRef} className={isProject ? 'sb-work' : isWall ? 'sb-work all' : 'sb-work free'}>
           {isProject && tall ? null : isProject ? (
