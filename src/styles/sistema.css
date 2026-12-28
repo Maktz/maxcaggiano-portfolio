@@ -248,14 +248,14 @@ body.holding{user-select:none}
    I nomi sono pulsanti sopra la polvere: un punto sulla fascia, il nome accanto. L'ombra del colore di fondo
    li stacca dai granelli senza un riquadro. Il testo a fianco cede il posto ai brand della città scelta */
 .cities{position:fixed;inset:0;z-index:9;margin:0;padding:0;list-style:none;pointer-events:none;visibility:hidden}
-.city{position:absolute;left:0;top:0;will-change:transform,opacity}
-.city button{display:flex;align-items:center;gap:8px;height:40px;margin:0 0 0 -16px;padding:0 12px;border:0;background:none;color:var(--ink);cursor:pointer;pointer-events:auto;white-space:nowrap;text-shadow:0 0 4px var(--bg),0 0 10px var(--bg),0 0 18px var(--bg);transition:opacity .4s;-webkit-tap-highlight-color:transparent}
-.city button::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:currentColor;transition:transform .4s cubic-bezier(.2,.7,.2,1)}
-.city.to-left button{flex-direction:row-reverse;margin:0 -16px 0 0}
+.city{position:absolute;left:0;top:0;width:0;height:0;will-change:transform,opacity}
+.city button{position:absolute;left:0;top:0;display:block;height:40px;padding:0 18px;border:0;background:none;color:var(--ink);cursor:pointer;pointer-events:auto;white-space:nowrap;text-shadow:0 0 4px var(--bg),0 0 10px var(--bg),0 0 18px var(--bg);transition:opacity .4s;will-change:transform;-webkit-tap-highlight-color:transparent}
+/* il punto sta sull'orbita e si fa più grande quando passa davanti */
+.city::before{content:"";position:absolute;left:-4px;top:-4px;width:8px;height:8px;border-radius:50%;background:var(--ink);transform:scale(var(--near,1));transition:scale .4s cubic-bezier(.2,.7,.2,1),opacity .4s}
 .city span{background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;padding-bottom:3px;transition:background-size .45s cubic-bezier(.6,0,.2,1)}
 .city button:is(:hover,.on) span{background-size:100% 1px}
-.city button.on::before{transform:scale(1.7)}
-.cities.has-on button:not(.on){opacity:.5}
+.city.on::before{scale:1.7}
+.cities.has-on button:not(.on),.cities.has-on .city:not(.on)::before{opacity:.5}
 .cities.has-on button:hover{opacity:1}
 .swap{display:grid}
 .swap>*{grid-area:1/1;transition:opacity .35s ease,transform .5s cubic-bezier(.2,.7,.2,1)}
@@ -409,7 +409,7 @@ body.holding{user-select:none}
 @media (prefers-reduced-motion:reduce){.aw-shot{animation:none}}
 .no-gl .sb-work.all{position:relative;height:min(86vh,900px)}
 @media (max-width:900px),(max-aspect-ratio:1/1){.city button{height:44px}}
-@media (prefers-reduced-motion:reduce){.wi,.city-in{animation:none}.city button::before,.city span,.bar li,.bar li::after,.bar-head{transition:none}.yb-name::before{animation:none!important}.bar-tool{animation:none}}
+@media (prefers-reduced-motion:reduce){.wi,.city-in{animation:none}.city::before,.city span,.bar li,.bar li::after,.bar-head{transition:none}.yb-name::before{animation:none!important}.bar-tool{animation:none}}
 
 .t-display{font-family:var(--display-family),sans-serif;font-weight:var(--display-weight);line-height:var(--display-leading);letter-spacing:calc(var(--display-tracking) * 1em);word-spacing:calc(var(--display-word) * 1em)}
 /* il clic su tutta la foto. Sta sotto testi, menu e barra */

@@ -80,8 +80,9 @@ export const rippleAt = ({ T, tl, w, still, idle, move, echo }: RippleIn): numbe
   // un filo di fondo più l'onda di ritorno del battito; in idle entrambi crescono, senza mai saturare,
   // altrimenti il contraccolpo non si distingue più dal fondo
   const contatti = g('contact') * (0.18 + 0.16 * echo + idle * (0.16 + 0.08 * echo)) * (0.55 + 0.45 * still);
-  // in idle le onde tornano su chi sono, che da sveglio resta liscio
-  const dopo = g('about');
+  // in idle le onde tornano su chi sono, che da sveglio resta liscio. Piano: a piena ampiezza spezzavano gli anelli,
+  // e le città restavano in orbita sul vuoto
+  const dopo = 0.3 * g('about');
   // tetto a 1: oltre, le onde strappano la forma, e quello resta un gesto solo dell'apertura
   return Math.min(1, Math.max(lavori + cubo + contatti, 0.8 * idle * dopo));
 };

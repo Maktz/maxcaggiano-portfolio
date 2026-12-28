@@ -53,26 +53,92 @@ export const onRing = (r: number, a: number, tilt: number): Vec3 => {
   return [x * Math.cos(ROLL) - y * Math.sin(ROLL), x * Math.sin(ROLL) + y * Math.cos(ROLL), z * Math.cos(tilt)];
 };
 
-/** Il posto di un nome: l'angolo lungo la fascia, in radianti (0–π è il lato davanti), e da che parte si scrive. */
+/**
+ * Quanto corre un corpo a raggio 1, in radianti al secondo. Le orbite seguono Keplero: chi sta vicino al pianeta
+ * gira più in fretta. Potenza fa un giro in meno di un minuto, Volketswil in due: piano, perché un nome
+ * che si sposta deve restare leggibile e toccabile.
+ */
+export const SPEED = 0.06;
+/** Il globo gira con la fascia più interna, nello stesso verso. */
+export const GLOBE = 1 / INNER ** 1.5;
+export const angleAt = (a0: number, r: number, orbit: number): number => a0 + orbit / r ** 1.5;
+
+/** Quanto si vede un punto dell'anello: niente se è dietro al pianeta. La stessa regola dei granelli nello shader. */
+export const seen = (p: Vec3): number => (p[2] >= 0 ? 1 : ss(PLANET * 0.97, PLANET * 1.05, Math.hypot(p[0], p[1])));
+
+/** Dove si trova ogni città all'arrivo: 0 a destra, π/2 davanti, π a sinistra. Con il movimento ridotto restano qui. */
+const WIDE = [0.4, 4, 3.2, 2.3, 5.4, 1.2];
+const SMALL = [3.9, 2.2, 0.3, 1.5, 5.5, 4.75];
+export const startOf = (i: number, small: boolean): number => (small ? SMALL : WIDE)[i % WIDE.length];
+
+/** Una città sullo schermo: dove cade il suo punto, da che parte è il fuori dell'anello, quanto è vicina e quanto si vede. */
 export interface Seat {
-  a: number;
-  left: boolean;
+  x: number;
+  y: number;
+  /** verso l'esterno, in coordinate dello schermo (y in basso) */
+  out: [number, number];
+  /** 0 in fondo all'orbita, 1 davanti */
+  near: number;
+  open: number;
+  seen: number;
 }
 
+const GAP = 14;
+const RISE = 20;
+/** Da centro a centro, in altezza: fra due nomi, e fra un nome e il punto di un'altra città. */
+const ROW = 24;
+const DOT = 16;
+
 /**
- * La polvere scorre, i nomi stanno fermi: un'etichetta che gira non si legge e non si tocca.
- * I posti sono calcolati perché nessun pulsante finisca sopra un altro né sul pianeta: aggiungendo
- * una città vanno ricontrollati, soprattutto sul telefono.
+ * Dove si scrive ogni nome rispetto al suo punto: sempre verso l'esterno, così gira attorno al punto senza mai saltare
+ * da un lato all'altro. Se da quella parte lo spazio finisce, scivola sopra o sotto. Quando due città si incrociano
+ * i nomi si fanno posto in altezza: le orbite hanno velocità diverse, quindi prima o poi si incrociano tutte.
+ * `was` è dove stavano un attimo fa: chi era sopra resta sopra finché l'incrocio non è finito, senza andare avanti e indietro.
  */
-const WIDE: Seat[] = [
-  { a: 0.4, left: false }, { a: 4, left: true }, { a: 3.2, left: true },
-  { a: 2.3, left: true }, { a: 5.3, left: true }, { a: 5.4, left: false },
-];
-const SMALL: Seat[] = [
-  { a: 3.9, left: true }, { a: 2.2, left: true }, { a: 0.3, left: false },
-  { a: 1.7, left: false }, { a: 5.5, left: false }, { a: 5.1, left: true },
-];
-export const seatOf = (i: number, small: boolean): Seat => (small ? SMALL : WIDE)[i % WIDE.length];
+export const placeNames = (seats: Seat[], widths: number[], room: { left: number; right: number; bottom: number }, was: number[][] = []): [number, number][] => {
+  const free = seats.map((s, i): [number, number] => {
+    const half = widths[i] / 2, hw = half + GAP;
+    let [ux, uy] = s.out;
+    const down = clamp(room.bottom - s.y, 0, RISE) / RISE;
+    if (uy > down) { uy = down; ux = (ux < 0 ? -1 : 1) * Math.sqrt(1 - uy * uy); }
+    const ox = clamp(ux * hw, Math.max(-hw, room.left + half - s.x), Math.min(hw, room.right - half - s.x));
+    if (Math.abs(ox - ux * hw) > 0.5) uy = (uy < 0 || down < 1 ? -1 : 1) * Math.sqrt(Math.max(0, 1 - (ox / hw) ** 2));
+    return [ox, uy * RISE];
+  });
+  const on = seats.map((s) => s.seen > 0.2);
+  /** Allontana chi si copre, qualche giro alla volta. `calm`: alla fine nessuno si tocca più. */
+  const solve = (keep: boolean): { at: [number, number][]; calm: boolean } => {
+    const at = free.map(([x, y]): [number, number] => [x, y]);
+    let calm = false;
+    for (let pass = 0; pass < 8 && !calm; pass++) {
+      calm = true;
+      for (let i = 0; i < seats.length; i++) for (let j = 0; j < seats.length; j++) {
+        if (i === j || !on[i] || !on[j]) continue;
+        // chi era sopra resta sopra, se si sa dov'era
+        const known = keep && was[i] && was[j];
+        const cx = seats[i].x + at[i][0], gap = seats[i].y - seats[j].y;
+        // il punto di un'altra città: si sposta il nome, il punto sta sulla sua orbita
+        const py = gap + at[i][1];
+        if (Math.abs(cx - seats[j].x) < widths[i] / 2 + 7 && Math.abs(py) < DOT - 0.5) {
+          at[i][1] += ((known ? gap + was[i][1] : py) < 0 ? -DOT : DOT) - py;
+          calm = false;
+        }
+        if (j < i) continue;
+        const dy = gap + at[i][1] - at[j][1];
+        if (Math.abs(cx - seats[j].x - at[j][0]) < (widths[i] + widths[j]) / 2 + 8 && Math.abs(dy) < ROW - 0.5) {
+          const push = (((known ? gap + was[i][1] - was[j][1] : dy) < 0 ? -ROW : ROW) - dy) / 2;
+          at[i][1] += push;
+          at[j][1] -= push;
+          calm = false;
+        }
+      }
+    }
+    return { at, calm };
+  };
+  // in un incrocio a tre l'ordine di prima può non bastare più: allora si riparte da quello naturale
+  const kept = solve(true);
+  return kept.calm ? kept.at : solve(false).at;
+};
 
 /** Quanto è aperta la fascia `i` dopo `t` secondi dall'arrivo: escono dal pianeta una alla volta, da Potenza in fuori. */
 export const openAt = (t: number, i: number): number => ss(0, 1.5, clamp(t - 0.35 - i * 0.28, 0, 1.5));

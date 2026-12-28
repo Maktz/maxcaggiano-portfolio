@@ -7,6 +7,7 @@ import { useProjects } from '@/hooks/useProjects';
 import { paletteOf } from '@/lib/brandPalette';
 import { pathOf, projectOf, slugOf } from '@/lib/projectPath';
 import { edgeMargin, margins } from '@/lib/scene/journey';
+import { placeNames } from '@/lib/scene/rings';
 import { stepsOf } from '@/lib/scene/steps';
 import { warm } from '@/lib/mediaSphere';
 import { CLOSE_MS, passage, type Origin } from '@/lib/passage';
@@ -194,6 +195,9 @@ export default function Experience() {
     let lastTall: boolean | null = null;
     let lastSlim: boolean | null = null;
     let lastWork = -1;
+    // dove sta ogni nome di città rispetto al suo punto, e quando si è scritto l'ultima volta
+    let nameT = 0;
+    const nameAt: [number, number, number][] = [];
     let lastStop = -1;
     let lastAccent = '';
     const flag = (name: string, on: boolean) => { if (document.documentElement.classList.contains(name) !== on) document.documentElement.classList.toggle(name, on); };
@@ -280,22 +284,36 @@ export default function Experience() {
         const [cx, cy] = inside(centered ? r.x + r.w / 2 - cw / 2 : r.x, r.y + r.h + g, cw, el.offsetHeight, r.y + r.h + g);
         el.style.transform = `translate(${cx.toFixed(1)}px,${(cy + (1 - v) * 10).toFixed(1)}px)`;
       }
-      // i nomi delle città stanno accanto al loro punto sull'anello, dalla parte scelta in rings.ts, a meno che non escano dallo spazio
+      // le città girano con la loro fascia; il nome resta accanto al punto, dalla parte di fuori (rings.ts)
       const aw = f.weights.about ?? 0;
       const ul = citiesRef.current;
       if (ul) {
         ul.inert = aw < 0.5;
         ul.style.visibility = aw > 0.01 ? 'visible' : 'hidden';
+        const now = performance.now();
+        const ease = 1 - Math.exp(-(now - nameT) / 220);
+        nameT = now;
         const [vw, vh] = viewportSize();
-        const edge = vw > vh && f.blocks.about ? f.blocks.about.x - 24 : vw - 8;
-        f.seats.forEach((s, i) => {
-          const li = ul.children[i] as HTMLElement | undefined;
-          if (!li) return;
-          const left = s.left ? s.x - li.offsetWidth > 0 : s.x + li.offsetWidth > edge;
-          if (left !== li.classList.contains('to-left')) li.classList.toggle('to-left', left);
+        const wide = vw > vh;
+        const names = [...ul.children].map((li) => li.firstElementChild as HTMLElement);
+        const spots = aw > 0.01 ? placeNames(f.seats, names.map((b) => b.offsetWidth - 36), {
+          left: 8,
+          right: wide && f.blocks.about ? f.blocks.about.x - 24 : vw - 8,
+          bottom: wide ? vh : (f.anchors.about?.y ?? vh) - 12,
+        }, nameAt) : [];
+        spots.forEach(([ox, oy], i) => {
+          const s = f.seats[i], b = names[i], li = b.parentElement!;
+          // chi era nascosto riappare già al suo posto; gli altri ci scivolano
+          const o = nameAt[i], k = !o || o[2] < 0.05 ? 1 : ease;
+          const x = k === 1 ? ox : o[0] + (ox - o[0]) * k, y = k === 1 ? oy : o[1] + (oy - o[1]) * k;
+          nameAt[i] = [x, y, s.seen];
           // il nome arriva quando la sua fascia è quasi al posto, non prima
-          li.style.opacity = (aw * Math.max(0, (s.open - 0.7) / 0.3)).toFixed(3);
-          li.style.transform = `translate(${(left ? s.x - li.offsetWidth : s.x).toFixed(1)}px,${s.y.toFixed(1)}px) translateY(-50%)`;
+          li.style.opacity = (aw * s.seen * Math.max(0, (s.open - 0.7) / 0.3)).toFixed(3);
+          li.style.transform = `translate(${s.x.toFixed(1)}px,${s.y.toFixed(1)}px)`;
+          li.style.setProperty('--near', (0.7 + 0.5 * s.near).toFixed(3));
+          li.style.zIndex = String(Math.round(s.near * 10));
+          b.style.pointerEvents = s.seen < 0.35 ? 'none' : '';
+          b.style.transform = `translate(-50%,-50%) translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
         });
       }
       // barra e menu dicono dove si sta andando, dallo stesso istante e con lo stesso passo della scena

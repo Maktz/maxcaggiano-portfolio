@@ -4,7 +4,7 @@
 // sono onde che attraversano la sfera e impulsi che rispondono alle azioni.
 
 import { LAND_GLSL } from './land';
-import { MAX_BANDS, PLANET, PLANET_SHARE, ROLL } from './rings';
+import { GLOBE, MAX_BANDS, PLANET, PLANET_SHARE, ROLL } from './rings';
 
 // grafite in tutto il sito, la stessa di --bg in sistema.css
 export const BG: [number, number, number] = [0.094, 0.094, 0.106];
@@ -35,7 +35,7 @@ uniform float uGather;
 // forme della nebulosa per sezione: nube, anello, spirale, cubo, nodo, pianeta, territorio. Il resto del peso è la sfera
 uniform float uShape[7];
 // l'anello delle città: raggio, mezza larghezza, quota di granelli, quanto è accesa; e quanto ogni fascia si è aperta
-uniform vec4 uBand[${MAX_BANDS}]; uniform float uBandO[${MAX_BANDS}]; uniform float uBandAny, uTilt, uRingGain;
+uniform vec4 uBand[${MAX_BANDS}]; uniform float uBandO[${MAX_BANDS}]; uniform float uBandAny, uTilt, uRingGain, uOrbit;
 uniform float uBreath;
 uniform float uSpread;
 // onde che scolpiscono la forma: quanto (0–1) e l'ultimo tocco (xyz punto, w età in secondi, negativa: nessuno)
@@ -141,18 +141,22 @@ vec3 shapeSaturn(vec3 d, float lo, float rnd, out float lit){
   const float PL = ${fl(PLANET)}, SH = ${fl(PLANET_SHARE)};
   vec3 L = normalize(vec3(-.62, .5, .6));
   float pick = hash(rnd * 91.7);
+  float ct = cos(uTilt), st = sin(uTilt);
   if (pick < SH) {
-    float day = dot(vec3(dot(d, uCamR), dot(d, uCamU), dot(d, uCamN)), L);
+    // il globo gira sullo stesso asse delle sue fasce, e nello stesso verso: la luce resta ferma, i granelli entrano ed escono dall'ombra
+    vec3 ax = vec3(-ct * ${fl(Math.sin(ROLL))}, ct * ${fl(Math.cos(ROLL))}, st), g = vec3(dot(d, uCamR), dot(d, uCamU), dot(d, uCamN));
+    float an = -uOrbit * ${fl(GLOBE)}, cg = cos(an), sg = sin(an);
+    g = g * cg + cross(ax, g) * sg + ax * dot(ax, g) * (1. - cg);
+    float day = dot(g, L);
     lit = (.3 + 4.2 * smoothstep(-.1, 1., day)) * mix(1., .6, uBandAny) * uRingGain;
-    return d * PL;
+    return inCam(g * PL);
   }
   float s = (pick - SH) / (1. - SH), op = 1.; vec4 b = uBand[0];
   for (int i = 0; i < ${MAX_BANDS}; i++) { b = uBand[i]; op = uBandO[i]; if (s <= uBand[i].z) break; }
   // più denso al centro della fascia, e più svelto vicino al pianeta, come fanno gli anelli veri
   float R = mix(PL, b.x + (hash(rnd * 57.3) + hash(rnd * 133.1) - 1.) * b.y, op);
-  float a = lo + uTime * .13 / pow(b.x, 1.5);
+  float a = lo + uOrbit / pow(b.x, 1.5);
   vec3 p = vec3(cos(a) * R, (hash(rnd * 211.9) - .5) * .012, sin(a) * R);
-  float ct = cos(uTilt), st = sin(uTilt);
   p = vec3(p.x, p.y * ct - p.z * st, p.y * st + p.z * ct);
   p = vec3(p.x * ${fl(Math.cos(ROLL))} - p.y * ${fl(Math.sin(ROLL))}, p.x * ${fl(Math.sin(ROLL))} + p.y * ${fl(Math.cos(ROLL))}, p.z);
   // archi più chiari che girano con la polvere: senza, un anello uniforme sembra fermo

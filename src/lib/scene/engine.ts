@@ -7,7 +7,7 @@
 // L'interfaccia HTML (menu, testi brevi, modulo) resta a React: il motore la informa
 // a ogni fotogramma tramite `onFrame`, senza passare per lo stato di React.
 
-import { clamp, cross3, dot3, lookAt, madd, multiply, norm3, perspective, scale3, screenRect, ss, type Mat4, type ScreenRect, type Vec3 } from './math';
+import { clamp, cross3, dot3, lerp, lookAt, madd, multiply, norm3, perspective, scale3, screenRect, ss, type Mat4, type ScreenRect, type Vec3 } from './math';
 import { LAND, LAND_TILT, LandMarks } from './land';
 import { ROUTE, RS, STATION_IDS, STOPS, cameraAt, margins, snapStops, chapterAt, local, makeLayout, makeTimeline, methodPhase, moveAt, navTargets, nodeOf, photoAt, routeAt, weightsAt, workAt, type Frame, type Layout, type Timeline, type Weights } from './journey';
 import { WheelReader, dragShare, keyStep, ownTouch, swiped, wheelPixels } from './gestures';
@@ -24,7 +24,7 @@ import { nearestStop } from './steps';
 import { PASS_MS, Photos, passEase } from './photos';
 import { BG, MAX_STATIONS, PLANE_FS, PLANE_VS, POINT_FS, POINT_VS } from './shaders';
 import { CITIES } from '@/data/cities';
-import { MAX_BANDS, bandsOf, onRing, openAt, seatOf, tiltOf } from './rings';
+import { MAX_BANDS, PLANET, SPEED, angleAt, bandsOf, onRing, openAt, seen, startOf, tiltOf, type Seat } from './rings';
 import { FPX, PAD, drawTitle, makeTitle, readDisplayTokens, readInk, type DisplayTokens, type Title } from './titles';
 
 export interface StationTitle {
@@ -73,8 +73,8 @@ export interface FrameInfo {
   blocks: Record<string, ScreenBlock>;
   /** la tinta del momento, in esadecimale: quella del capitolo o, ai lavori, quella del progetto davanti */
   accent: string;
-  /** dove cade sullo schermo il posto di ogni città sull'anello, e quanto la sua fascia è aperta */
-  seats: { x: number; y: number; open: number; left: boolean }[];
+  /** dove si trova ogni città lungo la sua orbita, sullo schermo */
+  seats: Seat[];
 }
 
 export type NavTarget = keyof ReturnType<typeof navTargets>;
@@ -98,7 +98,7 @@ const MAX_WORKS = 13;
 
 // idle dopo 18 secondi di quiete: con 7 arrivava mentre si stava ancora leggendo
 const IDLE_MS = 18000;
-const POINT_UNIFORMS = ['uView', 'uProj', 'uRead', 'uTime', 'uFocus', 'uAperture', 'uPx', 'uSurprise', 'uHold', 'uSet', 'uAspect', 'uMouseOn', 'uMaxPt', 'uRs', 'uMouse', 'uInk', 'uTL', 'uRoute', 'uPulse', 'uPulseK', 'uPulseC', 'uWaveC', 'uWave', 'uWaveK', 'uAcc', 'uPass', 'uGather', 'uShape', 'uBreath', 'uSpread', 'uRipple', 'uSplash', 'uCamR', 'uCamU', 'uCamN', 'uBand', 'uBandO', 'uBandAny', 'uTilt', 'uRingGain', 'uMark'];
+const POINT_UNIFORMS = ['uView', 'uProj', 'uRead', 'uTime', 'uFocus', 'uAperture', 'uPx', 'uSurprise', 'uHold', 'uSet', 'uAspect', 'uMouseOn', 'uMaxPt', 'uRs', 'uMouse', 'uInk', 'uTL', 'uRoute', 'uPulse', 'uPulseK', 'uPulseC', 'uWaveC', 'uWave', 'uWaveK', 'uAcc', 'uPass', 'uGather', 'uShape', 'uBreath', 'uSpread', 'uRipple', 'uSplash', 'uCamR', 'uCamU', 'uCamN', 'uBand', 'uBandO', 'uBandAny', 'uTilt', 'uRingGain', 'uOrbit', 'uMark'];
 const PLANE_UNIFORMS = ['uView', 'uProj', 'uPos', 'uSize', 'uRight', 'uUp', 'uTex', 'uOp', 'uFocus', 'uAperture', 'uPx', 'uTexPerUnit', 'uBias', 'uInk'];
 const UP: Vec3 = [0, 1, 0];
 type Uniforms = Record<string, WebGLUniformLocation | null>;
@@ -153,6 +153,10 @@ export class Scene {
   private bandAny = 0;
   private city = -1;
   private ringT = 0;
+  // quanta strada hanno fatto le orbite, a che passo vanno, e se devono portare fuori una città nascosta dal pianeta
+  private orbit = 0;
+  private pace = 1;
+  private fetch = false;
   private seats: FrameInfo['seats'] = [];
   private bandBuf = new Float32Array(MAX_BANDS * 4);
   private openBuf = new Float32Array(MAX_BANDS);
@@ -355,6 +359,8 @@ export class Scene {
   /** La città scelta sull'anello: la sua fascia si accende, le altre si abbassano. -1 per nessuna. */
   setCity(i: number): void {
     this.city = i;
+    // scelta da tastiera mentre è dietro al pianeta: le orbite corrono finché non esce
+    this.fetch = i >= 0 && (this.seats[i]?.seen ?? 1) < 0.35;
   }
 
   /**
@@ -1261,6 +1267,7 @@ export class Scene {
     gl.uniform1f(PU.uBandAny, this.bandAny);
     const small = !lay.wide || lay.short;
     gl.uniform1f(PU.uTilt, tiltOf(small));
+    gl.uniform1f(PU.uOrbit, this.orbit);
     // sul telefono i granelli sono più piccoli: la stessa luce lascerebbe l'anello appena visibile
     gl.uniform1f(PU.uRingGain, small ? 2.1 : 1);
     gl.uniform1f(PU.uSpread, 0.12 * (1 - this.yours) * ss(0, 1, w.work ?? 0));
@@ -1344,10 +1351,18 @@ export class Scene {
     this.photos?.draw(1, passage.origin?.kind === 'photo' ? passage.at(performance.now()) : 0, passage.to);
   }
 
-  /** L'anello delle città: le fasce escono dal pianeta all'arrivo, poi restano; una sola si accende per volta. */
+  /**
+   * L'anello delle città: le fasce escono dal pianeta all'arrivo, poi girano, e ogni città gira con la sua.
+   * Una città scelta ferma tutto, così si legge e si tocca; una sola fascia si accende per volta.
+   */
   private rings(about: number, dt: number, vp: Mat4, small: boolean): void {
-    if (about < 0.01) this.ringT = 0;
+    if (about < 0.01) this.ringT = this.orbit = 0;
     else if (about > 0.4) this.ringT += dt;
+    if (this.fetch && (this.seats[this.city]?.seen ?? 1) > 0.98) this.fetch = false;
+    const want = this.city < 0 ? 1 : this.fetch ? 10 : 0;
+    this.pace += (want - this.pace) * (1 - Math.exp(-dt * 4));
+    // appena uscite dal pianeta le fasce corrono, poi si allargano e rallentano
+    if (!this.reduced && about >= 0.01) this.orbit += dt * SPEED * this.pace * (1 + 5 * Math.exp(-this.ringT / 0.9));
     const k = this.reduced ? 1 : 1 - Math.exp(-dt * 7);
     this.bandAny += ((this.city >= 0 ? 1 : 0) - this.bandAny) * k;
     const scale = RS * (1 + 0.22 * this.idle);
@@ -1360,10 +1375,13 @@ export class Scene {
       this.bandBuf.set([b.r, b.w, b.to, this.bandLit[i]], i * 4);
       this.openBuf[i] = open;
       if (about < 0.01) return;
-      const seat = seatOf(i, small);
-      const p = scale3(onRing(b.r, seat.a, tilt), scale);
+      const a = angleAt(startOf(i, small), b.r, this.orbit);
+      const flat = onRing(lerp(PLANET, b.r, open), a, tilt);
+      const p = scale3(flat, scale);
+      // il fuori dell'anello visto dall'alto: lo stesso giro, senza lo schiacciamento della prospettiva
+      const [ox, oy] = onRing(1, a, Math.PI / 2);
       const at = screenRect(vp, madd(madd(scale3(r, p[0]), u, p[1]), n, p[2]), [0, 0], this.W, this.H, r, u);
-      this.seats.push({ x: at?.x ?? 0, y: at?.y ?? 0, open: at ? open : 0, left: seat.left });
+      this.seats.push({ x: at?.x ?? 0, y: at?.y ?? 0, out: [ox, -oy], near: (Math.sin(a) + 1) / 2, open: at ? open : 0, seen: seen(flat) });
     });
   }
 
