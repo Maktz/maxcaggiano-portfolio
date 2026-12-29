@@ -210,9 +210,13 @@ export default function CvPage() {
               {SATELLITES.map((s) => (
                 <li key={s.title} data-sat>
                   <div className="cv-shots">
-                    {s.media.map((m) => (m.video ? <Clip key={m.src} m={m} /> : <img key={m.src} className="cv-media" src={m.src} alt={m.alt} loading="lazy" />))}
+                    {s.media.map((m) => (
+                      <figure key={m.src}>
+                        {m.video ? <Clip m={m} /> : <img className="cv-media" src={m.src} alt={m.alt} loading="lazy" />}
+                        <figcaption className="t-ui">{m.year}</figcaption>
+                      </figure>
+                    ))}
                   </div>
-                  <p className="t-ui">{s.credit}</p>
                   <h3 className="t-display cv-org">{s.title}</h3>
                   <p className="t-body">{s.body}</p>
                   {s.link && <a className="o-open t-action" href={s.link.href} target="_blank" rel="noreferrer">{s.link.label}</a>}

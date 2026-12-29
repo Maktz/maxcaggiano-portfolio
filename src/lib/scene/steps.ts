@@ -5,7 +5,7 @@ export interface Step {
   name: string;
   /** dove si è: il capitolo e, se ha più tappe, a quale */
   tag: string;
-  /** come si legge nella barra, quando il suo capitolo è aperto */
+  /** come si legge nella barra, quando il suo capitolo è aperto: una parola, il nome intero sta già grande nella pagina. Vuoto in apertura */
   short: string;
   /** il capitolo a cui appartiene, contando da zero */
   chapter: number;
@@ -13,14 +13,22 @@ export interface Step {
   first: boolean;
 }
 
+/** I nomi come si dicono a voce: interi, nella barra, si tagliavano a metà. Un lavoro nuovo tiene il suo titolo. */
+const SHORT: Record<string, string> = {
+  'Life Design Festival': 'LIFE', 'Potenza Basilicata Pride': 'Pride', 'BASIC Records': 'BASIC', 'Dido adv': 'Dido',
+  'Tutti i lavori': 'Tutti', 'Il tuo progetto qui': 'Il tuo',
+  'Mappo il territorio': 'Mappa', 'Fisso la rotta': 'Rotta', 'Costruisco poi aggiustiamo': 'Costruzione', 'Atterriamo e misuriamo': 'Misura',
+  'Nasco fotografo': 'Foto', 'Scolpisco il territorio': 'Territorio', 'Progetto brand dal 2017': 'Brand', 'Davanti a un microfono': 'Interviste', 'Davanti a una platea': 'Talk',
+};
+
 /** Le tappe nell'ordine di snapStops: apertura, polvere, lavori, metodo, chi sono, le cinque di chi sono, contatti. */
 export const stepsOf = (works: string[], method: string[]): Step[] => {
   const run = (label: string, chapter: number, names: string[]): Step[] =>
-    names.map((name, i) => ({ name, short: name, tag: `${label} ${i + 1}/${names.length}`, chapter, first: i === 0 }));
-  const one = (name: string, tag: string, chapter: number, first = true): Step => ({ name, short: tag, tag, chapter, first });
+    names.map((name, i) => ({ name, short: SHORT[name] ?? name, tag: `${label} ${i + 1}/${names.length}`, chapter, first: i === 0 }));
+  const one = (name: string, tag: string, chapter: number, first = true): Step => ({ name, short: '', tag, chapter, first });
   return [
     one('Ogni brand merita il suo universo', 'Inizio', 0),
-    one("Un'idea all'inizio è polvere, il metodo le dà forma", 'La polvere', 0, false),
+    one("Un'idea all'inizio è polvere, il metodo le dà forma", 'Polvere', 0, false),
     ...run('Lavori', 1, works),
     ...run('Metodo', 2, method),
     ...run('Chi sono', 3, ['Nasco fotografo', 'Scolpisco il territorio', 'Progetto brand dal 2017', 'Davanti a un microfono', 'Davanti a una platea']),

@@ -168,20 +168,18 @@ export const CV_SECTIONS: { title: string; rows: [string, string][] }[] = [
 ];
 
 /** La musica, intorno al lavoro. In ordine: la prima scheda è il primo satellite della sfera. */
-export const SATELLITES: { title: string; body: string; credit: string; media: CvMedia[]; link?: { label: string; href: string } }[] = [
+export const SATELLITES: { title: string; body: string; media: (CvMedia & { year: string })[]; link?: { label: string; href: string } }[] = [
   {
     title: 'Chitarra',
     body: 'Suono da quando avevo dieci anni: prima la chitarra, poi batteria, sintetizzatori e pianoforte.',
-    credit: 'Festa dell’Arte, 2014. Foto di Giuseppe Benevento',
-    media: [{ src: '/cv-media/satellite-chitarra-2014.jpg', alt: 'Max Caggiano suona la chitarra elettrica su un palco all’aperto, accanto a un chitarrista a mezz’aria' }],
+    media: [{ year: '2014', src: '/cv-media/satellite-chitarra-2014.jpg', alt: 'Max Caggiano suona la chitarra elettrica su un palco all’aperto, accanto a un chitarrista a mezz’aria' }],
   },
   {
     title: 'DJ, come Maktz',
     body: 'Techno melodica e psytrance, con il rock sotto. Ho suonato al Lucus Fest, il festival di BASIC Records, al Rave delle Comete e al Link di Bologna. Nel 2024 è uscito “Reality Is Nothing”, con Keng.',
-    credit: 'Lucus Fest, 2021. Il video del 2026 è di @faggiolino98',
     media: [
-      { src: '/cv-media/satellite-lucus.jpg', alt: 'Max Caggiano alla console del Lucus Fest, di notte, sotto una luce verde' },
-      { src: '/cv-media/satellite-palco.jpg', video: '/cv-media/satellite-palco.mp4', alt: 'Max Caggiano suona su un palco blu, davanti a un’insegna al neon' },
+      { year: '2021', src: '/cv-media/satellite-lucus.jpg', alt: 'Max Caggiano alla console del Lucus Fest, di notte, sotto una luce verde' },
+      { year: '2026', src: '/cv-media/satellite-palco.jpg', video: '/cv-media/satellite-palco.mp4', alt: 'Max Caggiano suona su un palco blu, davanti a un’insegna al neon' },
     ],
     link: { label: 'Vedi su Instagram', href: 'https://www.instagram.com/p/DEh3UsRMV8T/' },
   },

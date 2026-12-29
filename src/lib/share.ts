@@ -106,7 +106,7 @@ export const storyOf = async (p: Project, role: string, cover: Shot | undefined)
   const spaced = g as CanvasRenderingContext2D & { letterSpacing?: string; wordSpacing?: string };
   const font = (px: number) => {
     g.font = `${tok.weight} ${px}px ${tok.family}`;
-    spaced.letterSpacing = `${-0.055 * px}px`;
+    spaced.letterSpacing = `${-0.038 * px}px`;
     spaced.wordSpacing = `${tok.word * px}px`;
   };
   const max = W - EDGE * 2;

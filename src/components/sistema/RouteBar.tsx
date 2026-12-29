@@ -138,7 +138,7 @@ export default function RouteBar({ steps, active, tool, slim, intro, onGo, onPee
                     onPointerEnter={(e) => { if (e.pointerType === 'mouse' && !press.current) onPeek(i); }}
                     onPointerLeave={(e) => { if (e.pointerType === 'mouse') onPeek(null); }}
                   >
-                    <span>{s.short}</span>
+                    <span>{s.short || (open ? '' : s.tag)}</span>
                   </button>
                 ) : null}
               </li>

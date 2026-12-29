@@ -34,11 +34,11 @@
    Più il titolo è grande più le lettere si stringono: sotto i 40 px lo stesso valore le farebbe toccare (tracking-s).
    Regole: niente corsivi, niente maiuscolo spaziato, niente parole di un altro stile dentro una riga */
 :root{
- --display-family:"MC";--display-weight:700;--display-tracking:-.065;--display-word:.05;--display-leading:.94;--tracking-s:-.05em;
+ --display-family:"MC";--display-weight:700;--display-tracking:-.045;--display-word:.05;--display-leading:.94;--tracking-s:-.034em;
  --display-size:80;--display-size-narrow:44;--display-px:calc(var(--display-size) * 1px);
  --work:clamp(40px,min(4.8vw,8.4vh),104px);
  --display-s:clamp(36px,5.6vh,48px);--h3:32px;
- --lead:400 24px/32px "MC",sans-serif;--lead-tracking:-.02em;
+ --lead:400 24px/32px "MC",sans-serif;--lead-tracking:-.01em;
  --body:400 18px/28px "MC",sans-serif;
  --ui:400 14px/20px "MC",sans-serif;--ui-tracking:.01em;
  --action:400 18px/1 "MC",sans-serif}
@@ -148,7 +148,7 @@ a{color:inherit;text-decoration:none}
 .bar.grab .bar-now{opacity:1}
 .bar.grab .bar-head{transform:translateX(var(--x,0px)) scale(1.3);transition:transform .12s linear}
 /* sotto questa larghezza i nomi si taglierebbero: dove si è lo dice la scritta sopra la linea */
-@media (max-width:1240px){
+@media (max-width:1000px){
  .bar li.open button span{opacity:0}
  .bar-now{opacity:1}
 }
@@ -328,7 +328,7 @@ body.holding{user-select:none}
 }
 @media (max-width:900px) and (max-aspect-ratio:1/1){
  .sb-work{bottom:calc(var(--nav-h) + 66px);display:block}
- .w-name{white-space:nowrap;letter-spacing:-.055em!important}
+ .w-name{white-space:nowrap;letter-spacing:-.038em!important}
  .sb-work .t-body{margin-top:4px}
  .sb-work .send{height:52px;width:100%;margin:16px 0 0}
  .sb-work.free{inset:0 var(--edge) 6vh;display:grid}
@@ -381,7 +381,7 @@ body.holding{user-select:none}
 .sb-work.all{inset:0;display:block}
 .aw{position:absolute;left:var(--edge);right:var(--edge);top:96px;bottom:104px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,4vw,72px)}
 .aw-box{position:relative;min-height:0;display:flex;align-items:flex-end;pointer-events:auto}
-.aw-names{margin:0;padding:0 0 .04em;list-style:none;width:100%;font:var(--display-weight) 40px/1.04 var(--display-family),sans-serif;letter-spacing:-.055em;word-spacing:.05em}
+.aw-names{margin:0;padding:0 0 .04em;list-style:none;width:100%;font:var(--display-weight) 40px/1.04 var(--display-family),sans-serif;letter-spacing:-.038em;word-spacing:.05em}
 .aw-names li{display:inline}
 .aw-name{cursor:pointer;outline-offset:2px;-webkit-tap-highlight-color:transparent;transition:color .3s}
 .aw-name.whole{white-space:nowrap}
