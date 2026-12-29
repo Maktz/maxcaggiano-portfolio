@@ -363,6 +363,20 @@ body.holding{user-select:none}
 
 /* ============ interviste e docenze ============
    Una striscia di foto alte uguali, da un bordo all'altro dello schermo. Le frasi sono schede di solo testo, alla stessa altezza */
+/* ============ "Nasco fotografo": la nuvola di foto ============ */
+.pc{display:grid;gap:24px}
+.pc-stage{position:relative;isolation:isolate;margin:0 calc(-1*var(--edge));cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.pc-stage:active{cursor:grabbing}
+.pc-card{position:absolute;left:0;top:0;padding:0;border:0;background:var(--bg);cursor:zoom-in;will-change:transform,opacity;-webkit-tap-highlight-color:transparent}
+.pc-card[aria-pressed=true]{cursor:zoom-out}
+.pc-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.pc-foot{display:flex;justify-content:space-between;align-items:flex-end;gap:16px 48px}
+.pc-foot .t-body{max-width:88ch}
+.pc-cap{flex:none;text-align:right}
+.pc-cap span{display:block}
+@media (max-aspect-ratio:1/1){.pc{gap:16px}.pc-foot{flex-direction:column-reverse;align-items:flex-start}.pc-cap{text-align:left}}
+@media (max-height:519px) and (min-aspect-ratio:1/1){.pc{gap:10px}.pc-foot .t-body{display:none}.pc-cap{margin-left:auto}}
+
 .vo{display:flex;margin:0 calc(-1*var(--edge));padding:0 var(--edge);overflow-x:auto;scrollbar-width:none;cursor:grab;pointer-events:auto;user-select:none;-webkit-user-select:none}
 .vo:active{cursor:grabbing}
 .vo ul{display:flex;flex:none;gap:24px;margin:0;padding:0 24px 0 0;list-style:none}

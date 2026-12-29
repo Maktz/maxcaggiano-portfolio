@@ -1,7 +1,7 @@
 import { useEffect, useRef, type CSSProperties, type MouseEvent, type PointerEvent } from 'react';
 import type { Voice } from '@/data/press';
 import { reducedMotion } from '@/lib/motionPreference';
-import { photoHeight, stripHeight } from '@/lib/scene/journey';
+import { stripHeight } from '@/lib/scene/journey';
 import { viewportSize } from '@/lib/viewport';
 
 /** Pixel al secondo: si legge una didascalia prima che esca. */
@@ -54,7 +54,7 @@ function Card({ v, copy }: { v: Voice; copy: boolean }) {
  * il dito la muove come ogni cosa che si scorre di lato. È scritta più volte: arrivata in fondo alla prima copia ricomincia senza salti.
  * Se è corta ne servono tre, altrimenti su uno schermo largo la seconda copia finirebbe prima del bordo.
  */
-export default function Voices({ items, label, copies = 2, photos = false }: { items: Voice[]; label: string; copies?: number; /** foto da guardare, non anteprime: la striscia è più alta */ photos?: boolean }) {
+export default function Voices({ items, label, copies = 2 }: { items: Voice[]; label: string; copies?: number }) {
   const box = useRef<HTMLDivElement>(null);
   const hold = useRef(false);
   const drag = useRef<{ id: number; x: number; from: number; moved: boolean } | null>(null);
@@ -63,7 +63,7 @@ export default function Voices({ items, label, copies = 2, photos = false }: { i
   useEffect(() => {
     const el = box.current;
     if (!el) return undefined;
-    const size = () => el.style.setProperty('--vh', `${(photos ? photoHeight : stripHeight)(...viewportSize())}px`);
+    const size = () => el.style.setProperty('--vh', `${stripHeight(...viewportSize())}px`);
     size();
     addEventListener('resize', size);
     let raf = 0;
@@ -86,7 +86,7 @@ export default function Voices({ items, label, copies = 2, photos = false }: { i
     };
     if (!reducedMotion) raf = requestAnimationFrame(tick);
     return () => { cancelAnimationFrame(raf); removeEventListener('resize', size); };
-  }, [photos]);
+  }, []);
 
   const down = (e: PointerEvent<HTMLDivElement>) => {
     moved.current = false;

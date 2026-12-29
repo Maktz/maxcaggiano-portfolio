@@ -16,12 +16,13 @@ import { viewportSize } from '@/lib/viewport';
 import { CITIES } from '@/data/cities';
 import { OTHER_WORKS } from '@/data/allWorks';
 import CityLabels from './CityLabels';
+import PhotoCloud from './PhotoCloud';
 import ProjectDossier from './ProjectDossier';
 import Reels, { type ReelsHandle } from './Reels';
 import RouteBar, { type Tool } from './RouteBar';
 import AllWorks, { type WallWork } from './AllWorks';
 import Voices from './Voices';
-import { INTERVIEWS, LECTURES, ORIGINS } from '@/data/press';
+import { INTERVIEWS, LECTURES } from '@/data/press';
 import WorkMark from './WorkMark';
 import YourBrand from './YourBrand';
 import LetterModal, { Letter } from './Letter';
@@ -612,7 +613,7 @@ export default function Experience() {
           </div>
         ))}
         <div className="sb sb-press" data-w="born">
-          <Voices items={ORIGINS} label="Le mie foto, dal 2014 al 2017" photos />
+          <PhotoCloud story={SIDE.born.body} />
         </div>
         <div className="sb sb-land" data-w="land">
           <Words className="t-body" text={SIDE.land.body} />

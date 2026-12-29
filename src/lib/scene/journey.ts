@@ -355,15 +355,15 @@ export const margins = (W: number, H: number) => {
 export const stripHeight = (W: number, H: number): number =>
   Math.round(isShort(W, H) ? H * 0.4 : W > H ? Math.min(H * 0.44, 420) : Math.min(H * 0.32, (W - 48) * 0.5625));
 /**
- * "Nasco fotografo": lì le foto sono il contenuto, non l'anteprima di un articolo. Prendono tutta l'altezza che resta
- * fra il titolo e la barra, mai meno della striscia normale.
+ * "Nasco fotografo": lì le foto sono il contenuto, non l'anteprima di un articolo. La nuvola prende tutta l'altezza che resta
+ * fra il titolo e la barra, mai meno della striscia normale; sotto ci stanno il testo e la didascalia.
  */
 export const photoHeight = (W: number, H: number): number => {
   if (isShort(W, H)) return stripHeight(W, H);
   const { top, bottom, gap } = margins(W, H);
   const title = W > H ? 80 : 2 * Math.min(56, (W - 48) / 7.3);
   const room = H - top - title - gap - stripNote(W, H) - bottom;
-  return Math.round(Math.max(stripHeight(W, H), Math.min(room, W > H ? 560 : (W - 48) * 0.88)));
+  return Math.round(Math.max(stripHeight(W, H), Math.min(room, 620)));
 };
 /** Lo spazio per le due o tre righe sotto ogni foto. */
 export const stripNote = (W: number, H: number): number => (isShort(W, H) ? 44 : W > H ? 72 : 92);
@@ -422,6 +422,8 @@ export const makeLayout = (asp: number, W: number, tl: Timeline, displaySize: nu
   const stripTop = H - mg.bottom - stripNote(W, H) - stripHeight(W, H);
   const pressMid = stripTop - mg.gap - (DS * H * 0.94 * lines) / 2;
   const bornTop = H - mg.bottom - stripNote(W, H) - photoHeight(W, H);
+  // la nebulosa sta al centro della nuvola: le foto le girano intorno
+  const bornSky = px(bornTop + photoHeight(W, H) * (wide ? 0.48 : 0.4));
   const bornMid = bornTop - mg.gap - (DS * H * 0.94 * lines) / 2;
   const shape = { cx: 0, cy: px(mg.top + zone / 2), rho: Math.min(W - 48, zone) / 1.18 / H };
 
@@ -450,7 +452,7 @@ export const makeLayout = (asp: number, W: number, tl: Timeline, displaySize: nu
         about: C({ cx: -0.44, cy: 0, rho: Math.min(0.66, 0.385 * asp), tx: 0.08, ty: 0.36, tw: 0.4, align: 'left', bx: 0.08, by: 0, bw: 0.37, ba: 'left' }),
         // contatti: il testo tutto a sinistra, su un solo bordo, la sfera che respira a destra, lontana dal cursore
         // mentre si scrive. Titolo in alto, la lettera sotto con lo stacco della regola
-        born: C({ cx: -0.3, cy: 0.5, rho: 0.86, crop: true, tx: L, ty: px(bornMid), tw: 0.7, align: 'left', bx: L, by: px(bornTop), bw: TW, ba: 'left' }),
+        born: C({ cx: 0, cy: bornSky, rho: 0.5, tx: L, ty: px(bornMid), tw: 0.7, align: 'left', bx: L, by: px(bornTop), bw: TW, ba: 'left' }),
         press: C({ cx: 0.52, cy: 0.5, rho: 0.86, crop: true, tx: L, ty: px(pressMid), tw: 0.7, align: 'left', bx: L, by: px(stripTop), bw: TW, ba: 'left' }),
         talks: C({ cx: -0.3, cy: 0.5, rho: 0.86, crop: true, tx: L, ty: px(pressMid), tw: 0.7, align: 'left', bx: L, by: px(stripTop), bw: TW, ba: 'left' }),
         contact: C({ cx: 0.5, cy: -0.04, rho: 0.62, tx: L, ty: 0.36, tw: 0.5, align: 'left', bx: L, by: 0, bw: 0.4, ba: 'left' }),
@@ -467,7 +469,7 @@ export const makeLayout = (asp: number, W: number, tl: Timeline, displaySize: nu
         s1: C({ ...shape, tx: L, ty: px(titleMid), tw: TW, align: 'left', bx: L, by: px(textTop), bw: TW, ba: 'left' }),
         s2: C({ ...shape, rho: shape.rho * 0.88, tx: L, ty: px(titleMid), tw: TW, align: 'left', bx: L, by: px(textTop), bw: TW, ba: 'left' }),
         s3: C({ ...shape, tx: L, ty: px(titleMid), tw: TW, align: 'left', bx: L, by: px(textTop), bw: TW, ba: 'left' }),
-        born: C({ cx: -0.36, cy: 0.5, rho: 0.5, crop: true, tx: L, ty: px(bornMid), tw: TW, align: 'left', bx: L, by: px(bornTop), bw: TW, ba: 'left' }),
+        born: C({ cx: 0, cy: bornSky, rho: 0.3, tx: L, ty: px(bornMid), tw: TW, align: 'left', bx: L, by: px(bornTop), bw: TW, ba: 'left' }),
         land: C({ cx: 0, cy: 0.5 + lift, rho: 0.42 - lift, crop: true, tx: L, ty: 0.14 + lift, tw: TW, align: 'left', bx: L, by: -0.08 + lift, bw: TW, ba: 'left' }),
         // l'anello occupa tutta la colonna: i nomi delle città devono starci e toccarsi
         about: C({ cx: 0, cy: 0.56 + lift * 0.4, rho: 0.36 - lift, tx: L, ty: 0.14 + lift, tw: TW, align: 'left', bx: L, by: -0.08 + lift, bw: TW, ba: 'left' }),

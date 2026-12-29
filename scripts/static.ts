@@ -3,7 +3,8 @@
 // Sono gli stessi dati che poi usa React, che al primo disegno prende il loro posto: due versioni non esistono.
 // Chi ha JavaScript non li vede mai (.st in sistema.css); chi non lo ha legge un sito di solo testo.
 import { CV_ENTRIES, CV_INTRO, CV_PDF, CV_SECTIONS, LINKEDIN_URL, SATELLITES } from '../src/data/cv';
-import { ORIGINS, PRESS, PRESS_QUOTES, TALKS } from '../src/data/press';
+import { PHOTOS } from '../src/data/photos';
+import { PRESS, PRESS_QUOTES, TALKS } from '../src/data/press';
 import { OTHER_WORKS } from '../src/data/allWorks';
 import { CITIES } from '../src/data/cities';
 import { ABOUT_FACTS, METHOD_COPY, OPENING, SIDE, STATIONS } from '../src/data/sistema';
@@ -47,7 +48,7 @@ export const homeText = (all: Saved[]): string =>
       p(`${OPENING.role}. ${OPENING.claim.join(' ')}. ${OPENING.tools}. ${OPENING.where.join(' e ')}. ${OPENING.member}.`),
       `<section><h2>Lavori</h2>${workLinks(all)}<h3>Tutti gli altri</h3>${li(OTHER_WORKS.map((w) => `${esc(w.name)}: ${esc(w.what)}${w.more ? `. ${esc(w.more)}` : ''}`))}</section>`,
       `<section><h2>Metodo</h2><p>${esc(titleOf('man'))}, ${esc(titleOf('form'))}.</p>${['s0', 's1', 's2', 's3'].map((id, i) => `<h3>${esc(titleOf(id))}</h3>${p(METHOD_COPY[i])}`).join('')}</section>`,
-      `<section><h2>${esc(titleOf('born'))}</h2>${li(ORIGINS.map((o) => `${esc(o.top)}: ${esc(o.text)}`))}</section>`,
+      `<section><h2>${esc(titleOf('born'))}</h2>${p(SIDE.born.body)}${li(PHOTOS.map((o) => `${esc(o.top)}: ${esc(o.text)}`))}</section>`,
       `<section><h2>Installazioni relazionali e new media: ${esc(titleOf('land').toLowerCase())}</h2>${p(SIDE.land.body)}</section>`,
       `<section><h2>${esc(titleOf('about'))}</h2>${p(SIDE.about.body)}${li(ABOUT_FACTS.map(esc))}<h3>Dove sono i brand con cui ho lavorato</h3>${li(CITIES.map((c) => `${esc(c.full ?? c.name)}: ${esc(c.brands.join(', '))}`))}</section>`,
       `<section><h2>Interviste: ${esc(titleOf('press').toLowerCase())}</h2>${PRESS_QUOTES.map((q) => `<blockquote>${esc(q.text)}</blockquote><p>${a(q.href, q.source)}, ${esc(q.about)}</p>`).join('')}${li(PRESS.map((i) => `${a(i.media.href, i.title)}. ${esc(i.outlet)}, ${esc(i.when)}`))}</section>`,
