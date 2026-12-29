@@ -34,7 +34,9 @@
    Più il titolo è grande più le lettere si stringono: sotto i 40 px lo stesso valore le farebbe toccare (tracking-s).
    Regole: niente corsivi, niente maiuscolo spaziato, niente parole di un altro stile dentro una riga */
 :root{
- --display-family:"MC";--display-weight:700;--display-tracking:-.045;--display-word:.05;--display-leading:.94;--tracking-s:-.034em;
+ /* interlinea dei titoli: in General Sans Bold la g scende di .203 e il puntino della i sale di .761, quindi sotto .964
+    due righe possono toccarsi. 1.04 lascia fra loro un vuoto di circa mezza asta */
+ --display-family:"MC";--display-weight:700;--display-tracking:-.045;--display-word:.05;--display-leading:1.04;--tracking-s:-.034em;
  --display-size:80;--display-size-narrow:44;--display-px:calc(var(--display-size) * 1px);
  --work:clamp(40px,min(4.8vw,8.4vh),104px);
  --display-s:clamp(36px,5.6vh,48px);--h3:32px;
@@ -230,7 +232,7 @@ body.holding{user-select:none}
 .no-gl .gl{display:none}
 .no-gl .track{z-index:1;height:auto!important;padding:96px max(5vw,16px)}
 /* gli stili in linea del primo fotogramma nascondono i testi: senza la scena nessuno li riaccende, quindi qui si forzano */
-.no-gl .sr{position:static;width:auto;height:auto;clip:auto;white-space:normal;font:var(--display-weight) clamp(34px,6vw,72px)/1 "MC",sans-serif;letter-spacing:calc(var(--display-tracking) * 1em);margin:0 0 48px}
+.no-gl .sr{position:static;width:auto;height:auto;clip:auto;white-space:normal;font:var(--display-weight) clamp(34px,6vw,72px)/1.04 "MC",sans-serif;letter-spacing:calc(var(--display-tracking) * 1em);margin:0 0 48px}
 .no-gl .blocks{position:static}
 .no-gl .cap{position:static;opacity:1!important;visibility:visible!important;transform:none!important;margin:0 max(5vw,16px) 32px;max-width:60ch;text-align:left}
 .no-gl .sb{position:static;opacity:1!important;visibility:visible!important;transform:none!important;margin:0 max(5vw,16px) 48px;width:auto!important}
@@ -446,7 +448,7 @@ body:has(.bar:hover,.bar.grab,:is(.hud,.sb-work) :is(a,button):hover) .ring.open
 .reel-over{position:absolute;z-index:2;left:var(--edge);right:var(--edge);bottom:calc(var(--nav-h) + 28px);max-width:560px;display:grid;justify-items:start;color:var(--ink);opacity:var(--rest,1);transition:opacity .2s}
 .held :is(.reel-over,.reel::before,.reel::after){opacity:0}
 .reel-over :is(h2,p){margin:0}
-.reel .w-name{font-size:min(10.6vw,56px);line-height:1;white-space:normal;text-wrap:balance}
+.reel .w-name{font-size:min(10.6vw,56px);white-space:normal;text-wrap:balance}
 .reel-over p{margin-top:8px}
 .reel-go{display:grid;grid-template-columns:1fr 52px;gap:8px;width:100%;margin-top:20px}
 .reel .send{height:52px;width:100%;margin:0;padding:0}
@@ -498,7 +500,7 @@ body:has(.bar:hover,.bar.grab,:is(.hud,.sb-work) :is(a,button):hover) .ring.open
 .d-text{min-height:0;overflow-y:auto;overflow-anchor:none;overscroll-behavior:contain;scrollbar-width:none;padding:8px max(4vw,24px) 112px;-webkit-mask-image:linear-gradient(transparent,#000 32px,#000 calc(100% - 64px),transparent);mask-image:linear-gradient(transparent,#000 32px,#000 calc(100% - 64px),transparent)}
 .d-text::-webkit-scrollbar{display:none}
 .d-info{display:grid;gap:24px;max-width:46ch;padding-top:16px}
-.d-title{margin:0;font-size:var(--display-s);line-height:1}
+.d-title{margin:0;font-size:var(--display-s)}
 .d-info .t-lead,.d-info .t-body{margin:0}
 .d-metrics{list-style:none;margin:0;padding:8px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 16px}
 .d-metrics li{display:grid;gap:4px;align-content:start;text-wrap:balance}

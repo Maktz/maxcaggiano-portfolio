@@ -556,7 +556,9 @@ export class Scene {
     const gl = this.gl!;
 
     // le stazioni con la colonna laterale si dispongono nello spazio che resta accanto
-    const lay = makeLayout(this.W / this.H, this.W, this.tl, this.tok.size / this.H, this.tok.sizeNarrow / this.H);
+    // la scena ragiona in altezza di riga: con l'interlinea più larga il corpo delle lettere deve restare lo stesso
+    const row = (px: number) => (px * 1.064 * this.tok.leading) / this.H;
+    const lay = makeLayout(this.W / this.H, this.W, this.tl, row(this.tok.size), row(this.tok.sizeNarrow));
     this.aligns = Object.fromEntries(Object.entries(lay.st).map(([id, s]) => [id, s.left !== undefined ? 'left' : 'center']));
     this.lay = lay;
     const small = this.W < 700;

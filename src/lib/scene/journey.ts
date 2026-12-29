@@ -402,7 +402,7 @@ export const makeLayout = (asp: number, W: number, tl: Timeline, displaySize: nu
   const H = W / asp;
   // in orizzontale su telefono il titolo usa il corpo del telefono, un filo più piccolo: l'altezza è la metà.
   // In verticale il corpo segue la colonna: "poi aggiustiamo", la riga più lunga, la riempie, e gli altri titoli hanno lo stesso
-  const DS = short ? displaySizeNarrow * 0.9 : wide ? displaySize : Math.min(56, (W - 48) / 7.3) / H;
+  const DS = short ? displaySizeNarrow * 0.9 : wide ? displaySize : Math.min(62, (W - 48) / 6.6) / H;
   // margine dal bordo, in coordinate normalizzate: −1 + m è il bordo sinistro del testo
   const m = (2 * edgeMargin(W, W / asp)) / W;
   const L = -1 + m;
