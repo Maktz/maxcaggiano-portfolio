@@ -621,7 +621,7 @@ export default function Experience() {
           </div>
         ))}
         <div className="sb sb-press" data-w="born">
-          <Voices items={ORIGINS} label="Le mie foto, dal 2013 al 2016" photos />
+          <Voices items={ORIGINS} label="Le mie foto, dal 2014 al 2017" photos />
         </div>
         <div className="sb sb-land" data-w="land">
           <Words className="t-body" text={SIDE.land.body} />

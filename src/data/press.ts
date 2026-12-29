@@ -101,18 +101,16 @@ const quote = (i: number): Voice => ({ href: PRESS_QUOTES[i].href, top: `${PRESS
 /** L'ordine della striscia: le interviste davanti alla stessa torre stanno lontane fra loro, le frasi nel mezzo. */
 export const INTERVIEWS: Voice[] = [press(0), press(7), quote(0), press(2), press(6), press(1), quote(1), press(5), press(3), press(4)];
 /**
- * "Nasco fotografo": sei foto sue, in ordine di data. Poche e grandi: le più forti prendono tutta l'altezza della striscia,
- * le altre due terzi, come in un libro di fotografia. Le opere e i progetti stanno nelle loro sezioni.
+ * "Nasco fotografo": quattro foto sue, senza skate né BMX (tolte da Max). Poche e grandi, a tutta altezza; il testo sta più basso,
+ * come in un libro di fotografia. Le opere e i progetti stanno nelle loro sezioni.
  */
 const SMALL = 0.66;
 const shot = (src: string, ratio: number, top: string, text: string, alt: string, scale?: number): Voice => ({ href: '', top, text, ratio, scale, media: { src: `/storia/${src}.jpg`, alt } });
 export const ORIGINS: Voice[] = [
-  shot('skate', 1, 'Ottobre 2013', 'Tre spettatori in prima fila', 'Uno skater a mezz’aria, tagliato dall’inquadratura, davanti a tre anziani seduti su una panchina'),
-  shot('bmx', 1.11, 'Marzo 2014', 'Di notte, al coperto', 'Un ragazzo in BMX in volo sopra una rampa gialla, di notte, sotto un soffitto di cemento'),
-  { href: '', top: 'Dal 2013', scale: SMALL, text: 'Avevo una macchina fotografica e aspettavo che succedesse qualcosa: un salto, una protesta, una sera a Genova. Poi ho voluto costruire i posti in cui le cose succedono.' },
-  shot('rampa', 1.5, 'Settembre 2014', 'Un secondo prima della rampa', 'Una BMX sulla ruota posteriore davanti a una rampa di legno, in controluce', SMALL),
-  shot('protesta', 0.667, 'Potenza, dicembre 2014', 'Il corteo contro lo Sblocca Italia', 'La folla di spalle riempie un viale di Potenza, sotto un cielo di nuvole'),
-  shot('genova', 0.667, 'Genova, gennaio 2015', 'La trattoria, vista da dietro', 'Un vicolo di Genova pieno di gente, sotto un’insegna al neon letta al contrario', SMALL),
   shot('cemento', 1.5, 'Potenza, settembre 2016', 'Cemento a vista, in fondo alle linee di una copertura', 'Un palazzo in cemento a vista, in bianco e nero, in fondo alle linee di una copertura'),
+  shot('protesta', 0.667, 'Potenza, dicembre 2014', 'Il corteo contro lo Sblocca Italia', 'La folla di spalle riempie un viale di Potenza, sotto un cielo di nuvole'),
+  { href: '', top: 'Dal 2013', scale: SMALL, text: 'Avevo una macchina fotografica e aspettavo che succedesse qualcosa: un corteo, una sera a Genova. Poi ho voluto costruire i posti in cui le cose succedono.' },
+  shot('galleria', 1.5, 'Febbraio 2017', 'Una galleria, dall’altezza delle scarpe', 'Passanti mossi in una galleria pedonale, fotografata da terra'),
+  shot('genova', 0.667, 'Genova, gennaio 2015', 'La trattoria, vista da dietro', 'Un vicolo di Genova pieno di gente, sotto un’insegna al neon letta al contrario'),
 ];
 export const LECTURES: Voice[] = TALKS.map((_, i) => talk(i));
