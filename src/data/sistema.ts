@@ -58,7 +58,7 @@ export const CAPTIONS: Record<string, string> = {
 export const SIDE = {
   // si legge davanti a una terra di polvere che si alza sotto il dito: il testo dice cosa sono, la scena lo fa provare
   land: {
-    body: 'Per due giorni, con LIFE, una stazione di Potenza è diventata un festival di design. Con il Pride il municipio si è acceso dei colori dei manifesti. Poi si smonta tutto e restano le persone che si sono conosciute lì. Le chiamo installazioni antropologiche relazionali: l’opera la fa chi ci passa. Con i new media è lo stesso, e anche con questa terra: se la tocchi, si alza.',
+    body: 'Con LIFE una stazione di Potenza è diventata un festival di design. Con il Pride più di 500 persone hanno attraversato il centro, in una regione da cui si va via anche perché non ci si sente accolti. Le chiamo installazioni antropologiche relazionali: l’opera la fa chi ci passa. Vale per i new media e per questa terra: se la tocchi, si alza.',
   },
   about: {
     // le città non si ripetono qui: le dice l'anello accanto
