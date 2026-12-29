@@ -81,7 +81,7 @@ export default function Reels({ handle, projects, works, covered, onOpen, onShar
       });
       const at = p > 0.5 ? b : a;
       if (at !== s.front && at >= 0 && at < reels.length) {
-        Object.assign(s, { front: at, t: 0, wait: 0 });
+        Object.assign(s, { front: at, t: 0, wait: 0, look: 0 });
         setFront(at);
         return s.top;
       }
@@ -129,7 +129,8 @@ export default function Reels({ handle, projects, works, covered, onOpen, onShar
       const ready = roll ? roll.readyState >= 2 && !roll.paused : !!im?.complete && im.naturalWidth > 0;
       s.wait += dt;
       if (!ready && s.wait < WAIT_MS) return pale;
-      Object.assign(s, { t: 0, wait: 0 });
+      // `look` a zero: il colore della testata si decide subito sul taglio nuovo, altrimenti il nome resta illeggibile per un attimo
+      Object.assign(s, { t: 0, wait: 0, look: 0 });
       s.at = reels.map((_, i) => (i === s.front ? n : s.at[i] ?? 0));
       setCuts(s.at);
       return pale;

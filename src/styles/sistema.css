@@ -352,6 +352,8 @@ body.holding{user-select:none}
  .sb-work.free .send{width:auto;margin:4px 0 0}
  /* il menu sta sulla foto, senza il suo fondo */
  .in-works .hud-nav{background:none}
+ /* nei reel l'immagine cambia di colpo: il nome del sito cambia colore con lei, non dopo */
+ .in-works .hud{transition-duration:.4s,0s,.06s}
  .in-works .hud-nav::after{opacity:0}
  .pale-top .hud-nav{--ink:#ECE4CF}
  .pale-bar .hud-nav{--ink:#18181B}
