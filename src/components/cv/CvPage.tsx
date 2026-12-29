@@ -1,4 +1,4 @@
-import { useEffect, useRef, type PointerEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react';
 import { CV_ENTRIES, CV_INTRO, CV_PDF, CV_SECTIONS, LINKEDIN_URL, SATELLITES, type CvEntry, type CvMedia } from '@/data/cv';
 import { arrival, readingIndex, shares } from '@/lib/cv/mass';
 import { MassScene, type Placement } from '@/lib/cv/massScene';
@@ -6,6 +6,7 @@ import { ss } from '@/lib/scene/math';
 import { edgeMargin } from '@/lib/scene/journey';
 import { reducedMotion } from '@/lib/motionPreference';
 import { viewportSize } from '@/lib/viewport';
+import CallModal from '../sistema/CallModal';
 import CvPaper from './CvPaper';
 
 const NAV = [
@@ -68,6 +69,8 @@ function Entry({ e }: { e: CvEntry }) {
  * ognuna porta la sua polvere quando la si legge. I testi ci sono da subito, l'animazione non li trattiene.
  */
 export default function CvPage() {
+  const [call, setCall] = useState(false);
+  const hang = useCallback(() => setCall(false), []);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const veilRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
@@ -176,7 +179,7 @@ export default function CvPage() {
             <a key={href} href={href} className={href === '/cv' ? 'on' : undefined} aria-current={href === '/cv' ? 'page' : undefined}>{label}</a>
           ))}
         </nav>
-        <div className="hud hud-tr t-ui"><a href={CV_PDF} download>Scarica il CV</a></div>
+        <div className="hud hud-tr t-ui"><button type="button" className="hud-call" onClick={() => setCall(true)}>Prenota una call</button></div>
         </header>
 
         <main className="cv-main">
@@ -231,6 +234,7 @@ export default function CvPage() {
         </main>
       </div>
       <CvPaper imageRef={paperRef} />
+      {call && <CallModal leaving={false} onClose={hang} />}
     </>
   );
 }

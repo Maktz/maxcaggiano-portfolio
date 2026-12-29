@@ -129,7 +129,7 @@ vec3 shapeCube(vec3 d, float rnd){                    // la sfera proiettata sul
 }
 vec3 shapeKnot(float lo, float la){
   float t = lo, b = la * 2., k = .36, tr = .14;
-  vec3 c = vec3(sin(t) + 2. * sin(2. * t), cos(t) - 2. * cos(2. * t), -sin(3. * t)) * k;
+  vec3 c = vec3(sin(t) + 2. * sin(2. * t), cos(t) - 2. * cos(2. * t) + .47, -sin(3. * t)) * k;   // .47: il trifoglio pende in basso, così il suo ingombro sta al centro
   vec3 T = normalize(vec3(cos(t) + 4. * cos(2. * t), -sin(t) + 4. * sin(2. * t), -3. * cos(3. * t)));
   vec3 n = normalize(vec3(-T.y, T.x, 0.) + 1e-4), bb = cross(T, n);
   return inCam(c + tr * (cos(b) * n + sin(b) * bb));

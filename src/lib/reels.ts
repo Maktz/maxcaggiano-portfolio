@@ -17,24 +17,27 @@ export interface ReelCut {
   url?: string;
   image?: string;
   video?: string;
+  /** il primo fotogramma del video: sta sotto finché il video non ha qualcosa da mostrare, così non si vede mai il nero */
+  still?: string;
   shot?: Shot;
   focus: [number, number];
   flat?: { color: string; width?: number };
 }
 
-const COVER_MS = 2200;
-const PHOTO_MS = 1900;
+/** La copertina è solo il primo colpo d'occhio: conta già mentre il dito porta su il reel, poi parte il montaggio. */
+const COVER_MS = 700;
+const PHOTO_MS = 1000;
 /** Quanti tagli per un progetto montato da solo. */
 const AUTO = 4;
 
 const cutOf = (url: string, video: boolean, ratio: number, c?: Cut): ReelCut => ({
   key: c?.clip ?? url,
-  ms: c?.ms ?? (video ? 4000 : PHOTO_MS),
+  ms: c?.ms ?? (video ? 2200 : PHOTO_MS),
   ratio: c?.ratio ?? (c?.clip ? 9 / 16 : ratio),
   url,
   focus: c?.focus ?? [0.5, 0.5],
   flat: c?.flat,
-  ...(video ? { video: c?.clip ? `/reel/${c.clip}.mp4` : posterOf(url)?.loop ?? url } : { image: url }),
+  ...(video ? { video: c?.clip ? `/reel/${c.clip}.mp4` : posterOf(url)?.loop ?? url, still: c?.clip ? `/reel/${c.clip}.jpg` : posterOf(url)?.src } : { image: url }),
 });
 
 /** Il montaggio di un progetto: la copertina, poi i suoi tagli. */

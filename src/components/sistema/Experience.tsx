@@ -49,7 +49,6 @@ const PHASES = STATIONS.filter((s) => /^s\d$/.test(s.id)).map((s) => s.wide.join
 /** Telefono in verticale: il menu è in basso. La stessa soglia degli stili. */
 const isSlim = () => { const [w, h] = viewportSize(); return w <= 900 && w <= h; };
 
-const romeTime = () => new Date().toLocaleTimeString('it-IT', { timeZone: 'Europe/Rome', hour: '2-digit', minute: '2-digit' });
 
 /**
  * Le didascalie sotto i titoli: solo la polvere. Da lì in poi ogni sezione ha un blocco
@@ -136,7 +135,6 @@ export default function Experience() {
   const [pace, setPace] = useState(420);
   const [tall, setTall] = useState(() => { const [w, h] = viewportSize(); return h > w; });
   const [slim, setSlim] = useState(isSlim);
-  const [clock, setClock] = useState(romeTime);
   const [brand, setBrand] = useState('');
   const [noGL, setNoGL] = useState(false);
   // l'anello delle città: quella scelta resta accesa, quella sotto il cursore si affaccia soltanto
@@ -346,11 +344,6 @@ export default function Experience() {
   }, [works]);
 
   useEffect(() => {
-    const id = window.setInterval(() => setClock(romeTime()), 1000);
-    return () => window.clearInterval(id);
-  }, []);
-
-  useEffect(() => {
     document.documentElement.classList.toggle('no-gl', noGL);
   }, [noGL]);
 
@@ -416,8 +409,8 @@ export default function Experience() {
     atProject
       ? { label: 'Tutti i lavori', onClick: () => sceneRef.current?.glide(wallAt) }
       : { label: 'Avvia un progetto', onClick: () => push({ layer: 'letter' }) },
-    // dopo il metodo la domanda è come si comincia: con una chiacchierata
-    { label: 'Prenota una call', onClick: () => push({ layer: 'call' }) },
+    // "Prenota una call" è già in alto, sempre: qui l'altra strada
+    { label: 'Avvia un progetto', onClick: () => push({ layer: 'letter' }) },
     { label: 'Scarica il CV', href: '/max-caggiano-cv.pdf' },
     { label: 'Torna all’inizio', onClick: () => sceneRef.current?.jump(0) },
   ][steps[stop]?.chapter ?? 0];
@@ -549,10 +542,7 @@ export default function Experience() {
         ))}
       </nav>
       <div className="hud hud-tr t-ui">
-        {/* sul telefono l'ora la dice già il telefono; nei reel qui c'è la via breve verso la parete */}
-        {slim && steps[stop]?.chapter === 1 && atProject
-          ? <button type="button" className="hud-all" onClick={() => sceneRef.current?.glide(wallAt)}>Tutti i lavori</button>
-          : <>Potenza{!slim && <> <time>{clock}</time></>}</>}
+        <button type="button" className="hud-call" onClick={() => push({ layer: 'call' })}>Prenota una call</button>
       </div>
       </header>
       <RouteBar
@@ -579,6 +569,7 @@ export default function Experience() {
           covered={layered}
           onOpen={(i) => enter(pathOf(projects[i]), { kind: 'reel', ...passage.face })}
           onShare={(i) => push({ layer: 'share', of: slugOf(projects[i].title) })}
+          onAll={() => sceneRef.current?.glide(wallAt)}
           onProgress={progress}
         />
       )}

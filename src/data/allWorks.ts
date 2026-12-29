@@ -40,17 +40,17 @@ export const OTHER_WORKS: OtherWork[] = [
   {
     name: 'Glove',
     what: 'Marchio, digitale e packaging, Potenza, 2020–2022',
-    more: 'Nel 2016 era un ingranaggio con una G dentro. Nel 2021 l’ho ridisegnato con un solo spessore e qualche cerchio, e ho tenuto la elle che abbraccia la o.',
+    more: 'Nel 2016 era un ingranaggio con una G dentro. Nel 2021 l’ho riprogettato con un solo spessore e qualche cerchio, e ho tenuto la elle che abbraccia la o.',
     // la costruzione è misurata sul marchio pubblicato il 31 marzo 2021: la o e la e hanno lo stesso cerchio, la G è il doppio
     media: [
       m('glove-insegna', 'L’insegna di Glove'),
-      m('glove-storia', 'I quattro marchi di Glove: l’ingranaggio del 2016, le versioni con la G graziata del 2017 e del 2019, quello ridisegnato del 2021'),
+      m('glove-storia', 'I quattro marchi di Glove: l’ingranaggio del 2016, le versioni con la G graziata del 2017 e del 2019, quello riprogettato nel 2021'),
       m('glove-costruzione', 'La costruzione del marchio Glove: ogni lettera nasce da un cerchio e ha lo stesso spessore'),
       m('glove-abbraccio', 'Il dettaglio della elle: la coda è lo spazio fra due cerchi e gira attorno alla o'),
       m('glove-salone', 'Il salone di Glove, con i marchi Glove e Sicura montati alle pareti'),
       m('glove-sicura', 'I flaconi di Sicura, la linea per capelli di Glove'),
       m('glove-wedding', 'Le wedding card di Glove, con il marchio in oro'),
-      m('glove-profilo', 'Il profilo Instagram di Glove, con le icone disegnate per le storie in evidenza'),
+      m('glove-profilo', 'Il profilo Instagram di Glove, con le icone progettate per le storie in evidenza'),
     ],
   },
   {
@@ -74,9 +74,17 @@ export const OTHER_WORKS: OtherWork[] = [
   },
   {
     name: 'Q-Factor',
-    what: 'Vinile e manifesti',
-    more: 'Una struttura arancio e viola, disturbata come un segnale che va e viene. È la copertina del disco e il manifesto della serata.',
-    media: [m('q-factor-vinile', 'Il vinile di Q-Factor fra i dischi di un negozio'), m('q-factor-manifesti', 'I manifesti di Q-Factor attaccati in un ascensore')],
+    what: 'Identità per serate e dischi',
+    more: 'Container, capannoni e gru, bruciati in arancio e viola. La stessa trama passa dal primo post al manifesto, dalla copertina del disco alla camicia.',
+    media: [
+      m('q-factor-introducing', 'Il primo post di Q-Factor: “introducing Q-Factor, finest industrial pulse” su un container arancio e viola'),
+      m('q-factor-muro', 'Una fila di manifesti di Q-Factor su un muro di cemento, con un passante'),
+      m('q-factor-vinile', 'Il vinile di Q-Factor fra i dischi di un negozio'),
+      m('q-factor-post', 'Il post della prima serata, con Syne, Drude, Fichr e Luca Valdeno'),
+      m('q-factor-camicia', 'La camicia di Q-Factor, fronte e retro, con la sigla Q-F sotto il colletto'),
+      m('q-factor-copertina', 'La copertina della prima uscita, RLS 0001'),
+      m('q-factor-manifesti', 'I manifesti di Q-Factor attaccati in un ascensore'),
+    ],
   },
   {
     name: 'BeQui Smart Café',
@@ -134,7 +142,7 @@ export const OTHER_WORKS: OtherWork[] = [
   {
     name: 'Dynamic Stasis',
     what: 'Copertina di Polysequence',
-    more: 'Punti rossi e blu che si disturbano a vicenda. Guardala un momento: il disegno si muove, e lei è ferma.',
+    more: 'Punti rossi e blu che si disturbano a vicenda. Guardala un momento: la grafica si muove, e lei è ferma.',
     media: [m('dynamic-stasis-polysequence', 'La copertina di Polysequence, di Dynamic Stasis')],
   },
   {
@@ -162,7 +170,10 @@ export const OTHER_WORKS: OtherWork[] = [
   {
     name: 'Busami Beauty',
     what: 'Contenuti social, Potenza, con l’agenzia Next Be, 2025',
-    more: 'Un carosello per due appuntamenti, un open day e un corso. Affiancati, i due post fanno un volto solo.',
-    media: [m('busami-carosello', 'Carosello Instagram per Busami Beauty: Open Day Nails e Corso acrygel, due post che insieme formano un volto')],
+    more: 'Un open day e un corso, a una settimana l’uno dall’altro. Ogni appuntamento ha metà del volto: per vederlo intero devi scorrere.',
+    media: [
+      m('busami-telefoni', 'Due telefoni affiancati con le due pagine del carosello di Busami Beauty: metà volto per ciascuno'),
+      m('busami-carosello', 'Il carosello per Busami Beauty: Open Day Nails e Corso acrygel, due pagine che insieme formano un volto'),
+    ],
   },
 ];

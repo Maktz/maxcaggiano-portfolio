@@ -1,5 +1,5 @@
 import { useEffect, useImperativeHandle, useMemo, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent, type Ref } from 'react';
-import { Send } from 'lucide-react';
+import { LayoutGrid, Send } from 'lucide-react';
 import type { Project } from '@/data/projects';
 import type { WorkEntry } from '@/data/sistema';
 import { canLoop, runLoop } from '@/lib/loops';
@@ -24,6 +24,8 @@ interface Props {
   covered: boolean;
   onOpen: (i: number) => void;
   onShare: (i: number) => void;
+  /** la parete con tutti i lavori */
+  onAll: () => void;
   /** a che punto è il reel davanti, da 0 a 1: lo mostra la barra */
   onProgress: (v: number) => void;
 }
@@ -33,22 +35,23 @@ const HOLD_MS = 240;
 /** Il video dopo parte un po' prima del taglio, da nascosto: arriva già in movimento. */
 const ROLL_MS = 500;
 /** Un taglio che non si carica non blocca il reel: dopo questo tempo si passa oltre. */
-const WAIT_MS = 1600;
+const WAIT_MS = 400;
 
 /**
  * I lavori sul telefono: un feed di reel. Uno per progetto, a tutto schermo; il dito li spinge su e giù e la pagina
  * si ferma su uno alla volta. Un tocco apre il progetto, tenere premuto mette in pausa.
- * Sull'immagine restano nome, ruolo e due azioni sulla stessa riga: aprire e condividere. Il resto è già nella scheda.
+ * Sull'immagine restano nome, ruolo e tre azioni sulla stessa riga: aprire, condividere, vederli tutti. Il resto è già nella scheda.
  */
-export default function Reels({ handle, projects, works, covered, onOpen, onShare, onProgress }: Props) {
+export default function Reels({ handle, projects, works, covered, onOpen, onShare, onAll, onProgress }: Props) {
   const reels = useMemo(() => projects.map((p, i) => reelOf(p, works[i]?.shots?.tall)), [projects, works]);
   const [front, setFront] = useState(0);
-  const [cut, setCut] = useState(0);
+  // ogni reel ricorda il suo taglio: se tornasse alla copertina appena perde il centro, cambierebbe immagine mentre esce
+  const [cuts, setCuts] = useState<number[]>([]);
   const [held, setHeld] = useState(false);
   const [size, setSize] = useState<[number, number]>(viewportSize);
   const root = useRef<HTMLDivElement>(null);
   const boxes = useRef<(HTMLElement | null)[]>([]);
-  const now = useRef({ front: 0, cut: 0, t: 0, last: 0, wait: 0, look: 0, pale: false, top: false });
+  const now = useRef({ front: 0, at: [] as number[], t: 0, last: 0, wait: 0, look: 0, pale: false, top: false });
   const stopRef = useRef(false);
   stopRef.current = covered || held;
 
@@ -78,17 +81,22 @@ export default function Reels({ handle, projects, works, covered, onOpen, onShar
       });
       const at = p > 0.5 ? b : a;
       if (at !== s.front && at >= 0 && at < reels.length) {
-        Object.assign(s, { front: at, cut: 0, t: 0, wait: 0 });
+        Object.assign(s, { front: at, t: 0, wait: 0 });
         setFront(at);
-        setCut(0);
         return s.top;
+      }
+      // chi è uscito del tutto riparte da capo la prossima volta
+      if ((p < 0.02 || p > 0.98) && s.at.some((n, i) => n && i !== s.front)) {
+        s.at = s.at.map((n, i) => (i === s.front ? n : 0));
+        setCuts(s.at);
       }
       const el = boxes.current[s.front];
       const cuts = reels[s.front];
-      const c = cuts?.[s.cut];
+      const cut = s.at[s.front] ?? 0;
+      const c = cuts?.[cut];
       if (!el || !c) return false;
       const layers = [...el.querySelectorAll<HTMLElement>('.cut')];
-      const shown = layers.find((n) => n.dataset.i === String(s.cut));
+      const shown = layers.find((n) => n.dataset.i === String(cut));
       passage.face = { url: c.url, skin: c.url ? shown?.querySelector('img')?.currentSrc ?? posterOf(c.url)?.src : undefined };
       pass(el, shown, c, size);
 
@@ -110,9 +118,9 @@ export default function Reels({ handle, projects, works, covered, onOpen, onShar
       if (!go) return pale;
       s.t += dt;
       const total = cuts.reduce((n, k) => n + k.ms, 0);
-      onProgress(Math.min(1, (cuts.slice(0, s.cut).reduce((n, k) => n + k.ms, 0) + Math.min(s.t, c.ms)) / total));
+      onProgress(Math.min(1, (cuts.slice(0, cut).reduce((n, k) => n + k.ms, 0) + Math.min(s.t, c.ms)) / total));
       if (!canLoop || cuts.length < 2) return pale;
-      const n = (s.cut + 1) % cuts.length;
+      const n = (cut + 1) % cuts.length;
       const next = layers.find((q) => q.dataset.i === String(n));
       const roll = next?.querySelector('video');
       if (roll && s.t > c.ms - ROLL_MS) runLoop(roll, true);
@@ -121,8 +129,9 @@ export default function Reels({ handle, projects, works, covered, onOpen, onShar
       const ready = roll ? roll.readyState >= 2 && !roll.paused : !!im?.complete && im.naturalWidth > 0;
       s.wait += dt;
       if (!ready && s.wait < WAIT_MS) return pale;
-      Object.assign(s, { cut: n, t: 0, wait: 0 });
-      setCut(n);
+      Object.assign(s, { t: 0, wait: 0 });
+      s.at = reels.map((_, i) => (i === s.front ? n : s.at[i] ?? 0));
+      setCuts(s.at);
       return pale;
     },
   }), [reels, size, onProgress]);
@@ -151,16 +160,18 @@ export default function Reels({ handle, projects, works, covered, onOpen, onShar
   return (
     <div ref={root} className={held ? 'reels held' : 'reels'}>
       {projects.map((p, i) => {
-        const cuts = reels[i];
+        const takes = reels[i];
         const on = i === front;
-        const next = cuts.length > 1 ? (cut + 1) % cuts.length : -1;
+        const cut = cuts[i] ?? 0;
+        const next = takes.length > 1 ? (cut + 1) % takes.length : -1;
+        const was = takes.length > 2 ? (cut - 1 + takes.length) % takes.length : -1;
         return (
           <article
             key={p.title}
             ref={(el) => { boxes.current[i] = el; }}
             className="reel"
             aria-label={p.title}
-            style={{ '--deep': cuts[on ? cut : 0]?.flat?.color } as CSSProperties}
+            style={{ '--deep': takes[cut]?.flat?.color } as CSSProperties}
             onClick={open(i)}
             onPointerDown={down}
             onPointerMove={move}
@@ -169,9 +180,10 @@ export default function Reels({ handle, projects, works, covered, onOpen, onShar
             onContextMenu={(e) => e.preventDefault()}
           >
             <i className="reel-dusk" />
-            {/* chi è lontano tiene solo la copertina: gli altri tagli si caricano quando tocca a lui */}
-            {cuts.map((c, k) => (Math.abs(i - front) < 2 && (k === 0 || (on && (k === cut || k === next)))
-              ? <Take key={c.key} c={c} i={k} on={on ? k === cut : k === 0} size={size} title={p.title} />
+            {/* i vicini hanno già pronto anche il taglio dopo la copertina: chi scorre in fretta non aspetta.
+                Il taglio appena passato resta sotto a quello nuovo: fra i due non c'è mai il fondo */}
+            {takes.map((c, k) => (Math.abs(i - front) < 2 && (k === cut || k === next || (on && (k === 0 || k === was)))
+              ? <Take key={c.key} c={c} i={k} state={k === cut ? 'on' : k === was && on ? 'was' : ''} size={size} title={p.title} />
               : null))}
             <div className="reel-over">
               <h2 className="w-name t-display">{p.title}</h2>
@@ -180,6 +192,9 @@ export default function Reels({ handle, projects, works, covered, onOpen, onShar
                 <a href={pathOf(p)} className="send t-action" data-front={on || undefined} onClick={open(i)}>Apri il progetto</a>
                 <button type="button" className="send plain" aria-label={`Condividi ${p.title}`} onClick={(e) => { e.stopPropagation(); onShare(i); }}>
                   <Send size={20} strokeWidth={1.6} aria-hidden="true" />
+                </button>
+                <button type="button" className="send plain" aria-label="Tutti i lavori" onClick={(e) => { e.stopPropagation(); onAll(); }}>
+                  <LayoutGrid size={20} strokeWidth={1.6} aria-hidden="true" />
                 </button>
               </div>
             </div>
@@ -218,16 +233,16 @@ const pass = (reel: HTMLElement, shown: HTMLElement | undefined, c: ReelCut, [W,
 };
 
 /** Un taglio: un'immagine che si avvicina appena, o un pezzo di video muto. */
-function Take({ c, i, on, size: [W, H], title }: { c: ReelCut; i: number; on: boolean; size: [number, number]; title: string }) {
+function Take({ c, i, state, size: [W, H], title }: { c: ReelCut; i: number; state: '' | 'on' | 'was'; size: [number, number]; title: string }) {
   const { box } = placeCut(c, W, H);
   return (
     <div
-      className={on ? 'cut on' : 'cut'}
+      className={`cut ${state}`.trim()}
       data-i={i}
-      style={{ left: box.x, top: box.y, width: box.w, height: box.h, '--ms': `${c.ms}ms` } as CSSProperties}
+      style={{ left: box.x, top: box.y, width: box.w, height: box.h, '--ms': `${c.ms}ms`, backgroundImage: c.still ? `url(${c.still})` : undefined } as CSSProperties}
     >
       {c.video ? (
-        <video src={c.video} muted loop playsInline preload="auto" tabIndex={-1} aria-label={altOf(c.url ?? '', title)} />
+        <video src={c.video} poster={c.still} muted loop playsInline preload="auto" tabIndex={-1} aria-label={altOf(c.url ?? '', title)} />
       ) : (
         <img
           src={cutSrc(c, W, H)}

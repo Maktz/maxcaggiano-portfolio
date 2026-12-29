@@ -1,5 +1,6 @@
 import { Fragment, useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import Lenis from 'lenis';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { GalleryItem, ProcessFigure, Project, StoryBlock } from '@/data/projects';
 import { canLoop } from '@/lib/loops';
 import { altOf, posterOf, thumbOf } from '@/lib/mediaSphere';
@@ -297,10 +298,12 @@ export default function ProjectDossier({ projects, index, item, tag, onItem, onT
             {index + 1}/{projects.length}
           </span>
           <div className="d-actions">
+            <button type="button" className="hud-call" onClick={onCall}>Prenota una call</button>
+            {/* sul telefono le due frecce: con le parole la barra non ci sta */}
             {many && (
               <>
-                <button type="button" onClick={() => turn(-1)}>Precedente</button>
-                <button type="button" onClick={() => turn(1)}>Successivo</button>
+                <button type="button" aria-label="Precedente" onClick={() => turn(-1)}><span>Precedente</span><ChevronLeft size={22} strokeWidth={1.6} aria-hidden="true" /></button>
+                <button type="button" aria-label="Successivo" onClick={() => turn(1)}><span>Successivo</span><ChevronRight size={22} strokeWidth={1.6} aria-hidden="true" /></button>
               </>
             )}
             <button type="button" ref={closeRef} onClick={onBack}>Chiudi</button>

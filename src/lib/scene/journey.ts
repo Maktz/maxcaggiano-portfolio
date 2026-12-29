@@ -432,17 +432,18 @@ export const makeLayout = (asp: number, W: number, tl: Timeline, displaySize: nu
   const comps: Record<string, Comp> = wide
     ? {
         hero: C({ cx: 0, cy: 0, rho: 0.78, tx: 0, ty: 0.03, tw: 0.78, align: 'center' }),
-        man: C({ cx: 0.4, cy: -0.02, rho: 0.84, tx: L, ty: 0.12, tw: 0.5, align: 'left' }),
+        man: C({ cx: 0.4, cy: 0.04, rho: 0.84, tx: L, ty: 0.12, tw: 0.5, align: 'left' }),
         // ai lavori la nebulosa si vede solo in "Il tuo progetto qui", l'ultimo: torna al centro come in apertura,
         // perché la frase è la stessa e il soggetto lo scrive chi guarda
         work: C({ cx: 0, cy: 0.04, rho: 0.78, tx: 0, ty: 0.03, tw: 0.78, align: 'center' }),
         // metodo: la forma a sinistra, titolo e testo a destra su un solo bordo a bandiera, come in Chi sono.
         // La sfera è più piccola che altrove perché anello e nodo escono dal suo raggio: così restano nei margini
         // Prima titolo in alto a sinistra e testo in basso a destra: tre punti d'attacco, la pagina si scomponeva
-        s0: C({ cx: -0.42, cy: -0.02, rho: 0.54, tx: 0.08, ty: 0.36, tw: 0.42, align: 'left', bx: 0.08, by: 0, bw: 0.3, ba: 'left' }),
-        s1: C({ cx: -0.42, cy: -0.02, rho: 0.54, tx: 0.08, ty: 0.36, tw: 0.42, align: 'left', bx: 0.08, by: 0, bw: 0.3, ba: 'left' }),
-        s2: C({ cx: -0.42, cy: -0.02, rho: 0.54, tx: 0.08, ty: 0.36, tw: 0.42, align: 'left', bx: 0.08, by: 0, bw: 0.3, ba: 'left' }),
-        s3: C({ cx: -0.42, cy: -0.02, rho: 0.54, tx: 0.08, ty: 0.36, tw: 0.42, align: 'left', bx: 0.08, by: 0, bw: 0.3, ba: 'left' }),
+        // cy .12: a metà fra la cima del titolo e la fine del testo, non a metà schermo. Più giù la forma sembrava cadere
+        s0: C({ cx: -0.42, cy: 0.12, rho: 0.54, tx: 0.08, ty: 0.36, tw: 0.42, align: 'left', bx: 0.08, by: 0, bw: 0.3, ba: 'left' }),
+        s1: C({ cx: -0.42, cy: 0.12, rho: 0.54, tx: 0.08, ty: 0.36, tw: 0.42, align: 'left', bx: 0.08, by: 0, bw: 0.3, ba: 'left' }),
+        s2: C({ cx: -0.42, cy: 0.12, rho: 0.54, tx: 0.08, ty: 0.36, tw: 0.42, align: 'left', bx: 0.08, by: 0, bw: 0.3, ba: 'left' }),
+        s3: C({ cx: -0.42, cy: 0.12, rho: 0.54, tx: 0.08, ty: 0.36, tw: 0.42, align: 'left', bx: 0.08, by: 0, bw: 0.3, ba: 'left' }),
         // il territorio è largo più che alto: esce dal bordo destro, il testo resta su un solo filo a sinistra
         land: C({ cx: 0.46, cy: -0.06, rho: 0.88, crop: true, tx: L, ty: 0.36, tw: 0.5, align: 'left', bx: L, by: 0, bw: 0.34, ba: 'left' }),
         // l'anello è più largo della sfera: la misura segue la larghezza, così va da un margine all'altro senza toccare il testo
