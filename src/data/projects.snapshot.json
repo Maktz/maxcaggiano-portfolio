@@ -2276,18 +2276,6 @@
     "width": 1440
    },
    {
-    "_key": "mc",
-    "_type": "image",
-    "asset": {
-     "_ref": "image-43873785ed37110a9c1a591bfad80cdc9ffdaf09-2400x1700-jpg",
-     "_type": "reference"
-    },
-    "height": 1700,
-    "mimeType": "image/jpeg",
-    "url": "https://cdn.sanity.io/images/iu3awpfi/production/43873785ed37110a9c1a591bfad80cdc9ffdaf09-2400x1700.jpg",
-    "width": 2400
-   },
-   {
     "_key": "n-frattale",
     "_type": "image",
     "asset": {
@@ -2372,7 +2360,7 @@
   "mainImage": {
    "_type": "image",
    "asset": {
-    "_ref": "image-72128ecfe81271e94f8a5d1fd9ce13f1e10e14fb-2400x1599-jpg",
+    "_ref": "image-43873785ed37110a9c1a591bfad80cdc9ffdaf09-2400x1700-jpg",
     "_type": "reference"
    }
   },
