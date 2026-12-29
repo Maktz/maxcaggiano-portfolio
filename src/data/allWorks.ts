@@ -78,7 +78,7 @@ export const OTHER_WORKS: OtherWork[] = [
     more: 'Container, capannoni e gru, bruciati in arancio e viola. La stessa trama passa dal primo post al manifesto, dalla copertina del disco alla camicia.',
     media: [
       m('q-factor-introducing', 'Il primo post di Q-Factor: “introducing Q-Factor, finest industrial pulse” su un container arancio e viola'),
-      m('q-factor-muro', 'Una fila di manifesti di Q-Factor su un muro di cemento, con un passante'),
+      m('q-factor-volantino', 'Il volantino della prima serata, con Syne, Drude, Fichr e Luca Valdeno, lasciato sul cofano di un’auto sotto i tergicristalli'),
       m('q-factor-vinile', 'Il vinile di Q-Factor fra i dischi di un negozio'),
       m('q-factor-post', 'Il post della prima serata, con Syne, Drude, Fichr e Luca Valdeno'),
       m('q-factor-camicia', 'La camicia di Q-Factor, fronte e retro, con la sigla Q-F sotto il colletto'),
