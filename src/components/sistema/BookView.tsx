@@ -1,5 +1,6 @@
 import { useEffect, useRef, type CSSProperties } from 'react';
 import type { ProcessFigure } from '@/data/projects';
+import { useSideWheel } from '@/hooks/useSideWheel';
 import { thumbOf } from '@/lib/mediaSphere';
 
 /** Quanto deve correre un dito perché sia una pagina girata e non un tocco. */
@@ -21,6 +22,8 @@ export default function BookView({ fig, pages, page, full, onPage, onClose }: {
   const go = (d: number) => onPage((page + d + n) % n);
   const from = useRef<number | null>(null);
   const swiped = useRef(false);
+  const viewRef = useRef<HTMLDivElement>(null);
+  useSideWheel(viewRef, go);
 
   // le due pagine accanto si preparano prima: girare non deve mai aspettare
   useEffect(() => {
@@ -29,7 +32,7 @@ export default function BookView({ fig, pages, page, full, onPage, onClose }: {
 
   const outside = (e: { target: EventTarget; currentTarget: EventTarget }) => { if (e.target === e.currentTarget && !swiped.current) onClose(); };
   return (
-    <div className="d-view" role="group" aria-label={`${fig.caption}, pagina ${page + 1} di ${n}`}>
+    <div ref={viewRef} className="d-view" role="group" aria-label={`${fig.caption}, pagina ${page + 1} di ${n}`}>
       <div className="d-view-back" onClick={onClose} aria-hidden="true" />
       <button type="button" className="send t-action d-view-close" autoFocus onClick={onClose}>
         Torna al progetto

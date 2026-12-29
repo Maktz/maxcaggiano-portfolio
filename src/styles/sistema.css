@@ -493,7 +493,9 @@ body:has(.bar:hover,.bar.grab,:is(.hud,.sb-work) :is(a,button):hover) .ring.open
 /* il testo entra mentre la grafica è ancora in viaggio: si comincia a leggere senza aspettarla */
 .d-info{animation:d-up .6s cubic-bezier(.2,.7,.2,1) .3s both}
 .d-bar{animation:d-in .5s ease .3s both}
-.d-text{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:8px max(4vw,24px) 112px;-webkit-mask-image:linear-gradient(transparent,#000 32px,#000 calc(100% - 64px),transparent);mask-image:linear-gradient(transparent,#000 32px,#000 calc(100% - 64px),transparent)}
+/* overflow-anchor spento: quando una fila di pagine scorre, Chrome credeva che il testo si fosse mosso e lo "correggeva"
+   di migliaia di pixel. Qui non serve: ogni immagine ha già la sua misura prima di arrivare */
+.d-text{min-height:0;overflow-y:auto;overflow-anchor:none;overscroll-behavior:contain;scrollbar-width:none;padding:8px max(4vw,24px) 112px;-webkit-mask-image:linear-gradient(transparent,#000 32px,#000 calc(100% - 64px),transparent);mask-image:linear-gradient(transparent,#000 32px,#000 calc(100% - 64px),transparent)}
 .d-text::-webkit-scrollbar{display:none}
 .d-info{display:grid;gap:24px;max-width:46ch;padding-top:16px}
 .d-title{margin:0;font-size:var(--display-s);line-height:1}
@@ -525,7 +527,7 @@ body:has(.bar:hover,.bar.grab,:is(.hud,.sb-work) :is(a,button):hover) .ring.open
 .d-fig.past{width:min(100%,220px)}
 /* un documento da sfogliare: le pagine stanno in fila e la finestra ne mostra una. La linea sotto dice a che punto si è,
    come la barra del sito */
-.d-book-view{position:relative;cursor:zoom-in;overflow:hidden;width:100%;width:round(down,100%,1px)}
+.d-book-view{position:relative;cursor:zoom-in;user-select:none;-webkit-user-select:none;overflow:hidden;width:100%;width:round(down,100%,1px)}
 .d-book-strip{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}
 .d-book-strip::-webkit-scrollbar{display:none}
 .d-book-strip img{flex:0 0 100%;width:100%;height:auto;display:block;object-fit:cover;scroll-snap-align:start}
@@ -610,7 +612,7 @@ button.d-link{border:0;background-color:transparent;color:inherit;padding:0 0 6p
 @media (max-width:900px){
  /* su telefono scorre tutta la scheda: prima la sfera, poi il racconto */
  /* il contenitore che scorre deve ricevere il dito: con pointer-events:none Safari scorreva la pagina dietro */
- .d-sheet{display:block;overflow-y:auto;overscroll-behavior:contain;pointer-events:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+ .d-sheet{display:block;overflow-y:auto;overflow-anchor:none;overscroll-behavior:contain;pointer-events:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch}
  .d-grid{grid-template-columns:1fr;padding:0 0 64px}
  .ms-stage{order:-1;height:calc(var(--svh,1svh)*58)}
  .d-text{overflow:visible;-webkit-mask-image:none;mask-image:none;padding:8px 16px 0}

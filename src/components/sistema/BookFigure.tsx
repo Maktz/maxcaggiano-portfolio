@@ -1,17 +1,24 @@
 import { useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import type { ProcessFigure } from '@/data/projects';
+import { useSideWheel } from '@/hooks/useSideWheel';
 import { thumbOf } from '@/lib/mediaSphere';
 import { reducedMotion } from '@/lib/motionPreference';
 
+/** Quanto deve correre il mouse perché sia una pagina girata e non un clic. */
+const DRAG = 36;
+
 /**
  * Un documento da sfogliare dentro il racconto: un brand book si capisce girandone le pagine, non guardandone una.
- * Le pagine girano solo se lo chiede chi guarda: con le due frecce, da tastiera, o trascinando la fila col dito o col
- * trackpad. Prima seguivano il cursore, e scorrevano da sole mentre si passava sopra per leggere il resto.
+ * Le pagine girano solo se lo chiede chi guarda: con le due frecce, da tastiera, col trackpad, o trascinando la fila
+ * con il dito o con il mouse. Prima seguivano il cursore, e scorrevano da sole mentre si passava sopra per leggere il resto.
  * Un clic apre in grande la pagina che si sta guardando.
  */
 export default function BookFigure({ fig, pages, onOpen }: { fig: ProcessFigure; pages: string[]; onOpen: (page: number) => void }) {
+  const viewRef = useRef<HTMLDivElement>(null);
   const stripRef = useRef<HTMLDivElement>(null);
+  const from = useRef<number | null>(null);
+  const dragged = useRef(false);
   const [page, setPage] = useState(0);
   // la pagina verso cui si sta andando: due clic veloci sulla freccia ne girano due, anche se la prima è ancora in viaggio
   const target = useRef({ page: 0, at: 0 });
@@ -27,6 +34,8 @@ export default function BookFigure({ fig, pages, onOpen }: { fig: ProcessFigure;
     target.current = { page: Math.max(0, Math.min(pages.length - 1, from + d)), at: now };
     el.scrollTo({ left: target.current.page * el.clientWidth, behavior: reducedMotion ? 'instant' : 'smooth' });
   };
+  useSideWheel(viewRef, turn);
+
   // le frecce girano le pagine: non devono arrivare alla scheda, dove cambiano progetto
   const onKey = (e: KeyboardEvent) => {
     const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
@@ -39,7 +48,25 @@ export default function BookFigure({ fig, pages, onOpen }: { fig: ProcessFigure;
   return (
     <figure className={fig.label === 'Archivio' ? 'd-fig d-book past' : 'd-fig d-book'} onKeyDown={onKey}>
       {fig.label && <span className="d-fig-kind t-ui">{fig.label}</span>}
-      <div className="d-book-view" onPointerEnter={(e) => { if (e.pointerType === 'mouse') setEager(true); }} onClick={() => onOpen(page)}>
+      <div
+        ref={viewRef}
+        className="d-book-view"
+        onPointerEnter={(e) => { if (e.pointerType === 'mouse') setEager(true); }}
+        onPointerDown={(e) => {
+          dragged.current = false;
+          // il dito trascina già la fila da solo
+          if (e.pointerType !== 'mouse' || e.button !== 0) return;
+          from.current = e.clientX;
+          e.currentTarget.setPointerCapture(e.pointerId);
+        }}
+        onPointerUp={(e) => {
+          const dx = from.current === null ? 0 : e.clientX - from.current;
+          from.current = null;
+          if (Math.abs(dx) > DRAG) { dragged.current = true; turn(dx < 0 ? 1 : -1); }
+        }}
+        onPointerCancel={() => { from.current = null; }}
+        onClick={() => { if (!dragged.current) onOpen(page); }}
+      >
         <div
           ref={stripRef}
           className="d-book-strip"

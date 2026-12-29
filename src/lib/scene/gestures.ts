@@ -52,8 +52,33 @@ export class WheelReader {
   }
 }
 
+const unit = (e: WheelEvent): number => (e.deltaMode === 1 ? 34 : e.deltaMode === 2 ? 600 : 1);
+
 /** I pixel di un evento della rotella: Firefox conta in righe, qualcuno in pagine. */
-export const wheelPixels = (e: WheelEvent): number => e.deltaY * (e.deltaMode === 1 ? 34 : e.deltaMode === 2 ? 600 : 1);
+export const wheelPixels = (e: WheelEvent): number => e.deltaY * unit(e);
+
+/**
+ * Il trackpad sopra una fila di pagine. Due dita non vanno mai dritte: chi sfoglia di lato scende anche un po', e chi
+ * legge sbanda di lato. Quindi il verso si decide all'inizio del gesto e vale fino alla fine, coda compresa; cambia
+ * solo se arriva una spinta netta nell'altra direzione.
+ */
+export class SideReader {
+  private last = -1e9;
+  private side = false;
+  private wheel = new WheelReader();
+
+  /** Di quante pagine muoversi, oppure null se il gesto è di chi sta scorrendo il testo. */
+  read(e: WheelEvent): number | null {
+    const dx = e.deltaX * unit(e);
+    const x = Math.abs(dx);
+    const y = Math.abs(wheelPixels(e));
+    if (e.timeStamp - this.last > PAUSE) this.side = x > y;
+    else if (this.side) this.side = !(y > 8 && y > x * 2);
+    else this.side = x > 8 && x > y * 2;
+    this.last = e.timeStamp;
+    return this.side ? this.wheel.read(dx, e.timeStamp) : null;
+  }
+}
 
 /** Quanto la pagina segue il dito prima che si alzi: abbastanza da sentirla in mano, mai fino alla tappa dopo. */
 export const dragShare = (dy: number, h: number): number => {
