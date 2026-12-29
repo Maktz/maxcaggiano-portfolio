@@ -22,6 +22,7 @@ export interface ReelCut {
   shot?: Shot;
   focus: [number, number];
   flat?: { color: string; width?: number };
+  lift?: number;
 }
 
 /** La copertina è solo il primo colpo d'occhio: conta già mentre il dito porta su il reel, poi parte il montaggio. */
@@ -37,6 +38,7 @@ const cutOf = (url: string, video: boolean, ratio: number, c?: Cut): ReelCut => 
   url,
   focus: c?.focus ?? [0.5, 0.5],
   flat: c?.flat,
+  lift: c?.lift,
   ...(video ? { video: c?.clip ? `/reel/${c.clip}.mp4` : posterOf(url)?.loop ?? url, still: c?.clip ? `/reel/${c.clip}.jpg` : posterOf(url)?.src } : { image: url }),
 });
 
@@ -53,6 +55,9 @@ export const reelOf = (p: Project, cover: Shot | undefined): ReelCut[] => {
   return [{ key: 'cover', ms: COVER_MS, ratio: w / h, shot: cover, image: cover.url, focus: cover.focus }, ...cuts];
 };
 
+/** Quanto si alza un taglio a tutto schermo: il suo centro va dove si guarda, sopra il nome. In fondo ne manca un pezzo, ma lì è già buio. */
+const LIFT = 0.11;
+
 /** Dove sta un taglio sullo schermo, e quale sua parte è la grafica: di solito tutto, nella copertina il riquadro indicato. */
 export const placeCut = (c: ReelCut, W: number, H: number): { box: Rect; art: [number, number, number, number] } => {
   if (c.shot) {
@@ -67,7 +72,7 @@ export const placeCut = (c: ReelCut, W: number, H: number): { box: Rect; art: [n
     return { box: { x: (W - w) / 2, y: Math.max(64, (H - 300 + 72 - h) / 2), w, h }, art: [0, 0, 1, 1] };
   }
   const w = Math.max(W, H * c.ratio), h = w / c.ratio;
-  return { box: { x: (W - w) * c.focus[0], y: (H - h) * c.focus[1], w, h }, art: [0, 0, 1, 1] };
+  return { box: { x: (W - w) * c.focus[0], y: (H - h) * c.focus[1] - H * (c.lift ?? LIFT), w, h }, art: [0, 0, 1, 1] };
 };
 
 const eye = typeof document === 'undefined' ? null : document.createElement('canvas').getContext('2d', { willReadFrequently: true });

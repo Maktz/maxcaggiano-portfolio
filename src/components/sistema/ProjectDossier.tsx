@@ -1,3 +1,4 @@
+import CallButton from './CallButton';
 import { Fragment, useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import Lenis from 'lenis';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
@@ -298,7 +299,7 @@ export default function ProjectDossier({ projects, index, item, tag, onItem, onT
             {index + 1}/{projects.length}
           </span>
           <div className="d-actions">
-            <button type="button" className="hud-call" onClick={onCall}>Prenota una call</button>
+            <CallButton onClick={onCall} />
             {/* sul telefono le due frecce: con le parole la barra non ci sta */}
             {many && (
               <>

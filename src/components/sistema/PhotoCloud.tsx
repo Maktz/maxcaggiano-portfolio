@@ -46,7 +46,7 @@ export default function PhotoCloud({ story }: { story: string }) {
       H = el.clientHeight;
       tall = H > W * 0.7;
       // con più foto ognuna si stringe: la nuvola resta piena, non diventa un muro
-      const base = Math.min(H * 0.6, W * 0.42) * Math.min(1, Math.sqrt(14 / PHOTOS.length));
+      const base = Math.min(H * 0.6, W * 0.42) * Math.min(1, Math.max(0.74, Math.sqrt(14 / PHOTOS.length)));
       cards.current.forEach((c, i) => {
         if (!c) return;
         const k = Math.sqrt(PHOTOS[i].ratio);

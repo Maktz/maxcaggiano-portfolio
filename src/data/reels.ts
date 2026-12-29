@@ -14,33 +14,35 @@ export interface Cut {
   focus?: [number, number];
   /** una grafica da vedere intera: il colore del suo fondo, che si allunga fino ai bordi, e quanto è larga rispetto allo schermo */
   flat?: { color: string; width?: number };
+  /** quanto si alza, in altezze dello schermo. 0 per una grafica che comincia in cima: alzata perderebbe la prima riga */
+  lift?: number;
 }
 
 export const REELS: Record<string, Cut[]> = {
   'life-design-festival': [
     { id: 'c1b56832', clip: 'life-flow', ms: 2300 },
     { id: 'dbcc7d97', clip: 'life-echo', ms: 1900 },
-    { id: '6ef900e5', ms: 1000, focus: [0.36, 0.5] },
+    { id: '6ef900e5', ms: 1000, focus: [0.36, 0.5], lift: 0 },
     { id: '6a80f7c0', clip: 'life-link', ratio: 0.8, ms: 1500 },
     { id: '31fb74ae', clip: 'life-potenza', ms: 2200 },
   ],
   'potenza-basilicata-pride': [
     { id: 'f9401366', clip: 'pride-torre', ms: 3400 },
     { id: '1af08525', clip: 'pride-striscione', ms: 1800, focus: [0.4, 0.5] },
-    { id: '1298c93e', clip: 'pride-manifesto', ms: 1800 },
-    { id: '85a0245c', clip: 'pride-gama', ratio: 0.7484, ms: 1500 },
+    { id: '1298c93e', clip: 'pride-manifesto', ms: 1800, lift: 0 },
+    { id: '85a0245c', clip: 'pride-gama', ratio: 0.7484, ms: 1500, lift: 0 },
     { id: '5de3d193', clip: 'pride-piazza', ms: 2200 },
   ],
   'nucleo-sonoro': [
     { id: 'be03f0e4', ms: 1000 },
     { id: 'dd005c2b', ms: 1000 },
-    { id: 'ea00425a', ms: 1000 },
+    { id: 'ea00425a', ms: 1000, lift: 0 },
     { id: 'bd8ef165', ms: 1000 },
   ],
   'basic-records': [
     { id: 'c1f8fa77', clip: 'basic-lucus', ms: 2200 },
     { id: 'e4fcda38', clip: 'basic-falling-stars', ms: 2200 },
-    { id: 'dcf7370a', clip: 'basic-luciano', ratio: 0.8353, ms: 1800 },
+    { id: 'dcf7370a', clip: 'basic-luciano', ratio: 0.8353, ms: 1800, lift: 0 },
     { id: '35e58912', clip: 'basic-techlodic', ms: 1900 },
     { id: '082c3385', ms: 1000 },
   ],
@@ -52,7 +54,7 @@ export const REELS: Record<string, Cut[]> = {
   ],
   magnolia: [
     { id: '276d4e2f', ms: 1000, focus: [0.45, 0.5] },
-    { id: 'a0338c52', ms: 1000, focus: [0.2, 0.5] },
+    { id: 'a0338c52', ms: 1000, focus: [0.2, 0.5], lift: 0 },
     { id: '09620dfd', ms: 1000 },
   ],
 };

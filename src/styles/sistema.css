@@ -89,9 +89,18 @@ a{color:inherit;text-decoration:none}
 .hud-tl{top:22px;left:var(--edge)}
 .hud-tr{top:22px;right:var(--edge);text-align:right}
 /* l'invito che resta sempre in vista, anche quando in idle i testi si ritirano. Pieno, perché si legga su qualunque foto */
-.hud-call{height:40px;margin:-10px 0;padding:0 18px;border:0;background:var(--ink);color:var(--bg);font:inherit;font-weight:500;letter-spacing:inherit;cursor:pointer;transition:transform .3s cubic-bezier(.2,.7,.2,1),background-color .3s,color .3s;-webkit-tap-highlight-color:transparent}
-.hud-call:hover{transform:translateY(-1px)}
-.pale-top .hud-call{color:#ECE4CF}
+.hud-call{position:relative;overflow:hidden;height:40px;margin:-10px 0;padding:0 56px 0 18px;border:0;--cb:var(--bg);background:var(--ink);color:var(--cb);font:inherit;font-weight:500;letter-spacing:inherit;cursor:pointer;transition:transform .3s cubic-bezier(.2,.7,.2,1),background-color .3s,color .3s;-webkit-tap-highlight-color:transparent}
+.hud-call::before{content:"";position:absolute;inset:2px;background:var(--cb);clip-path:inset(0 0 0 calc(100% - var(--sq,36px)));transition:clip-path .55s cubic-bezier(.2,.7,.2,1)}
+.hud-call canvas{position:absolute;inset:0;width:100%;height:100%;color:var(--ink);pointer-events:none}
+.hc-label{position:relative;display:grid;height:20px;line-height:20px;overflow:hidden;text-align:left}
+.hc-label>span{grid-area:1/1;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.hc-label>span+span{color:var(--ink)}
+.hc-label>span+span{transform:translateY(110%)}
+@media (hover:hover){.hud-call:hover::before{clip-path:inset(0)}.hud-call:hover .hc-label>span{transform:translateY(-110%)}.hud-call:hover .hc-label>span+span{transform:none}}
+.hud-call:focus-visible::before{clip-path:inset(0)}
+.hud-call:focus-visible .hc-label>span{transform:translateY(-110%)}
+.hud-call:focus-visible .hc-label>span+span{transform:none}
+.pale-top .hud .hud-call{--cb:#ECE4CF}
 .hud-nav{top:22px;left:50%;transform:translateX(-50%);display:flex;gap:34px}
 /* la voce attiva è sottolineata: una linea che entra da sinistra, nello stesso colore del testo */
 .hud-nav a{position:relative;padding:8px 2px;margin:-8px -2px}
@@ -101,7 +110,7 @@ a{color:inherit;text-decoration:none}
    La linea del percorso gli fa da bordo, con le sue tappe */
 @media (max-width:900px) and (max-aspect-ratio:1/1){
  :root{--nav-h:56px}
- .hud-call{height:44px;margin:-12px 0}
+ .hud-call{height:44px;margin:-12px 0;padding:0 56px 0 14px}
  .hud-nav{top:auto;bottom:0;left:0;right:0;transform:none;justify-content:space-between;gap:0;height:var(--nav-h);padding:0 var(--edge);background:var(--bg)}
  /* dove non c'è la barra del percorso (il CV) il bordo se lo fa da solo */
  :root:not(:has(.bar)) .hud-nav::before{content:"";position:absolute;left:var(--edge);right:var(--edge);top:0;height:1px;background:var(--ln)}
@@ -463,7 +472,7 @@ body:has(.bar:hover,.bar.grab,:is(.hud,.sb-work) :is(a,button):hover) .ring.open
 .reel::before,.reel::after{content:"";position:absolute;left:0;right:0;z-index:2;pointer-events:none;opacity:var(--rest,1);transition:opacity .2s}
 .reel::before{top:0;height:110px;background:linear-gradient(rgb(15 15 17/.58),rgb(15 15 17/0))}
 .reel.pale::before{opacity:0}
-.reel::after{bottom:0;height:380px;background:linear-gradient(rgb(15 15 17/0),rgb(15 15 17/.64) 28%,rgb(15 15 17/.93) 52%,rgb(15 15 17/.98))}
+.reel::after{bottom:0;height:380px;background:linear-gradient(rgb(15 15 17/0),rgb(15 15 17/.64) 28%,rgb(15 15 17/.93) 52%,rgb(15 15 17) 70%)}
 .reel-dusk{position:absolute;inset:0;background:rgb(15 15 17);opacity:var(--dusk,0)}
 .reel-over{position:absolute;z-index:3;left:var(--edge);right:var(--edge);bottom:calc(var(--nav-h) + 28px);max-width:560px;display:grid;justify-items:start;color:var(--ink);opacity:var(--rest,1);transition:opacity .2s}
 .held :is(.reel-over,.reel::before,.reel::after){opacity:0}
@@ -507,11 +516,10 @@ body:has(.bar:hover,.bar.grab,:is(.hud,.sb-work) :is(a,button):hover) .ring.open
 .d-sheet>*{pointer-events:auto}
 .d-bar{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 24px}
 .d-actions{display:flex;gap:24px}
-.d-actions button{font:inherit;letter-spacing:inherit;color:var(--ink);background:none;border:0;padding:6px 0;cursor:pointer;text-decoration:underline 1px transparent;text-underline-offset:4px;transition:text-decoration-color .25s}
+.d-actions button:not(.hud-call){font:inherit;letter-spacing:inherit;color:var(--ink);background:none;border:0;padding:6px 0;cursor:pointer;text-decoration:underline 1px transparent;text-underline-offset:4px;transition:text-decoration-color .25s}
 .d-actions button:hover,.d-actions button:focus-visible{text-decoration-color:currentColor}
 .d-actions{align-items:center}
 .d-bar .d-actions button svg{display:none}
-.d-bar .d-actions .hud-call{margin:-10px 0;padding:0 18px;background:var(--ink);color:var(--bg);text-decoration:none}
 /* il racconto a sinistra, stretto come una colonna di testo; la sfera dei lavori prende il resto */
 .d-grid{display:grid;grid-template-columns:minmax(320px,4fr) minmax(0,8fr);min-height:0;transition:opacity .2s ease}
 .d-grid.turn{opacity:0}
@@ -655,10 +663,13 @@ button.d-link{border:0;background-color:transparent;color:inherit;padding:0 0 6p
  .d-view-bar{padding:12px 16px 20px;flex-wrap:wrap}
  .d-view-close{top:12px;right:16px;height:44px;padding:0 20px}
  .d-actions{gap:16px}
- .d-bar .d-actions button span{display:none}
+ .d-bar .hud-call{margin-right:4px}
+ .d-bar .d-actions button:not(.hud-call) span{display:none}
  .d-bar .d-actions button svg{display:block}
  .d-bar .d-actions button:has(svg){display:grid;place-items:center;width:44px;height:44px;margin:-10px -8px;padding:0}
 }
+/* sul telefono stretto il conto dei progetti lascia il posto al pulsante, che senza parole non si capirebbe */
+@media (max-width:420px){.d-bar>span:first-child{display:none}.d-bar{justify-content:flex-end}.d-bar .hud-call{margin-right:auto}.d-actions{flex:1}}
 @media (prefers-reduced-motion:reduce){.d-back,.d-info,.d-bar,.lm-panel{animation:none}}
 
 /* idle: quando nessuno tocca niente il testo si ritira e lascia la scena al sistema che gira.

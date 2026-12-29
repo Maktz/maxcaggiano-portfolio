@@ -1,3 +1,4 @@
+import CallButton from '@/components/sistema/CallButton';
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react';
 import { CV_ENTRIES, CV_INTRO, CV_PDF, CV_SECTIONS, LINKEDIN_URL, SATELLITES, type CvEntry, type CvMedia } from '@/data/cv';
 import { arrival, readingIndex, shares } from '@/lib/cv/mass';
@@ -179,7 +180,7 @@ export default function CvPage() {
             <a key={href} href={href} className={href === '/cv' ? 'on' : undefined} aria-current={href === '/cv' ? 'page' : undefined}>{label}</a>
           ))}
         </nav>
-        <div className="hud hud-tr t-ui"><button type="button" className="hud-call" onClick={() => setCall(true)}>Prenota una call</button></div>
+        <div className="hud hud-tr t-ui"><CallButton onClick={() => setCall(true)} /></div>
         </header>
 
         <main className="cv-main">

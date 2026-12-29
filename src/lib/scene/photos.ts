@@ -165,8 +165,7 @@ interface Frame { zoom: number; focus: [number, number] }
 
 /**
  * Come si inquadra una foto: quanto si ingrandisce rispetto a una che riempie lo schermo, e quale punto resta fermo.
- * Se si sa dov'è la grafica (`art`), sta intera al centro dello schermo, alla stessa altezza per tutti i lavori; si sposta
- * solo se altrimenti toccherebbe il menu o il nome. Una foto deve comunque
+ * Se si sa dov'è la grafica (`art`), sta intera al centro dello spazio fra il menu e il nome, alla stessa altezza per tutti i lavori. Una foto deve comunque
  * riempire lo schermo; di una grafica su fondo piatto (`whole`) invece si allunga il fondo.
  */
 export const frameOf = (shot: Shot, W: number, H: number): Frame => {
@@ -177,12 +176,15 @@ export const frameOf = (shot: Shot, W: number, H: number): Frame => {
   const [top, low] = roomOf(W, H);
   const fit = Math.min((W * 0.88) / ((x1 - x0) * w), Math.min(H - top - low, H * shareOf(W, H)) / ((y1 - y0) * h)) * (shot.zoom ?? 1);
   let k = shot.whole ? fit : Math.max(cover, fit);
+  // se sotto la grafica la foto finisce troppo presto per alzarla al suo posto, si guarda un po' più da vicino, finché ci sta
+  if (!shot.whole) k = Math.max(k, Math.min((H - (top + H - low) / 2) / (h * (1 - (y0 + y1) / 2)), ((H - top - low) * 0.94) / ((y1 - y0) * h)));
   // larga esattamente quanto lo schermo non si potrebbe spostare: un'ombra più grande, e il conto torna
   if (shot.whole && Math.min(Math.abs(W - w * k), Math.abs(H - h * k)) < 1) k *= 1.004;
-  // il centro della grafica va al centro dello schermo, o il più vicino possibile; se non ci sta, si tiene il suo inizio
+  // il centro della grafica va al centro dello spazio libero, fra il menu e il nome: centrata sullo schermo sembrerebbe caduta,
+  // perché sotto ci sono nome e barra e sopra solo il menu. In orizzontale lo spazio libero è tutto lo schermo; se non ci sta, si tiene il suo inizio
   const place = (S: number, v: number, a: number, b: number, from: number, to: number): number => {
     const size = v * (b - a);
-    const mid = Math.max(from + size / 2, Math.min(to - size / 2, S / 2));
+    const mid = (from + to) / 2;
     let o = size > to - from ? from - v * a : mid - (v * (a + b)) / 2;
     if (!shot.whole) o = Math.min(0, Math.max(S - v, o));
     return Math.abs(S - v) < 0.5 ? 0.5 : o / (S - v);

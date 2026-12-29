@@ -16,6 +16,7 @@ import { viewportSize } from '@/lib/viewport';
 import { CITIES } from '@/data/cities';
 import { OTHER_WORKS } from '@/data/allWorks';
 import CityLabels from './CityLabels';
+import CallButton from './CallButton';
 import PhotoCloud from './PhotoCloud';
 import ProjectDossier from './ProjectDossier';
 import Reels, { type ReelsHandle } from './Reels';
@@ -543,7 +544,7 @@ export default function Experience() {
         ))}
       </nav>
       <div className="hud hud-tr t-ui">
-        <button type="button" className="hud-call" onClick={() => push({ layer: 'call' })}>Prenota una call</button>
+        <CallButton onClick={() => push({ layer: 'call' })} />
       </div>
       </header>
       <RouteBar
