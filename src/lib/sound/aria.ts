@@ -7,19 +7,32 @@ import { RISE } from '@/lib/scene/land';
 import { RING } from '@/lib/scene/pulses';
 
 const TAU = Math.PI * 2;
-/** Il Mi più grave della chitarra: tutte le altre note ne sono rapporti interi, così si fondono senza battere. */
+/** Il Mi più grave della chitarra, accordato come tutti gli strumenti: le altre note si contano in semitoni da qui. */
 const ROOT = 82.41;
+/**
+ * Mi, Fa#, Sol#, Si, Do#: il sito suona solo queste cinque note. Fra loro non ce ne sono due a un semitono, quindi stanno bene
+ * in qualunque ordine e tutte insieme. Serve: qui la melodia la fa chi visita, e la coda di un gesto si sente ancora sotto
+ * quello dopo. Con sette note e gli accordi in rapporti interi, metà degli incontri stonava.
+ */
+const SCALE = [0, 2, 4, 7, 9];
+const up12 = (n: number): number => 2 ** (n / 12);
+const isThird = (ratio: number): boolean => (Math.round(12 * Math.log2(ratio)) + 120) % 12 === 4;
+/** Una nota della scala, `steps` gradini più in su. */
+const climb = (ratio: number, steps: number): number => {
+  const n = Math.round(12 * Math.log2(ratio)), octave = Math.floor(n / 12), i = SCALE.indexOf(n - octave * 12) + steps;
+  return up12(12 * (octave + Math.floor(i / SCALE.length)) + SCALE[i % SCALE.length]);
+};
 
-const HOME = [1, 3 / 2, 9 / 4, 5 / 2, 15 / 4];
-/** Un accordo per progetto, tutti parenti: ogni brand ha il suo universo, ma il cielo è lo stesso. */
+const HOME = [0, 7, 14, 16, 21].map(up12);
+/** Un accordo per progetto, ognuno con la sua nota di base: ogni brand ha il suo universo, ma il cielo è lo stesso. */
 const CHORDS = [
-  [1, 3 / 2, 15 / 8, 9 / 4, 5],
-  [4 / 3, 2, 5 / 2, 15 / 4, 5],
-  [5 / 6, 5 / 4, 5 / 2, 3, 15 / 4],
-  [9 / 8, 27 / 16, 9 / 4, 10 / 3, 9 / 2],
-  [3 / 4, 3 / 2, 9 / 4, 45 / 16, 15 / 4],
-  [1, 5 / 2, 10 / 3, 9 / 2, 5],
-];
+  [0, 7, 14, 19, 28],
+  [7, 14, 21, 24, 28],
+  [-3, 4, 16, 19, 24],
+  [2, 9, 14, 21, 26],
+  [4, 12, 19, 21, 26],
+  [0, 16, 21, 26, 28],
+].map((c) => c.map(up12));
 const chordOf = (i: number): number[] => (i < 0 ? HOME : CHORDS[i % CHORDS.length]);
 /** Le corde tese attraverso la forma, dalla più bassa alla più alta: le note dell'accordo su due ottave e mezzo, a distanze che non stridono. */
 const STRINGS = 7;
@@ -35,7 +48,7 @@ const stringsOf = (chord: number[]): number[] => {
  * `band` dove brilla, in hertz. `tap` quante ne suona un tasto e in quanto tempo, `ring` quante l'anello di luce sulla forma.
  */
 const CHIME = {
-  parts: [[1, 1, 0.3], [1.0016, 0.4, 0.26], [2, 0.1, 0.14], [3, 0.06, 0.08], [6.27, 0.2, 0.03]],
+  parts: [[1, 1, 0.3], [1.001, 0.4, 0.26], [2, 0.1, 0.14], [3, 0.06, 0.08], [6.27, 0.2, 0.03]],
   tick: 0.2, band: [1150, 3400], g: 0.1, tap: [3, 0.15], ring: 9,
 };
 /**
@@ -52,7 +65,7 @@ const bladesOf = (ctx: BaseAudioContext): { hz: number; buffer: AudioBuffer }[] 
     const b = ctx.createBuffer(1, Math.ceil(Math.max(...parts.map((p) => p[2])) * quick * 6.5 * sr), sr);
     const d = b.getChannelData(0);
     for (const [k, v, s] of parts) {
-      const w = (TAU * hz * k * (1 + (Math.random() - 0.5) * 0.003)) / sr;
+      const w = (TAU * hz * k * (1 + (Math.random() - 0.5) * 0.001)) / sr;
       if (w > 2.9) continue;
       // un seno che si spegne, fatto girare un passo alla volta: Math.sin a ogni campione costerebbe dieci volte tanto
       const fade = Math.exp(-1 / (s * quick * sr)), c = Math.cos(w) * fade, q = Math.sin(w) * fade;
@@ -247,8 +260,10 @@ export const makeAria = (ctx: BaseAudioContext, out: AudioNode): Aria => {
     if (hold !== undefined) e.gain.setTargetAtTime(0, t + hold, down / 4);
     const body = gain(0.3, e);
     const src: AudioScheduledSourceNode[] = [
-      osc(f, -3, body, t, end), osc(f, 3.5, body, t, end), osc(f * 2, 2, gain(0.05, e), t, end),
-      blow(f, 38, 5.5 * puffs, e, t, end), blow(f * 2, 46, 3.4 * puffs, e, t, end), blow(f * 3, 40, 1.3 * puffs, e, t, end),
+      osc(f, -2, body, t, end), osc(f, 2, body, t, end), osc(f * 2, 0, gain(0.05, e), t, end),
+      blow(f, 38, 5.5 * puffs, e, t, end), blow(f * 2, 46, 3.4 * puffs, e, t, end),
+      // la terza voce della canna è una quinta più su: quella del Sol# è un Re#, che nella scala non c'è
+      ...(isThird(ratio) ? [] : [blow(f * 3, 40, 1.3 * puffs, e, t, end)]),
       // il fiato non è mai fermo: ogni nota respira con un tempo suo
       osc(0.09 + Math.random() * 0.1, 0, gain(0.1, body.gain), t, end),
     ];
@@ -278,7 +293,7 @@ export const makeAria = (ctx: BaseAudioContext, out: AudioNode): Aria => {
     e.gain.setTargetAtTime(0, t + 0.04, down / 4);
     const f = ROOT * ratio;
     const body = osc(f, 0, gain(0.5, e), t, end);
-    osc(f * 2, 3, gain(0.12, e), t, end);
+    osc(f * 2, 0, gain(0.12, e), t, end);
     blow(f, 16, 3.2, e, t, end);
     blow(f * 2, 22, 1.8, e, t, end);
     // il soffio sulle labbra: è lui che fa sentire il gesto
@@ -302,7 +317,7 @@ export const makeAria = (ctx: BaseAudioContext, out: AudioNode): Aria => {
     e.gain.setTargetAtTime(0, t + 0.035, down / 4);
     const f = ROOT * ratio;
     const body = osc(f, 0, gain(0.5, e), t, end);
-    if (!far) osc(f * 2, 3, gain(0.12, e), t, end);
+    if (!far) osc(f * 2, 0, gain(0.12, e), t, end);
     blow(f, 16, far ? 1.6 : 3.2, e, t, end);
     body.onended = () => { at.disconnect(); };
   };
@@ -328,20 +343,20 @@ export const makeAria = (ctx: BaseAudioContext, out: AudioNode): Aria => {
     const pipes = [0, 1, 2].map((i) => {
       const e = gain(i ? 0 : 1, shake);
       const o = osc(300, 0, gain(0.5, e), 0, 0);
-      const o2 = osc(600, 4, gain(0.07, e), 0, 0);
+      const o2 = osc(600, 0, gain(0.07, e), 0, 0);
       const b = filter('bandpass', 300, 60, gain(5, e));
       src.connect(b);
       return { e, o, o2, b };
     });
     src.start(0, Math.random() * 4);
     let last = 0;
-    return (level: number, open: number, notes: number[], pan: number, bend = 0) => {
+    return (level: number, open: number, notes: number[], pan: number) => {
       if (level < 0.0005 && last < 0.0005) return;
       const t = ctx.currentTime;
       // si apre subito e si chiude con calma: la mano si ferma, l'aria finisce di uscire
       g.gain.setTargetAtTime(level, t, level > last ? 0.05 : 0.2);
       pipes.forEach(({ e, o, o2, b }, i) => {
-        const f = ROOT * notes[i] * 2 ** (bend / 1200);
+        const f = ROOT * notes[i];
         o.frequency.setTargetAtTime(f, t, 0.06);
         o2.frequency.setTargetAtTime(f * 2, t, 0.06);
         b.frequency.setTargetAtTime(f, t, 0.06);
@@ -392,7 +407,7 @@ export const makeAria = (ctx: BaseAudioContext, out: AudioNode): Aria => {
   let bed: Tone[] = [];
   let chord = HOME;
   /** le canne che lo scroll apre, all'indietro e in avanti */
-  let ways = [wideOf(HOME, 2.2, 3), wideOf(HOME, 2.9, 3)];
+  let ways = [wideOf(HOME, 1.9, 3), wideOf(HOME, 2.9, 3)];
   let inside = false;
   let photos = 0;
   /** Il fondo cambia accordo in dissolvenza: il vecchio se ne va più piano di quanto arrivi il nuovo. */
@@ -400,7 +415,7 @@ export const makeAria = (ctx: BaseAudioContext, out: AudioNode): Aria => {
     bed.forEach((n) => n.leave(t, 4));
     bed = wideOf(c, 0.7, 4).map((k, i) => tone(k, { t, up, g: 0.021, pan: side(i, 4), bed: true }));
     chord = c;
-    ways = [wideOf(c, 2.2, 3), wideOf(c, 2.9, 3)];
+    ways = [wideOf(c, 1.9, 3), wideOf(c, 2.9, 3)];
   };
   const lift = (hz: number, s: number) => veil.frequency.setTargetAtTime(hz, ctx.currentTime, s);
 
@@ -438,8 +453,9 @@ export const makeAria = (ctx: BaseAudioContext, out: AudioNode): Aria => {
     },
     flow: (v, forward) => {
       if (v) stir();
-      // più si corre più canne si aprono; tornando indietro l'accordo sta più in basso e si piega in giù, così le due direzioni si riconoscono
-      scrollAir(0.085 * v ** 0.75, v, ways[forward ? 1 : 0], 0, (forward ? 35 : -35) * v);
+      // più si corre più canne si aprono; tornando indietro l'accordo sta più in basso, così le due direzioni si riconoscono.
+      // Prima si piegava anche un po' in su o in giù con la corsa: un terzo di semitono, cioè stonato proprio nel gesto più frequente
+      scrollAir(0.085 * v ** 0.75, v, ways[forward ? 1 : 0], 0);
     },
     stroke: (v, x, y) => {
       if (v) stir();
@@ -563,7 +579,8 @@ export const makeAria = (ctx: BaseAudioContext, out: AudioNode): Aria => {
       s.stop(end);
       o.onended = () => { at.disconnect(); };
     },
-    hold: (v) => holdAir(0.07 * v, v, ways[0].map((k) => k * (1 + v)), 0),
+    // più si preme più l'accordo sale, un gradino della scala alla volta, fino all'ottava
+    hold: (v) => holdAir(0.07 * v, v, ways[0].map((k) => climb(k, Math.round(v * SCALE.length))), 0),
     open: () => {
       inside = true;
       lift(VEIL.sheet, 0.5);
@@ -580,7 +597,7 @@ export const makeAria = (ctx: BaseAudioContext, out: AudioNode): Aria => {
     },
     city: (i) => {
       const t = ctx.currentTime;
-      const k = [5, 6, 15 / 2][i % 3];
+      const k = up12([28, 31, 33][i % 3]);
       const pan = [0.7, -0.7, 0.2][i % 3];
       tone(k, { t, up: 0.12, hold: 0.35, down: 3, g: 0.15, near: 0.5, pan });
       tone(k * 2, { t: t + 0.2, up: 0.4, hold: 0.3, down: 3, g: 0.05, pan: -pan });
@@ -588,8 +605,8 @@ export const makeAria = (ctx: BaseAudioContext, out: AudioNode): Aria => {
     // un accordo che resta sospeso e poi torna a casa
     call: () => {
       const t = ctx.currentTime;
-      swell([9 / 8, 3 / 2, 2, 10 / 3], { t, up: 0.16, hold: 0.8, down: 1.8, g: 0.055, gap: 0.05, near: 0.45 });
-      swell([...HOME, 5], { t: t + 1, up: 0.6, hold: 1.2, down: 4.2, g: 0.045, gap: 0.09, near: 0.25 });
+      swell([2, 7, 12, 21].map(up12), { t, up: 0.16, hold: 0.8, down: 1.8, g: 0.055, gap: 0.05, near: 0.45 });
+      swell([...HOME, up12(28)], { t: t + 1, up: 0.6, hold: 1.2, down: 4.2, g: 0.045, gap: 0.09, near: 0.25 });
     },
     // il colpo della sfera ai contatti: le armoniche servono alle casse piccole, che la nota grave non la danno
     beat: (v) => {
