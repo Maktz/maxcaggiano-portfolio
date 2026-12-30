@@ -463,6 +463,8 @@ body:has(.bar:hover,.bar.grab,:is(.hud,.sb-work) :is(a,button):hover) .ring.open
 /* quello che viene dopo è trasparente, non nascosto: un video nascosto su iPhone non prepara i fotogrammi e il taglio passava dal nero */
 .cut{position:absolute;overflow:hidden;opacity:.001;background:center/cover no-repeat;transform-origin:0 0;pointer-events:none}
 .cut.was{opacity:1}
+/* mentre si apre la scheda il taglio di prima si spegne: serve solo sotto al cambio, e dietro alla scheda coprirebbe i testi */
+.reel[data-go] .cut.was{opacity:.001}
 .cut.on{opacity:1;z-index:1}
 .cut :is(img,video){display:block;width:100%;height:100%;max-width:none;object-fit:cover}
 /* un'immagine ferma si avvicina appena: fra un video e l'altro non deve sembrare bloccata */
