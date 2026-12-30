@@ -1,9 +1,10 @@
 /* ============ CV ============
    Stessi margini, stessi ruoli tipografici e stesso taglio del Metodo: forma a sinistra, testo a destra a bandiera. */
 .cv-gl{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
-/* il testo che scorre svanisce prima del menu, invece di passarci sotto */
-.cv-veil{position:fixed;inset:0 0 auto 36%;height:104px;z-index:3;pointer-events:none;background:linear-gradient(var(--bg) 58%,transparent)}
-.cv-main{position:relative;z-index:2;margin-left:36%;margin-right:var(--edge)}
+/* in verticale il testo svanisce prima del nome e della sfera, invece di passarci sotto; dove sta di fianco non serve */
+.cv-veil{position:fixed;inset:0 0 auto;height:0;z-index:3;pointer-events:none}
+.cv-main{position:relative;z-index:2;margin-left:36%;margin-right:var(--edge);padding-bottom:var(--bar-h)}
+.cv-list{scroll-margin-top:40px}
 .cv-main p,.cv-main h1,.cv-main h2,.cv-main h3{margin:0}
 .cv-main .t-body{text-wrap:pretty}
 .cv-h1{font-size:calc(var(--display-size) * 1px)}
@@ -34,7 +35,7 @@
 }
 .cv-media{display:block;width:100%;height:auto;object-fit:cover}
 .cv-secs{display:grid;gap:80px;padding-top:80px}
-.cv-sec{display:grid;gap:24px;align-content:start;justify-items:start}
+.cv-sec{display:grid;gap:24px;align-content:start;justify-items:start;scroll-margin-top:72px}
 .cv-sec>*{min-width:0}
 /* i satelliti: uno per ogni sfera piccola che gira intorno alla grande. Il DJ ha due immagini, quindi il doppio della larghezza */
 .cv-moons{padding-top:144px;gap:48px;scroll-margin-top:-40px}
@@ -47,7 +48,7 @@
 .cv-sats .cv-media{aspect-ratio:4/5}
 .cv-sats .cv-org{margin-top:12px}
 .cv-sats .t-body{max-width:34em}
-.cv-end{min-height:calc(var(--svh,1svh)*100);display:grid;align-content:center;justify-items:start;gap:28px}
+.cv-end{min-height:calc(var(--svh,1svh)*100 - var(--bar-h));display:grid;align-content:center;justify-items:start;gap:28px}
 .no-gl .cv-gl,.no-gl .cv-veil{display:none}
 .no-gl .cv .sr{position:absolute;width:1px;height:1px;margin:0;font-size:1px}
 
@@ -67,7 +68,8 @@
  .cv-shots{gap:8px}
  .cv-rows div{grid-template-columns:minmax(0,1fr)}
  .cv-rows-s div{grid-template-columns:5.4em minmax(0,1fr);gap:4px 16px}
- .cv-end{min-height:calc(var(--svh,1svh)*64);padding-bottom:var(--nav-h,0px)}
+ .cv-end{min-height:calc(var(--svh,1svh)*64)}
+ .cv-list,.cv-sec:not(.cv-moons){scroll-margin-top:112px}
  .cv .grain,.cv .vig{z-index:4}
 }
 /* telefono in orizzontale: la sfera non ci sta, resta solo il velo dietro al menu */

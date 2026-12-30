@@ -1,4 +1,4 @@
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type MouseEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type MouseEvent } from 'react';
 import { Scene, type FrameInfo, type NavTarget } from '@/lib/scene/engine';
 import { ABOUT_FACTS, CAPTIONS, METHOD_COPY, OPENING, SIDE, STATIONS, toWorkEntries } from '@/data/sistema';
 import { useExit } from '@/hooks/useExit';
@@ -10,7 +10,7 @@ import { paletteOf } from '@/lib/brandPalette';
 import { pathOf, projectOf, slugOf } from '@/lib/projectPath';
 import { edgeMargin, margins } from '@/lib/scene/journey';
 import { placeNames } from '@/lib/scene/rings';
-import { stepsOf } from '@/lib/scene/steps';
+import { chaptersOf, stepsOf } from '@/lib/scene/steps';
 import { warm } from '@/lib/mediaSphere';
 import { CLOSE_MS, passage, type Origin } from '@/lib/passage';
 import { reducedMotion } from '@/lib/motionPreference';
@@ -18,11 +18,10 @@ import { viewportSize } from '@/lib/viewport';
 import { CITIES } from '@/data/cities';
 import { OTHER_WORKS } from '@/data/allWorks';
 import CityLabels from './CityLabels';
-import CallButton from './CallButton';
 import PhotoCloud from './PhotoCloud';
 import ProjectDossier from './ProjectDossier';
 import Reels, { type ReelsHandle } from './Reels';
-import RouteBar, { type Tool } from './RouteBar';
+import Toolbar, { type ToolbarHandle } from './Toolbar';
 import AllWorks, { type WallWork } from './AllWorks';
 import Voices from './Voices';
 import { INTERVIEWS, LECTURES } from '@/data/press';
@@ -32,15 +31,11 @@ import LetterModal, { Letter } from './Letter';
 import ShareSheet from './ShareSheet';
 import CallModal from './CallModal';
 
-const NAV: { label: string; target: NavTarget; chapter: number }[] = [
-  { label: 'Lavori', target: 'works', chapter: 1 },
-  { label: 'Metodo', target: 'method', chapter: 2 },
-  { label: 'Chi sono', target: 'about', chapter: 3 },
-  { label: 'Contatti', target: 'contact', chapter: 4 },
-];
-
 /** Gli indirizzi diretti alle sezioni, usati dalle altre pagine: /#contatti apre il sito già lì. */
 const HASH: Record<string, NavTarget> = { '#lavori': 'works', '#metodo': 'method', '#chi-sono': 'about', '#territorio': 'land', '#interviste': 'press', '#docenze': 'talks', '#tutti-i-lavori': 'all', '#contatti': 'contact' };
+
+/** Senza WebGL non c'è un percorso: la pagina scorre, e la barra porta al testo di ogni capitolo. */
+const PLAIN = ['.hud-tl', '.sb-work.all', '[data-w=s0]', '[data-w=born]', '[data-w=contact]'];
 
 /** La tappa del primo lavoro: prima ci sono l'apertura e la polvere. */
 const FIRST_WORK = 2;
@@ -49,10 +44,6 @@ const TERRITORY: [string, string][] = [['life-design-festival', 'Apri LIFE'], ['
 
 /** Le fasi del metodo, con i nomi che hanno nei titoli della scena. */
 const PHASES = STATIONS.filter((s) => /^s\d$/.test(s.id)).map((s) => s.wide.join(' '));
-
-/** Telefono in verticale: il menu è in basso. La stessa soglia degli stili. */
-const isSlim = () => { const [w, h] = viewportSize(); return w <= 900 && w <= h; };
-
 
 /**
  * Le didascalie sotto i titoli: solo la polvere. Da lì in poi ogni sezione ha un blocco
@@ -114,6 +105,8 @@ export default function Experience() {
   const wallAtRef = useRef(wallAt);
   wallAtRef.current = wallAt;
   const steps = useMemo(() => stepsOf(works.map((w) => w.title), PHASES), [works]);
+  const chapters = useMemo(() => chaptersOf(steps), [steps]);
+  const barRef = useRef<ToolbarHandle>(null);
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
@@ -138,7 +131,6 @@ export default function Experience() {
   const [stop, setStop] = useState(0);
   const [pace, setPace] = useState(420);
   const [tall, setTall] = useState(() => { const [w, h] = viewportSize(); return h > w; });
-  const [slim, setSlim] = useState(isSlim);
   const [brand, setBrand] = useState('');
   const [noGL, setNoGL] = useState(false);
   // l'anello delle città: quella scelta resta accesa, quella sotto il cursore si affaccia soltanto
@@ -147,6 +139,8 @@ export default function Experience() {
   const city = peek ?? picked;
   // cosa è aperto sopra la scena lo dice la cronologia del browser: scheda, lettera, grafica in grande
   const { layers, push, swap, back } = useLayers();
+  // il foglio della call si presenta a chi arriva dall'inizio; a chi arriva dentro una scheda coprirebbe il testo
+  const [arrived] = useState(layers.slug === null);
   const found = useMemo(() => projects.findIndex((p) => slugOf(p.title) === layers.slug), [projects, layers.slug]);
   // finché il preloader raccoglie la polvere non si apre niente: chi arriva da un link vede prima il sito nascere
   const open = pre !== 'load' && found >= 0 ? found : null;
@@ -195,7 +189,6 @@ export default function Experience() {
     let lastT = born;
     let lastRing = false;
     let lastTall: boolean | null = null;
-    let lastSlim: boolean | null = null;
     let lastWork = -1;
     // dove sta ogni nome di città rispetto al suo punto, e quando si è scritto l'ultima volta
     let nameT = 0;
@@ -233,7 +226,6 @@ export default function Experience() {
       // ai lavori l'interfaccia lascia spazio alla foto, e dove la foto è chiara diventa scura
       flag('in-works', f.inWorks);
       flag('pale-low', f.pale.low);
-      flag('pale-bar', f.pale.bar);
       if (workRowRef.current) { show(workRowRef.current, f.workText); workRowRef.current.inert = f.workText < 0.5; }
       if (openingRef.current) show(openingRef.current, (f.weights.hero ?? 0) * Math.max(0, 1 - f.veil * 4));
       const [W, H] = viewportSize();
@@ -241,7 +233,6 @@ export default function Experience() {
       flag('pale-top', f.pale.top || (f.inWorks && reelPale));
       if (hitRef.current) hitRef.current.style.display = f.inWorks && f.work !== wallAtRef.current && (W >= H || f.work > wallAtRef.current) ? 'block' : 'none';
       if (H > W !== lastTall) setTall((lastTall = H > W));
-      if (isSlim() !== lastSlim) setSlim((lastSlim = isSlim()));
       // ogni blocco di testo sta dove la sua sezione lo aggancia, e si sposta con la camera:
       // la sfera cambia posto da una sezione all'altra e il testo la segue nello spazio libero
       for (const el of overlays) {
@@ -340,7 +331,7 @@ export default function Experience() {
 
   useEffect(() => () => {
     document.documentElement.style.removeProperty('--acc');
-    document.documentElement.classList.remove('in-works', 'pale-top', 'pale-low', 'pale-bar');
+    document.documentElement.classList.remove('in-works', 'pale-top', 'pale-low');
   }, []);
 
   // La scena nasce subito dalla copia salvata dei lavori; se Sanity ha novità arrivano durante il preloader
@@ -352,13 +343,11 @@ export default function Experience() {
     document.documentElement.classList.toggle('no-gl', noGL);
   }, [noGL]);
 
-  const go = (target: NavTarget | 'top') => (e: MouseEvent) => {
+  const toStart = (e: MouseEvent) => {
     e.preventDefault();
-    if (target !== 'top') sceneRef.current?.pulseTo(target);
-    const top = target === 'top' ? 0 : sceneRef.current?.scrollTop(target) ?? 0;
-    // dal menu si arriva subito: attraversare tutte le sezioni in pochi istanti era caotico
-    if (sceneRef.current) sceneRef.current.jump(top);
-    else window.scrollTo({ top });
+    if (open !== null) toStop(0);
+    else if (sceneRef.current) sceneRef.current.jump(0);
+    else window.scrollTo({ top: 0 });
   };
 
   const submit = (e: FormEvent) => {
@@ -381,7 +370,8 @@ export default function Experience() {
   // la tappa è un progetto, o qualcosa che viene prima dei lavori
   const atProject = stop - FIRST_WORK < projects.length;
   // nella barra il trattino del lavoro davanti si riempie mentre il suo reel va avanti
-  const progress = useCallback((v: number) => { rootRef.current?.querySelector<HTMLElement>('.bar')?.style.setProperty('--reel', v.toFixed(3)); }, []);
+  const progress = useCallback((v: number) => barRef.current?.fill(v), []);
+  useEffect(() => { if (!tall || !atProject || steps[stop]?.chapter !== 1) barRef.current?.fill(1); }, [tall, atProject, steps, stop]);
   const enter = (path: string, from: Origin) => {
     // un doppio tocco non apre due volte: per uscire servirebbe chiudere altrettante volte
     if (location.pathname === path) return;
@@ -408,17 +398,23 @@ export default function Experience() {
     sceneRef.current?.setYours(paletteOf(v), v.trim().length / 6);
     sceneRef.current?.pulseFrom('work', 0.45);
   };
-  // l'azione a destra nella barra: la cosa più utile da fare nel punto in cui si è
-  const tool: Tool = [
-    { label: 'Vedi i lavori', onClick: () => sceneRef.current?.goTo(FIRST_WORK) },
-    atProject
-      ? { label: 'Tutti i lavori', onClick: () => sceneRef.current?.glide(wallAt) }
-      : { label: 'Avvia un progetto', onClick: () => push({ layer: 'letter' }) },
-    // "Prenota una call" è già in alto, sempre: qui l'altra strada
-    { label: 'Avvia un progetto', onClick: () => push({ layer: 'letter' }) },
-    { label: 'Scarica il CV', href: '/max-caggiano-cv.pdf' },
-    { label: 'Torna all’inizio', onClick: () => sceneRef.current?.jump(0) },
-  ][steps[stop]?.chapter ?? 0];
+  /**
+   * Dalla barra si va ovunque, anche con una scheda aperta: fra due progetti cambia la scheda, altrove la scena
+   * salta alla sezione e la scheda si chiude su di lei.
+   */
+  const [aim, setAim] = useState<number | null>(null);
+  const elsewhere = useRef(false);
+  useEffect(() => setAim(null), [open]);
+  const toStop = (i: number) => {
+    const sc = sceneRef.current;
+    if (noGL) { document.querySelector(PLAIN[steps[i].chapter])?.scrollIntoView(); return; }
+    if (open === null) { sc?.goTo(i); return; }
+    const k = steps[i].chapter === 1 ? i - FIRST_WORK : -1;
+    if (k >= 0 && k < projects.length) { setAim(k); return; }
+    elsewhere.current = true;
+    sc?.goTo(i, true);
+    window.setTimeout(back, reducedMotion ? 0 : 200);
+  };
   openRef.current = open !== null || letter || call || toShare >= 0;
   useSoundscape({
     project: open ?? (isProject && steps[stop]?.chapter === 1 ? work : -1),
@@ -451,6 +447,8 @@ export default function Experience() {
   };
   // chiusa l'ultima finestra il fuoco torna sul lavoro da cui era partita, anche se si era arrivati da un link diretto
   const layered = open !== null || letter || call;
+  // una grafica in grande prende tutto lo schermo, barra compresa
+  const zoomed = open !== null && (layers.item !== null || layers.tag !== null);
   const wasLayered = useRef(false);
   useEffect(() => {
     if (layered || !wasLayered.current) { wasLayered.current = layered; return undefined; }
@@ -475,7 +473,9 @@ export default function Experience() {
     if (on === wasOpen.current) return;
     wasOpen.current = on;
     // chi era arrivato da un link diretto chiudendo trova la foto del progetto che stava guardando
-    if (!on && passage.origin?.kind !== 'image') passage.origin = sheet.shown !== null ? facing(sheet.shown) : null;
+    if (!on && elsewhere.current) passage.origin = null;
+    else if (!on && passage.origin?.kind !== 'image') passage.origin = sheet.shown !== null ? facing(sheet.shown) : null;
+    elsewhere.current = false;
     passage.go(on ? 1 : 0, reducedMotion);
   });
   // durante il caricamento la pagina sta ferma in cima: si parte sempre dall'apertura
@@ -527,7 +527,7 @@ export default function Experience() {
   }, [pre, layers.slug, found, swap]);
 
   return (
-    <div ref={rootRef} style={{ '--slide': `${pace}ms` } as CSSProperties} className={[layered ? 'has-dossier' : '', pre === 'load' ? 'pre-load' : '', atProject ? 'at-reel' : ''].join(' ').trim() || undefined}>
+    <div ref={rootRef} style={{ '--slide': `${pace}ms` } as CSSProperties} className={[layered ? 'has-dossier' : '', zoomed ? 'has-view' : '', pre === 'load' ? 'pre-load' : ''].join(' ').trim() || undefined}>
       {pre !== 'done' && (
         <div className={pre === 'out' ? 'pre out' : 'pre'} aria-hidden="true">
           <span ref={countRef} className="pre-n">0</span>
@@ -541,32 +541,20 @@ export default function Experience() {
 
       <header>
       <div className="hud hud-tl t-ui">
-        <a href="#" onClick={go('top')}>Max Caggiano</a>
-      </div>
-      <nav className="hud hud-nav t-ui" aria-label="Sezioni">
-        {NAV.map((n) => (
-          <Fragment key={n.target}>
-            {/* il CV è una pagina sua; nel menu sta prima dei contatti, che chiudono sempre */}
-            {n.target === 'contact' && <a href="/cv">CV</a>}
-            <a href="#" className={steps[stop]?.chapter === n.chapter ? 'on' : undefined} onClick={go(n.target)}>
-              {n.label}
-            </a>
-          </Fragment>
-        ))}
-      </nav>
-      <div className="hud hud-tr t-ui">
-        <CallButton hello onClick={() => push({ layer: 'call' })} />
+        <a href="#" onClick={toStart}>Max Caggiano</a>
       </div>
       </header>
-      <RouteBar
-        steps={steps}
+      <Toolbar
+        handle={barRef}
+        hello={arrived}
+        chapters={chapters}
         active={stop}
-        tool={tool}
-        slim={slim}
-        intro={OPENING.short}
-        onGo={(i) => sceneRef.current?.goTo(i)}
-        onPeek={(i) => sceneRef.current?.peek(i !== null && steps[i].chapter === 1 && steps[stop].chapter === 1 ? i - FIRST_WORK : null)}
-        onScrub={(pos) => sceneRef.current?.scrub(pos)}
+        pace={pace}
+        covered={zoomed || letter || call || toShare >= 0}
+        onGo={toStop}
+        onPeek={(i) => sceneRef.current?.peek(open === null && i !== null && steps[i].chapter === 1 && steps[stop].chapter === 1 ? i - FIRST_WORK : null)}
+        onScrub={open === null && !noGL ? (pos) => sceneRef.current?.scrub(pos) : undefined}
+        onCall={() => push({ layer: 'call' })}
       />
 
       <main>
@@ -603,6 +591,7 @@ export default function Experience() {
             <p className="t-ui">{OPENING.tools}</p>
           </div>
           <p className="t-ui so-where"><span>{OPENING.member}</span><span>{OPENING.where.join(', ')}</span></p>
+          <p className="t-ui so-line">{OPENING.short.map((r) => <span key={r}>{r}</span>)}</p>
         </div>
         <div ref={workRowRef} className={isProject ? 'sb-work' : isWall ? 'sb-work all' : 'sb-work free'}>
           {isProject && tall ? null : isProject ? (
@@ -684,7 +673,7 @@ export default function Experience() {
         <h2 className="sr">Avvia un progetto</h2>
       </div>
       </main>
-      {sheet.shown !== null && <ProjectDossier from={passage.origin?.kind ?? 'none'} leaving={sheet.leaving} projects={projects} index={sheet.shown} item={layers.item} tag={layers.tag} onItem={(item) => (layers.item === null ? push : swap)({ layer: 'view', item })} onTag={(tag) => push({ layer: 'view', tag })} onBack={back} onStep={step} onShare={() => push({ layer: 'share', of: slugOf(projects[sheet.shown ?? 0].title) })} onCall={() => push({ layer: 'call' })} />}
+      {sheet.shown !== null && <ProjectDossier from={passage.origin?.kind ?? 'none'} leaving={sheet.leaving} projects={projects} index={sheet.shown} item={layers.item} tag={layers.tag} onItem={(item) => (layers.item === null ? push : swap)({ layer: 'view', item })} onTag={(tag) => push({ layer: 'view', tag })} onBack={back} aim={aim} onStep={step} onShare={() => push({ layer: 'share', of: slugOf(projects[sheet.shown ?? 0].title) })} onCall={() => push({ layer: 'call' })} />}
       {mail.shown && <LetterModal leaving={mail.leaving} project={!isProject && brand ? brand : undefined} note={note} onSubmit={submit} onInput={typed} onCall={() => swap({ layer: 'call' })} onClose={back} />}
       {send.shown !== null && <ShareSheet project={projects[send.shown]} role={works[send.shown]?.role ?? ''} cover={works[send.shown]?.shots?.tall} leaving={send.leaving} onClose={back} />}
       {plan.shown && <CallModal leaving={plan.leaving} onClose={back} />}

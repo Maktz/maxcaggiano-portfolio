@@ -1,4 +1,3 @@
-import CallButton from './CallButton';
 import { Fragment, useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import Lenis from 'lenis';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
@@ -26,6 +25,8 @@ interface Props {
   /** chiude l'ultima cosa aperta: la grafica in grande, altrimenti la scheda */
   onBack: () => void;
   onStep: (delta: number) => void;
+  /** il progetto scelto nella barra in basso, che resta sotto la scheda */
+  aim: number | null;
   onShare: () => void;
   onCall: () => void;
   /** da dove si è entrati: dalla foto o dal reel dietro la scheda c'è già il loro buio, altrimenti lo stende lei */
@@ -188,7 +189,7 @@ const facts = (p: Project): [string, string][] =>
  * disposti su una sfera, come la polvere della scena. Un elemento si apre in grande, contenuto
  * nello schermo: su computer mai immagini a tutta pagina da scorrere (sul telefono sì, fra una parte e l'altra).
  */
-export default function ProjectDossier({ projects, index, item, tag, onItem, onTag, onBack, onStep, onShare, onCall, from, leaving }: Props) {
+export default function ProjectDossier({ projects, index, item, tag, onItem, onTag, onBack, onStep, aim, onShare, onCall, from, leaving }: Props) {
   const p = projects[index];
   const closeRef = useRef<HTMLButtonElement>(null);
   const sheetRef = useRef<HTMLDivElement>(null);
@@ -223,6 +224,9 @@ export default function ProjectDossier({ projects, index, item, tag, onItem, onT
     turnTimer.current = window.setTimeout(() => { onStep(d); setTurning(false); }, TURN_MS);
   }, [onStep]);
   useEffect(() => () => clearTimeout(turnTimer.current), []);
+  const at = useRef(index);
+  at.current = index;
+  useEffect(() => { if (aim !== null && aim !== at.current) turn(aim - at.current); }, [aim, turn]);
 
   // scroll morbido dentro la scheda: su desktop scorre la colonna del testo
   const lenisRef = useRef<Lenis | null>(null);
@@ -265,13 +269,14 @@ export default function ProjectDossier({ projects, index, item, tag, onItem, onT
       if (many && e.key === 'ArrowRight') turn(1);
       else if (many && e.key === 'ArrowLeft') turn(-1);
       else if (e.key === 'Tab' && sheetRef.current) {
-        // il fuoco resta dentro la scheda
-        const f = sheetRef.current.querySelectorAll<HTMLElement>('a[href],button:not([tabindex="-1"]),video[controls]');
-        if (!f.length) return;
-        const first = f[0];
-        const last = f[f.length - 1];
-        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+        // il fuoco gira fra la scheda e la cornice del sito, cioè il nome e la barra, che restano in vista; il resto è nascosto
+        const stops = (el: Element | null) => [...(el?.querySelectorAll<HTMLElement>('a[href],button:not([tabindex="-1"]),video[controls]') ?? [])].filter((n) => n.checkVisibility({ visibilityProperty: true }));
+        const [own, frame] = [stops(sheetRef.current), [...stops(document.querySelector('.hud-tl')), ...stops(document.querySelector('.bar'))]];
+        const ends = [own, frame].filter((l) => l.length).map((l) => [l[0], l[l.length - 1]]);
+        const i = ends.findIndex((p) => p[e.shiftKey ? 0 : 1] === document.activeElement);
+        if (i < 0) return;
+        e.preventDefault();
+        ends[(i + 1) % ends.length][e.shiftKey ? 1 : 0].focus();
       }
     };
     addEventListener('keydown', onKey);
@@ -291,15 +296,11 @@ export default function ProjectDossier({ projects, index, item, tag, onItem, onT
   const parts = placePlates(placeFigures(blocks, p.processFigures ?? []), plateRows(gallery, ratioOf, (p.processFigures ?? []).flatMap((f) => [f.url, ...(f.pages ?? [])])));
 
   return (
-    <div className={leaving ? 'dossier out' : 'dossier'} data-from={from} role="dialog" aria-modal="true" aria-labelledby="dossier-title" data-nohold>
+    <div className={leaving ? 'dossier out' : 'dossier'} data-from={from} role="dialog" aria-labelledby="dossier-title" data-nohold>
       <div className="d-back" onClick={onBack} aria-hidden="true" />
       <div className="d-sheet" ref={sheetRef}>
         <div className="d-bar t-ui">
-          <span>
-            {index + 1}/{projects.length}
-          </span>
           <div className="d-actions">
-            <CallButton onClick={onCall} />
             {/* sul telefono le due frecce: con le parole la barra non ci sta */}
             {many && (
               <>
@@ -364,7 +365,8 @@ export default function ProjectDossier({ projects, index, item, tag, onItem, onT
               {/* chi arriva in fondo a un progetto è il più vicino a volerne uno */}
               <div className="d-end">
                 <p className="t-lead">Vuoi parlarne per il tuo brand?</p>
-                <button type="button" className="send t-action" onClick={onCall}>Prenota una call</button>
+                {/* un link e non un pulsante pieno: quello è già nell'angolo, sempre in vista */}
+                <button type="button" className="o-open t-action" onClick={onCall}>Prenota una call</button>
               </div>
             </div>
           </div>

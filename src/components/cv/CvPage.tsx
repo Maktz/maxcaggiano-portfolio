@@ -1,22 +1,40 @@
-import CallButton from '@/components/sistema/CallButton';
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react';
 import { CV_ENTRIES, CV_INTRO, CV_PDF, CV_SECTIONS, LINKEDIN_URL, SATELLITES, type CvEntry, type CvMedia } from '@/data/cv';
 import { arrival, readingIndex, shares } from '@/lib/cv/mass';
 import { MassScene, type Placement } from '@/lib/cv/massScene';
-import { ss } from '@/lib/scene/math';
+import { clamp, lerp, ss } from '@/lib/scene/math';
 import { edgeMargin } from '@/lib/scene/journey';
 import { reducedMotion } from '@/lib/motionPreference';
+import { mindSound, sound } from '@/lib/sound/sound';
+import type { Chapter } from '@/lib/toolbar/seats';
 import { viewportSize } from '@/lib/viewport';
 import CallModal from '../sistema/CallModal';
+import Toolbar, { type ToolbarHandle } from '../sistema/Toolbar';
 import CvPaper from './CvPaper';
 
-const NAV = [
-  ['Lavori', '/#lavori'],
-  ['Metodo', '/#metodo'],
-  ['Chi sono', '/#chi-sono'],
-  ['CV', '/cv'],
-  ['Contatti', '/#contatti'],
+/** Le sezioni del CV che sono una tappa nella barra, con il nome che hanno lì. Le certificazioni stanno negli studi. */
+const STOP_OF: Record<string, string> = { 'Talk e docenze': 'Talk', Formazione: 'Studi', 'In breve': 'In breve' };
+
+/** La stessa barra del sito: qui è aperto il CV, gli altri capitoli portano alla loro sezione. */
+const CHAPTERS: Chapter[] = [
+  { label: 'Inizio', href: '/', stops: [] },
+  { label: 'Lavori', href: '/#lavori', stops: [] },
+  { label: 'Metodo', href: '/#metodo', stops: [] },
+  { label: 'Chi sono', href: '/#chi-sono', stops: [] },
+  {
+    label: 'CV',
+    stops: [
+      { short: 'Profilo', name: CV_INTRO.name },
+      { short: 'Esperienze', name: 'Esperienze' },
+      ...CV_SECTIONS.filter((sec) => STOP_OF[sec.title]).map((sec) => ({ short: STOP_OF[sec.title], name: sec.title })),
+      { short: 'Satelliti', name: 'Ogni pianeta ha anche i suoi satelliti' },
+    ],
+  },
+  { label: 'Contatti', href: '/#contatti', stops: [] },
 ];
+const stopEls = (): HTMLElement[] => [...document.querySelectorAll<HTMLElement>('.cv [data-stop]')];
+/** Dove si posa la pagina per ogni tappa. */
+const stopTops = (): number[] => stopEls().map((el, i) => (i ? el.getBoundingClientRect().top + scrollY - (parseFloat(getComputedStyle(el).scrollMarginTop) || 0) : 0));
 
 /** L'anteprima segue il cursore in altezza e resta a sinistra della colonna, sopra la sfera: i nomi non si coprono mai. */
 function follow(e: PointerEvent<HTMLDivElement>) {
@@ -72,6 +90,45 @@ function Entry({ e }: { e: CvEntry }) {
 export default function CvPage() {
   const [call, setCall] = useState(false);
   const hang = useCallback(() => setCall(false), []);
+  const [stop, setStop] = useState(0);
+  const barRef = useRef<ToolbarHandle>(null);
+  const mainRef = useRef<HTMLElement>(null);
+
+  // la barra segue la lettura: la sezione in cui si è, e quanto se n'è già letto
+  useEffect(() => {
+    const read = () => {
+      const line = viewportSize()[1] * 0.45;
+      const tops = stopEls().map((el) => el.getBoundingClientRect().top);
+      const at = Math.max(0, tops.filter((t) => t <= line).length - 1);
+      // l'ultima finisce con la pagina, quando non c'è più niente da scorrere
+      const end = tops[at + 1] ?? document.documentElement.getBoundingClientRect().bottom - (innerHeight - line);
+      setStop(at);
+      barRef.current?.fill(clamp((line - (at ? tops[at] : line - scrollY)) / Math.max(1, end - (at ? tops[at] : line - scrollY))));
+    };
+    read();
+    addEventListener('scroll', read, { passive: true });
+    addEventListener('resize', read);
+    return () => { removeEventListener('scroll', read); removeEventListener('resize', read); };
+  }, []);
+  const goTo = (i: number) => {
+    window.scrollTo({ top: stopTops()[i], behavior: 'instant' as ScrollBehavior });
+    // si arriva subito, senza vedere passare il resto; solo l'opacità, perché le anteprime sono fissate allo schermo
+    if (!reducedMotion) mainRef.current?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: 'ease-out' });
+  };
+  const scrub = (pos: number | null) => {
+    if (pos === null) return;
+    const tops = stopTops();
+    const a = Math.floor(pos);
+    window.scrollTo({ top: lerp(tops[a], tops[Math.min(tops.length - 1, a + 1)], pos - a), behavior: 'instant' as ScrollBehavior });
+  };
+
+  useEffect(() => mindSound(true), []);
+  const first = useRef(true);
+  useEffect(() => {
+    if (!first.current) sound.step(stop);
+    first.current = false;
+  }, [stop]);
+  useEffect(() => { if (call) sound.play('call'); }, [call]);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const veilRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
@@ -175,16 +232,11 @@ export default function CvPage() {
         <div className="grain" aria-hidden="true" />
         <header>
         <div className="hud hud-tl t-ui"><a href="/">Max Caggiano</a></div>
-        <nav className="hud hud-nav t-ui" aria-label="Sezioni">
-          {NAV.map(([label, href]) => (
-            <a key={href} href={href} className={href === '/cv' ? 'on' : undefined} aria-current={href === '/cv' ? 'page' : undefined}>{label}</a>
-          ))}
-        </nav>
-        <div className="hud hud-tr t-ui"><CallButton onClick={() => setCall(true)} /></div>
         </header>
+        <Toolbar handle={barRef} chapters={CHAPTERS} active={stop} covered={call} onGo={goTo} onScrub={scrub} onCall={() => setCall(true)} />
 
-        <main className="cv-main">
-          <header className="cv-head">
+        <main ref={mainRef} className="cv-main">
+          <header className="cv-head" data-stop>
             <h1 className="t-display cv-h1">{CV_INTRO.name}</h1>
             <p className="t-lead">{CV_INTRO.role}</p>
             <p className="t-body">{CV_INTRO.body}</p>
@@ -195,11 +247,11 @@ export default function CvPage() {
           </header>
           <section aria-label="Esperienze">
             <h2 className="sr">Esperienze</h2>
-            <div ref={listRef} className="cv-list">{CV_ENTRIES.map((e) => <Entry key={e.id} e={e} />)}</div>
+            <div ref={listRef} className="cv-list" data-stop>{CV_ENTRIES.map((e) => <Entry key={e.id} e={e} />)}</div>
           </section>
           <div className="cv-secs">
             {CV_SECTIONS.map((sec) => (
-              <section key={sec.title} className="cv-sec">
+              <section key={sec.title} className="cv-sec" data-stop={STOP_OF[sec.title]}>
                 <h2 className="t-display cv-org">{sec.title}</h2>
                 <dl className="cv-rows cv-rows-s t-body">
                   {sec.rows.map(([k, v]) => <div key={k + v}><dt>{k}</dt><dd>{v}</dd></div>)}
@@ -208,7 +260,7 @@ export default function CvPage() {
               </section>
             ))}
           </div>
-          <section ref={satRef} id="satelliti" className="cv-sec cv-moons">
+          <section ref={satRef} id="satelliti" className="cv-sec cv-moons" data-stop>
             <h2 className="t-display cv-h1">Ogni pianeta ha anche i suoi satelliti</h2>
             <ul className="cv-sats">
               {SATELLITES.map((s) => (

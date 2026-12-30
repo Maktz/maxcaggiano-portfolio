@@ -50,21 +50,20 @@ export interface SceneElements {
 export interface FrameInfo {
   T: number;
   weights: Weights;
-  chapter: number;
   /** il lavoro davanti */
   work: number;
   /** si è fra i lavori, quanto si vede il loro testo (si ritira mentre passa l'onda) e quanto le foto coprono la scena */
   inWorks: boolean;
   workText: number;
   veil: number;
-  /** la tappa in cui si è, o verso cui si sta andando: la barra e il menu partono insieme al gesto, non a viaggio finito */
+  /** la tappa in cui si è, o verso cui si sta andando: la barra parte insieme al gesto, non a viaggio finito */
   stop: number;
   /** quanto dura quel viaggio, in millisecondi: la barra ci mette lo stesso tempo */
   pace: number;
   /** le due voci dei lavori in vista e a che punto è il passaggio: lo segue il feed del telefono */
   slide: { a: number; b: number; p: number };
-  /** la foto è chiara: in alto dove sta il menu, in basso dove sta il testo, e proprio sul fondo dov'è la barra */
-  pale: { top: boolean; low: boolean; bar: boolean };
+  /** la foto è chiara: in alto dove sta il nome, in basso dove sta il testo */
+  pale: { top: boolean; low: boolean };
   /** dove sta sullo schermo il testo di ogni titolo visibile: le didascalie si appoggiano sotto */
   anchors: Record<string, ScreenRect>;
   /** come è allineato ogni titolo: la didascalia lo segue */
@@ -89,9 +88,6 @@ export interface ScreenBlock { x: number; y: number; w: number; align: 'left' | 
 
 /** Quanti secondi resta sola la prima metà della frase sulla polvere. */
 const FORM_AT = 0.9;
-
-/** La stazione a cui porta ogni voce del menu: l'impulso parte da lì appena si clicca. */
-const NAV_STATION: Record<NavTarget, string> = { works: 'work', method: 's0', about: 'born', land: 'land', press: 'press', talks: 'talks', all: 'work', contact: 'contact' };
 
 /** La vista della camera nell'ultimo fotogramma: serve a trovare il punto della sfera sotto un clic. */
 interface CameraView { eye: Vec3; x: Vec3; y: Vec3; z: Vec3; tanH: number; shift: number; shiftY: number }
@@ -413,11 +409,6 @@ export class Scene {
     this.released = true;
     this.gatherT = 1;
     this.s.t0 = performance.now();
-  }
-
-  /** Clic su una voce del menu: l'onda parte dalla destinazione mentre la camera ci vola. */
-  pulseTo(target: NavTarget): void {
-    this.pulseFrom(NAV_STATION[target], 0.9);
   }
 
   private gone = false;
@@ -775,10 +766,11 @@ export class Scene {
     if (i >= 0 && i < stops.length) this.travel(stops[i]);
   }
 
-  /** Dalla barra: la tappa accanto si raggiunge viaggiando, una lontana subito, come dal menu; fra due lavori c'è sempre un'onda sola. */
-  goTo(i: number): void {
+  /** Dalla barra: la tappa accanto si raggiunge viaggiando, una lontana subito; fra due lavori c'è sempre un'onda sola. `now`: subito comunque. */
+  goTo(i: number, now = false): void {
     const stops = this.stopsPx();
     if (stops[i] === undefined) return;
+    if (now) { this.jump(stops[i]); return; }
     const at = stops[this.stopNow(stops)];
     const works = (y: number) => y / this.H >= this.tl.workStart - 0.02 && this.amongWorks(y);
     // fra due lavori un'onda sola, che riprende da dove la foto si era affacciata
@@ -1099,14 +1091,13 @@ export class Scene {
     this.onFrame({
       T,
       weights: w,
-      chapter,
       work,
       inWorks,
       workText: inWorks ? ss(0.3, 0.95, photos!.calm) * (1 - leaving) : 0,
       veil: photos?.veil ?? 0,
       ...this.heading(),
       slide: photos?.slide ?? { a: -1, b: 0, p: 0 },
-      pale: { top: !!photos?.pale(photos.top), low: !!photos?.pale(photos.low), bar: !!photos?.pale(photos.floor) },
+      pale: { top: !!photos?.pale(photos.top), low: !!photos?.pale(photos.low) },
       anchors: this.anchors,
       aligns: this.aligns,
       blocks: this.blocks,

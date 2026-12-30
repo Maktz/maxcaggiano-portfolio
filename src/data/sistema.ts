@@ -35,7 +35,7 @@ export const OPENING = {
   role: 'Creative director',
   claim: ['Costruisco universi', 'in cui i brand creano community'],
   tools: 'World building, new media, installazioni relazionali',
-  short: 'Creative director, world building, new media',
+  short: ['Creative director', 'World building, new media'],
   where: ['Milano', 'Potenza'],
   // Art Directors Club Italiano: in "Progetto brand" stava in una riga che sui portatili non entrava, quindi non si leggeva mai
   member: 'Delegato ADCI per la Basilicata',

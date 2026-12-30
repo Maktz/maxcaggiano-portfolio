@@ -154,7 +154,7 @@ export const navTargets = (tl: Timeline) => ({
   contact: tl.total,
 });
 
-/** Capitolo attivo, per accendere la voce del menu. 0 apertura, 1 polvere, 2 lavori, 3 metodo, 4 chi sono, 5 contatti. */
+/** Il capitolo in cui si è. 0 apertura, 1 polvere, 2 lavori, 3 metodo, 4 chi sono, 5 contatti. */
 export const chapterAt = (T: number, tl: Timeline): number => {
   // il capitolo cambia a metà del trasferimento, quando la camera è più lontana
   const k = tl.transfers.findIndex((t0) => T < t0 + TRANSFER / 2);
@@ -340,13 +340,13 @@ export const isShort = (W: number, H: number): boolean => W > H && H < 520;
 /**
  * La regola dei margini, uguale per titoli 3D e testi, tutta in multipli di 8.
  * Schermi larghi: 96 px su tutti e quattro i lati, a metà fra 72 e 128: abbastanza aria a 1280, non troppa a 1920.
- * Telefono: 24 ai lati, 72 in alto per il nome, 80 in basso per il menu, che sta dove arriva il pollice.
- * Telefono in orizzontale: 48 ai lati, 60 in alto per il menu, 24 in basso.
+ * Telefono: 24 ai lati, 72 in alto per il nome, 100 in basso: 64 sono della barra, che sta dove arriva il pollice.
+ * Telefono in orizzontale: 48 ai lati e in alto, 60 in basso perché la barra lì è alta 48.
  * `gap` è la distanza minima fra un titolo e il testo che lo accompagna: mai attaccati.
  */
 export const margins = (W: number, H: number) => {
   const x = edgeMargin(W, H);
-  if (isShort(W, H)) return { x, top: 60, bottom: 24, gap: 16 };
+  if (isShort(W, H)) return { x, top: 48, bottom: 60, gap: 16 };
   const wide = W > H;
   return { x, top: wide ? 96 : 72, bottom: wide ? 96 : 100, gap: wide ? 48 : 32 };
 };

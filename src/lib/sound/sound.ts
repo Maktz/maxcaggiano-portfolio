@@ -21,6 +21,9 @@ const TOUCHABLE = 'a,button,[role=button],input,textarea,.ms-card,.city';
 let on = false;
 let ctx: AudioContext | null = null;
 let aria: Aria | null = null;
+/** Quello che esce davvero dalle casse: la corda della barra lo guarda per muoversi con lui. */
+let tap: AnalyserNode | null = null;
+const wave = new Float32Array(1024);
 let project = -1;
 let timer = 0;
 let sleep = 0;
@@ -54,7 +57,12 @@ const start = async (): Promise<void> => {
     void ctx.resume();
     if (!aria) {
       const { makeAria } = await import('./aria');
-      aria ??= makeAria(ctx, ctx.destination);
+      if (!tap) {
+        tap = ctx.createAnalyser();
+        tap.fftSize = wave.length;
+        tap.connect(ctx.destination);
+      }
+      aria ??= makeAria(ctx, tap);
     }
     // nel frattempo si può averlo già spento
     if (!on) return;
@@ -136,6 +144,20 @@ export const sound = {
     cityAt = now;
     aria?.city(i);
   },
+  /** la corda della barra pizzicata in un punto dello schermo (0–1): `k` dice quanto forte */
+  pluck: (x: number, k: number) => note(x, 0.5, 0.08 + 0.14 * k),
+  /** quanto si sente adesso, da 0 a 1, e quanto è acuto, in hertz. Null quando il sito tace */
+  hear: (): { v: number; hz: number } | null => {
+    if (!on || !tap || !ctx) return null;
+    tap.getFloatTimeDomainData(wave);
+    let sum = 0, turns = 0;
+    for (let i = 0; i < wave.length; i++) {
+      sum += wave[i] * wave[i];
+      if (i && wave[i] * wave[i - 1] < 0) turns++;
+    }
+    // il fondo sta attorno a .01, un gesto a .1: la radice li tiene visibili tutti e due
+    return { v: Math.min(1, Math.sqrt(Math.sqrt(sum / wave.length) / 0.16)), hz: (turns * ctx.sampleRate) / (2 * wave.length) };
+  },
   /** si parte verso una tappa */
   step: (i: number) => { if (on) aria?.step(i); },
   /** a ogni fotogramma: dove si è nel viaggio, quanto si sta premendo la nebulosa, quanto è gonfia la sfera dei contatti, se il sito riposa */
@@ -148,8 +170,11 @@ export const sound = {
   },
 };
 
-/** Le regole di buona educazione, valide finché la pagina è aperta. */
-export const mindSound = (): (() => void) => {
+/**
+ * Le regole di buona educazione, valide finché la pagina è aperta. `page`: la pagina scorre da sola, come il CV,
+ * e il suo scroll suona come quello di una scheda. Nel sito invece lo racconta la scena.
+ */
+export const mindSound = (page = false): (() => void) => {
   const listen = (e: Event) => {
     const v = e.target;
     if (!(v instanceof HTMLMediaElement)) return;
@@ -200,7 +225,7 @@ export const mindSound = (): (() => void) => {
   // le schede e le file scorrono per conto loro, il motore non le vede
   const seen = new WeakMap<Element, number>();
   const roll = (e: Event) => {
-    const el = e.target;
+    const el = page && e.target === document ? document.documentElement : e.target;
     if (!on || !(el instanceof Element)) return;
     const at = el.scrollTop + el.scrollLeft;
     const d = at - (seen.get(el) ?? at);

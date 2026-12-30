@@ -255,10 +255,8 @@ export class Photos {
   get calm(): number { return this.look.k > 0 ? 1 - clamp(this.look.k / (PEEK * 0.7)) : Math.abs(this.p - 0.5) * 2; }
   /** Quanto le foto coprono la nebulosa da cui si arriva. */
   get veil(): number { return this.a >= 0 ? 1 : this.p; }
-  /** L'onda sale dal basso: il testo in fondo cambia foto prima del menu in cima. */
+  /** L'onda sale dal basso: il testo in fondo cambia foto prima del nome in cima. */
   get low(): number { return this.p < 0.3 ? this.a : this.b; }
-  /** Sul fondo, dov'è la barra, arriva per prima. */
-  get floor(): number { return this.p < 0.18 ? this.a : this.b; }
   get top(): number { return this.p < 0.8 ? this.a : this.b; }
   /** La prima foto che si vedrà è arrivata, o non arriverà. */
   get first(): boolean { if (this.reels) return true; const s = this.slots[this.want]; return !s?.shots || s[this.side] !== undefined; }

@@ -71,8 +71,6 @@ a{color:inherit;text-decoration:none}
 @media (max-width:900px){.pre-n{font-size:64px}}
 .pre-l{color:var(--ink);padding-bottom:6px}
 .pre.out{opacity:0;filter:blur(14px);transform:translateY(-12px);transition:opacity .9s cubic-bezier(.6,0,.2,1),filter .9s,transform .9s}
-.hud-nav,.hud-tr{transition:opacity .8s .4s}
-.pre-load :is(.hud-nav,.hud-tr,.bar){opacity:0;pointer-events:none}
 @media (prefers-reduced-motion:reduce){.pre.out{transition:opacity .2s;filter:none;transform:none}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .grain{position:fixed;inset:-50%;z-index:5;pointer-events:none;opacity:.06;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:grain 1s steps(6) infinite}
@@ -85,144 +83,103 @@ a{color:inherit;text-decoration:none}
 @media (max-aspect-ratio:1/1){:root{--edge:24px}}
 /* telefono in orizzontale (isShort in lib/scene/journey.ts) */
 @media (max-height:519px) and (min-aspect-ratio:1/1){:root{--edge:48px}}
-.hud{position:fixed;z-index:10}
+/* la cornice resta ferma: il nome in alto a sinistra e la barra in basso, anche sopra la scheda di un progetto */
+.hud{position:fixed;z-index:25}
 .hud-tl{top:22px;left:var(--edge)}
-.hud-tr{top:22px;right:var(--edge);text-align:right}
-/* l'invito che resta sempre in vista: un foglio di calendario appeso al bordo dello schermo, pieno perché si legga su
-   qualunque foto. Sopra ha altri 60 px nascosti, con l'ora: scende con una molla, passa un po' oltre e torna */
-.hud-tr:has(.hud-call){top:0}
-.hud-call{--drop:60px;--pad:18px;--spring:cubic-bezier(.3,1.35,.5,1);--spring:linear(0,0.108,0.337,0.59,0.807,0.963,1.055,1.096,1.099,1.083,1.058,1.033,1.013,1.0,0.992,0.99,0.99,0.993,0.995,1);position:relative;display:block;padding:0;border:0;--cb:var(--bg);background:none;color:var(--cb);font:var(--ui);letter-spacing:var(--ui-tracking);text-align:left;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.hc-sheet{display:block;margin-top:-140px;padding:154px var(--pad) 16px;background:var(--ink);transition:transform .7s var(--spring),background-color .3s,color .3s}
-.hc-up{position:absolute;left:var(--pad);right:var(--pad);top:88px;display:grid;gap:2px;opacity:0;transition:opacity .25s}
-.hc-up span:first-child,.hc-down>span>span{font-size:14px;line-height:18px;opacity:.75}
-/* la linea dello strappo, come nei calendari a fogli */
-.hc-down::before{content:"";position:absolute;left:var(--pad);right:var(--pad);top:140px;border-top:1px dashed;opacity:0;transition:opacity .25s}
-.hc-down{display:flex;align-items:flex-end;gap:12px}
-.hc-down b{font:var(--display-weight) 56px/41px var(--display-family),sans-serif;letter-spacing:-.05em;padding-bottom:2px}
-.hc-down>span{display:grid}
-.hc-down strong{font-weight:500;line-height:20px}
-:is(.hud-call:focus-visible,.is-idle:not(.in-works) .hud-tr .hud-call) .hc-sheet{transform:translateY(var(--drop))}
-:is(.hud-call:focus-visible,.is-idle:not(.in-works) .hud-tr .hud-call) .hc-up{opacity:1}
-:is(.hud-call:focus-visible,.is-idle:not(.in-works) .hud-tr .hud-call) .hc-down::before{opacity:.45}
-@media (hover:hover){.hud-call:hover .hc-sheet{transform:translateY(var(--drop))}.hud-call:hover .hc-up{opacity:1}.hud-call:hover .hc-down::before{opacity:.45}}
-/* all'arrivo si presenta una volta, poi risale */
-:root:not(:has(.pre-load)) .hello .hc-sheet{animation:hc-hello 4.4s .8s backwards}
-:root:not(:has(.pre-load)) .hello .hc-up,:root:not(:has(.pre-load)) .hello .hc-down::before{animation:hc-ink 4.4s .8s backwards}
-@keyframes hc-hello{0%,100%{transform:none}0%{animation-timing-function:var(--spring)}16%,86%{transform:translateY(var(--drop))}86%{animation-timing-function:cubic-bezier(.5,0,.2,1)}}
-@keyframes hc-ink{0%,4%,96%,100%{opacity:0}10%,86%{opacity:var(--ink-to,1)}}
-.hc-down::before{--ink-to:.45}
-@media (prefers-reduced-motion:reduce){.hc-sheet,.hc-up,.hc-down::before{transition:none;animation:none!important}}
-.pale-top .hud .hud-call{--cb:#ECE4CF}
-.hud-nav{top:22px;left:50%;transform:translateX(-50%);display:flex;gap:34px}
-/* la voce attiva è sottolineata: una linea che entra da sinistra, nello stesso colore del testo */
-.hud-nav a{position:relative;padding:8px 2px;margin:-8px -2px}
-.hud-nav a::after{content:"";position:absolute;left:2px;right:2px;bottom:4px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:right;transition:transform var(--slide,.45s) cubic-bezier(.6,0,.2,1)}
-.hud-nav a:hover::after,.hud-nav a.on::after{transform:scaleX(1);transform-origin:left}
-/* sul telefono il menu sta in basso, dove arriva il pollice: tutte le voci in vista, nessun pannello da aprire.
-   La linea del percorso gli fa da bordo, con le sue tappe */
+.hud a{pointer-events:auto}
+/* ============ la barra in fondo ============
+   Un pezzo solo, uguale in ogni pagina e sotto le schede dei progetti: a sinistra il suono, in mezzo il menu, che è anche il percorso,
+   a destra «Prenota una call». Il fondo è pieno, così si legge su qualunque foto. Il bordo in alto è una corda, disegnata su una tela:
+   i tratti accesi dicono fin dove si è arrivati (lib/toolbar/wire.ts, seats.ts) */
+:root{--bar-h:72px}
+.bar{--ease:cubic-bezier(.5,0,.2,1);--spring:cubic-bezier(.3,1.35,.5,1);--spring:linear(0,0.108,0.337,0.59,0.807,0.963,1.055,1.096,1.099,1.083,1.058,1.033,1.013,1.0,0.992,0.99,0.99,0.993,0.995,1);
+ position:fixed;left:0;right:0;bottom:0;z-index:24;height:var(--bar-h);display:grid;grid-template-columns:96px minmax(0,1fr) auto;color:var(--ink);background:var(--bg);touch-action:none;user-select:none;-webkit-user-select:none;transition:transform .9s cubic-bezier(.2,.8,.2,1),visibility 0s}
+/* sotto la corda il fondo lo dipinge la tela: quando si piega verso il basso si vede la scena */
+.bar:has(canvas[width]){background:linear-gradient(transparent 20px,var(--bg) 20px)}
+.bar-wire{position:absolute;left:0;top:-64px;pointer-events:none}
+.bar :is(ol,ul){margin:0;padding:0;list-style:none}
+.bar :is(button,a){color:inherit;font:inherit;letter-spacing:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.bar button{margin:0;padding:0;border:0;background:none}
+.bar :is(button,a):focus-visible{outline-offset:-6px}
+/* sale quando la polvere si è raccolta; lascia tutto lo schermo a una grafica aperta in grande */
+.pre-load .bar{transform:translateY(100%);visibility:hidden}
+.has-view .bar{transform:translateY(calc(100% + 24px));visibility:hidden;transition:transform .45s var(--ease),visibility 0s .45s}
+/* due righe, come sul foglio della call: cos'è e com'è adesso */
+.bar .bar-snd{position:relative;display:grid;align-content:center;padding-left:24px;font-size:14px;line-height:18px}
+.bar-snd span:first-child,.bc-up span:first-child,.bc-day>span>span{font-size:14px;line-height:18px;opacity:.75}
+.bar-snd span:last-child{font-weight:500}
+.bar-snd span{transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+@media (hover:hover){.bar-snd:hover span{transform:translateX(4px)}}
+.bar-lane{position:relative;padding-right:24px}
+.bar :is(.bar-ch,.bar-st){position:absolute;left:0;top:0;height:100%;display:flex;align-items:center;white-space:nowrap;transform:translateX(var(--x));transition:transform var(--slide,.42s) var(--ease),opacity .3s ease .2s,visibility 0s}
+.bar :is(.bar-ch,.bar-menu){font-weight:500}
+.bar-ch::before{content:"";position:absolute;inset:0 -12px}
+.bar-st{width:var(--w)}
+.bar-st span{opacity:.72}
+.bar-st[aria-current] span{opacity:1;font-weight:600}
+.bar .bar-ch.now{font-weight:600}
+@media (hover:hover){.bar-st:hover span{opacity:1}}
+.bar-st[data-shut]{opacity:0;visibility:hidden;transition:transform var(--slide,.42s) var(--ease),opacity .12s,visibility 0s .12s}
+.bar-st span{transition:opacity .25s}
+.bar .bar-st[data-bare] span{opacity:0}
+/* afferrata, i nomi si tolgono: dove si è lo dice la corda, che si solleva sotto la mano */
+.bar.grab{cursor:grabbing}
+.bar.grab :is(.bar-lane){opacity:0;transition:opacity .15s}
+.bar-lane{transition:opacity .3s}
+.bar-tip{position:absolute;left:0;bottom:calc(var(--bar-h) + (var(--h,38px) - 20px)/2);margin:0;font-weight:500;white-space:nowrap;transform:translateX(calc(var(--x,0px) - 50%)) translateY(8px);opacity:0;transition:opacity .12s;pointer-events:none}
+.bar:is(.grab,.hint) .bar-tip{opacity:1;transition:opacity .2s .06s}
+/* «Prenota una call»: il foglio di calendario spunta dall'angolo, pieno e chiaro. Sotto il cursore sale con una molla e dice anche l'ora;
+   la scritta resta ferma. Sopra il bordo della barra compare la linea dello strappo, come nei calendari a fogli */
+.bar .bar-call{--rise:62px;position:relative;display:flex;align-items:flex-end;height:100%;padding:0 24px 17px 22px;color:var(--bg);white-space:nowrap}
+.bc-sheet{position:absolute;inset:0 0 -96px;background:var(--ink);transition:transform .7s var(--spring)}
+.bc-up{position:absolute;left:22px;right:24px;bottom:calc(100% + 11px);display:grid;opacity:0;transform:translateY(16px);transition:opacity .2s,transform .4s ease}
+.bar-call::after{content:"";position:absolute;left:22px;right:24px;top:0;border-top:1px dashed;opacity:0;transition:opacity .25s}
+.bc-day{position:relative;display:flex;align-items:flex-end;gap:14px}
+.bc-day b{font:var(--display-weight) 56px/41px var(--display-family),sans-serif;letter-spacing:-.05em}
+.bc-day>span{display:grid}
+.bc-day strong{font-weight:500;line-height:20px}
+:is(.bar-call:focus-visible,.is-idle:not(.in-works) .bar-call) .bc-sheet{transform:translateY(calc(-1*var(--rise)))}
+:is(.bar-call:focus-visible,.is-idle:not(.in-works) .bar-call) .bc-up{opacity:1;transform:none;transition:opacity .25s .12s,transform .7s var(--spring)}
+:is(.bar-call:focus-visible,.is-idle:not(.in-works) .bar-call)::after{opacity:.45}
+@media (hover:hover){.bar-call:hover .bc-sheet{transform:translateY(calc(-1*var(--rise)))}.bar-call:hover .bc-up{opacity:1;transform:none;transition:opacity .25s .12s,transform .7s var(--spring)}.bar-call:hover::after{opacity:.45}}
+/* all'arrivo si presenta una volta, poi torna giù */
+:root:not(:has(.pre-load)) .hello .bc-sheet{animation:bc-hello 4.4s 1.4s backwards}
+:root:not(:has(.pre-load)) .hello .bc-up{animation:bc-ink 4.4s 1.4s backwards}
+:root:not(:has(.pre-load)) .hello::after{--ink-to:.45;animation:bc-ink 4.4s 1.4s backwards}
+@keyframes bc-hello{0%,100%{transform:none}0%{animation-timing-function:var(--spring)}16%,86%{transform:translateY(calc(-1*var(--rise)))}86%{animation-timing-function:cubic-bezier(.5,0,.2,1)}}
+@keyframes bc-ink{0%,4%,96%,100%{opacity:0;transform:none}10%,86%{opacity:var(--ink-to,1);transform:none}}
+/* dove i nomi non ci stanno il menu è una parola sola; il pannello sale da dietro la barra, con le voci grandi sopra il pollice */
+.bar .bar-menu{display:flex;align-items:center;width:100%;height:100%;padding-left:12px;font-size:16px}
+.bar-panel{position:absolute;left:0;right:0;bottom:100%;height:100lvh;display:grid;align-content:end;padding:0 24px 28px;background:var(--bg);visibility:hidden;clip-path:inset(100% 0 0);transition:clip-path .4s var(--ease),visibility 0s .4s}
+.bar.open .bar-panel{visibility:visible;clip-path:inset(0);transition:clip-path .55s cubic-bezier(.2,.8,.2,1)}
+.bar-panel .bar-big{display:block;width:fit-content;padding:4px 0;font-size:min(12.4vw,56px);opacity:0;transform:translateY(28px);transition:opacity .2s,transform 0s .4s}
+.bar-panel .bar-big[aria-current]{text-decoration:underline 2px;text-underline-offset:.14em}
+.bar.open .bar-big{opacity:1;transform:none;transition:opacity .4s ease calc(.08s + var(--i)*.035s),transform .7s cubic-bezier(.2,.8,.2,1) calc(.08s + var(--i)*.035s)}
+/* telefono in verticale: tre cose sotto il pollice, suono, menu e call. I tratti in cima sono quelli del capitolo in cui si è */
 @media (max-width:900px) and (max-aspect-ratio:1/1){
- :root{--nav-h:56px}
- .hud-call{--pad:14px}
- .hc-sheet{padding:150px var(--pad) 13px}
- .hc-down{gap:10px}
- .hc-down b{font-size:44px;line-height:34px}
- .hud-nav{top:auto;bottom:0;left:0;right:0;transform:none;justify-content:space-between;gap:0;height:var(--nav-h);padding:0 var(--edge);background:var(--bg)}
- /* dove non c'è la barra del percorso (il CV) il bordo se lo fa da solo */
- :root:not(:has(.bar)) .hud-nav::before{content:"";position:absolute;left:var(--edge);right:var(--edge);top:0;height:1px;background:var(--ln)}
- /* il fondo del menu sfuma verso l'alto: la polvere ci entra invece di essere tagliata */
- .hud-nav::after{content:"";position:absolute;left:0;right:0;bottom:100%;height:24px;background:linear-gradient(transparent,var(--bg));pointer-events:none}
- /* ogni voce è alta quanto il menu: si tocca senza mirare */
- .hud-nav a{display:flex;align-items:center;margin:0 -14px;padding:0 14px;-webkit-tap-highlight-color:transparent}
- .hud-nav a::after{left:14px;right:14px;bottom:16px}
- .hud-nav a:active{opacity:.6}
- /* mentre si scrive il menu si toglie: con la tastiera aperta coprirebbe la lettera */
- :root:has(:is(.letter,.yb) input:focus) :is(.hud-nav,.bar){opacity:0;pointer-events:none;transition:opacity .2s}
+ :root{--bar-h:64px}
+ .bar .bar-call{--rise:58px;padding:0 20px 14px 18px}
+ .bc-up{left:18px;right:20px}
+ .bar-call::after{left:18px;right:20px}
+ .bc-day{gap:12px}
+ .bc-day b{font-size:46px;line-height:35px}
+ .bc-day strong{line-height:18px}
+ /* mentre si scrive la barra si toglie: con la tastiera aperta coprirebbe la lettera */
+ :root:has(:is(.letter,.yb) input:focus) .bar{transform:translateY(100%);visibility:hidden;transition:transform .25s,visibility 0s .25s}
 }
-/* telefono in orizzontale: il menu resta in alto, con voci alte abbastanza da toccare */
+@media (max-width:560px){.bar{grid-template-columns:88px minmax(0,1fr) auto}}
+/* telefono in orizzontale: la stessa barra, più bassa */
 @media (max-height:519px) and (min-aspect-ratio:1/1){
- .hud-tl,.hud-tr{top:16px}
- .hud-nav{top:16px;gap:24px}
- .hud-nav a{padding:12px 4px;margin:-12px -4px}
- .hud-nav a::after{left:4px;right:4px;bottom:8px}
+ :root{--bar-h:48px}
+ .hud-tl{top:16px}
+ .d-sheet .d-bar{padding:10px var(--edge)}
+ .bar{grid-template-columns:84px minmax(0,1fr) auto}
+ .bar :is(.bar-snd,.bar-snd span:first-child),.bc-day>span>span{font-size:13px;line-height:16px}
+ .bar .bar-call{padding-bottom:9px}
+ .bc-day b{font-size:40px;line-height:30px}
+ .bc-day strong{line-height:16px}
 }
-/* la barra in basso, la stessa in ogni capitolo. Il capitolo in cui si è sta aperto, con i nomi delle sue tappe;
-   gli altri restano trattini. Afferrata diventa un righello, con una tacca per tappa e la testa sotto il dito (lib/scene/bar.ts) */
-.bar{--ease:cubic-bezier(.5,0,.2,1);position:fixed;left:var(--edge);right:var(--edge);bottom:36px;z-index:10;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(112px,auto);column-gap:32px;align-items:start;justify-items:start;color:var(--ink);transition:opacity .35s,color .3s;touch-action:none;user-select:none;-webkit-user-select:none}
-.bar-lane{position:relative;width:100%;height:48px}
-.bar-lane::before{content:"";position:absolute;left:0;right:0;top:12px;height:1px;background:currentColor;opacity:0;transition:opacity .3s}
-.bar ol{margin:0;padding:0;list-style:none}
-.bar li{position:absolute;left:0;top:0;height:100%;width:var(--w);transform:translateX(var(--x));transition:transform var(--slide) var(--ease),width var(--slide) var(--ease)}
-.bar li::before,.bar li::after{content:"";position:absolute;left:0;top:12px;width:100%;height:1px;background:currentColor;opacity:.36;transition:height .3s,transform var(--slide) var(--ease)}
-.bar li::after{opacity:1;transform:scaleX(0);transform-origin:right}
-.bar li:is(.past,.here)::after,.bar li:has(button:hover)::after{transform:none;transform-origin:left}
-.bar li button{position:absolute;inset:0;padding:22px 0 0;border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
-/* i trattini chiusi sono stretti: si toccano anche nello spazio che li separa */
-.bar li:not(.open) button{inset:0 -4px}
-.bar li button span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:opacity .3s}
-.bar li:not(.open) button span{position:absolute;left:4px;bottom:calc(100% - 4px);overflow:visible;opacity:0;pointer-events:none;transform:translateX(calc(var(--r) * -100%))}
-.bar li:not(.open) button:is(:hover,:focus-visible) span{opacity:1}
-.bar li button:focus-visible{outline-offset:-2px}
-.bar-head{position:absolute;left:-4px;top:8px;width:9px;height:9px;border-radius:50%;background:currentColor;transform:translateX(var(--x,0px)) scale(0);transition:transform var(--slide) var(--ease);pointer-events:none}
-.bar-tool{position:relative;margin-top:22px;padding:0 0 6px;border:0;background:linear-gradient(currentColor,currentColor) 0 100%/100% 1px no-repeat;color:inherit;font:inherit;letter-spacing:inherit;text-align:left;cursor:pointer;transition:background-size .5s cubic-bezier(.6,0,.2,1);animation:tool-in .5s ease both;-webkit-tap-highlight-color:transparent}
-.bar-tool::before{content:"";position:absolute;inset:-14px -12px -12px}
-@keyframes tool-in{from{opacity:0}}
-/* dove si è, scritto sopra la linea: dove i nomi non ci stanno, e mentre si trascina */
-/* il suono: spento è un'onda quasi piatta, acceso si alza e scorre */
-.bar-snd{position:relative;display:flex;align-items:center;gap:10px;height:26px;margin-top:20px;padding:0;border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.bar-snd::before{content:"";position:absolute;inset:-12px -12px -10px}
-.bar-snd svg{display:block;overflow:hidden;opacity:.6;transition:opacity .4s}
-.bar-snd g{transform:scaleY(.28);transform-origin:0 7px;transition:transform 1.1s cubic-bezier(.3,0,.2,1)}
-.bar-snd path{fill:none;stroke:currentColor;stroke-width:1.4;vector-effect:non-scaling-stroke;animation:snd 2.6s linear infinite paused}
-.bar-snd[aria-pressed=true] svg{opacity:1}
-.bar-snd[aria-pressed=true] g{transform:none}
-.bar-snd[aria-pressed=true] path{animation-play-state:running}
-/* fra 1000 e 1240 lo spazio serve ai nomi delle tappe: resta l'onda */
-@media (min-width:1001px) and (max-width:1240px){.bar{column-gap:20px}.bar-snd span{display:none}}
-@keyframes snd{to{transform:translateX(14px)}}
-@media (hover:hover){.bar-snd:hover svg{opacity:1}.bar-snd[aria-pressed=false]:hover g{transform:scaleY(.6)}}
-@media (prefers-reduced-motion:reduce){.bar-snd g{transition:none}.bar-snd path{animation:none}}
-.bar-now{position:absolute;left:0;bottom:calc(100% - 4px);margin:0;white-space:pre;opacity:0;transition:opacity .25s;pointer-events:none}
-@media (hover:hover){
- .bar-lane:hover .bar-head{transform:translateX(var(--x,0px)) scale(1)}
- .bar-tool:hover{background-size:0 1px;background-position:100% 100%}
-}
-.bar.grab .bar-lane::before{opacity:.36}
-.bar.grab li::before,.bar.grab li::after{height:9px}
-.bar.grab li.first::before,.bar.grab li.first::after{height:17px}
-.bar.grab li button span{opacity:0}
-.bar.grab .bar-now{opacity:1}
-.bar.grab .bar-head{transform:translateX(var(--x,0px)) scale(1.3);transition:transform .12s linear}
-/* sotto questa larghezza i nomi si taglierebbero: dove si è lo dice la scritta sopra la linea */
-@media (max-width:1000px){
- .bar li.open button span{opacity:0}
- .bar-now{opacity:1}
-}
-/* sul telefono barra e menu sono una cosa sola: sopra la linea dove si è e cosa si può fare, sotto le sezioni */
-@media (max-width:900px) and (max-aspect-ratio:1/1){
- .bar{bottom:calc(var(--nav-h) - 16px);grid-template-columns:minmax(0,1fr) auto;column-gap:14px}
- /* l'onda chiude la linea del percorso; la parola la spiega all'apertura, dove c'è posto */
- .bar-snd{height:32px;margin:0}
- .bar-snd::before{inset:-10px -16px -4px -10px}
- .bar-snd span{position:absolute;right:0;bottom:calc(100% - 2px);opacity:0;transition:opacity .25s;pointer-events:none}
- @media (min-width:400px){.bar-now.is-intro~.bar-snd span{opacity:1}}
- .bar-lane{height:32px}
- .bar-lane::before,.bar li::before,.bar li::after{top:15px}
- .bar li button{padding:0}
- .bar-head{top:11px;transform:translateX(var(--x,0px)) scale(.78)}
- .bar-now{bottom:calc(100% - 2px)}
- /* a riposo solo i tratti: il pallino e gli altri capitoli compaiono quando la si trascina */
- .bar:not(.grab) .bar-head{transform:translateX(var(--x,0px)) scale(0)}
- .bar:not(.grab) li:not(.open){opacity:0}
-}
-/* telefono in orizzontale: linea e azione su una riga, il resto lo dice il menu */
-@media (max-height:519px) and (min-aspect-ratio:1/1){
- .bar{bottom:0;column-gap:32px}
- .bar-lane{height:36px}
- .bar li button{padding:0}
- .bar-tool{margin-top:3px;padding-bottom:4px}
- .bar-snd{margin-top:2px}
- .bar:not(.grab) .bar-now{opacity:0}
-}
+@media (prefers-reduced-motion:reduce){.bar,.bar :is(.bar-ch,.bar-st),.bc-sheet,.bc-up,.bar-panel,.bar-panel .bar-big{transition:none!important;animation:none!important}}
 a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:4px}
 
 /* ============ didascalie ============
@@ -292,7 +249,7 @@ body.holding{user-select:none}
  .sb .lines{display:none}
 }
 @media (max-height:519px) and (min-aspect-ratio:1/1){.sb-contact form{gap:20px}.send{margin-top:0}}
-@media (prefers-reduced-motion:reduce){.grain{animation:none}.wd{opacity:1}.on .wd{animation:none}.hud-nav a::after{transition:none}}
+@media (prefers-reduced-motion:reduce){.grain{animation:none}.wd{opacity:1}.on .wd{animation:none}}
 
 /* ============ l'anello delle città ============
    I nomi sono pulsanti sopra la polvere: un punto sulla fascia, il nome accanto. L'ombra del colore di fondo
@@ -327,11 +284,12 @@ body.holding{user-select:none}
 .js .st{position:fixed;visibility:hidden;pointer-events:none;height:0;overflow:hidden}
 
 /* ============ lavori a tutto schermo ============
-   La foto riempie lo schermo. In basso, su una riga sola, il nome grande, cosa ho fatto e il pulsante che apre la scheda;
-   sotto i lavori, tutti in vista. Dove la foto è chiara il testo diventa scuro */
-.sb-work{position:absolute;left:var(--edge);right:var(--edge);bottom:104px;display:flex;flex-wrap:wrap;align-items:last baseline;gap:0 32px;color:var(--ink);opacity:0;visibility:hidden}
+   La foto riempie lo schermo. In basso a sinistra il nome grande con accanto il pulsante che apre la scheda, e sotto cosa ho fatto;
+   l'angolo destro è del foglio della call, che lì sale. Dove la foto è chiara il testo diventa scuro */
+.sb-work{position:absolute;left:var(--edge);right:var(--edge);bottom:calc(var(--bar-h) + 30px);display:grid;grid-template-columns:auto 1fr;align-items:center;gap:8px 32px;color:var(--ink);opacity:0;visibility:hidden}
 .sb-work :is(a,button,input){pointer-events:auto}
-.sb-work .send{height:56px;padding:0 30px;margin:0 0 0 auto;align-self:flex-end}
+.sb-work .send{grid-area:1/2;height:56px;padding:0 30px;margin:0;justify-self:start}
+.sb-work>.t-body{grid-column:1/-1}
 .pale-low .sb-work .send{color:#ECE4CF}
 .sb-work p{margin:0}
 .w-mark{display:block;height:var(--mh);max-width:100%;fill:currentColor}
@@ -339,21 +297,20 @@ body.holding{user-select:none}
 .w-name{font-size:var(--work);margin-left:-.05em!important}
 .sb-work>.o-open{border:0;background-color:transparent;color:inherit;padding:0 0 6px;cursor:pointer}
 /* l'apertura: chi sono, cosa faccio, con che strumenti. Tre ruoli della scala, uno per riga di senso.
-   Le città stanno sull'ultima riga, allo stesso livello degli strumenti: sono un dato, non una frase */
-.sb-open{position:absolute;left:var(--edge);right:var(--edge);bottom:104px;display:flex;justify-content:space-between;align-items:flex-end;gap:24px;opacity:0;visibility:hidden}
+   In alto a destra, di fronte al nome, di chi faccio parte e dove sto: sono dati, non una frase */
+.sb-open{position:absolute;inset:22px var(--edge) calc(var(--bar-h) + 32px);display:flex;justify-content:space-between;align-items:flex-end;gap:24px;opacity:0;visibility:hidden}
 .sb-open p{margin:0}
 .so-role{font:var(--display-weight) var(--h3)/1.1 var(--display-family),sans-serif;letter-spacing:var(--tracking-s)}
 .sb-open .t-lead{margin:8px 0 20px}
 /* sugli schermi grandi la frase sale a 28: il ruolo sale di un gradino, altrimenti i due livelli si confondono */
 @media (min-width:1800px) and (min-height:940px){.so-role{font-size:var(--display-s)}}
-/* in verticale, tablet compresi, il titolo arriva fin quaggiù: il ruolo lo dice già la riga sopra la barra */
-@media (max-aspect-ratio:1/1){.sb-open{display:none}}
-/* e dove il blocco c'è, la riga sopra la barra lo ripeterebbe */
-@media (min-aspect-ratio:1001/1000){.bar .bar-now.is-intro{opacity:0}}
+/* in verticale, tablet compresi, il titolo arriva fin quaggiù: restano due righe appena sopra la barra, alte quanto le due del foglio della call che sale lì accanto */
+.so-line{display:none;line-height:18px;max-width:calc(100% - 172px)}
+@media (max-aspect-ratio:1/1){.sb-open{bottom:calc(var(--bar-h) + 11px)}.sb-open>:not(.so-line){display:none}.sb-open .so-line{display:block}}
 .sb-open span{display:block}
-.so-where{text-align:right}
+.so-where{align-self:flex-start;text-align:right}
 /* "Il tuo progetto qui": la frase dell'apertura, nello stesso punto e nella stessa misura, con il soggetto da scrivere */
-.sb-work.free{inset:0 var(--edge) 4vh;display:grid;place-content:center;justify-items:center;gap:0}
+.sb-work.free{inset:0 var(--edge) 4vh;grid-template-columns:auto;place-content:center;justify-items:center;gap:0}
 .yb{display:grid;justify-items:center;gap:28px;text-align:center}
 .yb-t{font-size:calc(min(var(--display-px),9.4vw) * var(--fit,1))}
 .yb-t>span{display:block;width:fit-content;margin:0 auto;white-space:nowrap}
@@ -365,19 +322,21 @@ body.holding{user-select:none}
 .yb-name.empty:not(:focus-within)::before{content:"";position:absolute;right:-.04em;top:.12em;bottom:.1em;width:2px;background:currentColor;animation:yb-caret 1.1s steps(1) infinite}
 @keyframes yb-caret{50%{opacity:0}}
 .yb-p{max-width:34em;text-wrap:balance}
-.sb-work.free .send{margin:4px 0 0;align-self:auto;justify-self:center}
+.sb-work.free .send{grid-area:auto;margin:4px 0 0;justify-self:center}
 /* la grana e l'ombra ai bordi sono della nebulosa: sopra una foto la sporcano */
 .vig,.grain{transition:opacity .3s}
 .in-works :is(.vig,.grain){opacity:0}
 .hud{color:var(--ink);transition:opacity .4s ease .3s,visibility 0s .3s,color .3s}
-.pale-top .hud{--ink:#18181B;--ln:rgba(24,24,27,.3)}
-.pale-low .sb-work,.pale-bar .bar{--ink:#18181B}
+:root:not(:has(:is(.has-dossier,.bar.open))).pale-top .hud{--ink:#18181B;--ln:rgba(24,24,27,.3)}
+/* una grafica in grande, o la lettera sul telefono, prende tutto lo schermo: il nome si toglie con la barra */
+.has-view .hud{opacity:0;visibility:hidden}
+.pale-low .sb-work{--ink:#18181B}
 @media (max-width:1100px){
- .sb-work{bottom:100px;gap:0 24px}
+ .sb-work{gap:6px 24px}
  .w-mark{height:calc(var(--mh) * .8)}
 }
 @media (max-width:900px) and (max-aspect-ratio:1/1){
- .sb-work{bottom:calc(var(--nav-h) + 66px);display:block}
+ .sb-work{bottom:calc(var(--bar-h) + 24px);display:block}
  .w-name{white-space:nowrap;letter-spacing:-.038em!important}
  .sb-work .t-body{margin-top:4px}
  .sb-work .send{height:52px;width:100%;margin:16px 0 0}
@@ -385,27 +344,22 @@ body.holding{user-select:none}
  .yb{gap:20px}
  .sb-work.free .t-body{margin:0}
  .sb-work.free .send{width:auto;margin:4px 0 0}
- /* il menu sta sulla foto, senza il suo fondo */
- .in-works .hud-nav{background:none}
  /* nei reel l'immagine cambia di colpo: il nome del sito cambia colore con lei, non dopo */
  .in-works .hud{transition-duration:.4s,0s,.06s}
- .in-works .hc-sheet{transition-duration:.7s,.06s,.06s}
- .in-works .hud-nav::after{opacity:0}
- .pale-top .hud-nav{--ink:#ECE4CF}
- .pale-bar .hud-nav{--ink:#18181B}
 }
 @media (max-height:519px) and (min-aspect-ratio:1/1){
- .sb-work,.sb-open{bottom:48px}
+ .sb-work,.sb-open{bottom:calc(var(--bar-h) + 16px)}
  .sb-contact{gap:12px}
  .sb-contact form{gap:14px}
  .sb-contact .send{height:40px;margin-top:0}
  .sb-work .send{height:44px;padding:0 22px}
  .w-mark{height:calc(var(--mh) * .55)}
- .sb-work.free{inset:48px var(--edge) 36px}
+ .sb-work.free{inset:44px var(--edge) var(--bar-h)}
+ /* il CV sta già nella barra, e qui il link finirebbe dietro di lei */
+ [data-w=about] .o-open{display:none}
  .yb{gap:10px}
  .yb-t{font-size:calc(38px * var(--fit,1))}
 }
-.no-gl .bar{display:none}
 .no-gl :is(.sb-work,.sb-open){position:static;opacity:1!important;visibility:visible!important;margin:0 max(5vw,16px) 48px}
 
 /* ============ interviste e docenze ============
@@ -438,7 +392,7 @@ body.holding{user-select:none}
 .vo-sign{user-select:text;-webkit-user-select:text}
 @media (hover:hover){.vo:hover a{opacity:.5;transition:opacity .3s}.vo a:hover{opacity:1}}
 @media (max-aspect-ratio:1/1){.vo ul{gap:16px;padding-right:16px}.vo blockquote,.vo-sign{padding:20px}}
-@media (max-height:519px) and (min-aspect-ratio:1/1){.vo a,.vo-shot,.vo-quote>div{gap:8px}.vo a>span>span,.vo-shot span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vo a>span>span+span,.vo-shot span+span{display:none}.vo blockquote,.vo-sign{font-size:18px;padding:16px}.vo-quote{--h:var(--vh)!important}.sb-open{bottom:56px}.sb-open .t-lead{font:var(--ui);margin:4px 0 0}.sb-open div .t-ui{display:none}}
+@media (max-height:519px) and (min-aspect-ratio:1/1){.vo a,.vo-shot,.vo-quote>div{gap:8px}.vo a>span>span,.vo-shot span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vo a>span>span+span,.vo-shot span+span{display:none}.vo blockquote,.vo-sign{font-size:18px;padding:16px}.vo-quote{--h:var(--vh)!important}.sb-open .t-lead{font:var(--ui);margin:4px 0 0}.sb-open div .t-ui{display:none}}
 .no-gl .vo{--vh:240px!important;margin:0;padding:0}
 .no-gl .vo blockquote,.no-gl .vo-sign{font-size:20px}
 
@@ -465,7 +419,7 @@ body.holding{user-select:none}
 .aw-more{display:block;max-width:60ch;text-wrap:pretty}
 .aw-view figcaption a{white-space:nowrap;padding-bottom:4px;background:linear-gradient(currentColor,currentColor) 0 100%/100% 1px no-repeat}
 @media (max-aspect-ratio:1/1){
- .aw{top:72px;bottom:calc(var(--nav-h) + 64px);grid-template-columns:none;grid-template-rows:minmax(0,1fr) minmax(0,1.02fr);gap:16px}
+ .aw{top:72px;bottom:calc(var(--bar-h) + 20px);grid-template-columns:none;grid-template-rows:minmax(0,1fr) minmax(0,1.02fr);gap:16px}
  .aw-view{order:-1;gap:8px}
  .aw-view figcaption{min-height:96px;gap:16px}
  /* le immagini in fila, alte uguali: escono dal bordo destro e si scorrono col dito */
@@ -476,7 +430,7 @@ body.holding{user-select:none}
 @media (prefers-reduced-motion:reduce){.aw-shot{animation:none}}
 .no-gl .sb-work.all{position:relative;height:min(86vh,900px)}
 @media (max-width:900px),(max-aspect-ratio:1/1){.city button{height:44px}}
-@media (prefers-reduced-motion:reduce){.wi,.city-in{animation:none}.city::before,.city span,.bar li,.bar li::after,.bar-head{transition:none}.yb-name::before{animation:none!important}.bar-tool{animation:none}}
+@media (prefers-reduced-motion:reduce){.wi,.city-in{animation:none}.city::before,.city span{transition:none}.yb-name::before{animation:none!important}}
 
 .t-display{font-family:var(--display-family),sans-serif;font-weight:var(--display-weight);line-height:var(--display-leading);letter-spacing:calc(var(--display-tracking) * 1em);word-spacing:calc(var(--display-word) * 1em)}
 /* il clic su tutta la foto. Sta sotto testi, menu e barra */
@@ -514,7 +468,7 @@ body:has(.bar:hover,.bar.grab,:is(.hud,.sb-work) :is(a,button):hover) .ring.open
 .reel.pale::before{opacity:0}
 .reel::after{bottom:0;height:380px;background:linear-gradient(rgb(15 15 17/0),rgb(15 15 17/.64) 28%,rgb(15 15 17/.93) 52%,rgb(15 15 17) 70%)}
 .reel-dusk{position:absolute;inset:0;background:rgb(15 15 17);opacity:var(--dusk,0)}
-.reel-over{position:absolute;z-index:3;left:var(--edge);right:var(--edge);bottom:calc(var(--nav-h) + 28px);max-width:560px;display:grid;justify-items:start;color:var(--ink);opacity:var(--rest,1);transition:opacity .2s}
+.reel-over{position:absolute;z-index:3;left:var(--edge);right:var(--edge);bottom:calc(var(--bar-h) + 20px);max-width:560px;display:grid;justify-items:start;color:var(--ink);opacity:var(--rest,1);transition:opacity .2s}
 .held :is(.reel-over,.reel::before,.reel::after){opacity:0}
 .reel-over :is(h2,p){margin:0}
 .reel .w-name{font-size:min(10.6vw,56px);white-space:normal;text-wrap:balance}
@@ -526,14 +480,14 @@ body:has(.bar:hover,.bar.grab,:is(.hud,.sb-work) :is(a,button):hover) .ring.open
 /* il fondo della scheda lascia passare la grafica, ma due testi uno sull'altro non si leggono */
 .has-dossier .reel-over{opacity:0}
 @media (prefers-reduced-motion:reduce){.cut.on img{animation:none}}
-/* il trattino del lavoro davanti si riempie con il suo reel */
-@media (max-aspect-ratio:1/1){.in-works .at-reel .bar li.here::after{transform:scaleX(var(--reel,0))!important;transition:none}}
 
 /* ============ scheda progetto ============
    A sinistra il racconto, a destra la sfera. Entrando da una foto il buio attorno lo fa la foto stessa, che si spegne nel
    suo colore (photos.ts); da ogni altro punto lo stende il fondo della scheda. Nessuna sfocatura: sopra una scena
    che si muove costa più di tutto il resto, e l'apertura andava a scatti */
 .dossier{position:fixed;inset:0;z-index:20}
+/* le finestre stanno sopra la barra, la scheda di un progetto sotto */
+.dossier.lm{z-index:28}
 .d-back{position:absolute;inset:0;background:rgba(15,15,17,.93);animation:d-in .5s ease both;transition:opacity .5s ease}
 .dossier[data-from=photo] .d-back,.dossier[data-from=reel] .d-back{background:none}
 .lm .d-back{background:rgba(15,15,17,.8);animation-duration:.35s;transition-duration:.3s}
@@ -545,32 +499,29 @@ body:has(.bar:hover,.bar.grab,:is(.hud,.sb-work) :is(a,button):hover) .ring.open
 .d-bar,.d-text{transition:opacity .22s ease}
 .dossier.out :is(.d-bar,.d-text){opacity:0}
 /* l'interfaccia della scena si ritira subito e torna quando la grafica è di nuovo al suo posto */
-.bar{transition:opacity .4s ease .3s,visibility 0s .3s,color .3s}
-.has-dossier :is(.hud,.bar,.blocks,.cities,.hit){transition:opacity .22s ease,visibility 0s .22s!important}
+.has-dossier :is(.blocks,.cities,.hit){transition:opacity .22s ease,visibility 0s .22s!important}
 .gl{transition:opacity .5s ease}
 /* salto dal menu: la scena si spegne in un attimo, la pagina salta, si riaccende già sulla sezione */
 .is-jump .gl{opacity:0;transition:opacity .2s ease}
 .is-jump .cap,.is-jump .blocks,.is-jump .cities{filter:opacity(0);transition:filter .2s ease}
-.has-dossier .hud,.has-dossier .bar,.has-dossier .blocks,.has-dossier .cap,.has-dossier .hit,.has-dossier .cities{opacity:0!important;visibility:hidden!important}
-.d-sheet{position:absolute;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr);pointer-events:none}
+.has-dossier .blocks,.has-dossier .cap,.has-dossier .hit,.has-dossier .cities{opacity:0!important;visibility:hidden!important}
+.d-sheet{position:absolute;inset:0 0 var(--bar-h);display:grid;grid-template-rows:auto minmax(0,1fr);pointer-events:none}
 .d-sheet>*{pointer-events:auto}
-.d-bar{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 24px}
+.d-bar{position:relative;z-index:2;display:flex;justify-content:flex-end;align-items:center;gap:16px;padding:16px var(--edge)}
 .d-actions{display:flex;gap:24px}
-.d-actions button:not(.hud-call){font:inherit;letter-spacing:inherit;color:var(--ink);background:none;border:0;padding:6px 0;cursor:pointer;text-decoration:underline 1px transparent;text-underline-offset:4px;transition:text-decoration-color .25s}
+.d-actions button{font:inherit;letter-spacing:inherit;color:var(--ink);background:none;border:0;padding:6px 0;cursor:pointer;text-decoration:underline 1px transparent;text-underline-offset:4px;transition:text-decoration-color .25s}
 .d-actions button:hover,.d-actions button:focus-visible{text-decoration-color:currentColor}
 .d-actions{align-items:center}
-/* nella scheda pende dal bordo della barra */
-.d-bar .hud-call{align-self:flex-start;margin:-18px 0 -40px}
 .d-bar .d-actions button svg{display:none}
 /* il racconto a sinistra, stretto come una colonna di testo; la sfera dei lavori prende il resto */
-.d-grid{display:grid;grid-template-columns:minmax(320px,4fr) minmax(0,8fr);min-height:0;transition:opacity .2s ease}
+.d-grid{display:grid;grid-template-columns:minmax(calc(var(--edge) + 330px),4fr) minmax(0,8fr);min-height:0;transition:opacity .2s ease}
 .d-grid.turn{opacity:0}
 /* il testo entra mentre la grafica è ancora in viaggio: si comincia a leggere senza aspettarla */
 .d-info{animation:d-up .6s cubic-bezier(.2,.7,.2,1) .3s both}
 .d-bar{animation:d-in .5s ease .3s both}
 /* overflow-anchor spento: quando una fila di pagine scorre, Chrome credeva che il testo si fosse mosso e lo "correggeva"
    di migliaia di pixel. Qui non serve: ogni immagine ha già la sua misura prima di arrivare */
-.d-text{min-height:0;overflow-y:auto;overflow-anchor:none;overscroll-behavior:contain;scrollbar-width:none;padding:8px max(4vw,24px) 112px;-webkit-mask-image:linear-gradient(transparent,#000 32px,#000 calc(100% - 64px),transparent);mask-image:linear-gradient(transparent,#000 32px,#000 calc(100% - 64px),transparent)}
+.d-text{min-height:0;overflow-y:auto;overflow-anchor:none;overscroll-behavior:contain;scrollbar-width:none;padding:8px 24px 112px var(--edge);-webkit-mask-image:linear-gradient(transparent,#000 32px,#000 calc(100% - 64px),transparent);mask-image:linear-gradient(transparent,#000 32px,#000 calc(100% - 64px),transparent)}
 .d-text::-webkit-scrollbar{display:none}
 .d-info{display:grid;gap:24px;max-width:46ch;padding-top:16px}
 .d-title{margin:0;font-size:var(--display-s)}
@@ -655,7 +606,7 @@ body:has(.bar:hover,.bar.grab,:is(.hud,.sb-work) :is(a,button):hover) .ring.open
 .lm form{display:grid;gap:32px;justify-items:start}
 @media (max-width:900px){.lm{padding:16px}.lm-panel{padding:16px 20px 24px;gap:24px}}
 .l-go{display:flex;flex-wrap:wrap;align-items:center;gap:16px 28px}
-.l-go .o-open{border:0;padding:0 0 6px;background-color:transparent;color:inherit;cursor:pointer}
+:is(.l-go,.d-end) .o-open{border:0;padding:0 0 6px;background-color:transparent;color:inherit;cursor:pointer}
 /* il calendario delle call: più largo della lettera, perché i giorni e gli orari stiano affiancati */
 .cm-panel{width:min(1040px,100%);height:min(680px,calc(calc(var(--svh,1svh)*100) - 48px));grid-template-rows:auto 1fr;gap:16px;overflow:hidden;padding-bottom:16px}
 .lm-bar h2{margin:0;font:inherit;letter-spacing:inherit}
@@ -690,28 +641,25 @@ button.d-link{border:0;background-color:transparent;color:inherit;padding:0 0 6p
  .d-sheet{display:block;overflow-y:auto;overflow-anchor:none;overscroll-behavior:contain;pointer-events:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch}
  .d-grid{grid-template-columns:1fr;padding:0 0 64px}
  .ms-stage{order:-1;height:calc(var(--svh,1svh)*58)}
- .d-text{overflow:visible;-webkit-mask-image:none;mask-image:none;padding:8px 16px 0}
+ .d-text{overflow:visible;-webkit-mask-image:none;mask-image:none;padding:8px var(--edge) 0}
  /* barra ferma con un fondo pieno: con la sfumatura il racconto le passava sotto e i comandi si leggevano sopra il testo */
- .d-bar{position:sticky;top:0;padding:14px 16px;background:rgba(15,15,17,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+ .d-bar{position:sticky;top:0;padding:16px var(--edge) 14px;background:rgba(15,15,17,.94);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
  /* da bordo a bordo, con più aria del normale: è una pausa fra due parti, non l'illustrazione di un paragrafo */
- .d-plates{display:grid;gap:8px;margin:12px -16px}
+ .d-plates{display:grid;gap:8px;margin:12px calc(-1*var(--edge))}
  .d-plate-row{display:grid;gap:8px}
  .d-plate{position:relative;display:block;padding:0;border:0;background:none;overflow:hidden;cursor:zoom-in}
  .d-plate img,.d-plate video{display:block;width:100%;height:auto}
- .d-plate-film{position:absolute;left:0;right:0;bottom:0;padding:40px 16px 12px;text-align:left;color:var(--ink);background:linear-gradient(transparent,rgba(15,15,17,.78))}
+ .d-plate-film{position:absolute;left:0;right:0;bottom:0;padding:40px var(--edge) 12px;text-align:left;color:var(--ink);background:linear-gradient(transparent,rgba(15,15,17,.78))}
  .d-view-media{padding:64px 12px 8px}
  .d-view-media img,.d-view-media video{max-width:calc(100vw - 24px);max-height:calc(calc(var(--svh,1svh)*100) - 190px)}
  .d-film{--fw:min(calc(100vw - 24px),calc((calc(var(--svh,1svh)*100) - 190px) * var(--r)))}
  .d-view-bar{padding:12px 16px 20px;flex-wrap:wrap}
  .d-view-close{top:12px;right:16px;height:44px;padding:0 20px}
  .d-actions{gap:16px}
- .d-bar .hud-call{margin:-14px 4px -40px 0}
- .d-bar .d-actions button:not(.hud-call) span{display:none}
+ .d-bar .d-actions button span{display:none}
  .d-bar .d-actions button svg{display:block}
  .d-bar .d-actions button:has(svg){display:grid;place-items:center;width:44px;height:44px;margin:-10px -8px;padding:0}
 }
-/* sul telefono stretto il conto dei progetti lascia il posto al pulsante, che senza parole non si capirebbe */
-@media (max-width:420px){.d-bar>span:first-child{display:none}.d-bar{justify-content:flex-end}.d-bar .hud-call{margin-right:auto}.d-actions{flex:1}}
 @media (prefers-reduced-motion:reduce){.d-back,.d-info,.d-bar,.lm-panel{animation:none}}
 
 /* idle: quando nessuno tocca niente il testo si ritira e lascia la scena al sistema che gira.

@@ -13,7 +13,7 @@ try {
   const page = await browser.newPage();
   await page.setViewport({ width: 1200, height: 630 });
   // in un'anteprima il menu non si può toccare: restano la scena, il titolo e il nome
-  const clean = () => page.addStyleTag({ content: '.hud-nav,.hud-tr,.bar,.cur,.ring,.cap,.cv .hud,.cv-head .t-body,.cv-act{display:none!important}' });
+  const clean = () => page.addStyleTag({ content: '.bar,.cur,.ring,.cap,.cv .hud,.cv-head .t-body,.cv-act{display:none!important}' });
 
   await page.goto(base, { waitUntil: 'load' });
   await page.waitForFunction(() => !document.querySelector('.pre'), { timeout: 40000 });
