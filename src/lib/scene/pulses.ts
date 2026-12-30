@@ -9,6 +9,11 @@ import type { Vec3 } from './math';
 export const MAX_PULSES = 6;
 /** Oltre quest'età, in secondi, l'onda ha fatto il giro della sfera e si è spenta. */
 const LIFE = 3.2;
+/**
+ * Come corre l'anello di luce: `speed` in radianti al secondo, `fade` quanto svelto si spegne.
+ * Lo shader lo disegna e il suono lo segue con gli stessi numeri: cambiandoli qui restano insieme.
+ */
+export const RING = { speed: 1.35, fade: 0.9 };
 
 export class Pulses {
   private origin = new Float32Array(MAX_PULSES * 4);

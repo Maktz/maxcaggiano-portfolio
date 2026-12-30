@@ -4,6 +4,7 @@
 // sono onde che attraversano la sfera e impulsi che rispondono alle azioni.
 
 import { LAND_GLSL } from './land';
+import { MAX_PULSES, RING } from './pulses';
 import { GLOBE, MAX_BANDS, PLANET, PLANET_SHARE, ROLL } from './rings';
 
 // grafite in tutto il sito, la stessa di --bg in sistema.css
@@ -15,8 +16,7 @@ export const MAX_STATIONS = 16;
 /** Un numero come lo vuole GLSL: con il punto anche se è intero. */
 const fl = (v: number) => v.toFixed(4);
 
-/** Stesso valore di MAX_PULSES in pulses.ts. */
-const PULSES = 6;
+const PULSES = MAX_PULSES;
 
 export const POINT_VS = `#version 300 es
 precision highp float;
@@ -70,8 +70,8 @@ float pulse(vec3 d, out vec3 pc){
     float age = uPulse[i].w;
     if (age < 0.) continue;
     float ang = acos(clamp(dot(d, uPulse[i].xyz), -1., 1.));
-    float ring = (ang - age * 1.35) / .16;
-    float v = uPulseK[i] * (exp(-ring * ring) * exp(-age * .9) + exp(-ang * ang * 50.) * exp(-age * 3.5));
+    float ring = (ang - age * ${fl(RING.speed)}) / .16;
+    float v = uPulseK[i] * (exp(-ring * ring) * exp(-age * ${fl(RING.fade)}) + exp(-ang * ang * 50.) * exp(-age * 3.5));
     s += v; pc += uPulseC[i] * v;
   }
   pc /= max(s, 1e-4);

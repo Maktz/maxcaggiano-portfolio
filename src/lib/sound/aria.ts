@@ -3,6 +3,9 @@
 // lo scroll e il mouse soffiano nella canna, i tasti e i tocchi sono note brevi, d'aria, che rispondono subito.
 // Tutto calcolato dal browser: nessun file da scaricare. Questo modulo si carica solo quando il suono si accende.
 
+import { RISE } from '@/lib/scene/land';
+import { RING } from '@/lib/scene/pulses';
+
 const TAU = Math.PI * 2;
 /** Il Mi più grave della chitarra: tutte le altre note ne sono rapporti interi, così si fondono senza battere. */
 const ROOT = 82.41;
@@ -18,6 +21,13 @@ const CHORDS = [
   [1, 5 / 2, 10 / 3, 9 / 2, 5],
 ];
 const chordOf = (i: number): number[] => (i < 0 ? HOME : CHORDS[i % CHORDS.length]);
+/** Le corde tese attraverso la forma, dalla più bassa alla più alta: le note dell'accordo su due ottave e mezzo, a distanze che non stridono. */
+const STRINGS = 7;
+const stringsOf = (chord: number[]): number[] => {
+  const all = [1, 2, 4].flatMap((k) => chord.map((n) => n * k)).filter((n) => n >= 2 && n <= 10.1).sort((a, b) => a - b);
+  const clear = all.reduce<number[]>((o, n) => (o.length && n / o[o.length - 1] < 1.09 ? o : [...o, n]), []);
+  return Array.from({ length: STRINGS }, (_, i) => clear[Math.round((i * (clear.length - 1)) / (STRINGS - 1))]);
+};
 
 /** Il velo davanti a tutto, in hertz: chiuso nella scena, aperto dentro un progetto, ancora più chiuso quando il sito riposa. */
 const VEIL = { scene: 1900, sheet: 5200, idle: 1100 };
@@ -72,7 +82,11 @@ export interface Aria {
   stroke: (speed: number, x: number, y: number) => void;
   /** una nota breve sotto la mano: `at` sceglie quale, `g` quanto forte */
   note: (at: number, x: number, g: number) => void;
-  press: (x: number) => void;
+  press: (x: number, g?: number) => void;
+  /** l'onda che parte da un punto della forma (−1–1 in larghezza e in altezza) e la attraversa; `side` è dove sta la forma, `k` quanto è forte */
+  wave: (x: number, y: number, side: number, k: number) => void;
+  /** la terra che si alza sotto il dito */
+  mound: (x: number, side: number) => void;
   /** la pressione lunga sulla nebulosa, 0–1 */
   hold: (v: number) => void;
   open: () => void;
@@ -119,6 +133,9 @@ export const makeAria = (ctx: BaseAudioContext, out: AudioNode): Aria => {
   // quello che sta sotto la mano passa quasi tutto da qui, asciutto, e lascia solo la coda nella stanza
   const near = gain(1, cut);
   near.connect(gain(0.35, room));
+  // l'onda sulla forma ha ancora meno stanza: con tutta la coda il colpo arriverebbe un quarto di secondo dopo la luce
+  const skin = gain(1.35, cut);
+  skin.connect(gain(0.13, room));
 
   const osc = (f: number, cents: number, to: AudioNode | AudioParam, t: number, end: number) => {
     const o = ctx.createOscillator();
@@ -173,12 +190,12 @@ export const makeAria = (ctx: BaseAudioContext, out: AudioNode): Aria => {
     notes.forEach((k, i) => tone(k, { ...o, t: o.t + i * o.gap, g: o.g * (k > 3 ? 0.55 : 1), pan: side(i, notes.length) }));
 
   /** Una nota breve, come un colpo di fiato in un flauto: arriva in due centesimi di secondo e si spegne da sola. */
-  const puff = (ratio: number, g: number, pan: number, down = 0.9) => {
+  const puff = (ratio: number, g: number, pan: number, down = 0.9, to: AudioNode = near) => {
     const t = ctx.currentTime;
     const end = t + down * 1.8;
     const at = ctx.createStereoPanner();
     at.pan.value = pan;
-    at.connect(near);
+    at.connect(to);
     const e = gain(0, at);
     e.gain.setValueAtTime(0, t);
     e.gain.linearRampToValueAtTime(g, t + 0.022);
@@ -194,6 +211,23 @@ export const makeAria = (ctx: BaseAudioContext, out: AudioNode): Aria => {
     lip.gain.linearRampToValueAtTime(g * 0.5, t + 0.012);
     lip.gain.setTargetAtTime(0, t + 0.02, 0.035);
     blow(Math.min(5200, f * 5), 1.1, 1, lip, t, t + 0.4);
+    body.onended = () => { at.disconnect(); };
+  };
+
+  /** Un granello della stessa voce, più leggero, per quando ne serve una dozzina: `far` lo mette dietro la forma. */
+  const grain = (t: number, ratio: number, g: number, pan: number, far: boolean, down: number) => {
+    const end = t + down * 1.8;
+    const at = ctx.createStereoPanner();
+    at.pan.value = Math.max(-1, Math.min(1, pan));
+    at.connect(skin);
+    const e = gain(0, at);
+    e.gain.setValueAtTime(0, t);
+    e.gain.linearRampToValueAtTime(g, t + 0.018);
+    e.gain.setTargetAtTime(0, t + 0.035, down / 4);
+    const f = ROOT * ratio;
+    const body = osc(f, 0, gain(0.5, e), t, end);
+    if (!far) osc(f * 2, 3, gain(0.12, e), t, end);
+    blow(f, 16, far ? 1.6 : 3.2, e, t, end);
     body.onended = () => { at.disconnect(); };
   };
 
@@ -283,9 +317,85 @@ export const makeAria = (ctx: BaseAudioContext, out: AudioNode): Aria => {
       const scale = [...chord.slice(1), ...chord.slice(1, 4).map((k) => k * 2)];
       puff(scale[at % scale.length] * (chord[0] < 1 ? 2 : 1), g, (x - 0.5) * 1.4);
     },
-    press: (x) => {
-      puff(chord[1], 0.2, (x - 0.5) * 1.2, 1.3);
-      puff(chord[3] * 2, 0.07, (x - 0.5) * 1.2, 1.1);
+    press: (x, g = 1) => {
+      puff(chord[1], 0.2 * g, (x - 0.5) * 1.2, 1.3);
+      puff(chord[3] * 2, 0.07 * g, (x - 0.5) * 1.2, 1.1);
+    },
+    // L'anello di luce si allarga sulla forma, e i suoi due bordi, quello che sale e quello che scende, pizzicano le corde
+    // mentre le attraversano: le note cadono quando la luce ci passa sopra, e ogni punto toccato ha la sua frase.
+    // Oltre il bordo l'anello gira dietro la forma, e il suono si allontana con lui
+    wave: (x, y, side, k) => {
+      const t = ctx.currentTime;
+      // con le cuffie senza fili tutto suona in ritardo: la prima nota non si può anticipare, il resto della corsa sì
+      const late = Math.min(0.25, (ctx as AudioContext).outputLatency || 0);
+      const v = 0.6 + 0.5 * k;
+      const up = Math.asin(Math.max(-1, Math.min(1, y)));
+      const across = Math.asin(Math.max(-1, Math.min(1, x)));
+      const strings = stringsOf(chord);
+      const place = (a: number) => ((Math.sin(a) + 1) / 2) * STRINGS - 0.5;
+      const from = Math.max(0, Math.min(STRINGS - 1, Math.round(place(up))));
+      puff(strings[from], 0.36 * v, side * 0.4 + x * 0.6, 1.2, skin);
+
+      const src = ctx.createBufferSource();
+      src.buffer = breath;
+      src.loop = true;
+      const lap = Math.PI / RING.speed - late;
+      const ears: AudioNode[] = [];
+      for (const way of [1, -1]) {
+        const pan = (a: number) => Math.max(-1, Math.min(1, side * 0.4 + 0.8 * Math.sin(across + way * a)));
+        const front = (a: number) => Math.cos(up + way * a) > 0;
+        let was = place(up);
+        for (let a = 0.02; a < Math.PI; a += 0.02) {
+          const at = place(up + way * a);
+          const string = Math.max(Math.floor(was), Math.floor(at));
+          const when = a / RING.speed - late;
+          if (Math.floor(was) !== Math.floor(at) && when > 0.05 && strings[string]) {
+            grain(t + when, strings[string], 0.17 * v * Math.exp(-RING.fade * (when + late)) * (front(a) ? 1 : 0.4), pan(a), !front(a), front(a) ? 1.1 : 1.5);
+          }
+          was = at;
+        }
+        // il fiato fra una nota e l'altra: cresce e cala con la luce dell'anello, che è tanta quanto l'anello è largo
+        const N = 48;
+        const curve = (f: (a: number, s: number) => number) =>
+          Float32Array.from({ length: N }, (_, i) => { const s = late + (lap * i) / (N - 1); return f(s * RING.speed, s); });
+        const p = ctx.createStereoPanner();
+        p.connect(skin);
+        ears.push(p);
+        p.pan.setValueCurveAtTime(curve(pan), t, lap);
+        const g = gain(0, p);
+        g.gain.setValueCurveAtTime(curve((a, s) => 0.2 * v * Math.max(0, Math.sin(a)) ** 0.7 * Math.exp(-RING.fade * s) * (front(a) ? 1 : 0.5)), t, lap);
+        const b = filter('bandpass', 900, 2.2, g);
+        b.frequency.setValueCurveAtTime(curve((a) => 420 * 2 ** ((Math.sin(up + way * a) + 1) * 1.45)), t, lap);
+        src.connect(b);
+      }
+      src.onended = () => ears.forEach((n) => n.disconnect());
+      src.start(t, Math.random() * 4);
+      src.stop(t + lap + 0.05);
+    },
+    // la terra sale in mezzo secondo e la nota sale con lei
+    mound: (x, side) => {
+      const t = ctx.currentTime;
+      const at = ctx.createStereoPanner();
+      at.pan.value = Math.max(-1, Math.min(1, side * 0.4 + x * 0.6));
+      at.connect(near);
+      const e = gain(0, at);
+      e.gain.setValueAtTime(0, t);
+      e.gain.linearRampToValueAtTime(0.16, t + RISE);
+      e.gain.setTargetAtTime(0, t + RISE, 0.4);
+      const end = t + RISE + 2.4;
+      const o = osc(ROOT * chord[1], 0, gain(0.5, e), t, end);
+      const s = ctx.createBufferSource();
+      s.buffer = breath;
+      s.loop = true;
+      const b = filter('bandpass', ROOT * chord[1] * 2, 9, gain(2.4, e));
+      s.connect(b);
+      for (const [f, k] of [[o.frequency, 1], [b.frequency, 2]] as const) {
+        f.setValueAtTime(ROOT * chord[1] * k, t);
+        f.exponentialRampToValueAtTime(ROOT * chord[2] * 2 * k, t + RISE);
+      }
+      s.start(t, Math.random() * 4);
+      s.stop(end);
+      o.onended = () => { at.disconnect(); };
     },
     hold: (v) => holdAir(0.24 * v, 300 + 1500 * v, [chord[0] * 2 * (1 + v), chord[2] * (1 + v)], 0),
     open: () => {

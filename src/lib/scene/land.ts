@@ -11,7 +11,7 @@ export const LAND = { x: 1.3, z: 0.95, low: -0.12 };
 /** Quanto deve spostarsi il cursore perché cominci una traccia nuova. */
 const GAP = 0.17;
 /** Secondi che una traccia impiega a salire e a spianarsi. */
-const RISE = 0.45;
+export const RISE = 0.45;
 const FADE = 7;
 /** Dopo tanti secondi senza un gesto il rilievo si muove da sé. */
 const ALONE = 2.4;

@@ -1,6 +1,7 @@
 // L'interruttore del suono e quello che succede attorno: all'arrivo il sito tace, si accende solo da «Suono»,
 // e alla visita dopo se lo ricorda. Chi non lo accende non scarica niente in più.
 
+import type { ShapeTouch } from '@/lib/scene/engine';
 import type { Aria } from './aria';
 
 const KEY = 'mc-suono';
@@ -13,6 +14,10 @@ const BEAT = { on: 0.3, off: 0.15 };
 const FULL = { trip: 1.3, sheet: 1300, hand: 1700 };
 /** Due note sotto la mano non si toccano: sotto questo tempo diventano un ronzio. */
 const NOTE_MS = 85;
+/** Due onde sulla forma non si accavallano: il primo gesto dopo l'idle ne fa partire una da sé, e il clic ne porta un'altra. */
+const WAVE_MS = 220;
+/** Quanto pesa il colpo di un clic sulla scena: lì la voce è dell'onda, che parte quando si lascia. */
+const SOFT = 0.35;
 /** Il mouse che passa sulla scena suona come un dito su un'arpa: quante corde, e quanto deve correre per pizzicarle. */
 const STRINGS = 9;
 const PLUCK = 0.16;
@@ -28,6 +33,7 @@ let project = -1;
 let timer = 0;
 let sleep = 0;
 let cityAt = 0;
+let waveAt = 0;
 let ready = true;
 let resting = false;
 /** quello che si muove, raccolto dagli eventi e letto a ogni fotogramma */
@@ -144,6 +150,15 @@ export const sound = {
     cityAt = now;
     aria?.city(i);
   },
+  /** la forma ha raccolto un gesto: un'onda che la attraversa, o la terra che si alza */
+  touch: ({ kind, x, y, side, k }: ShapeTouch) => {
+    const now = performance.now();
+    if (!on) return;
+    if (kind === 'mound') { aria?.mound(x, side); return; }
+    if (now - waveAt < WAVE_MS) return;
+    waveAt = now;
+    aria?.wave(x, y, side, k);
+  },
   /** la corda della barra pizzicata in un punto dello schermo (0–1): `k` dice quanto forte */
   pluck: (x: number, k: number) => note(x, 0.5, 0.08 + 0.14 * k),
   /** quanto si sente adesso, da 0 a 1, e quanto è acuto, in hertz. Null quando il sito tace */
@@ -214,7 +229,7 @@ export const mindSound = (page = false): (() => void) => {
     move.x = x;
     move.y = y;
     move.string = Math.floor(x * STRINGS);
-    aria?.press(x);
+    aria?.press(x, (e.target as Element | null)?.closest?.(`${TOUCHABLE},.hit`) ? 1 : SOFT);
   };
   const tab = (e: FocusEvent) => {
     const el = e.target as Element | null;

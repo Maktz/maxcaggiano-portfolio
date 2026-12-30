@@ -47,7 +47,12 @@ export interface SceneElements {
   ring?: HTMLElement | null;
   /** i blocchi di testo delle sezioni, con il nome della stazione in `data-w`: la scena si dispone sulla loro altezza */
   texts?: HTMLElement[];
+  /** un gesto che la forma ha raccolto: serve al suono, che lo segue insieme alla luce */
+  onTouch?: (t: ShapeTouch) => void;
 }
+
+/** `x` e `y` sono il punto sulla forma visto da chi guarda (−1–1), `side` dove sta la forma sullo schermo (−1–1), `k` la forza. */
+export interface ShapeTouch { kind: 'wave' | 'mound'; x: number; y: number; side: number; k: number }
 
 export interface FrameInfo {
   T: number;
@@ -699,6 +704,7 @@ export class Scene {
     this.surprise(420);
     this.pulses.add(o, 1.2, now / 1000, this.acc);
     this.splash = { p: o, t: now / 1000 };
+    this.tell('wave', o, 1.2);
   }
 
   // le tappe: la forma della nebulosa è fluida e a metà di un passaggio non dice niente, quindi la pagina
@@ -848,6 +854,7 @@ export class Scene {
       g.live = true;
       this.trip = null;
       // è uno scroll, non una pressione
+      this.swept = true;
       this.letGo();
     }
     e.preventDefault();
@@ -920,7 +927,11 @@ export class Scene {
 
   private onLeave = (): void => { this.s.on = false; };
 
+  /** il dito appoggiato sta facendo scorrere la pagina */
+  private swept = false;
+
   private onDown = (e: PointerEvent): void => {
+    this.swept = false;
     const el = e.target as Element | null;
     // una foto si preme, e lasciandola si apre il progetto
     if (el?.closest?.('.hit') && e.button === 0 && !this.reduced) {
@@ -931,6 +942,10 @@ export class Scene {
     this.sculpt(e.clientX, e.clientY, 1.5);
     // sui comandi e dentro la scheda di un progetto la presa non parte
     if (el?.closest?.('a,button,input,textarea,label,form,.reel,[data-nohold]')) return;
+    if (this.shape[6] > 0.5) {
+      const o = this.pointOnSphere(e.clientX, e.clientY);
+      if (o) this.tell('mound', o, 1);
+    }
     this.s.holding = true;
     this.s.holdT = 1;
     document.body.classList.add('holding');
@@ -948,11 +963,21 @@ export class Scene {
     // più a lungo si è tenuto, più è forte
     this.surprise(380);
     const o = this.pointOnSphere(e.clientX, e.clientY);
-    if (o && !this.reduced) {
-      this.pulses.add(o, 0.5 + this.s.hold * 0.9, performance.now() / 1000, this.acc);
+    if (!o) return;
+    const k = 0.5 + this.s.hold * 0.9;
+    if (!this.reduced) {
+      this.pulses.add(o, k, performance.now() / 1000, this.acc);
       this.splash = { p: o, t: performance.now() / 1000 };
     }
+    // un dito che ha fatto scorrere la pagina non ha toccato la forma: lì suona già lo scroll
+    if (!this.swept && e.type !== 'pointercancel') this.tell('wave', o, k);
   };
+
+  /** Racconta un gesto che la forma ha raccolto, visto da chi guarda: il punto sulla forma e dove lei sta sullo schermo. */
+  private tell(kind: ShapeTouch['kind'], o: Vec3, k: number): void {
+    const c = this.cam;
+    if (c) this.els.onTouch?.({ kind, x: dot3(o, c.x), y: dot3(o, c.y), side: -c.shift, k });
+  }
 
   /** La direzione in cui guarda la camera attraverso un punto dello schermo. */
   private rayTo(x: number, y: number): Vec3 | null {

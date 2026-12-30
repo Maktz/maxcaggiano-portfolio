@@ -316,7 +316,7 @@ export default function Experience() {
       // la tinta del momento sale sulla radice: serve al bordo del fuoco e alla selezione del testo
       if (f.accent !== lastAccent) document.documentElement.style.setProperty('--acc', (lastAccent = f.accent));
     };
-    const scene = new Scene({ canvas, track, cursor: curRef.current, ring: ringRef.current, texts: overlays }, STATIONS, onFrame);
+    const scene = new Scene({ canvas, track, cursor: curRef.current, ring: ringRef.current, texts: overlays, onTouch: sound.touch }, STATIONS, onFrame);
     if (!scene.ok) {
       setNoGL(true);
       preRef.current = 'done';
