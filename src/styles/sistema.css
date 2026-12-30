@@ -147,7 +147,7 @@ a{color:inherit;text-decoration:none}
 }
 /* la barra in basso, la stessa in ogni capitolo. Il capitolo in cui si è sta aperto, con i nomi delle sue tappe;
    gli altri restano trattini. Afferrata diventa un righello, con una tacca per tappa e la testa sotto il dito (lib/scene/bar.ts) */
-.bar{--ease:cubic-bezier(.5,0,.2,1);position:fixed;left:var(--edge);right:var(--edge);bottom:36px;z-index:10;display:grid;grid-template-columns:minmax(0,1fr) minmax(112px,auto);column-gap:32px;align-items:start;justify-items:start;color:var(--ink);transition:opacity .35s,color .3s;touch-action:none;user-select:none;-webkit-user-select:none}
+.bar{--ease:cubic-bezier(.5,0,.2,1);position:fixed;left:var(--edge);right:var(--edge);bottom:36px;z-index:10;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(112px,auto);column-gap:32px;align-items:start;justify-items:start;color:var(--ink);transition:opacity .35s,color .3s;touch-action:none;user-select:none;-webkit-user-select:none}
 .bar-lane{position:relative;width:100%;height:48px}
 .bar-lane::before{content:"";position:absolute;left:0;right:0;top:12px;height:1px;background:currentColor;opacity:0;transition:opacity .3s}
 .bar ol{margin:0;padding:0;list-style:none}
@@ -167,6 +167,20 @@ a{color:inherit;text-decoration:none}
 .bar-tool::before{content:"";position:absolute;inset:-14px -12px -12px}
 @keyframes tool-in{from{opacity:0}}
 /* dove si è, scritto sopra la linea: dove i nomi non ci stanno, e mentre si trascina */
+/* il suono: spento è un'onda quasi piatta, acceso si alza e scorre */
+.bar-snd{position:relative;display:flex;align-items:center;gap:10px;height:26px;margin-top:20px;padding:0;border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.bar-snd::before{content:"";position:absolute;inset:-12px -12px -10px}
+.bar-snd svg{display:block;overflow:hidden;opacity:.6;transition:opacity .4s}
+.bar-snd g{transform:scaleY(.28);transform-origin:0 7px;transition:transform 1.1s cubic-bezier(.3,0,.2,1)}
+.bar-snd path{fill:none;stroke:currentColor;stroke-width:1.4;vector-effect:non-scaling-stroke;animation:snd 2.6s linear infinite paused}
+.bar-snd[aria-pressed=true] svg{opacity:1}
+.bar-snd[aria-pressed=true] g{transform:none}
+.bar-snd[aria-pressed=true] path{animation-play-state:running}
+/* fra 1000 e 1240 lo spazio serve ai nomi delle tappe: resta l'onda */
+@media (min-width:1001px) and (max-width:1240px){.bar{column-gap:20px}.bar-snd span{display:none}}
+@keyframes snd{to{transform:translateX(14px)}}
+@media (hover:hover){.bar-snd:hover svg{opacity:1}.bar-snd[aria-pressed=false]:hover g{transform:scaleY(.6)}}
+@media (prefers-reduced-motion:reduce){.bar-snd g{transition:none}.bar-snd path{animation:none}}
 .bar-now{position:absolute;left:0;bottom:calc(100% - 4px);margin:0;white-space:pre;opacity:0;transition:opacity .25s;pointer-events:none}
 @media (hover:hover){
  .bar-lane:hover .bar-head{transform:translateX(var(--x,0px)) scale(1)}
@@ -185,7 +199,12 @@ a{color:inherit;text-decoration:none}
 }
 /* sul telefono barra e menu sono una cosa sola: sopra la linea dove si è e cosa si può fare, sotto le sezioni */
 @media (max-width:900px) and (max-aspect-ratio:1/1){
- .bar{bottom:calc(var(--nav-h) - 16px);display:block}
+ .bar{bottom:calc(var(--nav-h) - 16px);grid-template-columns:minmax(0,1fr) auto;column-gap:14px}
+ /* l'onda chiude la linea del percorso; la parola la spiega all'apertura, dove c'è posto */
+ .bar-snd{height:32px;margin:0}
+ .bar-snd::before{inset:-10px -16px -4px -10px}
+ .bar-snd span{position:absolute;right:0;bottom:calc(100% - 2px);opacity:0;transition:opacity .25s;pointer-events:none}
+ @media (min-width:400px){.bar-now.is-intro~.bar-snd span{opacity:1}}
  .bar-lane{height:32px}
  .bar-lane::before,.bar li::before,.bar li::after{top:15px}
  .bar li button{padding:0}
@@ -201,6 +220,7 @@ a{color:inherit;text-decoration:none}
  .bar-lane{height:36px}
  .bar li button{padding:0}
  .bar-tool{margin-top:3px;padding-bottom:4px}
+ .bar-snd{margin-top:2px}
  .bar:not(.grab) .bar-now{opacity:0}
 }
 a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:4px}

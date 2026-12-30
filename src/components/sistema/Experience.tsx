@@ -2,6 +2,8 @@ import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type CSSPr
 import { Scene, type FrameInfo, type NavTarget } from '@/lib/scene/engine';
 import { ABOUT_FACTS, CAPTIONS, METHOD_COPY, OPENING, SIDE, STATIONS, toWorkEntries } from '@/data/sistema';
 import { useExit } from '@/hooks/useExit';
+import { useSoundscape } from '@/hooks/useSoundscape';
+import { sound } from '@/lib/sound/sound';
 import { useLayers } from '@/hooks/useLayers';
 import { useProjects } from '@/hooks/useProjects';
 import { paletteOf } from '@/lib/brandPalette';
@@ -319,6 +321,7 @@ export default function Experience() {
       // barra e menu dicono dove si sta andando, dallo stesso istante e con lo stesso passo della scena
       if (f.stop !== lastStop) { setStop((lastStop = f.stop)); setPace(f.pace); }
       if (f.work !== lastWork) setWork((lastWork = f.work));
+      sound.frame(f.beat, f.idle);
       // la tinta del momento sale sulla radice: serve al bordo del fuoco e alla selezione del testo
       if (f.accent !== lastAccent) document.documentElement.style.setProperty('--acc', (lastAccent = f.accent));
     };
@@ -417,6 +420,13 @@ export default function Experience() {
     { label: 'Torna all’inizio', onClick: () => sceneRef.current?.jump(0) },
   ][steps[stop]?.chapter ?? 0];
   openRef.current = open !== null || letter || call || toShare >= 0;
+  useSoundscape({
+    project: open ?? (isProject && steps[stop]?.chapter === 1 ? work : -1),
+    layer: open !== null || letter,
+    view: layers.tag ?? (layers.item === null ? null : String(layers.item)),
+    city,
+    call,
+  });
   useEffect(() => {
     sceneRef.current?.setCity(city ?? -1);
   }, [city]);

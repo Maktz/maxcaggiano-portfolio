@@ -18,7 +18,9 @@ export const ROOMY = 640;
 /** `slim` è il telefono in verticale: restano solo le tappe del capitolo aperto, da margine a margine, perché gli altri capitoli li dice già il menu. */
 export const barSizes = (W: number, slim = false): BarSizes =>
   slim ? { tick: 0, gap: 0, open: 6, split: 0 } :
-  W > 1000 ? { tick: 16, gap: 8, open: 14, split: 16 } : W > ROOMY ? { tick: 12, gap: 6, open: 10, split: 12 } : { tick: 3, gap: 4, open: 6, split: 10 };
+  W > 1000 ? { tick: 16, gap: 8, open: 14, split: 16 } : W > 780 ? { tick: 12, gap: 6, open: 10, split: 12 } :
+  // qui i nomi delle tappe ci stanno appena: i trattini degli altri capitoli cedono il posto
+  W > ROOMY ? { tick: 7, gap: 5, open: 9, split: 10 } : { tick: 3, gap: 4, open: 6, split: 10 };
 
 /**
  * Dove sta ogni tappa a riposo. `chapters` dice a quale capitolo appartiene ciascuna, `need` quanto spazio chiede

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
 import { barSeats, gripAt, gripStep, gripX, ROOMY, type Grip } from '@/lib/scene/bar';
 import type { Step } from '@/lib/scene/steps';
+import SoundSwitch from './SoundSwitch';
 
 /** L'azione del momento, a destra: cambia con il capitolo. */
 export interface Tool { label: string; href?: string; onClick?: () => void }
@@ -69,7 +70,7 @@ export default function RouteBar({ steps, active, tool, slim, intro, onGo, onPee
 
   const down = (e: PointerEvent) => {
     dragged.current = false;
-    if (e.button !== 0 || (e.target as Element).closest('.bar-tool')) return;
+    if (e.button !== 0 || (e.target as Element).closest('.bar-tool,.bar-snd')) return;
     press.current = { id: e.pointerId, x: e.clientX, grip: null };
   };
   const move = (e: PointerEvent) => {
@@ -147,6 +148,7 @@ export default function RouteBar({ steps, active, tool, slim, intro, onGo, onPee
         </ol>
         <i ref={head} className="bar-head" aria-hidden="true" style={grip || !rest ? undefined : ({ '--x': `${(rest.x + rest.w).toFixed(1)}px` } as CSSProperties)} />
       </div>
+      <SoundSwitch />
       {/* sul telefono l'azione la fa già il menu, che sta subito sotto: due righe di voci si pestavano i piedi */}
       {slim ? null : tool.href ? (
         <a key={tool.label} className="bar-tool" href={tool.href} download>{tool.label}</a>

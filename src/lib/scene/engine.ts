@@ -75,6 +75,9 @@ export interface FrameInfo {
   accent: string;
   /** dove si trova ogni città lungo la sua orbita, sullo schermo */
   seats: Seat[];
+  /** quanto è gonfia la sfera dei contatti (0–1) e se la scena riposa: li ascolta il suono */
+  beat: number;
+  idle: boolean;
 }
 
 export type NavTarget = keyof ReturnType<typeof navTargets>;
@@ -1107,6 +1110,8 @@ export class Scene {
       blocks: this.blocks,
       accent: toHex(target),
       seats: this.seats,
+      beat: (w.contact ?? 0) * this.beatNow,
+      idle: this.idle > 0.5,
     });
 
     if (this.ready && this.lay) this.render(T, t, dt, w);
