@@ -23,6 +23,9 @@ export default defineConfig({
         cv: fileURLToPath(new URL('./cv.html', import.meta.url)),
         lost: fileURLToPath(new URL('./404.html', import.meta.url)),
       },
+      // il foglio di stile ha sempre lo stesso nome: a ogni pubblicazione Vercel toglie subito i file di prima,
+      // e chi apriva il sito in quel momento restava con una pagina bianca, senza stile
+      output: { assetFileNames: (a) => (a.name?.endsWith('.css') ? 'assets/[name][extname]' : 'assets/[name]-[hash][extname]') },
     },
   },
   optimizeDeps: {
