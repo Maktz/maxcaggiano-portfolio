@@ -5,10 +5,18 @@ import type { Aria } from './aria';
 
 const KEY = 'mc-suono';
 /** Un cambio di lavoro suona solo se ci si ferma: scorrendo in fretta gli accordi si accavallerebbero. */
-const SETTLE_MS = 140;
+const SETTLE_MS = 90;
 const CITY_MS = 260;
 /** Il battito suona quando la sfera comincia a gonfiarsi, e si riarma quando si è sgonfiata. */
 const BEAT = { on: 0.3, off: 0.15 };
+/** A quanto corrono lo scroll delle scene (tappe al secondo), quello delle schede e il mouse (pixel al secondo) quando sono al massimo. */
+const FULL = { trip: 1.3, sheet: 1300, hand: 1700 };
+/** Due note sotto la mano non si toccano: sotto questo tempo diventano un ronzio. */
+const NOTE_MS = 85;
+/** Il mouse che passa sulla scena suona come un dito su un'arpa: quante corde, e quanto deve correre per pizzicarle. */
+const STRINGS = 9;
+const PLUCK = 0.16;
+const TOUCHABLE = 'a,button,[role=button],input,textarea,.ms-card,.city';
 
 let on = false;
 let ctx: AudioContext | null = null;
@@ -19,6 +27,10 @@ let sleep = 0;
 let cityAt = 0;
 let ready = true;
 let resting = false;
+/** quello che si muove, raccolto dagli eventi e letto a ogni fotogramma */
+const move = { T: 0, seenT: 0, sheet: 0, back: false, hand: 0, x: 0.5, y: 0.5, hold: 0, trip: 0, stroke: 0, string: -1, at: 0 };
+let noteAt = 0;
+let raf = 0;
 /** i video che stanno parlando: finché ce n'è uno il fondo si ritira */
 const talking = new Set<HTMLMediaElement>();
 const heard = new Set<() => void>();
@@ -37,7 +49,8 @@ const start = async (): Promise<void> => {
   set(true);
   clearTimeout(sleep);
   try {
-    ctx ??= new AudioContext({ latencyHint: 'playback' });
+    // la latenza più bassa: un suono che arriva un decimo di secondo dopo il gesto non sembra più suo
+    ctx ??= new AudioContext({ latencyHint: 'interactive' });
     void ctx.resume();
     if (!aria) {
       const { makeAria } = await import('./aria');
@@ -46,13 +59,59 @@ const start = async (): Promise<void> => {
     // nel frattempo si può averlo già spento
     if (!on) return;
     aria.start(project);
+    follow();
     if (talking.size) aria.level(loud());
   } catch {
     set(false);
   }
 };
+/** Una nota breve sotto la mano; `at` la sceglie dalla posizione, così ogni punto dello schermo ha la sua. */
+const note = (x: number, y: number, g: number) => {
+  const now = performance.now();
+  if (!on || now - noteAt < NOTE_MS) return;
+  noteAt = now;
+  aria?.note(Math.floor(x * 5) + Math.floor(y * 4), x, g);
+};
+
+const smooth = (from: number, to: number, dt: number) => from + (to - from) * (1 - Math.exp(-dt * (to > from ? 30 : 9)));
+
+/** A ogni fotogramma: la velocità di quello che si muove diventa aria. */
+const follow = () => {
+  cancelAnimationFrame(raf);
+  move.at = performance.now();
+  move.seenT = move.T;
+  const tick = () => {
+    raf = requestAnimationFrame(tick);
+    const now = performance.now();
+    const dt = Math.min(0.1, (now - move.at) / 1000);
+    if (!aria || dt < 0.012) return;
+    move.at = now;
+    const dT = move.T - move.seenT;
+    move.seenT = move.T;
+    // un salto dal menu non è un viaggio: niente raffica
+    const trip = Math.abs(dT) > 0.6 ? 0 : Math.abs(dT) / dt / FULL.trip;
+    const sheet = Math.abs(move.sheet) / dt / FULL.sheet;
+    if (trip > 0.02) move.back = dT < 0;
+    else if (sheet > 0.02) move.back = move.sheet < 0;
+    move.sheet = 0;
+    move.trip = smooth(move.trip, Math.min(1, Math.max(trip, sheet)), dt);
+    move.stroke = smooth(move.stroke, Math.min(1, move.hand / dt / FULL.hand), dt);
+    move.hand = 0;
+    aria.flow(move.trip < 0.01 ? 0 : move.trip, !move.back);
+    aria.stroke(move.stroke < 0.01 ? 0 : move.stroke, move.x, move.y);
+    aria.hold(move.hold < 0.02 ? 0 : move.hold);
+    const string = Math.floor(move.x * STRINGS);
+    if (string !== move.string) {
+      if (move.string >= 0 && move.stroke > PLUCK) note(move.x, move.y, 0.035 + 0.06 * move.stroke);
+      move.string = string;
+    }
+  };
+  raf = requestAnimationFrame(tick);
+};
+
 const stop = (s = 1.2) => {
   set(false);
+  cancelAnimationFrame(raf);
   aria?.stop(s);
   clearTimeout(sleep);
   // a suono finito il motore si ferma davvero: in pausa non consuma batteria
@@ -77,8 +136,12 @@ export const sound = {
     cityAt = now;
     aria?.city(i);
   },
-  /** a ogni fotogramma: quanto è gonfia la sfera dei contatti, e se il sito riposa */
-  frame: (beat: number, idle: boolean) => {
+  /** si parte verso una tappa */
+  step: (i: number) => { if (on) aria?.step(i); },
+  /** a ogni fotogramma: dove si è nel viaggio, quanto si sta premendo la nebulosa, quanto è gonfia la sfera dei contatti, se il sito riposa */
+  frame: (T: number, hold: number, beat: number, idle: boolean) => {
+    move.T = T;
+    move.hold = hold;
     if (beat > BEAT.on && ready) { ready = false; if (on) aria?.beat(1); }
     else if (beat < BEAT.off) ready = true;
     if (idle !== resting) { resting = idle; if (on) aria?.rest(idle); }
@@ -108,11 +171,55 @@ export const mindSound = (): (() => void) => {
   const TOUCH = ['pointerup', 'keydown'] as const;
   const unarm = () => TOUCH.forEach((n) => removeEventListener(n, first, true));
   if (remembered()) TOUCH.forEach((n) => addEventListener(n, first, true));
+  // la mano: dove passa, dove si posa, cosa tocca. Un ascolto solo per tutta la pagina, così vale anche per quello che verrà
+  let over: Element | null = null;
+  const place = (e: PointerEvent) => { const x = e.clientX / innerWidth, y = e.clientY / innerHeight; return [x, y] as const; };
+  const glide = (e: PointerEvent) => {
+    if (!on) return;
+    const [x, y] = place(e);
+    move.hand += Math.hypot((x - move.x) * innerWidth, (y - move.y) * innerHeight);
+    move.x = x;
+    move.y = y;
+    const el = e.pointerType === 'mouse' ? (e.target as Element | null)?.closest?.(TOUCHABLE) ?? null : null;
+    if (el !== over) { over = el; if (el) note(x, y, 0.13); }
+  };
+  const down = (e: PointerEvent) => {
+    if (!on || (e.target as Element | null)?.closest?.('.bar-snd')) return;
+    const [x, y] = place(e);
+    move.x = x;
+    move.y = y;
+    move.string = Math.floor(x * STRINGS);
+    aria?.press(x);
+  };
+  const tab = (e: FocusEvent) => {
+    const el = e.target as Element | null;
+    if (!on || !el?.matches?.(':focus-visible')) return;
+    const r = el.getBoundingClientRect();
+    note((r.left + r.width / 2) / innerWidth, r.top / innerHeight, 0.13);
+  };
+  // le schede e le file scorrono per conto loro, il motore non le vede
+  const seen = new WeakMap<Element, number>();
+  const roll = (e: Event) => {
+    const el = e.target;
+    if (!on || !(el instanceof Element)) return;
+    const at = el.scrollTop + el.scrollLeft;
+    const d = at - (seen.get(el) ?? at);
+    seen.set(el, at);
+    if (Math.abs(d) < 600) move.sheet += d;
+  };
+  addEventListener('pointermove', glide, { passive: true });
+  addEventListener('pointerdown', down, { passive: true });
+  document.addEventListener('focusin', tab);
+  document.addEventListener('scroll', roll, { passive: true, capture: true });
   const MEDIA = ['play', 'pause', 'ended', 'volumechange', 'emptied'] as const;
   MEDIA.forEach((n) => document.addEventListener(n, listen, true));
   document.addEventListener('visibilitychange', hide);
   return () => {
     unarm();
+    removeEventListener('pointermove', glide);
+    removeEventListener('pointerdown', down);
+    document.removeEventListener('focusin', tab);
+    document.removeEventListener('scroll', roll, { capture: true });
     MEDIA.forEach((n) => document.removeEventListener(n, listen, true));
     document.removeEventListener('visibilitychange', hide);
     if (on) stop(0.4);

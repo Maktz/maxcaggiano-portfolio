@@ -78,6 +78,8 @@ export interface FrameInfo {
   /** quanto è gonfia la sfera dei contatti (0–1) e se la scena riposa: li ascolta il suono */
   beat: number;
   idle: boolean;
+  /** quanto si sta tenendo premuta la nebulosa, 0–1 */
+  hold: number;
 }
 
 export type NavTarget = keyof ReturnType<typeof navTargets>;
@@ -1112,6 +1114,7 @@ export class Scene {
       seats: this.seats,
       beat: (w.contact ?? 0) * this.beatNow,
       idle: this.idle > 0.5,
+      hold: this.s.hold,
     });
 
     if (this.ready && this.lay) this.render(T, t, dt, w);

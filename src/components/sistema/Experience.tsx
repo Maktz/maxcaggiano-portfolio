@@ -321,7 +321,7 @@ export default function Experience() {
       // barra e menu dicono dove si sta andando, dallo stesso istante e con lo stesso passo della scena
       if (f.stop !== lastStop) { setStop((lastStop = f.stop)); setPace(f.pace); }
       if (f.work !== lastWork) setWork((lastWork = f.work));
-      sound.frame(f.beat, f.idle);
+      sound.frame(f.T, f.hold, f.beat, f.idle);
       // la tinta del momento sale sulla radice: serve al bordo del fuoco e alla selezione del testo
       if (f.accent !== lastAccent) document.documentElement.style.setProperty('--acc', (lastAccent = f.accent));
     };
@@ -422,6 +422,7 @@ export default function Experience() {
   openRef.current = open !== null || letter || call || toShare >= 0;
   useSoundscape({
     project: open ?? (isProject && steps[stop]?.chapter === 1 ? work : -1),
+    stop,
     layer: open !== null || letter,
     view: layers.tag ?? (layers.item === null ? null : String(layers.item)),
     city,

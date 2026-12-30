@@ -104,9 +104,16 @@ export const OTHER_WORKS: OtherWork[] = [
   },
   {
     name: 'Consulte studentesche',
-    what: 'Logo per il 30° anniversario, Potenza, 2026',
-    more: 'Trent’anni di studenti che si fanno sentire, festeggiati con un convegno in un liceo. Il marchio è il numero, con il tricolore sotto.',
-    media: [old('freelance-consulte', 'Marchio e locandina per il 30° anniversario delle consulte studentesche')],
+    what: 'Logo e social per il 30° anniversario, Potenza, 2026',
+    more: 'Un convegno al liceo Flacco, con un deputato e i consiglieri fra i relatori e gli studenti ad ascoltare. Doveva essere istituzionale e leggersi bene anche con la dislessia: i titoli sono in Incostant, di Type01. Il marchio è il numero, con il tricolore sotto.',
+    media: [
+      m('consulte-marchio', 'Il marchio del 30° anniversario delle consulte studentesche, bianco su blu con il tricolore'),
+      m('consulte-locandina', 'La locandina del convegno “Una voce che resta”, il 10 ottobre 2026 al Liceo Flacco di Potenza'),
+      m('consulte-speranza', 'La grafica del relatore Roberto Speranza'),
+      m('consulte-programma', 'Il programma del convegno con gli interventi'),
+      m('consulte-chiorazzo', 'La grafica del relatore Angelo Chiorazzo'),
+      m('consulte-smaldone', 'La grafica del relatore Pierluigi Smaldone'),
+    ],
   },
   {
     name: 'Pipistrello Pub',

@@ -1,5 +1,6 @@
 // La voce del sito: il fiato dentro una canna lunghissima, più soffio che nota (scelta da Max il 30/12).
-// Un accordo lontano resta acceso, pianissimo; i gesti non hanno attacco, lo aprono, lo spostano, lo richiudono.
+// Un accordo lontano resta acceso, pianissimo, e serve solo da cielo. In primo piano ci sono le mani di chi visita:
+// lo scroll e il mouse soffiano nella canna, i tasti e i tocchi sono note brevi, d'aria, che rispondono subito.
 // Tutto calcolato dal browser: nessun file da scaricare. Questo modulo si carica solo quando il suono si accende.
 
 const TAU = Math.PI * 2;
@@ -51,7 +52,8 @@ const wind = (ctx: BaseAudioContext): AudioBuffer => {
   return b;
 };
 
-interface ToneAt { t: number; up: number; g: number; hold?: number; down?: number; pan?: number }
+/** `near` porta la nota davanti: la stanza da sola la arrotonda tanto che sembra arrivare in ritardo */
+interface ToneAt { t: number; up: number; g: number; hold?: number; down?: number; pan?: number; near?: number }
 interface SwellAt extends ToneAt { gap: number }
 interface Tone { leave: (at: number, s: number) => void }
 
@@ -62,6 +64,17 @@ export interface Aria {
   /** 1 pieno, più basso quando parla un video */
   level: (v: number, s?: number) => void;
   place: (project: number) => void;
+  /** la partenza verso una tappa: suona insieme al gesto, non all'arrivo */
+  step: (i: number) => void;
+  /** lo scroll: quanto corre (0–1) e verso dove */
+  flow: (speed: number, forward: boolean) => void;
+  /** il mouse o il dito: quanto corre, e dove sta sullo schermo (0–1) */
+  stroke: (speed: number, x: number, y: number) => void;
+  /** una nota breve sotto la mano: `at` sceglie quale, `g` quanto forte */
+  note: (at: number, x: number, g: number) => void;
+  press: (x: number) => void;
+  /** la pressione lunga sulla nebulosa, 0–1 */
+  hold: (v: number) => void;
   open: () => void;
   close: () => void;
   photo: () => void;
@@ -103,6 +116,9 @@ export const makeAria = (ctx: BaseAudioContext, out: AudioNode): Aria => {
   const veil = filter('lowpass', VEIL.scene, 0.4, room);
   veil.connect(gain(0.28, cut));
   const breath = wind(ctx);
+  // quello che sta sotto la mano passa quasi tutto da qui, asciutto, e lascia solo la coda nella stanza
+  const near = gain(1, cut);
+  near.connect(gain(0.35, room));
 
   const osc = (f: number, cents: number, to: AudioNode | AudioParam, t: number, end: number) => {
     const o = ctx.createOscillator();
@@ -125,10 +141,11 @@ export const makeAria = (ctx: BaseAudioContext, out: AudioNode): Aria => {
   };
 
   /** Una nota che affiora: comincia subito, pianissimo, e arriva in `up` secondi. Senza `hold` resta finché non la si lascia. */
-  const tone = (ratio: number, { t, up, hold, down = 2.4, g, pan = 0 }: ToneAt): Tone => {
+  const tone = (ratio: number, { t, up, hold, down = 2.4, g, pan = 0, near: close = 0 }: ToneAt): Tone => {
     const side = ctx.createStereoPanner();
     side.pan.value = pan;
     side.connect(veil);
+    if (close) side.connect(gain(close, near));
     const e = gain(0, side);
     const f = ROOT * ratio;
     const end = hold === undefined ? 0 : t + hold + down * 1.7;
@@ -155,6 +172,60 @@ export const makeAria = (ctx: BaseAudioContext, out: AudioNode): Aria => {
   const swell = (notes: number[], o: SwellAt) =>
     notes.forEach((k, i) => tone(k, { ...o, t: o.t + i * o.gap, g: o.g * (k > 3 ? 0.55 : 1), pan: side(i, notes.length) }));
 
+  /** Una nota breve, come un colpo di fiato in un flauto: arriva in due centesimi di secondo e si spegne da sola. */
+  const puff = (ratio: number, g: number, pan: number, down = 0.9) => {
+    const t = ctx.currentTime;
+    const end = t + down * 1.8;
+    const at = ctx.createStereoPanner();
+    at.pan.value = pan;
+    at.connect(near);
+    const e = gain(0, at);
+    e.gain.setValueAtTime(0, t);
+    e.gain.linearRampToValueAtTime(g, t + 0.022);
+    e.gain.setTargetAtTime(0, t + 0.04, down / 4);
+    const f = ROOT * ratio;
+    const body = osc(f, 0, gain(0.5, e), t, end);
+    osc(f * 2, 3, gain(0.12, e), t, end);
+    blow(f, 16, 3.2, e, t, end);
+    blow(f * 2, 22, 1.8, e, t, end);
+    // il soffio sulle labbra: è lui che fa sentire il gesto
+    const lip = gain(0, at);
+    lip.gain.setValueAtTime(0, t);
+    lip.gain.linearRampToValueAtTime(g * 0.5, t + 0.012);
+    lip.gain.setTargetAtTime(0, t + 0.02, 0.035);
+    blow(Math.min(5200, f * 5), 1.1, 1, lip, t, t + 0.4);
+    body.onended = () => { at.disconnect(); };
+  };
+
+  /** Un soffio che resta aperto e segue la mano: rumore largo per l'aria, e due canne accordate che cantano dentro. */
+  const air = () => {
+    const at = ctx.createStereoPanner();
+    at.connect(near);
+    const g = gain(0, at);
+    const wide = filter('bandpass', 500, 0.8, g);
+    const pipe = [filter('bandpass', 300, 26), filter('bandpass', 450, 30)];
+    pipe.forEach((p, i) => p.connect(gain(i ? 4.5 : 6, g)));
+    const src = ctx.createBufferSource();
+    src.buffer = breath;
+    src.loop = true;
+    [wide, ...pipe].forEach((n) => src.connect(n));
+    src.start(0, Math.random() * 4);
+    let last = 0;
+    return (level: number, hz: number, notes: number[], pan: number) => {
+      if (level < 0.0005 && last < 0.0005) return;
+      const t = ctx.currentTime;
+      // si apre subito e si chiude con calma: la mano si ferma, l'aria finisce di uscire
+      g.gain.setTargetAtTime(level, t, level > last ? 0.035 : 0.16);
+      wide.frequency.setTargetAtTime(hz, t, 0.06);
+      pipe.forEach((p, i) => p.frequency.setTargetAtTime(ROOT * notes[i], t, 0.05));
+      at.pan.setTargetAtTime(pan, t, 0.08);
+      last = level;
+    };
+  };
+  const scrollAir = air();
+  const handAir = air();
+  const holdAir = air();
+
   let bed: Tone[] = [];
   let chord = HOME;
   let inside = false;
@@ -162,7 +233,7 @@ export const makeAria = (ctx: BaseAudioContext, out: AudioNode): Aria => {
   /** Il fondo cambia accordo in dissolvenza: il vecchio se ne va più piano di quanto arrivi il nuovo. */
   const lay = (c: number[], t: number, up: number) => {
     bed.forEach((n) => n.leave(t, 4));
-    bed = c.slice(0, 4).map((k, i) => tone(k, { t, up, g: 0.045, pan: side(i, 4) }));
+    bed = c.slice(0, 4).map((k, i) => tone(k, { t, up, g: 0.03, pan: side(i, 4) }));
     chord = c;
   };
   const lift = (hz: number, s: number) => veil.frequency.setTargetAtTime(hz, ctx.currentTime, s);
@@ -192,34 +263,57 @@ export const makeAria = (ctx: BaseAudioContext, out: AudioNode): Aria => {
       const t = ctx.currentTime;
       lay(c, t, 2.4);
       // fuori dai lavori l'armonia torna a casa senza farsi notare
-      if (project >= 0) swell(c.slice(1), { t, up: 0.8, hold: 0.7, down: 3, g: 0.12, gap: 0.09 });
+      if (project >= 0) swell(c.slice(1), { t, up: 0.16, hold: 0.5, down: 2.8, g: 0.15, gap: 0.075, near: 0.5 });
     },
+    step: (i) => {
+      const n = [1, 2, 3, 4, 3, 2][i % 6];
+      puff(chord[n], 0.2, side(n, 5), 1.6);
+      tone(chord[n], { t: ctx.currentTime, up: 0.2, hold: 0.3, down: 2.6, g: 0.1, pan: side(n, 5) });
+    },
+    flow: (v, forward) => {
+      // più si corre più l'aria sale; tornando indietro resta più bassa, così le due direzioni si riconoscono
+      const k = forward ? 1 : 0.62;
+      scrollAir(0.42 * v ** 0.6, (380 + 1900 * v) * k, forward ? [chord[2], chord[3]] : [chord[0] * 2, chord[1]], 0);
+    },
+    stroke: (v, x, y) => {
+      const i = Math.min(3, Math.floor((1 - y) * 4));
+      handAir(0.17 * v ** 0.75, 700 + 2600 * (1 - y), [chord[i] * 2, chord[Math.min(4, i + 1)] * 2], (x - 0.5) * 1.5);
+    },
+    note: (at, x, g) => {
+      const scale = [...chord.slice(1), ...chord.slice(1, 4).map((k) => k * 2)];
+      puff(scale[at % scale.length] * (chord[0] < 1 ? 2 : 1), g, (x - 0.5) * 1.4);
+    },
+    press: (x) => {
+      puff(chord[1], 0.2, (x - 0.5) * 1.2, 1.3);
+      puff(chord[3] * 2, 0.07, (x - 0.5) * 1.2, 1.1);
+    },
+    hold: (v) => holdAir(0.24 * v, 300 + 1500 * v, [chord[0] * 2 * (1 + v), chord[2] * (1 + v)], 0),
     open: () => {
       inside = true;
       lift(VEIL.sheet, 0.5);
-      swell(chord.slice(2).map((k) => k * 2), { t: ctx.currentTime, up: 1, hold: 0.8, down: 3.2, g: 0.1, gap: 0.12 });
+      swell(chord.slice(2).map((k) => k * 2), { t: ctx.currentTime, up: 0.16, hold: 0.6, down: 3, g: 0.13, gap: 0.085, near: 0.45 });
     },
     close: () => {
       inside = false;
       lift(VEIL.scene, 0.7);
-      swell(chord.slice(0, 3).reverse(), { t: ctx.currentTime, up: 0.8, hold: 0.5, down: 2.6, g: 0.1, gap: 0.12 });
+      swell(chord.slice(0, 3).reverse(), { t: ctx.currentTime, up: 0.14, hold: 0.4, down: 2.4, g: 0.15, gap: 0.085, near: 0.45 });
     },
     photo: () => {
       const i = photos++ % 3;
-      tone(chord[2 + i] * 2, { t: ctx.currentTime, up: 0.45, hold: 0.25, down: 2, g: 0.1, pan: [-0.5, 0.4, 0][i] });
+      tone(chord[2 + i] * 2, { t: ctx.currentTime, up: 0.12, hold: 0.2, down: 2, g: 0.17, near: 0.6, pan: [-0.5, 0.4, 0][i] });
     },
     city: (i) => {
       const t = ctx.currentTime;
       const k = [5, 6, 15 / 2][i % 3];
       const pan = [0.7, -0.7, 0.2][i % 3];
-      tone(k, { t, up: 0.6, hold: 0.4, down: 3.2, g: 0.17, pan });
-      tone(k * 2, { t: t + 0.25, up: 0.9, hold: 0.3, down: 3, g: 0.05, pan: -pan });
+      tone(k, { t, up: 0.12, hold: 0.35, down: 3, g: 0.2, near: 0.5, pan });
+      tone(k * 2, { t: t + 0.2, up: 0.4, hold: 0.3, down: 3, g: 0.05, pan: -pan });
     },
     // un accordo che resta sospeso e poi torna a casa
     call: () => {
       const t = ctx.currentTime;
-      swell([9 / 8, 3 / 2, 2, 10 / 3], { t, up: 0.6, hold: 0.7, down: 1.8, g: 0.09, gap: 0.05 });
-      swell([...HOME, 5], { t: t + 1, up: 1.1, hold: 1.2, down: 4.2, g: 0.075, gap: 0.09 });
+      swell([9 / 8, 3 / 2, 2, 10 / 3], { t, up: 0.16, hold: 0.8, down: 1.8, g: 0.12, gap: 0.05, near: 0.45 });
+      swell([...HOME, 5], { t: t + 1, up: 0.6, hold: 1.2, down: 4.2, g: 0.09, gap: 0.09, near: 0.25 });
     },
     // il colpo della sfera ai contatti: le armoniche servono alle casse piccole, che la nota grave non la danno
     beat: (v) => {
