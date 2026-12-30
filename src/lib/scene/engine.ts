@@ -9,7 +9,7 @@
 
 import { clamp, cross3, dot3, lerp, lookAt, madd, multiply, norm3, perspective, scale3, screenRect, ss, type Mat4, type ScreenRect, type Vec3 } from './math';
 import { LAND, LAND_TILT, LandMarks } from './land';
-import { ROUTE, RS, STATION_IDS, STOPS, cameraAt, edgeMargin, margins, snapStops, chapterAt, local, makeLayout, makeTimeline, methodPhase, moveAt, navTargets, nodeOf, photoAt, routeAt, weightsAt, workAt, type Frame, type Layout, type Timeline, type Weights } from './journey';
+import { barHeight, ROUTE, RS, STATION_IDS, STOPS, cameraAt, edgeMargin, margins, snapStops, chapterAt, local, makeLayout, makeTimeline, methodPhase, moveAt, navTargets, nodeOf, photoAt, routeAt, weightsAt, workAt, type Frame, type Layout, type Timeline, type Weights } from './journey';
 import { WheelReader, dragShare, keyStep, ownTouch, swiped, wheelPixels } from './gestures';
 import { ATTRIBUTES, STRIDE, buildDust, buildPassing, buildRoute, buildScribes, buildSphere, type PlacedTitle } from './particles';
 import { Pulses } from './pulses';
@@ -20,7 +20,7 @@ import { viewportSize } from '@/lib/viewport';
 import { slugOf } from '@/lib/projectPath';
 import type { Shots } from '@/data/stage';
 import { passage } from '@/lib/passage';
-import { nearestStop } from './steps';
+import { alongStops, nearestStop } from './steps';
 import { PASS_MS, Photos, passEase } from './photos';
 import { BG, MAX_STATIONS, PLANE_FS, PLANE_VS, POINT_FS, POINT_VS } from './shaders';
 import { CITIES } from '@/data/cities';
@@ -63,10 +63,10 @@ export interface FrameInfo {
   inWorks: boolean;
   workText: number;
   veil: number;
-  /** la tappa in cui si è, o verso cui si sta andando: la barra parte insieme al gesto, non a viaggio finito */
+  /** la tappa in cui si è, o verso cui si sta andando: il menu lo dice insieme al gesto, non a viaggio finito */
   stop: number;
-  /** quanto dura quel viaggio, in millisecondi: la barra ci mette lo stesso tempo */
-  pace: number;
+  /** a che punto del percorso si è, anche a metà fra due tappe: il pianeta in fondo gira con questo */
+  along: number;
   /** le due voci dei lavori in vista e a che punto è il passaggio: lo segue il feed del telefono */
   slide: { a: number; b: number; p: number };
   /** la foto è chiara: in alto dove sta il nome, in basso dove sta il testo */
@@ -79,6 +79,8 @@ export interface FrameInfo {
   blocks: Record<string, ScreenBlock>;
   /** la tinta del momento, in esadecimale: quella del capitolo o, ai lavori, quella del progetto davanti */
   accent: string;
+  /** le due delle onde, che sfumano da un progetto all'altro: le porta anche la polvere della barra */
+  tints: readonly Vec3[];
   /** dove si trova ogni città lungo la sua orbita, sullo schermo */
   seats: Seat[];
   /** quanto è gonfia la sfera dei contatti (0–1) e se la scena riposa: li ascolta il suono */
@@ -732,14 +734,11 @@ export class Scene {
   }
 
   /**
-   * La tappa da mostrare nella barra. Con la posizione della scena, che insegue la pagina, la barra arrivava dopo le foto
+   * La tappa da dire nel menu. Con la posizione della scena, che insegue la pagina, arrivava dopo le foto
    * e un salto lungo la faceva passare per tutte le tappe in mezzo: conta dove si sta andando.
    */
-  private heading(): { stop: number; pace: number } {
-    const y = this.landing ?? this.trip?.to ?? scrollY;
-    const stop = nearestStop(y / this.H, this.stops());
-    // fuori dai lavori la scena finisce di posarsi un po' dopo la pagina
-    return { stop, pace: this.trip ? Math.round(this.trip.dur + (this.trip.photo ? 0 : 260)) : 420 };
+  private heading(): number {
+    return nearestStop((this.landing ?? this.trip?.to ?? scrollY) / this.H, this.stops());
   }
   /** dove porta un salto dal menu, mentre la scena si spegne */
   private landing: number | null = null;
@@ -843,8 +842,9 @@ export class Scene {
     const f = e.touches[0];
     const dy = g.y - f.clientY;
     if (!g.live) {
-      // un dito che preme non sta mai del tutto fermo: sopra una foto un tremolio non è ancora uno scroll
-      if (this.held instanceof Element && this.held.closest('.hit,.reel') && Math.hypot(f.clientX - g.x, dy) < 7) {
+      // un dito che preme non sta mai del tutto fermo: sopra una foto un tremolio non è ancora uno scroll.
+      // Sul pianeta della barra di lato lo si fa girare, in su e in giù si scorre: anche lì si aspetta di capirlo
+      if (this.held instanceof Element && this.held.closest('.hit,.reel,.hz-hit') && Math.hypot(f.clientX - g.x, dy) < 7) {
         g.shaky = true;
         e.preventDefault();
         return;
@@ -1129,13 +1129,15 @@ export class Scene {
       inWorks,
       workText: inWorks ? ss(0.3, 0.95, photos!.calm) * (1 - leaving) : 0,
       veil: photos?.veil ?? 0,
-      ...this.heading(),
+      stop: this.heading(),
+      along: alongStops(T, this.stops()),
       slide: photos?.slide ?? { a: -1, b: 0, p: 0 },
       pale: { top: !!photos?.pale(photos.top), low: !!photos?.pale(photos.low) },
       anchors: this.anchors,
       aligns: this.aligns,
       blocks: this.blocks,
       accent: toHex(target),
+      tints: this.waveC,
       seats: this.seats,
       beat: (w.contact ?? 0) * this.beatNow,
       idle: this.idle > 0.5,
@@ -1205,7 +1207,8 @@ export class Scene {
     // da solo ai contatti il cuore va al centro dello schermo
     const shift = -c.sx * (1 - this.soloMove);
     proj[8] = shift;
-    proj[9] = -c.sy * (1 - this.soloMove);
+    // sola ai contatti sta a metà di quello che resta sopra la barra, non a metà schermo: sembrava cadere sul pianeta
+    proj[9] = -lerp(c.sy, barHeight(this.W, this.H) / this.H, this.soloMove);
     this.cam = {
       eye,
       x: [view[0], view[4], view[8]],

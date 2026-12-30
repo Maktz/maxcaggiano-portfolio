@@ -93,56 +93,43 @@ a{color:inherit;text-decoration:none}
 .hud-tl{top:22px;left:var(--edge)}
 .hud a{pointer-events:auto}
 /* ============ la barra in fondo ============
-   Un pezzo solo, uguale in ogni pagina e sotto le schede dei progetti: a sinistra il suono, in mezzo il menu, che è anche il percorso,
-   a destra «Prenota una call». Il fondo è pieno, così si legge su qualunque foto. Il bordo in alto è una corda, disegnata su una tela:
-   i tratti accesi dicono fin dove si è arrivati (lib/toolbar/wire.ts, seats.ts) */
-:root{--bar-h:72px}
-.bar{--ease:cubic-bezier(.5,0,.2,1);--spring:cubic-bezier(.3,1.35,.5,1);--spring:linear(0,0.108,0.337,0.59,0.807,0.963,1.055,1.096,1.099,1.083,1.058,1.033,1.013,1.0,0.992,0.99,0.99,0.993,0.995,1);
- position:fixed;left:0;right:0;bottom:0;z-index:24;height:var(--bar-h);display:grid;grid-template-columns:96px minmax(0,1fr) auto;color:var(--ink);background:var(--bg);touch-action:none;user-select:none;-webkit-user-select:none;transition:transform .9s cubic-bezier(.2,.8,.2,1),visibility 0s}
-/* sotto la corda il fondo lo dipinge la tela: quando si piega verso il basso si vede la scena */
-.bar:has(canvas[width]){background:linear-gradient(transparent 20px,var(--bg) 20px)}
-.bar-wire{position:absolute;left:0;top:-64px;pointer-events:none}
-.bar :is(ol,ul){margin:0;padding:0;list-style:none}
-.bar :is(button,a){color:inherit;font:inherit;letter-spacing:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.bar button{margin:0;padding:0;border:0;background:none}
-.bar :is(button,a):focus-visible{outline-offset:-6px}
-/* sale quando la polvere si è raccolta; lascia tutto lo schermo a una grafica aperta in grande */
-.pre-load .bar{transform:translateY(100%);visibility:hidden}
-.has-view .bar{transform:translateY(calc(100% + 24px));visibility:hidden;transition:transform .45s var(--ease),visibility 0s .45s}
-/* due righe, come sul foglio della call: cos'è e com'è adesso */
-.bar .bar-snd{position:relative;display:grid;align-content:center;padding-left:24px;font-size:14px;line-height:18px}
-.bar-snd span:first-child,.bc-up span:first-child,.bc-day>span>span{font-size:14px;line-height:18px;opacity:.75}
-.bar-snd span:last-child{font-weight:500}
-.bar-snd span{transition:transform .4s cubic-bezier(.2,.8,.2,1)}
-@media (hover:hover){.bar-snd:hover span{transform:translateX(4px)}}
-.bar-lane{position:relative;padding-right:24px}
-.bar :is(.bar-ch,.bar-st){position:absolute;left:0;top:0;height:100%;display:flex;align-items:center;white-space:nowrap;transform:translateX(var(--x));transition:transform var(--slide,.42s) var(--ease),opacity .3s ease .2s,visibility 0s}
-.bar :is(.bar-ch,.bar-menu){font-weight:500}
-.bar-ch::before{content:"";position:absolute;inset:0 -12px}
-.bar-st{width:var(--w)}
-.bar-st span{opacity:.72}
-.bar-st[aria-current] span{opacity:1;font-weight:600}
-.bar .bar-ch.now{font-weight:600}
-@media (hover:hover){.bar-st:hover span{opacity:1}}
-.bar-st[data-shut]{opacity:0;visibility:hidden;transition:transform var(--slide,.42s) var(--ease),opacity .12s,visibility 0s .12s}
-.bar-st span{transition:opacity .25s}
-.bar .bar-st[data-bare] span{opacity:0}
-/* afferrata, i nomi si tolgono: dove si è lo dice la corda, che si solleva sotto la mano */
-.bar.grab{cursor:grabbing}
-.bar.grab :is(.bar-lane){opacity:0;transition:opacity .15s}
-.bar-lane{transition:opacity .3s}
-.bar-tip{position:absolute;left:0;bottom:calc(var(--bar-h) + (var(--h,38px) - 20px)/2);margin:0;font-weight:500;white-space:nowrap;transform:translateX(calc(var(--x,0px) - 50%)) translateY(8px);opacity:0;transition:opacity .12s;pointer-events:none}
-.bar:is(.grab,.hint) .bar-tip{opacity:1;transition:opacity .2s .06s}
+   L'orizzonte di un pianeta di polvere, uguale in ogni pagina e sotto le schede dei progetti: a sinistra il suono, allo zenit
+   la tappa in cui si è, a destra «Prenota una call». Pianeta e nomi stanno su una tela (lib/toolbar/horizon.ts);
+   --bar-h è quanto spunta a riposo, lo stesso numero di barHeight() in journey.ts: i testi si fermano lì sopra */
+:root{--bar-h:78px}
+.bar{--sheet:72px;--spring:cubic-bezier(.3,1.35,.5,1);--spring:linear(0,0.108,0.337,0.59,0.807,0.963,1.055,1.096,1.099,1.083,1.058,1.033,1.013,1.0,0.992,0.99,0.99,0.993,0.995,1);
+ position:fixed;left:0;right:0;bottom:0;z-index:24;height:0;color:var(--ink);user-select:none;-webkit-user-select:none;transition:transform 1.1s cubic-bezier(.2,.8,.2,1),visibility 0s}
+.bar :is(button,a){margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.hz,.hz-hit{position:absolute;left:0;bottom:0}
+.hz{pointer-events:none}
+/* di lato si gira, in su e in giù resta lo scroll della pagina; sotto una scheda aperta non c'è niente da scorrere */
+.hz-hit{touch-action:pan-y;cursor:grab;-webkit-tap-highlight-color:transparent}
+.has-dossier .hz-hit{touch-action:none}
+.hz-hit:active{cursor:grabbing}
+/* gli stessi nomi, per la tastiera e per chi ascolta la pagina: dove si è lo mostra il pianeta */
+.hz-list{position:absolute;left:50%;bottom:40px;width:1px;height:1px;margin:0;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;list-style:none}
+/* sorge quando la polvere si è raccolta; tramonta quando una grafica prende tutto lo schermo */
+.pre-load .bar{transform:translateY(110px);visibility:hidden}
+.has-view .bar{transform:translateY(130px);visibility:hidden;transition:transform .45s cubic-bezier(.5,0,.8,.4),visibility 0s .45s}
+/* spento la parola è barrata, acceso la riga le scende sotto e vibra con il suono (lib/toolbar/soundLine.ts) */
+.bar .bar-snd{position:absolute;left:var(--edge);bottom:4px;height:44px;padding:10px 0;font:500 16px/24px "MC",sans-serif}
+.bar-snd::before{content:"";position:absolute;inset:-4px -14px}
+.bar-snd canvas{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
 /* «Prenota una call»: il foglio di calendario spunta dall'angolo, pieno e chiaro. Sotto il cursore sale con una molla e dice anche l'ora;
-   la scritta resta ferma. Sopra il bordo della barra compare la linea dello strappo, come nei calendari a fogli */
-.bar .bar-call{--rise:62px;position:relative;display:flex;align-items:flex-end;height:100%;padding:0 24px 17px 22px;color:var(--bg);white-space:nowrap}
+   la scritta resta ferma. Dove il foglio era a riposo compare la linea dello strappo, come nei calendari a fogli */
+.bar .bar-call{--rise:62px;position:absolute;right:0;bottom:0;display:flex;align-items:flex-end;height:var(--sheet);padding:0 24px 17px 22px;color:var(--bg);white-space:nowrap}
+.bar .bar-call:focus-visible{outline-offset:-6px}
 .bc-sheet{position:absolute;inset:0 0 -96px;background:var(--ink);transition:transform .7s var(--spring)}
-.bc-up{position:absolute;left:22px;right:24px;bottom:calc(100% + 11px);display:grid;opacity:0;transform:translateY(16px);transition:opacity .2s,transform .4s ease}
-.bar-call::after{content:"";position:absolute;left:22px;right:24px;top:0;border-top:1px dashed;opacity:0;transition:opacity .25s}
+/* su una copertina chiara la carta sparirebbe nella carta: la stacca un'ombra larga, come un foglio appoggiato */
+.pale-top .bc-sheet{box-shadow:0 0 0 .5px rgb(24 24 27/.16),0 -4px 36px rgb(24 24 27/.2)}
+/* da invisibile non deve prendere i tocchi: lì sotto c'è il pianeta */
+.bc-up{position:absolute;left:22px;right:24px;bottom:calc(100% + 11px);display:grid;opacity:0;transform:translateY(16px);transition:opacity .2s,transform .4s ease;pointer-events:none}
+.bar-call::after{content:"";position:absolute;left:22px;right:24px;top:0;border-top:1px dashed;opacity:0;transition:opacity .25s;pointer-events:none}
 .bc-day{position:relative;display:flex;align-items:flex-end;gap:14px}
 .bc-day b{font:var(--display-weight) 56px/41px var(--display-family),sans-serif;letter-spacing:-.05em}
 .bc-day>span{display:grid}
 .bc-day strong{font-weight:500;line-height:20px}
+.bc-up span:first-child,.bc-day>span>span{font-size:14px;line-height:18px;opacity:.75}
 :is(.bar-call:focus-visible,.is-idle:not(.in-works) .bar-call) .bc-sheet{transform:translateY(calc(-1*var(--rise)))}
 :is(.bar-call:focus-visible,.is-idle:not(.in-works) .bar-call) .bc-up{opacity:1;transform:none;transition:opacity .25s .12s,transform .7s var(--spring)}
 :is(.bar-call:focus-visible,.is-idle:not(.in-works) .bar-call)::after{opacity:.45}
@@ -153,38 +140,32 @@ a{color:inherit;text-decoration:none}
 :root:not(:has(.pre-load)) .hello::after{--ink-to:.45;animation:bc-ink 4.4s 1.4s backwards}
 @keyframes bc-hello{0%,100%{transform:none}0%{animation-timing-function:var(--spring)}16%,86%{transform:translateY(calc(-1*var(--rise)))}86%{animation-timing-function:cubic-bezier(.5,0,.2,1)}}
 @keyframes bc-ink{0%,4%,96%,100%{opacity:0;transform:none}10%,86%{opacity:var(--ink-to,1);transform:none}}
-/* dove i nomi non ci stanno il menu è una parola sola; il pannello sale da dietro la barra, con le voci grandi sopra il pollice */
-.bar .bar-menu{display:flex;align-items:center;width:100%;height:100%;padding-left:12px;font-size:16px}
-.bar-panel{position:absolute;left:0;right:0;bottom:100%;height:100lvh;display:grid;align-content:end;padding:0 24px 28px;background:var(--bg);visibility:hidden;clip-path:inset(100% 0 0);transition:clip-path .4s var(--ease),visibility 0s .4s}
-.bar.open .bar-panel{visibility:visible;clip-path:inset(0);transition:clip-path .55s cubic-bezier(.2,.8,.2,1)}
-.bar-panel .bar-big{display:block;width:fit-content;padding:4px 0;font-size:min(12.4vw,56px);opacity:0;transform:translateY(28px);transition:opacity .2s,transform 0s .4s}
-.bar-panel .bar-big[aria-current]{text-decoration:underline 2px;text-underline-offset:.14em}
-.bar.open .bar-big{opacity:1;transform:none;transition:opacity .4s ease calc(.08s + var(--i)*.035s),transform .7s cubic-bezier(.2,.8,.2,1) calc(.08s + var(--i)*.035s)}
-/* telefono in verticale: tre cose sotto il pollice, suono, menu e call. I tratti in cima sono quelli del capitolo in cui si è */
+/* telefono in verticale: lo zenit sta nel vuoto fra «Suono» e il foglio, sotto il pollice */
 @media (max-width:900px) and (max-aspect-ratio:1/1){
- :root{--bar-h:64px}
+ :root{--bar-h:66px}
+ .bar{--sheet:64px}
+ .bar .bar-snd{bottom:2px;font-size:14px}
  .bar .bar-call{--rise:58px;padding:0 20px 14px 18px}
- .bc-up{left:18px;right:20px}
- .bar-call::after{left:18px;right:20px}
+ .bc-up,.bar-call::after{left:18px;right:20px}
  .bc-day{gap:12px}
  .bc-day b{font-size:46px;line-height:35px}
  .bc-day strong{line-height:18px}
  /* mentre si scrive la barra si toglie: con la tastiera aperta coprirebbe la lettera */
- :root:has(:is(.letter,.yb) input:focus) .bar{transform:translateY(100%);visibility:hidden;transition:transform .25s,visibility 0s .25s}
+ :root:has(:is(.letter,.yb) input:focus) .bar{transform:translateY(110px);visibility:hidden;transition:transform .25s,visibility 0s .25s}
 }
-@media (max-width:560px){.bar{grid-template-columns:88px minmax(0,1fr) auto}}
 /* telefono in orizzontale: la stessa barra, più bassa */
 @media (max-height:519px) and (min-aspect-ratio:1/1){
- :root{--bar-h:48px}
+ :root{--bar-h:50px}
  .hud-tl{top:16px}
  .d-sheet .d-bar{padding:10px var(--edge)}
- .bar{grid-template-columns:84px minmax(0,1fr) auto}
- .bar :is(.bar-snd,.bar-snd span:first-child),.bc-day>span>span{font-size:13px;line-height:16px}
+ .bar{--sheet:48px}
+ .bar .bar-snd{bottom:0;height:40px;padding:8px 0;font-size:14px}
+ .bc-day>span>span{font-size:13px;line-height:16px}
  .bar .bar-call{padding-bottom:9px}
  .bc-day b{font-size:40px;line-height:30px}
  .bc-day strong{line-height:16px}
 }
-@media (prefers-reduced-motion:reduce){.bar,.bar :is(.bar-ch,.bar-st),.bc-sheet,.bc-up,.bar-panel,.bar-panel .bar-big{transition:none!important;animation:none!important}}
+@media (prefers-reduced-motion:reduce){.bar,.bc-sheet,.bc-up{transition:none!important;animation:none!important}}
 a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:4px}
 
 /* ============ didascalie ============
@@ -332,7 +313,7 @@ body.holding{user-select:none}
 .vig,.grain{transition:opacity .3s}
 .in-works :is(.vig,.grain){opacity:0}
 .hud{color:var(--ink);transition:opacity .4s ease .3s,visibility 0s .3s,color .3s}
-:root:not(:has(:is(.has-dossier,.bar.open))).pale-top .hud{--ink:#18181B;--ln:rgba(24,24,27,.3)}
+:root:not(:has(.has-dossier)).pale-top .hud{--ink:#18181B;--ln:rgba(24,24,27,.3)}
 /* una grafica in grande, o la lettera sul telefono, prende tutto lo schermo: il nome si toglie con la barra */
 .has-view .hud{opacity:0;visibility:hidden}
 .pale-low .sb-work{--ink:#18181B}
@@ -462,8 +443,8 @@ body.holding{user-select:none}
 .ring.open::after{opacity:1}
 .ring.open.press{width:52px;height:52px;margin:-26px 0 0 -26px}
 /* sulla barra, sul menu e sui pulsanti il cursore torna piccolo: "Apri" coprirebbe il nome di ciò che si sta scegliendo */
-body:has(.bar:hover,.bar.grab,:is(.hud,.sb-work) :is(a,button):hover) .ring.open{width:34px;height:34px;margin:-17px 0 0 -17px}
-body:has(.bar:hover,.bar.grab,:is(.hud,.sb-work) :is(a,button):hover) .ring.open::after{opacity:0}
+body:has(.bar:hover,:is(.hud,.sb-work) :is(a,button):hover) .ring.open{width:34px;height:34px;margin:-17px 0 0 -17px}
+body:has(.bar:hover,:is(.hud,.sb-work) :is(a,button):hover) .ring.open::after{opacity:0}
 
 /* ============ i lavori sul telefono ============
    un feed di reel: il montaggio a tutto schermo; in basso solo nome, ruolo e pulsante */

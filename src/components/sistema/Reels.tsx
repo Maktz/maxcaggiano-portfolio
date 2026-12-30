@@ -27,7 +27,6 @@ interface Props {
   /** la parete con tutti i lavori */
   onAll: () => void;
   /** a che punto è il reel davanti, da 0 a 1: lo mostra la barra */
-  onProgress: (v: number) => void;
 }
 
 /** Tenendo premuto più di così il reel si ferma e i testi si tolgono, come nei social. */
@@ -42,7 +41,7 @@ const WAIT_MS = 400;
  * si ferma su uno alla volta. Un tocco apre il progetto, tenere premuto mette in pausa.
  * Sull'immagine restano nome, ruolo e tre azioni sulla stessa riga: aprire, condividere, vederli tutti. Il resto è già nella scheda.
  */
-export default function Reels({ handle, projects, works, covered, onOpen, onShare, onAll, onProgress }: Props) {
+export default function Reels({ handle, projects, works, covered, onOpen, onShare, onAll }: Props) {
   const reels = useMemo(() => projects.map((p, i) => reelOf(p, works[i]?.shots?.tall)), [projects, works]);
   const [front, setFront] = useState(0);
   // ogni reel ricorda il suo taglio: se tornasse alla copertina appena perde il centro, cambierebbe immagine mentre esce
@@ -121,8 +120,6 @@ export default function Reels({ handle, projects, works, covered, onOpen, onShar
       // durante il passaggio il montaggio aspetta: si torna sul taglio da cui si era partiti
       if (!go || el.dataset.go) return pale;
       s.t += dt;
-      const total = cuts.reduce((n, k) => n + k.ms, 0);
-      onProgress(Math.min(1, (cuts.slice(0, cut).reduce((n, k) => n + k.ms, 0) + Math.min(s.t, c.ms)) / total));
       if (!canLoop || cuts.length < 2) return pale;
       const n = (cut + 1) % cuts.length;
       const next = layers.find((q) => q.dataset.i === String(n));
@@ -139,7 +136,7 @@ export default function Reels({ handle, projects, works, covered, onOpen, onShar
       setCuts(s.at);
       return pale;
     },
-  }), [reels, size, onProgress]);
+  }), [reels, size]);
 
   // premuto a lungo si ferma; lasciandolo riprende, e quel tocco non apre niente
   const press = useRef({ timer: 0, held: false, x: 0, y: 0 });

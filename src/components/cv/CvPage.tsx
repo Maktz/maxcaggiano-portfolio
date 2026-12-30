@@ -2,11 +2,11 @@ import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'rea
 import { CV_ENTRIES, CV_INTRO, CV_PDF, CV_SECTIONS, LINKEDIN_URL, SATELLITES, type CvEntry, type CvMedia } from '@/data/cv';
 import { arrival, readingIndex, shares } from '@/lib/cv/mass';
 import { MassScene, type Placement } from '@/lib/cv/massScene';
-import { clamp, lerp, ss } from '@/lib/scene/math';
+import { lerp, ss } from '@/lib/scene/math';
 import { edgeMargin } from '@/lib/scene/journey';
 import { reducedMotion } from '@/lib/motionPreference';
 import { mindSound, sound } from '@/lib/sound/sound';
-import type { Chapter } from '@/lib/toolbar/seats';
+import type { Chapter } from '@/lib/toolbar/places';
 import { viewportSize } from '@/lib/viewport';
 import CallModal from '../sistema/CallModal';
 import Toolbar, { type ToolbarHandle } from '../sistema/Toolbar';
@@ -94,16 +94,18 @@ export default function CvPage() {
   const barRef = useRef<ToolbarHandle>(null);
   const mainRef = useRef<HTMLElement>(null);
 
-  // la barra segue la lettura: la sezione in cui si è, e quanto se n'è già letto
+  // il pianeta in fondo gira con la lettura e dice la sezione in cui si è
+  const aimed = useRef({ i: 0, y: 0 });
   useEffect(() => {
     const read = () => {
       const line = viewportSize()[1] * 0.45;
       const tops = stopEls().map((el) => el.getBoundingClientRect().top);
-      const at = Math.max(0, tops.filter((t) => t <= line).length - 1);
-      // l'ultima finisce con la pagina, quando non c'è più niente da scorrere
-      const end = tops[at + 1] ?? document.documentElement.getBoundingClientRect().bottom - (innerHeight - line);
+      // appena scelta una sezione è quella, anche se è corta e a metà schermo si legge già la successiva
+      const { i, y } = aimed.current;
+      const at = Math.abs(scrollY - y) < 3 ? i : Math.max(0, tops.filter((t) => t <= line).length - 1);
       setStop(at);
-      barRef.current?.fill(clamp((line - (at ? tops[at] : line - scrollY)) / Math.max(1, end - (at ? tops[at] : line - scrollY))));
+      // qui ci si ferma ovunque: il nome resta allo zenit, è la polvere che gira con la pagina
+      barRef.current?.follow(at, undefined, scrollY * 0.16);
     };
     read();
     addEventListener('scroll', read, { passive: true });
@@ -112,6 +114,7 @@ export default function CvPage() {
   }, []);
   const goTo = (i: number) => {
     window.scrollTo({ top: stopTops()[i], behavior: 'instant' as ScrollBehavior });
+    aimed.current = { i, y: scrollY };
     // si arriva subito, senza vedere passare il resto; solo l'opacità, perché le anteprime sono fissate allo schermo
     if (!reducedMotion) mainRef.current?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: 'ease-out' });
   };
@@ -120,6 +123,7 @@ export default function CvPage() {
     const tops = stopTops();
     const a = Math.floor(pos);
     window.scrollTo({ top: lerp(tops[a], tops[Math.min(tops.length - 1, a + 1)], pos - a), behavior: 'instant' as ScrollBehavior });
+    aimed.current = { i: Math.round(pos), y: scrollY };
   };
 
   useEffect(() => mindSound(true), []);

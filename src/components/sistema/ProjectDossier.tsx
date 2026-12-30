@@ -243,6 +243,19 @@ export default function ProjectDossier({ projects, index, item, tag, onItem, onT
       lenisRef.current = null;
     };
   }, []);
+  // la rotella sopra la barra scorre il racconto: il pianeta alzato ne copre la fine
+  useEffect(() => {
+    const planet = document.querySelector('.hz-hit');
+    const pass = (e: Event) => {
+      const { deltaX, deltaY } = e as WheelEvent;
+      if (Math.abs(deltaY) <= Math.abs(deltaX)) return;
+      const lenis = lenisRef.current;
+      if (lenis) lenis.scrollTo(lenis.targetScroll + deltaY);
+      else for (const el of [textRef.current, sheetRef.current]) el?.scrollBy({ top: deltaY });
+    };
+    planet?.addEventListener('wheel', pass, { passive: true });
+    return () => planet?.removeEventListener('wheel', pass);
+  }, []);
 
   // cambiando progetto il racconto riparte dall'alto
   useEffect(() => {

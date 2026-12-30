@@ -1,6 +1,7 @@
 // Le tappe del percorso, come si leggono nella barra in basso: una per ogni punto in cui la pagina si ferma (snapStops).
 
-import type { Chapter, Stop } from '../toolbar/seats';
+import { clamp } from './math';
+import type { Chapter, Stop } from '../toolbar/places';
 
 export interface Step extends Stop {
   /** il capitolo a cui appartiene, contando da zero */
@@ -37,6 +38,13 @@ export const chaptersOf = (steps: Step[]): Chapter[] => {
   return list;
 };
 
-/** La tappa più vicina: `T` e le tappe sono in schermate. */
+/** A che punto del percorso si è: 2,5 è a metà fra la terza e la quarta tappa. `T` e le tappe sono in schermate. */
+export const alongStops = (T: number, stops: number[]): number => {
+  let a = 0;
+  while (a < stops.length - 2 && T > stops[a + 1]) a++;
+  return clamp(a + (T - stops[a]) / (stops[a + 1] - stops[a]), 0, stops.length - 1);
+};
+
+/** La tappa più vicina, con le stesse misure. */
 export const nearestStop = (T: number, stops: number[]): number =>
   stops.reduce((a, s, i) => (Math.abs(s - T) < Math.abs(stops[a] - T) ? i : a), 0);

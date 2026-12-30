@@ -16,17 +16,19 @@ const FULL = { trip: 1.3, sheet: 1300, hand: 1700 };
 const NOTE_MS = 85;
 /** Due onde sulla forma non si accavallano: il primo gesto dopo l'idle ne fa partire una da sé, e il clic ne porta un'altra. */
 const WAVE_MS = 220;
-/** Quanto pesa il colpo di un clic sulla scena: lì la voce è dell'onda, che parte quando si lascia. */
+/** Quanto brilla un clic sulla scena: lì la voce è dell'onda, che parte quando si lascia. */
 const SOFT = 0.35;
+/** Un dito che si sposta più di così, in pixel, stava scorrendo: non è un clic. */
+const SLIP = 10;
 /** Il mouse che passa sulla scena suona come un dito su un'arpa: quante corde, e quanto deve correre per pizzicarle. */
 const STRINGS = 9;
 const PLUCK = 0.16;
-const TOUCHABLE = 'a,button,[role=button],input,textarea,.ms-card,.city';
+const TOUCHABLE = 'a,button,[role=button],.hz-hit,input,textarea,.ms-card,.city';
 
 let on = false;
 let ctx: AudioContext | null = null;
 let aria: Aria | null = null;
-/** Quello che esce davvero dalle casse: la corda della barra lo guarda per muoversi con lui. */
+/** Quello che esce davvero dalle casse: la barra in fondo lo guarda per muoversi con lui. */
 let tap: AnalyserNode | null = null;
 const wave = new Float32Array(1024);
 let project = -1;
@@ -73,6 +75,8 @@ const start = async (): Promise<void> => {
     // nel frattempo si può averlo già spento
     if (!on) return;
     aria.start(project);
+    // anche il clic che lo accende deve farsi sentire: il fondo da solo ci mette due secondi ad arrivare
+    aria.spark(move.x);
     follow();
     if (talking.size) aria.level(loud());
   } catch {
@@ -159,7 +163,7 @@ export const sound = {
     waveAt = now;
     aria?.wave(x, y, side, k);
   },
-  /** la corda della barra pizzicata in un punto dello schermo (0–1): `k` dice quanto forte */
+  /** il cursore che passa sui nomi del pianeta in fondo, da sinistra a destra (0–1): `k` dice quanto forte */
   pluck: (x: number, k: number) => note(x, 0.5, 0.08 + 0.14 * k),
   /** quanto si sente adesso, da 0 a 1, e quanto è acuto, in hertz. Null quando il sito tace */
   hear: (): { v: number; hz: number } | null => {
@@ -223,13 +227,41 @@ export const mindSound = (page = false): (() => void) => {
     const el = e.pointerType === 'mouse' ? (e.target as Element | null)?.closest?.(TOUCHABLE) ?? null : null;
     if (el !== over) { over = el; if (el) note(x, y, 0.13); }
   };
+  /** Un clic brilla dove si è toccato: sui comandi per intero, sulla scena appena, perché lì il resto lo fa l'onda. */
+  const strike = (x: number, el: Element | null) => {
+    const k = el?.closest?.(`${TOUCHABLE},.hit`) ? 1 : SOFT;
+    aria?.press(x, k);
+    aria?.spark(x, k);
+  };
+  let finger: { id: number; x: number; y: number; el: Element | null } | null = null;
   const down = (e: PointerEvent) => {
-    if (!on || (e.target as Element | null)?.closest?.('.bar-snd')) return;
+    const el = e.target as Element | null;
+    if (!on || el?.closest?.('.bar-snd')) return;
     const [x, y] = place(e);
     move.x = x;
     move.y = y;
     move.string = Math.floor(x * STRINGS);
-    aria?.press(x, (e.target as Element | null)?.closest?.(`${TOUCHABLE},.hit`) ? 1 : SOFT);
+    if (e.pointerType === 'mouse') strike(x, el);
+    // un dito che si posa può essere l'inizio di uno scroll: brilla quando si rialza, se è rimasto dov'era
+    else finger = { id: e.pointerId, x: e.clientX, y: e.clientY, el };
+  };
+  const up = (e: PointerEvent) => {
+    const f = finger;
+    if (f?.id !== e.pointerId) return;
+    finger = null;
+    if (!on || e.type !== 'pointerup' || Math.hypot(e.clientX - f.x, e.clientY - f.y) >= SLIP) return;
+    // sulla forma il dito che si rialza fa già partire l'onda, con le sue note: due colpi insieme sarebbero uno solo, troppo forte
+    const [x] = place(e), t = performance.now();
+    setTimeout(() => { if (waveAt < t - 60) strike(x, f.el); });
+  };
+  // una telefonata, Siri o le cuffie staccate mettono in pausa l'audio dell'iPhone, e non riparte da solo: lo riprende il primo tocco
+  const rouse = () => { if (on && ctx && ctx.state !== 'running') void ctx.resume(); };
+  // un tasto premuto dalla tastiera arriva come un clic senza mano
+  const key = (e: MouseEvent) => {
+    const el = e.target as Element | null;
+    if (!on || e.detail || !e.isTrusted || !el || el.closest('.bar-snd')) return;
+    const r = el.getBoundingClientRect();
+    strike((r.left + r.width / 2) / innerWidth, el);
   };
   const tab = (e: FocusEvent) => {
     const el = e.target as Element | null;
@@ -249,6 +281,10 @@ export const mindSound = (page = false): (() => void) => {
   };
   addEventListener('pointermove', glide, { passive: true });
   addEventListener('pointerdown', down, { passive: true });
+  addEventListener('pointerup', up, { passive: true });
+  addEventListener('pointercancel', up, { passive: true });
+  addEventListener('click', key, true);
+  for (const ev of ['touchend', 'click', 'keydown'] as const) addEventListener(ev, rouse, true);
   document.addEventListener('focusin', tab);
   document.addEventListener('scroll', roll, { passive: true, capture: true });
   const MEDIA = ['play', 'pause', 'ended', 'volumechange', 'emptied'] as const;
@@ -258,6 +294,10 @@ export const mindSound = (page = false): (() => void) => {
     unarm();
     removeEventListener('pointermove', glide);
     removeEventListener('pointerdown', down);
+    removeEventListener('pointerup', up);
+    removeEventListener('pointercancel', up);
+    removeEventListener('click', key, true);
+    for (const ev of ['touchend', 'click', 'keydown'] as const) removeEventListener(ev, rouse, true);
     document.removeEventListener('focusin', tab);
     document.removeEventListener('scroll', roll, { capture: true });
     MEDIA.forEach((n) => document.removeEventListener(n, listen, true));

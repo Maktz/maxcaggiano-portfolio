@@ -129,7 +129,6 @@ export default function Experience() {
 
   const [work, setWork] = useState(0);
   const [stop, setStop] = useState(0);
-  const [pace, setPace] = useState(420);
   const [tall, setTall] = useState(() => { const [w, h] = viewportSize(); return h > w; });
   const [brand, setBrand] = useState('');
   const [noGL, setNoGL] = useState(false);
@@ -309,8 +308,11 @@ export default function Experience() {
           b.style.transform = `translate(-50%,-50%) translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
         });
       }
-      // barra e menu dicono dove si sta andando, dallo stesso istante e con lo stesso passo della scena
-      if (f.stop !== lastStop) { setStop((lastStop = f.stop)); setPace(f.pace); }
+      // il pianeta in fondo gira con la scena; il menu dice già dove si sta andando
+      if (scene.ok) {
+        barRef.current?.follow(f.along, f.tints);
+        if (f.stop !== lastStop) setStop((lastStop = f.stop));
+      }
       if (f.work !== lastWork) setWork((lastWork = f.work));
       sound.frame(f.T, f.hold, f.beat, f.idle);
       // la tinta del momento sale sulla radice: serve al bordo del fuoco e alla selezione del testo
@@ -342,6 +344,17 @@ export default function Experience() {
   useEffect(() => {
     document.documentElement.classList.toggle('no-gl', noGL);
   }, [noGL]);
+  // senza WebGL la pagina è un documento che scorre da solo: il menu dice il capitolo che si sta leggendo
+  useEffect(() => {
+    if (!noGL) return undefined;
+    const read = () => {
+      const now = PLAIN.reduce((o, sel, n) => ((document.querySelector(sel)?.getBoundingClientRect().top ?? innerHeight) < innerHeight * 0.45 ? n : o), 0);
+      setStop((i) => (steps[i]?.chapter === now ? i : steps.findIndex((s) => s.chapter === now)));
+    };
+    addEventListener('scroll', read, { passive: true });
+    return () => removeEventListener('scroll', read);
+  }, [noGL, steps]);
+  useEffect(() => { if (noGL) barRef.current?.follow(stop); }, [noGL, stop]);
 
   const toStart = (e: MouseEvent) => {
     e.preventDefault();
@@ -367,11 +380,6 @@ export default function Experience() {
   const current = works[work] ?? works[0];
   const isProject = work < projects.length;
   const isWall = work === wallAt;
-  // la tappa è un progetto, o qualcosa che viene prima dei lavori
-  const atProject = stop - FIRST_WORK < projects.length;
-  // nella barra il trattino del lavoro davanti si riempie mentre il suo reel va avanti
-  const progress = useCallback((v: number) => barRef.current?.fill(v), []);
-  useEffect(() => { if (!tall || !atProject || steps[stop]?.chapter !== 1) barRef.current?.fill(1); }, [tall, atProject, steps, stop]);
   const enter = (path: string, from: Origin) => {
     // un doppio tocco non apre due volte: per uscire servirebbe chiudere altrettante volte
     if (location.pathname === path) return;
@@ -407,7 +415,7 @@ export default function Experience() {
   useEffect(() => setAim(null), [open]);
   const toStop = (i: number) => {
     const sc = sceneRef.current;
-    if (noGL) { document.querySelector(PLAIN[steps[i].chapter])?.scrollIntoView(); return; }
+    if (noGL) { document.querySelector(PLAIN[steps[i].chapter])?.scrollIntoView(); setStop(i); return; }
     if (open === null) { sc?.goTo(i); return; }
     const k = steps[i].chapter === 1 ? i - FIRST_WORK : -1;
     if (k >= 0 && k < projects.length) { setAim(k); return; }
@@ -527,7 +535,7 @@ export default function Experience() {
   }, [pre, layers.slug, found, swap]);
 
   return (
-    <div ref={rootRef} style={{ '--slide': `${pace}ms` } as CSSProperties} className={[layered ? 'has-dossier' : '', zoomed ? 'has-view' : '', pre === 'load' ? 'pre-load' : ''].join(' ').trim() || undefined}>
+    <div ref={rootRef} className={[layered ? 'has-dossier' : '', zoomed ? 'has-view' : '', pre === 'load' ? 'pre-load' : ''].join(' ').trim() || undefined}>
       {pre !== 'done' && (
         <div className={pre === 'out' ? 'pre out' : 'pre'} aria-hidden="true">
           <span ref={countRef} className="pre-n">0</span>
@@ -549,7 +557,6 @@ export default function Experience() {
         hello={arrived}
         chapters={chapters}
         active={stop}
-        pace={pace}
         covered={zoomed || letter || call || toShare >= 0}
         onGo={toStop}
         onPeek={(i) => sceneRef.current?.peek(open === null && i !== null && steps[i].chapter === 1 && steps[stop].chapter === 1 ? i - FIRST_WORK : null)}
@@ -571,7 +578,6 @@ export default function Experience() {
           onOpen={(i) => enter(pathOf(projects[i]), { kind: 'reel', ...passage.face })}
           onShare={(i) => push({ layer: 'share', of: slugOf(projects[i].title) })}
           onAll={() => sceneRef.current?.glide(wallAt)}
-          onProgress={progress}
         />
       )}
 

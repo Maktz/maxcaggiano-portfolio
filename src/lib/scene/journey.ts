@@ -337,12 +337,15 @@ export const edgeMargin = (W: number, H: number): number => (isShort(W, H) ? 48 
 /** Un telefono girato in orizzontale: largo, ma alto meno di metà di un portatile. Ha margini e corpi suoi. */
 export const isShort = (W: number, H: number): boolean => W > H && H < 520;
 
+/** Quanto spunta a riposo il pianeta della barra (toolbar/horizon.ts). È lo stesso numero di --bar-h in sistema.css. */
+export const barHeight = (W: number, H: number): number => (isShort(W, H) ? 50 : W <= 900 && H >= W ? 66 : 78);
+
 /**
  * La regola dei margini, uguale per titoli 3D e testi, tutta in multipli di 8.
  * Schermi larghi: 96 px su tutti e quattro i lati, a metà fra 72 e 128: abbastanza aria a 1280, non troppa a 1920.
- * Telefono: 24 ai lati, 72 in alto per il nome, 100 in basso: 64 sono della barra, che sta dove arriva il pollice.
+ * Telefono: 24 ai lati, 72 in alto per il nome, 100 in basso: 66 sono della barra, che sta dove arriva il pollice.
  * Sotto i 720 px di altezza (un telefono con le barre del browser aperte) il fondo si stringe a 84 e lo stacco a 24.
- * Telefono in orizzontale: 48 ai lati e in alto, 60 in basso perché la barra lì è alta 48.
+ * Telefono in orizzontale: 48 ai lati e in alto, 60 in basso perché la barra lì è alta 50.
  * `gap` è la distanza minima fra un titolo e il testo che lo accompagna: mai attaccati.
  */
 export const margins = (W: number, H: number) => {
@@ -427,6 +430,7 @@ export const makeLayout = (asp: number, W: number, tl: Timeline, displaySize: nu
   // la nebulosa sta al centro della nuvola: le foto le girano intorno
   const bornSky = px(bornTop + photoHeight(W, H) * (wide ? 0.48 : 0.36));
   const bornMid = bornTop - mg.gap - (DS * H * 0.94 * lines) / 2;
+  const rise = barHeight(W, H) / H;
   const shape = { cx: 0, cy: px(mg.top + zone / 2), rho: Math.min(W - 48, zone) / 1.18 / H };
 
   /**
@@ -446,7 +450,8 @@ export const makeLayout = (asp: number, W: number, tl: Timeline, displaySize: nu
   const C = (c: Comp): Comp => c;
   const comps: Record<string, Comp> = wide
     ? {
-        hero: C({ cx: 0, cy: 0, rho: 0.78, tx: 0, ty: 0.03, tw: 0.78, align: 'center' }),
+        // al centro di quello che resta sopra la barra: a metà schermo la sfera toccava appena il bordo del pianeta in fondo
+        hero: C({ cx: 0, cy: rise, rho: 0.78, tx: 0, ty: rise + 0.03, tw: 0.78, align: 'center' }),
         man: C({ cx: 0.4, cy: 0.04, rho: 0.84, tx: L, ty: 0.12, tw: 0.5, align: 'left' }),
         // ai lavori la nebulosa si vede solo in "Il tuo progetto qui", l'ultimo: torna al centro come in apertura,
         // perché la frase è la stessa e il soggetto lo scrive chi guarda
