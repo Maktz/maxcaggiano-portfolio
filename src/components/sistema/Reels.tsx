@@ -81,6 +81,9 @@ export default function Reels({ handle, projects, works, covered, onOpen, onShar
       });
       const at = p > 0.5 ? b : a;
       if (at !== s.front && at >= 0 && at < reels.length) {
+        // dalla scheda si può passare a un altro progetto: il reel da cui si era partiti torna intero
+        const left = boxes.current[s.front];
+        if (left?.dataset.go) settle(left);
         Object.assign(s, { front: at, t: 0, wait: 0, look: 0 });
         setFront(at);
         return s.top;
@@ -115,7 +118,8 @@ export default function Reels({ handle, projects, works, covered, onOpen, onShar
       if (video) runLoop(video, go);
       // la tappa cade su un pixel intero: il primo reel può fermarsi un soffio prima di 1, ed è arrivato lo stesso
       const pale = s.top && (a >= 0 || p > 0.98) && at < reels.length;
-      if (!go) return pale;
+      // durante il passaggio il montaggio aspetta: si torna sul taglio da cui si era partiti
+      if (!go || el.dataset.go) return pale;
       s.t += dt;
       const total = cuts.reduce((n, k) => n + k.ms, 0);
       onProgress(Math.min(1, (cuts.slice(0, cut).reduce((n, k) => n + k.ms, 0) + Math.min(s.t, c.ms)) / total));
@@ -206,15 +210,24 @@ export default function Reels({ handle, projects, works, covered, onOpen, onShar
   );
 }
 
+/** Fine del passaggio: via ogni traccia, da tutti i tagli. Un'opacità dimenticata farebbe sparire quel taglio a ogni giro. */
+const settle = (reel: HTMLElement): void => {
+  delete reel.dataset.go;
+  reel.style.setProperty('--dusk', duskOf(0).toFixed(3));
+  reel.style.setProperty('--rest', '1');
+  reel.querySelectorAll<HTMLElement>('.cut').forEach((n) => { n.style.transform = n.style.clipPath = n.style.opacity = ''; });
+};
+
 /** Il viaggio verso la scheda: il taglio che si vede si rimpicciolisce fino al suo posto nella sfera, attorno si fa buio. */
 const pass = (reel: HTMLElement, shown: HTMLElement | undefined, c: ReelCut, [W, H]: [number, number]): void => {
   const k = passage.origin?.kind === 'reel' ? passage.at(performance.now()) : 0;
   if (k === 0 && !reel.dataset.go) return;
-  if (k > 0) reel.dataset.go = '1'; else delete reel.dataset.go;
+  if (k === 0) { settle(reel); return; }
+  reel.dataset.go = '1';
   reel.style.setProperty('--dusk', duskOf(k).toFixed(3));
   reel.style.setProperty('--rest', (1 - ss(0, 0.26, k)).toFixed(3));
   if (!shown) return;
-  if (k === 0 || !passage.to) { shown.style.transform = shown.style.clipPath = shown.style.opacity = ''; return; }
+  if (!passage.to) { shown.style.transform = shown.style.clipPath = shown.style.opacity = ''; return; }
   const { box, art: [x0, y0, x1, y1] } = placeCut(c, W, H);
   const m = travelOf(k);
   const to = passage.to;
