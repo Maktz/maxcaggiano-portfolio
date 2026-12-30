@@ -45,6 +45,11 @@
  --ui:400 14px/20px "MC",sans-serif;--ui-tracking:.01em;
  --action:400 18px/1 "MC",sans-serif}
 @media (max-width:900px),(max-height:519px) and (min-aspect-ratio:1/1){:root{--work:min(8.2vw,40px);--display-s:32px;--h3:24px;--lead:400 20px/28px "MC",sans-serif;--body:400 16px/24px "MC",sans-serif;--action:400 16px/1 "MC",sans-serif}}
+/* i telefoni stretti e quelli bassi: con il corpo intero i testi lunghi non lascerebbero posto alla forma */
+@media (max-width:379px) and (max-aspect-ratio:1/1){:root{--lead:400 18px/26px "MC",sans-serif}}
+@media (max-height:599px) and (max-aspect-ratio:1/1){:root{--lead:400 17px/24px "MC",sans-serif;--body:400 14px/20px "MC",sans-serif}}
+/* i telefoni girati più bassi: con il corpo intero le ultime righe finirebbero dietro la barra */
+@media (max-height:384px) and (min-aspect-ratio:1/1){:root{--body:400 14px/20px "MC",sans-serif;--lead:400 17px/24px "MC",sans-serif}}
 /* gli schermi bassi e quelli grandi: il titolo segue lo spazio, non resta un francobollo su un 27 pollici */
 @media (min-aspect-ratio:1/1) and (max-height:759px){:root{--display-size:64}}
 @media (min-width:1800px) and (min-height:940px){:root{--display-size:96;--lead:400 28px/36px "MC",sans-serif;--body:400 20px/32px "MC",sans-serif;--ui:400 16px/22px "MC",sans-serif;--action:400 20px/1 "MC",sans-serif}}
@@ -305,7 +310,7 @@ body.holding{user-select:none}
 /* sugli schermi grandi la frase sale a 28: il ruolo sale di un gradino, altrimenti i due livelli si confondono */
 @media (min-width:1800px) and (min-height:940px){.so-role{font-size:var(--display-s)}}
 /* in verticale, tablet compresi, il titolo arriva fin quaggiù: restano due righe appena sopra la barra, alte quanto le due del foglio della call che sale lì accanto */
-.so-line{display:none;line-height:18px;max-width:calc(100% - 172px)}
+.so-line{display:none;line-height:18px;max-width:calc(100% - 172px);text-wrap:balance}
 @media (max-aspect-ratio:1/1){.sb-open{bottom:calc(var(--bar-h) + 11px)}.sb-open>:not(.so-line){display:none}.sb-open .so-line{display:block}}
 .sb-open span{display:block}
 .so-where{align-self:flex-start;text-align:right}
@@ -357,8 +362,19 @@ body.holding{user-select:none}
  .sb-work.free{inset:44px var(--edge) var(--bar-h)}
  /* il CV sta già nella barra, e qui il link finirebbe dietro di lei */
  [data-w=about] .o-open{display:none}
+ .sb-land{gap:10px}
  .yb{gap:10px}
  .yb-t{font-size:calc(38px * var(--fit,1))}
+}
+@media (max-height:719px) and (max-aspect-ratio:1/1){
+ .sb-contact form{gap:20px}
+ .sb-contact .send{margin-top:0}
+ /* il CV sta già nel menu */
+ [data-w=about] .o-open{display:none}
+}
+@media (max-height:384px) and (min-aspect-ratio:1/1){
+ .sb-contact form{gap:8px}
+ .sb-contact .letter input{padding-bottom:0}
 }
 .no-gl :is(.sb-work,.sb-open){position:static;opacity:1!important;visibility:visible!important;margin:0 max(5vw,16px) 48px}
 
@@ -375,7 +391,9 @@ body.holding{user-select:none}
 .pc-foot .t-body{max-width:88ch}
 .pc-cap{flex:none;text-align:right}
 .pc-cap span{display:block}
-@media (max-aspect-ratio:1/1){.pc{gap:16px}.pc-foot{flex-direction:column-reverse;align-items:flex-start}.pc-cap{text-align:left}}
+/* la didascalia tiene sempre lo stesso posto, una riga o due che sia: il testo sotto non salta quando la foto cambia */
+@media (max-aspect-ratio:1/1){.pc{gap:16px}.pc-foot{flex-direction:column-reverse;align-items:flex-start}.pc-cap{text-align:left;min-height:40px}}
+@media (max-width:379px) and (max-aspect-ratio:1/1){.pc-cap{min-height:60px}}
 @media (max-height:519px) and (min-aspect-ratio:1/1){.pc{gap:10px}.pc-foot .t-body{display:none}.pc-cap{margin-left:auto}}
 
 .vo{display:flex;margin:0 calc(-1*var(--edge));padding:0 var(--edge);overflow-x:auto;scrollbar-width:none;cursor:grab;pointer-events:auto;user-select:none;-webkit-user-select:none}

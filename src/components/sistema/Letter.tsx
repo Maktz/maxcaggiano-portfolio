@@ -19,7 +19,7 @@ export function Letter({ id, note, onSubmit, onInput, onCall, project }: LetterP
     <form onSubmit={onSubmit} onInput={onInput}>
       <p className="t-lead letter">
         Ciao Max, sono{' '}
-        <span><input id={`${id}-n`} aria-label="Nome" placeholder="nome e cognome" autoComplete="name" size={15} />.</span> Ti scrivo per{' '}
+        <span><input id={`${id}-n`} aria-label="Nome" placeholder="nome e cognome" autoComplete="name" size={15} />.</span> Ti&nbsp;scrivo per{' '}
         <span><input id={`${id}-p`} aria-label="Il progetto" placeholder="il progetto, in due parole" defaultValue={project} size={24} />.</span> Rispondimi a{' '}
         <span><input id={`${id}-e`} aria-label="Email" placeholder="la tua email" type="email" autoComplete="email" size={18} />.</span>
       </p>

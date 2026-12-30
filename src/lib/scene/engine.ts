@@ -9,7 +9,7 @@
 
 import { clamp, cross3, dot3, lerp, lookAt, madd, multiply, norm3, perspective, scale3, screenRect, ss, type Mat4, type ScreenRect, type Vec3 } from './math';
 import { LAND, LAND_TILT, LandMarks } from './land';
-import { ROUTE, RS, STATION_IDS, STOPS, cameraAt, margins, snapStops, chapterAt, local, makeLayout, makeTimeline, methodPhase, moveAt, navTargets, nodeOf, photoAt, routeAt, weightsAt, workAt, type Frame, type Layout, type Timeline, type Weights } from './journey';
+import { ROUTE, RS, STATION_IDS, STOPS, cameraAt, edgeMargin, margins, snapStops, chapterAt, local, makeLayout, makeTimeline, methodPhase, moveAt, navTargets, nodeOf, photoAt, routeAt, weightsAt, workAt, type Frame, type Layout, type Timeline, type Weights } from './journey';
 import { WheelReader, dragShare, keyStep, ownTouch, swiped, wheelPixels } from './gestures';
 import { ATTRIBUTES, STRIDE, buildDust, buildPassing, buildRoute, buildScribes, buildSphere, type PlacedTitle } from './particles';
 import { Pulses } from './pulses';
@@ -45,6 +45,8 @@ export interface SceneElements {
   track: HTMLElement;
   cursor?: HTMLElement | null;
   ring?: HTMLElement | null;
+  /** i blocchi di testo delle sezioni, con il nome della stazione in `data-w`: sul telefono la scena si dispone sulla loro altezza */
+  texts?: HTMLElement[];
 }
 
 export interface FrameInfo {
@@ -554,7 +556,12 @@ export class Scene {
     // le stazioni con la colonna laterale si dispongono nello spazio che resta accanto
     // la scena ragiona in altezza di riga: con l'interlinea più larga il corpo delle lettere deve restare lo stesso
     const row = (px: number) => (px * 1.064 * this.tok.leading) / this.H;
-    const lay = makeLayout(this.W / this.H, this.W, this.tl, row(this.tok.size), row(this.tok.sizeNarrow));
+    const texts: Record<string, number> = {};
+    if (this.H > this.W) for (const el of this.els.texts ?? []) {
+      el.style.width = `${Math.round(this.W - 2 * edgeMargin(this.W, this.H))}px`;
+      texts[el.dataset.w ?? ''] = el.offsetHeight;
+    }
+    const lay = makeLayout(this.W / this.H, this.W, this.tl, row(this.tok.size), row(this.tok.sizeNarrow), texts);
     this.aligns = Object.fromEntries(Object.entries(lay.st).map(([id, s]) => [id, s.left !== undefined ? 'left' : 'center']));
     this.lay = lay;
     const small = this.W < 700;

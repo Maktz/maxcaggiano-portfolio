@@ -341,14 +341,15 @@ export const isShort = (W: number, H: number): boolean => W > H && H < 520;
  * La regola dei margini, uguale per titoli 3D e testi, tutta in multipli di 8.
  * Schermi larghi: 96 px su tutti e quattro i lati, a metà fra 72 e 128: abbastanza aria a 1280, non troppa a 1920.
  * Telefono: 24 ai lati, 72 in alto per il nome, 100 in basso: 64 sono della barra, che sta dove arriva il pollice.
+ * Sotto i 720 px di altezza (un telefono con le barre del browser aperte) il fondo si stringe a 84 e lo stacco a 24.
  * Telefono in orizzontale: 48 ai lati e in alto, 60 in basso perché la barra lì è alta 48.
  * `gap` è la distanza minima fra un titolo e il testo che lo accompagna: mai attaccati.
  */
 export const margins = (W: number, H: number) => {
   const x = edgeMargin(W, H);
   if (isShort(W, H)) return { x, top: 48, bottom: 60, gap: 16 };
-  const wide = W > H;
-  return { x, top: wide ? 96 : 72, bottom: wide ? 96 : 100, gap: wide ? 48 : 32 };
+  if (W > H) return { x, top: 96, bottom: 96, gap: 48 };
+  return H < 720 ? { x, top: 72, bottom: 84, gap: 24 } : { x, top: 72, bottom: 100, gap: 32 };
 };
 
 /** Quanto sono alte le foto nella striscia delle interviste: sul telefono un servizio in 16:9 sta tutto nella colonna. */
@@ -356,14 +357,14 @@ export const stripHeight = (W: number, H: number): number =>
   Math.round(isShort(W, H) ? H * 0.4 : W > H ? Math.min(H * 0.44, 420) : Math.min(H * 0.32, (W - 48) * 0.5625));
 /**
  * "Nasco fotografo": lì le foto sono il contenuto, non l'anteprima di un articolo. La nuvola prende tutta l'altezza che resta
- * fra il titolo e la barra, mai meno della striscia normale; sotto ci stanno il testo e la didascalia.
+ * fra il titolo e la barra; sotto ci stanno il testo e la didascalia, alti `note`.
  */
-export const photoHeight = (W: number, H: number): number => {
+export const photoHeight = (W: number, H: number, note = stripNote(W, H)): number => {
   if (isShort(W, H)) return stripHeight(W, H);
   const { top, bottom, gap } = margins(W, H);
   const title = W > H ? 80 : 2 * Math.min(56, (W - 48) / 7.3);
-  const room = H - top - title - gap - stripNote(W, H) - bottom;
-  return Math.round(Math.max(stripHeight(W, H), Math.min(room, 620)));
+  const room = H - top - title - gap - note - bottom;
+  return Math.round(Math.max(W > H ? stripHeight(W, H) : 104, Math.min(room, 620)));
 };
 /** Lo spazio per le due o tre righe sotto ogni foto. */
 export const stripNote = (W: number, H: number): number => (isShort(W, H) ? 44 : W > H ? 72 : 92);
@@ -396,7 +397,8 @@ export const snapStops = (tl: Timeline): number[] => {
   return out;
 };
 
-export const makeLayout = (asp: number, W: number, tl: Timeline, displaySize: number, displaySizeNarrow: number): Layout => {
+/** `texts` è quanto sono alti davvero, sul telefono, i testi di ogni sezione: li misura la pagina. */
+export const makeLayout = (asp: number, W: number, tl: Timeline, displaySize: number, displaySizeNarrow: number, texts: Record<string, number> = {}): Layout => {
   const wide = asp > 1;
   const short = isShort(W, W / asp);
   const H = W / asp;
@@ -421,14 +423,25 @@ export const makeLayout = (asp: number, W: number, tl: Timeline, displaySize: nu
   const lines = wide ? 1 : 2;
   const stripTop = H - mg.bottom - stripNote(W, H) - stripHeight(W, H);
   const pressMid = stripTop - mg.gap - (DS * H * 0.94 * lines) / 2;
-  const bornTop = H - mg.bottom - stripNote(W, H) - photoHeight(W, H);
+  const bornTop = H - mg.bottom - (wide ? stripNote(W, H) + photoHeight(W, H) : texts.born ?? H / 2);
   // la nebulosa sta al centro della nuvola: le foto le girano intorno
-  const bornSky = px(bornTop + photoHeight(W, H) * (wide ? 0.48 : 0.4));
+  const bornSky = px(bornTop + photoHeight(W, H) * (wide ? 0.48 : 0.36));
   const bornMid = bornTop - mg.gap - (DS * H * 0.94 * lines) / 2;
   const shape = { cx: 0, cy: px(mg.top + zone / 2), rho: Math.min(W - 48, zone) / 1.18 / H };
 
-  // su un telefono basso il testo più lungo finirebbe dietro la barra: titolo e testo salgono, la forma si stringe
-  const lift = !wide && H < 720 ? 0.1 : 0;
+  /**
+   * Telefono: quanto scende un testo lo decide la sua altezza vera, non una quota fissa. Se c'è spazio comincia appena
+   * sotto la metà; se no sale quanto basta per fermarsi sopra la barra, e titolo e forma si stringono con lui.
+   * `y` e `rho` sono la forma quando lo spazio c'è tutto, `y` in pixel dall'alto.
+   */
+  const stand = (id: string, y: number, rho: number) => {
+    const half = DS * H * 0.94;
+    const want = H * 0.54;
+    const top = Math.min(want, H - mg.bottom - (texts[id] ?? 0));
+    const sky = (t: number) => t - mg.gap - 2 * half - mg.top;
+    const k = Math.max(0.45, Math.min(1, sky(top) / sky(want)));
+    return { cy: px(mg.top + (y - mg.top) * k), rho: rho * k, tx: L, ty: px(top - mg.gap - half), tw: TW, align: 'left' as const, bx: L, by: px(top), bw: TW, ba: 'left' as const };
+  };
 
   const C = (c: Comp): Comp => c;
   const comps: Record<string, Comp> = wide
@@ -461,8 +474,8 @@ export const makeLayout = (asp: number, W: number, tl: Timeline, displaySize: nu
         // telefono. L'apertura è un manifesto: il titolo grande quanto la colonna poggia sul fondo e il pianeta
         // sorge dietro, tagliato dal bordo. La polvere ha lo stesso corpo e lo stesso piede: la seconda frase prende
         // il posto della prima, e poi continua. Metodo: la forma sopra, larga quanto la colonna, titolo e testo sotto
-        hero: C({ cx: 0.42, cy: 0.42, rho: 0.62, crop: true, tx: L, ty: 0, tw: TW, align: 'left', size: 200, foot: mg.bottom + 20, up: H - mg.bottom - mg.top - 40 }),
-        man: C({ cx: 0.4, cy: 0.42, rho: 0.62, crop: true, tx: L, ty: 0, tw: TW, align: 'left', size: 200, foot: mg.bottom + 116, up: H - mg.bottom - mg.top - 130 }),
+        hero: C({ cx: 0.42, cy: 0.42, rho: 0.62, crop: true, tx: L, ty: 0, tw: TW, align: 'left', size: 200, foot: 120, up: H - mg.top - 140 }),
+        man: C({ cx: 0.4, cy: 0.42, rho: 0.62, crop: true, tx: L, ty: 0, tw: TW, align: 'left', size: 200, foot: 216, up: H - mg.top - 230 }),
         // "Il tuo progetto qui": la stessa inquadratura dell'apertura
         work: C({ cx: 0, cy: 0.04, rho: 0.44, tx: 0, ty: 0.04, tw: TW, align: 'center' }),
         s0: C({ ...shape, tx: L, ty: px(titleMid), tw: TW, align: 'left', bx: L, by: px(textTop), bw: TW, ba: 'left' }),
@@ -470,19 +483,20 @@ export const makeLayout = (asp: number, W: number, tl: Timeline, displaySize: nu
         s2: C({ ...shape, rho: shape.rho * 0.88, tx: L, ty: px(titleMid), tw: TW, align: 'left', bx: L, by: px(textTop), bw: TW, ba: 'left' }),
         s3: C({ ...shape, tx: L, ty: px(titleMid), tw: TW, align: 'left', bx: L, by: px(textTop), bw: TW, ba: 'left' }),
         born: C({ cx: 0, cy: bornSky, rho: 0.3, tx: L, ty: px(bornMid), tw: TW, align: 'left', bx: L, by: px(bornTop), bw: TW, ba: 'left' }),
-        land: C({ cx: 0, cy: 0.5 + lift, rho: 0.42 - lift, crop: true, tx: L, ty: 0.14 + lift, tw: TW, align: 'left', bx: L, by: -0.08 + lift, bw: TW, ba: 'left' }),
+        land: C({ cx: 0, crop: true, ...stand('land', H * 0.25, 0.42) }),
         // l'anello occupa tutta la colonna: i nomi delle città devono starci e toccarsi
-        about: C({ cx: 0, cy: 0.56 + lift * 0.4, rho: 0.36 - lift, tx: L, ty: 0.14 + lift, tw: TW, align: 'left', bx: L, by: -0.08 + lift, bw: TW, ba: 'left' }),
+        about: C({ cx: 0, ...stand('about', H * 0.22, 0.36) }),
         press: C({ cx: 0.42, cy: 0.5, rho: 0.5, crop: true, tx: L, ty: px(pressMid), tw: TW, align: 'left', bx: L, by: px(stripTop), bw: TW, ba: 'left' }),
         talks: C({ cx: -0.36, cy: 0.5, rho: 0.5, crop: true, tx: L, ty: px(pressMid), tw: TW, align: 'left', bx: L, by: px(stripTop), bw: TW, ba: 'left' }),
-        contact: C({ cx: 0, cy: 0.6, rho: 0.26, tx: L, ty: 0.14, tw: TW, align: 'left', bx: L, by: -0.08, bw: TW, ba: 'left' }),
+        contact: C({ cx: 0, ...stand('contact', H * 0.2, 0.26) }),
       };
   // telefono in orizzontale: la stessa pagina a due colonne, ma titolo e testo partono dal margine alto
   // e la colonna è più larga. Prima titoli e modulo uscivano dallo schermo e non si potevano raggiungere
   if (short) {
     const col = (x: number): Partial<Comp> => ({ tx: x, ty: 0.9, tw: (1 - m - x) / 2, bx: x, by: 0.9, bw: (1 - m - x) / 2 });
     for (const id of ['s0', 's1', 's2', 's3']) Object.assign(comps[id], col(-0.04), { cx: -0.5 });
-    Object.assign(comps.land, col(L), { cx: 0.5, tw: 0.46, bw: 0.46 });
+    // colonna più larga delle altre: una riga in meno, e i due link restano sopra la barra
+    Object.assign(comps.land, col(L), { cx: 0.56, tw: 0.46, bw: 0.54 });
     Object.assign(comps.about, col(-0.14), { cx: -0.56, rho: Math.min(0.8, 0.33 * asp) });
     Object.assign(comps.contact, col(L), { cx: 0.6, tw: 0.5, bw: 0.54 });
   }

@@ -139,8 +139,8 @@ export default function Experience() {
   const city = peek ?? picked;
   // cosa è aperto sopra la scena lo dice la cronologia del browser: scheda, lettera, grafica in grande
   const { layers, push, swap, back } = useLayers();
-  // il foglio della call si presenta a chi arriva dall'inizio; a chi arriva dentro una scheda coprirebbe il testo
-  const [arrived] = useState(layers.slug === null);
+  // il foglio della call si presenta a chi arriva dall'inizio; a chi arriva dentro una scheda o una sezione coprirebbe il testo
+  const [arrived] = useState(layers.slug === null && !HASH[location.hash]);
   const found = useMemo(() => projects.findIndex((p) => slugOf(p.title) === layers.slug), [projects, layers.slug]);
   // finché il preloader raccoglie la polvere non si apre niente: chi arriva da un link vede prima il sito nascere
   const open = pre !== 'load' && found >= 0 ? found : null;
@@ -316,7 +316,7 @@ export default function Experience() {
       // la tinta del momento sale sulla radice: serve al bordo del fuoco e alla selezione del testo
       if (f.accent !== lastAccent) document.documentElement.style.setProperty('--acc', (lastAccent = f.accent));
     };
-    const scene = new Scene({ canvas, track, cursor: curRef.current, ring: ringRef.current }, STATIONS, onFrame);
+    const scene = new Scene({ canvas, track, cursor: curRef.current, ring: ringRef.current, texts: overlays }, STATIONS, onFrame);
     if (!scene.ok) {
       setNoGL(true);
       preRef.current = 'done';

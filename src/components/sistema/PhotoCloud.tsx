@@ -38,10 +38,11 @@ export default function PhotoCloud({ story }: { story: string }) {
     const yaw: Spring = { x: 0, v: 0 };
     const near = PHOTOS.map((): Spring => ({ x: 0, v: 0 }));
     const veil: Spring = { x: 0, v: 0 };
+    const foot = el.nextElementSibling as HTMLElement | null;
     const size = () => {
       const [vw, vh] = viewportSize();
-      // quello che resta tolti il testo e la didascalia
-      el.style.height = `${photoHeight(vw, vh) - (vh > vw ? 72 : 24)}px`;
+      // quello che resta tolti il testo e la didascalia: sul telefono si misurano, perché vanno a capo in modi diversi
+      el.style.height = `${vh > vw ? photoHeight(vw, vh, (foot?.offsetHeight ?? 0) + 16) : photoHeight(vw, vh) - 24}px`;
       W = el.clientWidth;
       H = el.clientHeight;
       tall = H > W * 0.7;
@@ -57,6 +58,7 @@ export default function PhotoCloud({ story }: { story: string }) {
     size();
     const ro = new ResizeObserver(size);
     ro.observe(el);
+    if (foot) ro.observe(foot);
     addEventListener('resize', size);
     let drag: { id: number; x: number; from: number } | null = null;
     let hover = false;
