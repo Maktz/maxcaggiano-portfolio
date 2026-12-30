@@ -30,7 +30,7 @@ export const REELS: Record<string, Cut[]> = {
     { id: 'f9401366', clip: 'pride-torre', ms: 3400 },
     { id: '1af08525', clip: 'pride-striscione', ms: 1800, focus: [0.4, 0.5] },
     { id: '1298c93e', clip: 'pride-manifesto', ms: 1800, lift: 0 },
-    { id: '85a0245c', clip: 'pride-gama', ratio: 0.7484, ms: 1500, lift: 0 },
+    { id: '85a0245c', clip: 'pride-gama', ratio: 0.7484, ms: 1500, flat: { color: '#FBC502' } },
     { id: '5de3d193', clip: 'pride-piazza', ms: 2200 },
   ],
   'nucleo-sonoro': [
@@ -46,9 +46,10 @@ export const REELS: Record<string, Cut[]> = {
     { id: '35e58912', clip: 'basic-techlodic', ms: 1900 },
     { id: '082c3385', ms: 1000 },
   ],
+  // il telefono e il viso partono sotto la riga del nome e di «Prenota una call», che lì sopra non si leggerebbero
   'dido-adv': [
-    { id: '204e36fe', ms: 1000 },
-    { id: '9564b2d4', ms: 1000 },
+    { id: '204e36fe', ms: 1000, lift: 0.03 },
+    { id: '9564b2d4', ms: 1000, focus: [0.76, 0.5], lift: 0 },
     { id: '597ca7e7', ms: 1000 },
     { id: '04121c77', ms: 1000 },
   ],

@@ -85,6 +85,13 @@ export const topLight = (el: HTMLImageElement | HTMLVideoElement, c: ReelCut, W:
   const [w, h] = el instanceof HTMLVideoElement ? [el.videoWidth, el.videoHeight] : [el.naturalWidth, el.naturalHeight];
   if (!eye || !w || !h) return null;
   const { box } = placeCut(c, W, H);
+  // una grafica intera comincia più in basso: in cima si vede il suo fondo, non lei
+  if (c.flat && box.y > 40) {
+    eye.fillStyle = c.flat.color;
+    eye.fillRect(0, 0, 1, 1);
+    const [r, v, b] = eye.getImageData(0, 0, 1, 1).data;
+    return (r * 0.299 + v * 0.587 + b * 0.114) / 255;
+  }
   const k = w / box.w;
   const x = Math.max(0, -box.x * k), y = Math.max(0, -box.y * k);
   try {

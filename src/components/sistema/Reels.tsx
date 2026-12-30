@@ -240,7 +240,8 @@ function Take({ c, i, state, size: [W, H], title }: { c: ReelCut; i: number; sta
     <div
       className={`cut ${state}`.trim()}
       data-i={i}
-      style={{ left: box.x, top: box.y, width: box.w, height: box.h, '--ms': `${c.ms}ms`, backgroundImage: c.still ? `url(${c.still})` : undefined } as CSSProperties}
+      // una grafica intera porta con sé il suo fondo: senza, attorno si vedrebbe ancora il taglio di prima
+      style={{ left: box.x, top: box.y, width: box.w, height: box.h, '--ms': `${c.ms}ms`, backgroundImage: c.still ? `url(${c.still})` : undefined, boxShadow: c.flat ? `0 0 0 100vmax ${c.flat.color}` : undefined } as CSSProperties}
     >
       {c.video ? (
         <video src={c.video} poster={c.still} muted loop playsInline preload="auto" tabIndex={-1} aria-label={altOf(c.url ?? '', title)} />

@@ -1,14 +1,32 @@
 import { useEffect, useRef } from 'react';
-import { fibonacciDirs, rotate, stepSpring, type Spring } from '@/lib/mediaSphere';
+import { grainAt, inkDots, pairGrains, type Dot, type Grain } from '@/lib/callDust';
 import { reducedMotion } from '@/lib/motionPreference';
 
-const DOTS = fibonacciDirs(84);
-/** Un puntino su quattro prende il colore della nebulosa: caldo da una parte, freddo dall'altra. */
-const tint = (i: number) => (i % 4 ? null : i % 2 ? '#F0643C' : '#8080FF');
+/** Quanto la polvere può uscire dalla scritta, in pixel */
+const PAD = 40;
+const TIME = 0.95;
+
+/** I punti di una frase, letti dal testo vero: stesso carattere, stesse posizioni, compreso l'esponente */
+const read = (words: Element[], box: DOMRect, w: number, h: number): Dot[] => {
+  const c = document.createElement('canvas');
+  c.width = w * 2;
+  c.height = h * 2;
+  const g = c.getContext('2d', { willReadFrequently: true });
+  if (!g) return [];
+  g.scale(2, 2);
+  words.forEach((word) => {
+    const s = getComputedStyle(word), r = word.getBoundingClientRect();
+    g.font = `${s.fontWeight} ${s.fontSize} ${s.fontFamily}`;
+    if ('letterSpacing' in g) g.letterSpacing = s.letterSpacing;
+    const m = g.measureText('x'), up = m.fontBoundingBoxAscent, down = m.fontBoundingBoxDescent;
+    g.fillText(word.textContent ?? '', r.left - box.left + PAD, r.top - box.top + PAD + (r.height - up - down) / 2 + up);
+  });
+  return inkDots(g.getImageData(0, 0, c.width, c.height).data, c.width, 2);
+};
 
 /**
- * «Prenota una call»: la stessa nebulosa del sito, in quaranta pixel. A riposo gira nel suo riquadro di buio;
- * sotto il cursore il buio si apre e la polvere attraversa tutto il pulsante, mentre la scritta dice quanto dura.
+ * «Prenota una call», con la durata in esponente. Da ferma è solo carattere, senza niente che si muova;
+ * sotto il cursore si sbriciola nella polvere della nebulosa e si riscrive per esteso: il 30′ diventa «30 minuti».
  */
 export default function CallButton({ onClick }: { onClick: () => void }) {
   const btn = useRef<HTMLButtonElement>(null);
@@ -17,69 +35,77 @@ export default function CallButton({ onClick }: { onClick: () => void }) {
   useEffect(() => {
     const el = btn.current, c = cv.current, g = c?.getContext('2d');
     if (!el || !c || !g) return undefined;
-    let raf = 0, last = performance.now(), W = 0, H = 0, turn = 0, n = 0, ink = '', over = false;
-    const open: Spring = { x: 0, v: 0 };
-    const draw = () => {
-      if (n++ % 12 === 0) ink = getComputedStyle(c).color;
-      g.clearRect(0, 0, W, H);
-      const k = open.x;
-      const x0 = W - H / 2, y0 = H / 2, r = H * 0.36;
-      DOTS.forEach((d, i) => {
-        const v = rotate(d, turn, 0.35);
-        const t = (v[2] + 1) / 2;
-        // aperta, ogni puntino vola verso un suo posto lungo il pulsante
-        const far = ((i * 37) % 84) / 84;
-        const x = x0 + v[0] * r + (far * W - x0) * k;
-        const y = y0 - v[1] * r * (1 + 0.45 * k);
-        g.globalAlpha = (0.16 + 0.84 * t) * (1 - 0.62 * k * Number(far * W < W - H));
-        g.fillStyle = tint(i) ?? ink;
-        const s = 0.75 + 0.95 * t;
-        g.fillRect(x - s / 2, y - s / 2, s, s);
-      });
-    };
-    const size = () => {
-      W = el.clientWidth;
-      H = el.clientHeight;
-      const q = Math.min(3, devicePixelRatio || 1);
+    let raf = 0, last = 0, W = 0, H = 0, k = 0, drift = 0, over = false;
+    let grains: Grain[] = [];
+
+    // si misura quando serve: a quel punto il carattere è caricato e la scritta ha la misura giusta
+    const build = () => {
+      const box = el.getBoundingClientRect(), q = Math.min(2, devicePixelRatio || 1);
+      W = Math.ceil(box.width) + PAD * 2;
+      H = Math.ceil(box.height) + PAD * 2;
       c.width = W * q;
       c.height = H * q;
+      c.style.width = `${W}px`;
+      c.style.height = `${H}px`;
       g.setTransform(q, 0, 0, q, 0, 0);
-      draw();
+      const words = (sel: string) => read([...el.querySelectorAll(sel)], box, W, H);
+      grains = pairGrains(words('.hc-a>*'), words('.hc-b'));
     };
+
     const tick = (now: number) => {
-      raf = requestAnimationFrame(tick);
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
-      stepSpring(open, over ? 1 : 0, 7, dt);
-      turn += dt * (0.5 + 1.4 * open.x);
-      draw();
+      k = Math.min(1, Math.max(0, k + (over ? dt : -dt) / TIME));
+      const set = over && k === 1;
+      drift = Math.min(1, Math.max(0, drift + (set ? dt : -dt * 3) / 0.9));
+      const rest = !over && k === 0;
+      el.dataset.dust = rest ? '' : set ? 'on' : 'mix';
+      g.clearRect(0, 0, W, H);
+      if (rest) { raf = 0; return; }
+      raf = requestAnimationFrame(tick);
+      const css = getComputedStyle(el), tones = [css.color, css.getPropertyValue('--warm'), css.getPropertyValue('--cool')];
+      tones.forEach((tone, i) => {
+        g.fillStyle = tone;
+        grains.forEach((d) => {
+          // a frase scritta restano in aria solo i granelli che se ne staccano: le lettere sono testo vero
+          if (d.tone !== i || (set && d.loose < 0.14)) return;
+          const [x, y] = grainAt(d, k, drift, now / 1000);
+          g.fillRect(x, y, 1.05, 1.05);
+        });
+      });
     };
-    const on = () => { over = true; }, off = () => { over = false; };
-    const ro = new ResizeObserver(size);
-    ro.observe(el);
-    size();
-    if (!reducedMotion) raf = requestAnimationFrame(tick);
+    const go = (next: boolean) => {
+      if (over === next) return;
+      over = next;
+      if (reducedMotion) { el.dataset.dust = next ? 'on' : ''; return; }
+      if (raf) return;
+      build();
+      last = performance.now();
+      raf = requestAnimationFrame(tick);
+    };
+
     // solo il mouse e la tastiera: al dito basta toccare
-    const enter = (e: PointerEvent) => { if (e.pointerType === 'mouse') on(); };
-    const focus = () => { if (el.matches(':focus-visible')) on(); };
+    const enter = (e: PointerEvent) => { if (e.pointerType === 'mouse') go(true); };
+    const focus = () => { if (el.matches(':focus-visible')) go(true); };
+    const leave = () => go(false);
     el.addEventListener('pointerenter', enter);
-    el.addEventListener('pointerleave', off);
+    el.addEventListener('pointerleave', leave);
     el.addEventListener('focus', focus);
-    el.addEventListener('blur', off);
+    el.addEventListener('blur', leave);
     return () => {
       cancelAnimationFrame(raf);
-      ro.disconnect();
       el.removeEventListener('pointerenter', enter);
-      el.removeEventListener('pointerleave', off);
+      el.removeEventListener('pointerleave', leave);
       el.removeEventListener('focus', focus);
-      el.removeEventListener('blur', off);
+      el.removeEventListener('blur', leave);
     };
   }, []);
 
   return (
-    <button type="button" className="hud-call" ref={btn} onClick={onClick}>
+    <button type="button" className="hud-call" ref={btn} onClick={onClick} aria-label="Prenota una call di 30 minuti">
+      <span className="hc-a" aria-hidden="true"><span>Prenota una call</span><sup>30′</sup></span>
+      <span className="hc-b" aria-hidden="true">Bastano 30 minuti</span>
       <canvas ref={cv} aria-hidden="true" />
-      <span className="hc-label"><span>Prenota una call</span><span aria-hidden="true">Bastano 30 minuti</span></span>
     </button>
   );
 }
