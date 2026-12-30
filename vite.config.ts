@@ -1,11 +1,15 @@
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { fileURLToPath, URL } from 'node:url';
 import { head } from './scripts/head';
+import slot from './api/slot.mjs';
+
+/** In locale la funzione di Vercel la serve Vite, così il pulsante mostra la data vera anche qui. */
+const api = (): Plugin => ({ name: 'api', configureServer: (s) => { s.middlewares.use('/api/slot', (q, r) => void slot(q, r)); } });
 
 // https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [react(), head()],
+  plugins: [react(), head(), api()],
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),

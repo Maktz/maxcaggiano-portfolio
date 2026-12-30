@@ -88,18 +88,31 @@ a{color:inherit;text-decoration:none}
 .hud{position:fixed;z-index:10}
 .hud-tl{top:22px;left:var(--edge)}
 .hud-tr{top:22px;right:var(--edge);text-align:right}
-/* l'invito che resta sempre in vista, anche quando in idle i testi si ritirano. Solo carattere, quello dei titoli, grande
-   il doppio del menu e sulla sua stessa linea di base; la durata sta in alto come un esponente */
-.hud-call{--hc:28px;--warm:#F0643C;--cool:#8080FF;position:relative;display:block;margin:-14px 0 -10px;padding:calc((44px - 1.14em)/2) 0;border:0;background:none;color:var(--ink);font:var(--display-weight) var(--hc)/1.14 var(--display-family),sans-serif;letter-spacing:calc(var(--display-tracking) * 1em);white-space:nowrap;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.hc-a{display:flex;align-items:flex-start}
-.hc-a sup{margin-left:.16em;font-size:.5em;line-height:1.3;letter-spacing:-.01em;vertical-align:0}
-.hc-b{position:absolute;right:0;top:0;line-height:44px;opacity:0}
-.hud-call>span{transition:opacity .12s}
-.hud-call[data-dust=mix]>.hc-a,.hud-call[data-dust=on]>.hc-a{opacity:0}
-.hud-call[data-dust=on]>.hc-b{opacity:1}
-.hud-call canvas{position:absolute;left:-40px;top:-40px;pointer-events:none}
-.hud-call:active{opacity:.7}
-@media (max-width:1180px){.hud-call{--hc:23px}}
+/* l'invito che resta sempre in vista: un foglio di calendario appeso al bordo dello schermo, pieno perché si legga su
+   qualunque foto. Sopra ha altri 60 px nascosti, con l'ora: scende con una molla, passa un po' oltre e torna */
+.hud-tr:has(.hud-call){top:0}
+.hud-call{--drop:60px;--pad:18px;--spring:cubic-bezier(.3,1.35,.5,1);--spring:linear(0,0.108,0.337,0.59,0.807,0.963,1.055,1.096,1.099,1.083,1.058,1.033,1.013,1.0,0.992,0.99,0.99,0.993,0.995,1);position:relative;display:block;padding:0;border:0;--cb:var(--bg);background:none;color:var(--cb);font:var(--ui);letter-spacing:var(--ui-tracking);text-align:left;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.hc-sheet{display:block;margin-top:-140px;padding:154px var(--pad) 16px;background:var(--ink);transition:transform .7s var(--spring),background-color .3s,color .3s}
+.hc-up{position:absolute;left:var(--pad);right:var(--pad);top:88px;display:grid;gap:2px;opacity:0;transition:opacity .25s}
+.hc-up span:first-child,.hc-down>span>span{font-size:14px;line-height:18px;opacity:.75}
+/* la linea dello strappo, come nei calendari a fogli */
+.hc-down::before{content:"";position:absolute;left:var(--pad);right:var(--pad);top:140px;border-top:1px dashed;opacity:0;transition:opacity .25s}
+.hc-down{display:flex;align-items:flex-end;gap:12px}
+.hc-down b{font:var(--display-weight) 56px/41px var(--display-family),sans-serif;letter-spacing:-.05em;padding-bottom:2px}
+.hc-down>span{display:grid}
+.hc-down strong{font-weight:500;line-height:20px}
+:is(.hud-call:focus-visible,.is-idle:not(.in-works) .hud-tr .hud-call) .hc-sheet{transform:translateY(var(--drop))}
+:is(.hud-call:focus-visible,.is-idle:not(.in-works) .hud-tr .hud-call) .hc-up{opacity:1}
+:is(.hud-call:focus-visible,.is-idle:not(.in-works) .hud-tr .hud-call) .hc-down::before{opacity:.45}
+@media (hover:hover){.hud-call:hover .hc-sheet{transform:translateY(var(--drop))}.hud-call:hover .hc-up{opacity:1}.hud-call:hover .hc-down::before{opacity:.45}}
+/* all'arrivo si presenta una volta, poi risale */
+:root:not(:has(.pre-load)) .hello .hc-sheet{animation:hc-hello 4.4s .8s backwards}
+:root:not(:has(.pre-load)) .hello .hc-up,:root:not(:has(.pre-load)) .hello .hc-down::before{animation:hc-ink 4.4s .8s backwards}
+@keyframes hc-hello{0%,100%{transform:none}0%{animation-timing-function:var(--spring)}16%,86%{transform:translateY(var(--drop))}86%{animation-timing-function:cubic-bezier(.5,0,.2,1)}}
+@keyframes hc-ink{0%,4%,96%,100%{opacity:0}10%,86%{opacity:var(--ink-to,1)}}
+.hc-down::before{--ink-to:.45}
+@media (prefers-reduced-motion:reduce){.hc-sheet,.hc-up,.hc-down::before{transition:none;animation:none!important}}
+.pale-top .hud .hud-call{--cb:#ECE4CF}
 .hud-nav{top:22px;left:50%;transform:translateX(-50%);display:flex;gap:34px}
 /* la voce attiva è sottolineata: una linea che entra da sinistra, nello stesso colore del testo */
 .hud-nav a{position:relative;padding:8px 2px;margin:-8px -2px}
@@ -109,7 +122,10 @@ a{color:inherit;text-decoration:none}
    La linea del percorso gli fa da bordo, con le sue tappe */
 @media (max-width:900px) and (max-aspect-ratio:1/1){
  :root{--nav-h:56px}
- .hud-call{--hc:22px}
+ .hud-call{--pad:14px}
+ .hc-sheet{padding:150px var(--pad) 13px}
+ .hc-down{gap:10px}
+ .hc-down b{font-size:44px;line-height:34px}
  .hud-nav{top:auto;bottom:0;left:0;right:0;transform:none;justify-content:space-between;gap:0;height:var(--nav-h);padding:0 var(--edge);background:var(--bg)}
  /* dove non c'è la barra del percorso (il CV) il bordo se lo fa da solo */
  :root:not(:has(.bar)) .hud-nav::before{content:"";position:absolute;left:var(--edge);right:var(--edge);top:0;height:1px;background:var(--ln)}
@@ -353,6 +369,7 @@ body.holding{user-select:none}
  .in-works .hud-nav{background:none}
  /* nei reel l'immagine cambia di colpo: il nome del sito cambia colore con lei, non dopo */
  .in-works .hud{transition-duration:.4s,0s,.06s}
+ .in-works .hc-sheet{transition-duration:.7s,.06s,.06s}
  .in-works .hud-nav::after{opacity:0}
  .pale-top .hud-nav{--ink:#ECE4CF}
  .pale-bar .hud-nav{--ink:#18181B}
@@ -522,7 +539,8 @@ body:has(.bar:hover,.bar.grab,:is(.hud,.sb-work) :is(a,button):hover) .ring.open
 .d-actions button:not(.hud-call){font:inherit;letter-spacing:inherit;color:var(--ink);background:none;border:0;padding:6px 0;cursor:pointer;text-decoration:underline 1px transparent;text-underline-offset:4px;transition:text-decoration-color .25s}
 .d-actions button:hover,.d-actions button:focus-visible{text-decoration-color:currentColor}
 .d-actions{align-items:center}
-.d-bar .hud-call{--hc:23px}
+/* nella scheda pende dal bordo della barra */
+.d-bar .hud-call{align-self:flex-start;margin:-18px 0 -40px}
 .d-bar .d-actions button svg{display:none}
 /* il racconto a sinistra, stretto come una colonna di testo; la sfera dei lavori prende il resto */
 .d-grid{display:grid;grid-template-columns:minmax(320px,4fr) minmax(0,8fr);min-height:0;transition:opacity .2s ease}
@@ -667,7 +685,7 @@ button.d-link{border:0;background-color:transparent;color:inherit;padding:0 0 6p
  .d-view-bar{padding:12px 16px 20px;flex-wrap:wrap}
  .d-view-close{top:12px;right:16px;height:44px;padding:0 20px}
  .d-actions{gap:16px}
- .d-bar .hud-call{--hc:20px;margin-right:4px}
+ .d-bar .hud-call{margin:-14px 4px -40px 0}
  .d-bar .d-actions button:not(.hud-call) span{display:none}
  .d-bar .d-actions button svg{display:block}
  .d-bar .d-actions button:has(svg){display:grid;place-items:center;width:44px;height:44px;margin:-10px -8px;padding:0}
