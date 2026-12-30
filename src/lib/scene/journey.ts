@@ -364,7 +364,7 @@ export const photoHeight = (W: number, H: number, note = stripNote(W, H)): numbe
   const { top, bottom, gap } = margins(W, H);
   const title = W > H ? 80 : 2 * Math.min(56, (W - 48) / 7.3);
   const room = H - top - title - gap - note - bottom;
-  return Math.round(Math.max(W > H ? stripHeight(W, H) : 104, Math.min(room, 620)));
+  return Math.round(Math.max(W > H ? 240 : 104, Math.min(room, 620)));
 };
 /** Lo spazio per le due o tre righe sotto ogni foto. */
 export const stripNote = (W: number, H: number): number => (isShort(W, H) ? 44 : W > H ? 72 : 92);
@@ -397,7 +397,7 @@ export const snapStops = (tl: Timeline): number[] => {
   return out;
 };
 
-/** `texts` è quanto sono alti davvero, sul telefono, i testi di ogni sezione: li misura la pagina. */
+/** `texts` è quanto sono alti davvero i testi delle sezioni larghe quanto la colonna: li misura la pagina. */
 export const makeLayout = (asp: number, W: number, tl: Timeline, displaySize: number, displaySizeNarrow: number, texts: Record<string, number> = {}): Layout => {
   const wide = asp > 1;
   const short = isShort(W, W / asp);
@@ -423,7 +423,7 @@ export const makeLayout = (asp: number, W: number, tl: Timeline, displaySize: nu
   const lines = wide ? 1 : 2;
   const stripTop = H - mg.bottom - stripNote(W, H) - stripHeight(W, H);
   const pressMid = stripTop - mg.gap - (DS * H * 0.94 * lines) / 2;
-  const bornTop = H - mg.bottom - (wide ? stripNote(W, H) + photoHeight(W, H) : texts.born ?? H / 2);
+  const bornTop = H - mg.bottom - (short ? stripNote(W, H) + photoHeight(W, H) : texts.born ?? H / 2);
   // la nebulosa sta al centro della nuvola: le foto le girano intorno
   const bornSky = px(bornTop + photoHeight(W, H) * (wide ? 0.48 : 0.36));
   const bornMid = bornTop - mg.gap - (DS * H * 0.94 * lines) / 2;

@@ -45,7 +45,7 @@ export interface SceneElements {
   track: HTMLElement;
   cursor?: HTMLElement | null;
   ring?: HTMLElement | null;
-  /** i blocchi di testo delle sezioni, con il nome della stazione in `data-w`: sul telefono la scena si dispone sulla loro altezza */
+  /** i blocchi di testo delle sezioni, con il nome della stazione in `data-w`: la scena si dispone sulla loro altezza */
   texts?: HTMLElement[];
 }
 
@@ -557,7 +557,9 @@ export class Scene {
     // la scena ragiona in altezza di riga: con l'interlinea più larga il corpo delle lettere deve restare lo stesso
     const row = (px: number) => (px * 1.064 * this.tok.leading) / this.H;
     const texts: Record<string, number> = {};
-    if (this.H > this.W) for (const el of this.els.texts ?? []) {
+    for (const el of this.els.texts ?? []) {
+      // in orizzontale solo le foto occupano tutta la larghezza; gli altri testi hanno la loro colonna accanto alla forma
+      if (this.W > this.H && el.dataset.w !== 'born') continue;
       el.style.width = `${Math.round(this.W - 2 * edgeMargin(this.W, this.H))}px`;
       texts[el.dataset.w ?? ''] = el.offsetHeight;
     }

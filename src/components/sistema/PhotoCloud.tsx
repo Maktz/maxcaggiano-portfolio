@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { PHOTOS } from '@/data/photos';
 import { fibonacciDirs, rotate, stepSpring, type Spring } from '@/lib/mediaSphere';
 import { reducedMotion } from '@/lib/motionPreference';
-import { photoHeight } from '@/lib/scene/journey';
+import { isShort, photoHeight, stripHeight } from '@/lib/scene/journey';
 import { ss } from '@/lib/scene/math';
 import { viewportSize } from '@/lib/viewport';
 
@@ -41,8 +41,9 @@ export default function PhotoCloud({ story }: { story: string }) {
     const foot = el.nextElementSibling as HTMLElement | null;
     const size = () => {
       const [vw, vh] = viewportSize();
-      // quello che resta tolti il testo e la didascalia: sul telefono si misurano, perché vanno a capo in modi diversi
-      el.style.height = `${vh > vw ? photoHeight(vw, vh, (foot?.offsetHeight ?? 0) + 16) : photoHeight(vw, vh) - 24}px`;
+      // quello che resta tolti il testo e la didascalia: si misurano, perché a ogni larghezza vanno a capo in modo diverso
+      const note = (foot?.offsetHeight ?? 0) + (vh > vw ? 16 : 24);
+      el.style.height = `${isShort(vw, vh) ? stripHeight(vw, vh) - 24 : photoHeight(vw, vh, note)}px`;
       W = el.clientWidth;
       H = el.clientHeight;
       tall = H > W * 0.7;

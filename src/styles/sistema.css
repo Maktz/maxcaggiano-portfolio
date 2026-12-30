@@ -394,7 +394,7 @@ body.holding{user-select:none}
 /* la didascalia tiene sempre lo stesso posto, una riga o due che sia: il testo sotto non salta quando la foto cambia */
 @media (max-aspect-ratio:1/1){.pc{gap:16px}.pc-foot{flex-direction:column-reverse;align-items:flex-start}.pc-cap{text-align:left;min-height:40px}}
 @media (max-width:379px) and (max-aspect-ratio:1/1){.pc-cap{min-height:60px}}
-@media (max-height:519px) and (min-aspect-ratio:1/1){.pc{gap:10px}.pc-foot .t-body{display:none}.pc-cap{margin-left:auto}}
+@media (max-height:519px) and (min-aspect-ratio:1/1){.pc{gap:10px}.pc-foot .t-body{display:none}.pc-cap{text-align:left}}
 
 .vo{display:flex;margin:0 calc(-1*var(--edge));padding:0 var(--edge);overflow-x:auto;scrollbar-width:none;cursor:grab;pointer-events:auto;user-select:none;-webkit-user-select:none}
 .vo:active{cursor:grabbing}
