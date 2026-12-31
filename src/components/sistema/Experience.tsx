@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type MouseEvent } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type MouseEvent } from 'react';
 import { Scene, type FrameInfo, type NavTarget } from '@/lib/scene/engine';
 import { ABOUT_FACTS, CAPTIONS, METHOD_COPY, OPENING, SIDE, STATIONS, toWorkEntries } from '@/data/sistema';
 import { useExit } from '@/hooks/useExit';
@@ -36,8 +36,10 @@ import CallModal from './CallModal';
 /** Gli indirizzi diretti alle sezioni, usati dalle altre pagine: /#contatti apre il sito già lì. */
 const HASH: Record<string, NavTarget> = { '#lavori': 'works', '#metodo': 'method', '#chi-sono': 'about', '#territorio': 'land', '#interviste': 'press', '#docenze': 'talks', '#tutti-i-lavori': 'all', '#contatti': 'contact' };
 
-/** Senza WebGL non c'è un percorso: la pagina scorre, e la barra porta al testo di ogni capitolo. */
-const PLAIN = ['.hud-tl', '.sb-work.all', '[data-w=s0]', '[data-w=born]', '[data-w=contact]'];
+/** Senza WebGL non c'è un percorso: la pagina scorre, e la barra porta al titolo con cui comincia ogni capitolo. */
+const PLAIN = [0, 1, 2, 3, 4].map((ch) => `[data-ch="${ch}"]`);
+/** Il titolo di una sezione come testo, quando non lo disegna la scena. */
+const titleOf = (id: string) => STATIONS.find((s) => s.id === id)?.wide.join(' ') ?? '';
 
 /** La tappa del primo lavoro: prima c'è solo l'apertura. */
 const FIRST_WORK = 1;
@@ -505,9 +507,11 @@ export default function Experience() {
     // il testo del lavoro ricompare al primo fotogramma utile della scena
     const seek = () => {
       const el = actRef.current ?? rootRef.current?.querySelector<HTMLElement>('.reel [data-front]') ?? workRowRef.current?.querySelector<HTMLElement>('.aw-name[aria-current]') ?? (fineRef.current ? brandRef.current : null);
-      if (document.activeElement && document.activeElement !== document.body) return;
+      // la finestra che si chiude resta in pagina per il tempo di uscire, con il fuoco ancora dentro: quello non conta
+      const now = document.activeElement;
+      if (now && now !== document.body && !now.closest('[role="dialog"]')) return;
       if (el && !workRowRef.current?.inert) el.focus({ preventScroll: true });
-      else if (tries++ < 60) raf = requestAnimationFrame(seek);
+      else if (tries++ < 150) raf = requestAnimationFrame(seek);
     };
     raf = requestAnimationFrame(seek);
     return () => cancelAnimationFrame(raf);
@@ -573,6 +577,17 @@ export default function Experience() {
     if (pre === 'done' && layers.slug && found < 0) swap(null, '/');
   }, [pre, layers.slug, found, swap]);
 
+  // senza WebGL i titoli tornano testo, ognuno sopra la sua sezione. `ch` è il capitolo che comincia lì
+  const plain = (text: string, ch?: number) => {
+    const Tag = ch === 0 ? 'h1' : 'h2';
+    return noGL && <Tag className="plain-t" data-ch={ch}>{text}</Tag>;
+  };
+  const captions = CAPS.map(([id, text]) => (
+    <div key={id} className="cap" data-w={id}>
+      <Words className="t-lead" text={text} />
+    </div>
+  ));
+
   return (
     <div ref={rootRef} className={[layered ? 'has-dossier' : '', zoomed ? 'has-view' : '', pre === 'load' ? 'pre-load' : ''].join(' ').trim() || undefined}>
       {pre !== 'done' && (
@@ -628,14 +643,11 @@ export default function Experience() {
       {tall && !noGL && <div ref={adRef} className="ad" style={paper ? { backgroundColor: `rgb(${paper.map((v) => Math.round(v * 255)).join(' ')})` } : undefined}>{yours}</div>}
 
       {/* Didascalie: una frase sotto il titolo, nella polvere */}
-      {CAPS.map(([id, text]) => (
-        <div key={id} className="cap" data-w={id}>
-          <Words className="t-lead" text={text} />
-        </div>
-      ))}
+      {!noGL && captions}
 
       {/* I testi delle sezioni: blocchi sciolti, ognuno agganciato alla scena */}
       <section className="blocks" aria-label="Testo della sezione">
+        {plain(titleOf('hero'), 0)}
         <div ref={openingRef} className="sb-open">
           <div>
             <p className="so-role">{OPENING.role}</p>
@@ -645,7 +657,7 @@ export default function Experience() {
           <p className="t-ui so-where"><span>{OPENING.member}</span><span>{OPENING.where.join(', ')}</span></p>
           <p className="t-ui so-line">{OPENING.short.map((r) => <span key={r}>{r}</span>)}</p>
         </div>
-        <div ref={workRowRef} className={isProject ? 'sb-work' : isWall ? 'sb-work all' : 'sb-work free'}>
+        {!noGL && <div ref={workRowRef} className={isProject ? 'sb-work' : isWall ? 'sb-work all' : 'sb-work free'}>
           {isProject && tall ? null : isProject ? (
             <>
               <WorkMark work={current} tall={tall} />
@@ -655,17 +667,25 @@ export default function Experience() {
           ) : isWall ? (
             <AllWorks works={wall} tall={tall} paused={layered} onOpen={enterFrom} />
           ) : tall ? null : yours}
-        </div>
+        </div>}
         {/* senza WebGL non c'è un percorso da scorrere: la parete sta sempre in vista */}
+        {plain('Lavori', 1)}
         {noGL && <div className="sb-work all"><AllWorks works={wall} tall={tall} paused={layered} onOpen={enterFrom} /></div>}
+        {plain(`${titleOf('man')}, ${titleOf('form')}`, 2)}
+        {noGL && captions}
         {METHOD_COPY.map((text, j) => (
-          <div key={j} className="sb" data-w={`s${j}`}>
-            <Words className="t-lead" text={text} />
-          </div>
+          <Fragment key={j}>
+            {plain(titleOf(`s${j}`))}
+            <div className="sb" data-w={`s${j}`}>
+              <Words className="t-lead" text={text} />
+            </div>
+          </Fragment>
         ))}
+        {plain(titleOf('born'), 3)}
         <div className="sb sb-press" data-w="born">
           <PhotoCloud story={SIDE.born.body} near={noGL || reached > wallAt} />
         </div>
+        {plain(titleOf('about'))}
         <div className="sb sb-about" data-w="about">
           <div className={city === null ? 'swap' : 'swap has-city'}>
             <div className="swap-base">
@@ -688,15 +708,19 @@ export default function Experience() {
           <Lines rows={ABOUT_FACTS} />
           <a href="/cv" className="o-open t-action">Leggi il CV</a>
         </div>
+        {plain(titleOf('land'))}
         <div className="sb sb-land" data-w="land">
           <Words className="t-body" text={SIDE.land.body} />
         </div>
+        {plain(titleOf('press'))}
         <div className="sb sb-press" data-w="press">
           <Voices items={INTERVIEWS} label="Interviste" near={noGL || reached > wallAt + 4} />
         </div>
+        {plain(titleOf('talks'))}
         <div className="sb sb-press" data-w="talks">
           <Voices items={LECTURES} label="Docenze e talk" near={noGL || reached > wallAt + 5} copies={3} />
         </div>
+        {plain(titleOf('contact'), 4)}
         <div className="sb sb-contact" data-w="contact">
           <Letter id="f" note={note} onSubmit={submit} onInput={typed} onCall={() => push({ layer: 'call' })} />
         </div>
@@ -706,9 +730,10 @@ export default function Experience() {
       <Peaks ref={peaksRef} on={steps[stop]?.short === 'Territorio'} onLift={(i) => sceneRef.current?.lift(i)} onOpen={(path) => enter(path, null)} />
 
       <div ref={trackRef} className="track">
+        {!noGL && <>
         <h1 className="sr">Ogni brand merita il suo universo</h1>
         <h2 className="sr">Lavori: {works.map((w) => w.title).join(', ')}</h2>
-        <h2 className="sr">Un'idea all'inizio è polvere, il metodo le dà forma</h2>
+        <h2 className="sr">Un’idea all’inizio è polvere, il metodo le dà forma</h2>
         <h2 className="sr">Metodo: capto i segnali, fisso la rotta, costruisco e poi aggiustiamo, atterriamo e misuriamo</h2>
         <h2 className="sr">Chi sono: nasco fotografo</h2>
         <h2 className="sr">Progetto brand dal 2017</h2>
@@ -716,6 +741,7 @@ export default function Experience() {
         <h2 className="sr">Interviste: ne parlo in TV e nei podcast</h2>
         <h2 className="sr">Docenze e talk: entro in aula, salgo sul palco</h2>
         <h2 className="sr">Avvia un progetto</h2>
+        </>}
       </div>
       </main>
       {sheet.shown !== null && <ProjectDossier from={passage.origin?.kind ?? 'none'} leaving={sheet.leaving} projects={projects} index={sheet.shown} item={layers.item} tag={layers.tag} onItem={(item) => (layers.item === null ? push : swap)({ layer: 'view', item })} onTag={(tag) => push({ layer: 'view', tag })} onBack={back} aim={aim} onStep={step} onShare={() => push({ layer: 'share', of: slugOf(projects[sheet.shown ?? 0].title) })} onCall={() => push({ layer: 'call' })} />}

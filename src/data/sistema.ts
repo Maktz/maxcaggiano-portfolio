@@ -11,7 +11,7 @@ import { slugOf } from '../lib/projectPath';
 export const STATIONS: StationTitle[] = [
   { id: 'hero', wide: ['Ogni brand merita', 'il suo universo'], narrow: ['Ogni', 'brand', 'merita', 'il suo', 'universo'], align: 'center' },
   // dopo i lavori: qui comincia il metodo
-  { id: 'man', wide: ["Un'idea all'inizio", 'è polvere'], narrow: ["Un'idea", "all'inizio", 'è polvere'], align: 'center' },
+  { id: 'man', wide: ['Un’idea all’inizio', 'è polvere'], narrow: ['Un’idea', 'all’inizio', 'è polvere'], align: 'center' },
   // la stessa frase che continua: arriva da sé, un attimo dopo, mentre la polvere si stringe in una forma
   { id: 'form', wide: ['il metodo', 'le dà forma'], narrow: ['il metodo', 'le dà forma'], align: 'center' },
   { id: 's0', wide: ['Capto', 'i segnali'], narrow: ['Capto', 'i segnali'], align: 'left' },

@@ -13,7 +13,7 @@ export interface Step extends Stop {
 const SHORT: Record<string, string> = {
   'Life Design Festival': 'LIFE', 'Potenza Basilicata Pride': 'Pride', 'BASIC Records': 'BASIC', 'Dido adv': 'Dido',
   'Tutti i lavori': 'Tutti', 'Spazio libero, il tuo progetto': 'Il tuo',
-  "Un'idea all'inizio è polvere, il metodo le dà forma": 'Polvere',
+  'Un’idea all’inizio è polvere, il metodo le dà forma': 'Polvere',
   'Capto i segnali': 'Segnali', 'Fisso la rotta': 'Rotta', 'Costruisco poi aggiustiamo': 'Costruzione', 'Atterriamo e misuriamo': 'Misura',
   'Nasco fotografo': 'Foto', 'Scolpisco il territorio': 'Territorio', 'Progetto brand dal 2017': 'Brand', 'Ne parlo in TV e nei podcast': 'Interviste', 'Entro in aula, salgo sul palco': 'Talk',
 };
@@ -33,7 +33,7 @@ export const stepsOf = (works: { title: string; cover?: string | null }[], metho
   return [
     step(0, 'Ogni brand merita il suo universo', 'Universo'),
     ...works.map((w) => step(1, w.title, undefined, w.cover)),
-    ...["Un'idea all'inizio è polvere, il metodo le dà forma", ...method].map((name) => step(2, name)),
+    ...['Un’idea all’inizio è polvere, il metodo le dà forma', ...method].map((name) => step(2, name)),
     ...['Nasco fotografo', 'Progetto brand dal 2017', 'Scolpisco il territorio', 'Ne parlo in TV e nei podcast', 'Entro in aula, salgo sul palco'].map((name) => step(3, name)),
     step(4, 'Avvia un progetto', 'Contatti'),
   ];

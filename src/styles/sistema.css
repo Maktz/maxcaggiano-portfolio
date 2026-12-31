@@ -270,15 +270,18 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 @media (hover:none),(pointer:coarse){.cur,.ring{display:none}}
 body.holding{user-select:none}
 
-/* senza WebGL i titoli tornano testo normale, in colonna */
-.no-gl .gl{display:none}
-.no-gl .track{z-index:1;height:auto!important;padding:96px max(5vw,16px)}
+/* senza WebGL la pagina è un documento: ogni titolo sta sopra la sua sezione, e il nome in alto ha un fondo su cui leggersi */
+.no-gl :is(.gl,.track){display:none}
+.no-gl .blocks{padding-bottom:calc(var(--bar-h) + 48px)}
+.no-gl header::before{content:"";position:fixed;z-index:24;top:0;left:0;right:0;height:76px;background:linear-gradient(var(--bg) 62%,transparent);pointer-events:none}
+.plain-t{margin:0 var(--edge);padding:88px 0 24px;max-width:14em;text-wrap:balance;font:var(--display-weight) clamp(34px,5vw,72px)/1.04 "MC",sans-serif;letter-spacing:calc(var(--display-tracking) * 1em)}
+h1.plain-t{padding-top:132px}
 /* gli stili in linea del primo fotogramma nascondono i testi: senza la scena nessuno li riaccende, quindi qui si forzano */
-.no-gl .sr{position:static;width:auto;height:auto;clip:auto;white-space:normal;font:var(--display-weight) clamp(34px,6vw,72px)/1.04 "MC",sans-serif;letter-spacing:calc(var(--display-tracking) * 1em);margin:0 0 48px}
 .no-gl .blocks{position:static}
-.no-gl .cap{position:static;opacity:1!important;visibility:visible!important;transform:none!important;margin:0 max(5vw,16px) 32px;max-width:60ch;text-align:left}
-.no-gl .sb{position:static;opacity:1!important;visibility:visible!important;transform:none!important;margin:0 max(5vw,16px) 48px;width:auto!important}
+.no-gl .cap{position:static;opacity:1!important;visibility:visible!important;transform:none!important;margin:0 var(--edge) 24px;max-width:60ch;text-align:left}
+.no-gl .sb{position:static;opacity:1!important;visibility:visible!important;transform:none!important;margin:0 var(--edge);width:auto!important}
 .no-gl .wd{opacity:1}
+.no-gl :is(.sb>p,.swap p){max-width:64ch}
 
 @media (max-width:900px),(max-height:519px) and (min-aspect-ratio:1/1){
  .sb{gap:14px}
@@ -308,7 +311,7 @@ body.holding{user-select:none}
 @media (max-width:399px){.peak-who{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
 .peak{position:absolute;left:0;top:0;width:0;height:0;will-change:transform,opacity}
 .peak::before{content:"";position:absolute;left:0;bottom:4px;width:1px;height:calc(var(--stem) - 12px);background:var(--ink)}
-.peak a{position:absolute;left:0;bottom:var(--stem);display:grid;justify-items:center;padding:6px 10px;color:var(--ink);text-decoration:none;white-space:nowrap;pointer-events:auto;transform:translateX(-50%);text-shadow:0 0 4px var(--bg),0 0 10px var(--bg),0 0 18px var(--bg);-webkit-tap-highlight-color:transparent}
+.peak a{position:absolute;left:0;bottom:var(--stem);display:grid;justify-items:center;width:max-content;padding:6px 10px;color:var(--ink);text-decoration:none;white-space:nowrap;pointer-events:auto;transform:translateX(-50%);text-shadow:0 0 4px var(--bg),0 0 10px var(--bg),0 0 18px var(--bg);-webkit-tap-highlight-color:transparent}
 .peak a>.t-lead{font-weight:500;text-decoration:underline 1px;text-underline-offset:6px;transition:text-decoration-color .3s}
 .peak a:hover>.t-lead{text-decoration-color:transparent}
 .swap{display:grid}
@@ -428,7 +431,7 @@ body.holding{user-select:none}
  .sb-contact form{gap:8px}
  .sb-contact .letter input{padding-bottom:0}
 }
-.no-gl :is(.sb-work,.sb-open){position:static;opacity:1!important;visibility:visible!important;margin:0 max(5vw,16px) 48px}
+.no-gl :is(.sb-work,.sb-open){position:static;opacity:1!important;visibility:visible!important;margin:0 var(--edge)}
 
 /* ============ interviste e docenze ============
    Una striscia di foto alte uguali, da un bordo all'altro dello schermo. Le frasi sono schede di solo testo, alla stessa altezza */
@@ -505,7 +508,7 @@ body.holding{user-select:none}
 }
 @media (max-height:519px) and (min-aspect-ratio:1/1){.aw{top:52px;bottom:56px;gap:32px}.aw-view{gap:6px}.aw-view figcaption{gap:12px}.aw-view figcaption :is(p,span,a){font-size:14px;line-height:20px}}
 @media (prefers-reduced-motion:reduce){.aw-shot{animation:none}}
-.no-gl .sb-work.all{position:relative;height:min(86vh,900px)}
+.no-gl .sb-work.all{position:relative;margin:0;height:min(86vh,900px)}
 @media (max-width:900px),(max-aspect-ratio:1/1){.city button{height:44px}}
 @media (prefers-reduced-motion:reduce){.wi,.city-in{animation:none}.city::before,.city span{transition:none}.yb-name::before{animation:none!important}}
 

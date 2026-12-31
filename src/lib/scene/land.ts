@@ -21,6 +21,19 @@ export const grownAt = (t: number, i: number): number => ss(0, 1.5, t - 0.3 - i 
 export const LAND_TILT = 0.62;
 /** Mezza larghezza e mezza profondità del terreno, in raggi della sfera. */
 export const LAND = { x: 1.3, z: 0.95, low: -0.12 };
+/** Quanto è lontana dal centro la cima più a destra, con la prospettiva, e fin dove arriva la terra a sinistra: in raggi. */
+const REACH = { right: 0.91, left: 1.22 };
+/** Mezza larghezza del nome più lungo sopra una cima ("oltre 300 persone"), in pixel: sugli schermi grandi il carattere cresce. */
+const nameHalf = (W: number): number => Math.max(62, W * 0.0365);
+/**
+ * Quanto è grande la carta e dove sta, in pixel: il nome della cima più a destra finisce sul margine, non oltre, e la terra
+ * comincia dopo il testo (`from`). Prima contava solo l'altezza dello schermo: su quelli stretti la terza cima usciva.
+ */
+export const landFit = (W: number, edge: number, from: number, most: number): { x: number; R: number } => {
+  const end = W - edge - nameHalf(W);
+  const R = Math.min(most, (end - from) / (REACH.right + REACH.left));
+  return { x: end - REACH.right * R, R };
+};
 /** Quanto deve spostarsi il cursore perché cominci una traccia nuova. */
 const GAP = 0.17;
 /** Secondi che una traccia impiega a salire e a spianarsi. */

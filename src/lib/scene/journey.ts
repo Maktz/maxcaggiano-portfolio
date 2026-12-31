@@ -7,6 +7,7 @@
 // allunga di un tratto e la sfera scivola nella sua nuova posizione.
 // T si misura in schermate di scroll; tutti i tempi dopo i lavori slittano con il numero di progetti.
 
+import { landFit } from './land';
 import { clamp, cross3, lerp, norm3, scale3, ss, madd, type Vec3 } from './math';
 
 /** Mezzo angolo verticale del campo visivo a riposo (34°). */
@@ -520,6 +521,11 @@ export const makeLayout = (asp: number, W: number, tl: Timeline, displaySize: nu
     Object.assign(comps.about, col(-0.14), { cx: -0.56, rho: Math.min(0.8, 0.33 * asp) });
     Object.assign(comps.contact, col(L), { cx: 0.6, tw: 0.5, bw: 0.54 });
   }
+  // la carta sta fra il testo (sul telefono: il margine) e il margine destro, su qualunque larghezza
+  const land = comps.land;
+  const edge = edgeMargin(W, H);
+  const map = landFit(W, edge, wide ? edge + (land.bw ?? 0) * W + 20 : -edge * 2, (land.rho * H) / 2);
+  Object.assign(land, { cx: Math.min(land.cx, (2 * map.x) / W - 1), rho: (2 * map.R) / H });
   const compOf = (id: string) => comps[id];
 
   const st: Record<string, Station> = {};

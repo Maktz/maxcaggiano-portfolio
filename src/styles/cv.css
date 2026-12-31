@@ -53,7 +53,6 @@
 .cv-sats .t-body{max-width:34em}
 .cv-end{min-height:calc(var(--svh,1svh)*100 - var(--bar-h));display:grid;align-content:center;justify-items:start;gap:28px}
 .no-gl .cv-gl,.no-gl .cv-veil{display:none}
-.no-gl .cv .sr{position:absolute;width:1px;height:1px;margin:0;font-size:1px}
 
 /* in verticale la sfera resta in alto e il testo le scorre sotto: il velo la tiene leggibile */
 @media (max-width:900px),(max-aspect-ratio:1/1){

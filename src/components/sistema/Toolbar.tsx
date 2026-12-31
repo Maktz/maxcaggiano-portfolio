@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent, type Ref } from 'react';
+import { useCover } from '@/hooks/useCover';
 import { usePlay, type Player } from '@/hooks/usePlay';
 import { useScreen } from '@/hooks/useScreen';
 import { reducedMotion } from '@/lib/motionPreference';
@@ -318,6 +319,7 @@ export default function Toolbar({ chapters, active, handle, hello, covered, play
   };
 
   const next = places[active + 1];
+  const cover = useCover(places[active]?.cover, next?.cover);
   return (
     <nav ref={nav} className={['bar', up ? 'open' : ''].join(' ').trim()} aria-label="Menu e percorso" data-nohold>
       <div ref={band} className="gd-band" style={{ height: m.h + m.rise, transform: `translateY(${m.rise}px)` }} />
@@ -328,7 +330,7 @@ export default function Toolbar({ chapters, active, handle, hello, covered, play
         aria-label={play ? 'Pausa' : ended ? 'Ricomincia' : playLabel}
         onClick={() => { setOpen(false); raise(false); if (!play) sound.invite(); toggle(); }}
       >
-        <img key={places[active]?.cover} src={places[active]?.cover} alt="" />
+        <img key={cover} src={cover} alt="" />
         <span><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d={ICONS[play ? 'pause' : ended ? 'again' : 'play']} fill="currentColor" /></svg></span>
       </button>
       {!tall && (

@@ -22,7 +22,8 @@ export const REELS: Record<string, Cut[]> = {
   'life-design-festival': [
     { id: 'c1b56832', clip: 'life-flow', ms: 2300 },
     { id: 'dbcc7d97', clip: 'life-echo', ms: 1900 },
-    { id: '6ef900e5', ms: 1000, focus: [0.36, 0.5], lift: 0 },
+    // niente manifesti pieni di testo qui: il nome del festival va su due righe e ci finirebbe sopra
+    { id: 'ce09505d', ms: 1000, lift: 0 },
     { id: '6a80f7c0', clip: 'life-link', ratio: 0.8, ms: 1500 },
     { id: '31fb74ae', clip: 'life-potenza', ms: 2200 },
   ],
@@ -39,13 +40,13 @@ export const REELS: Record<string, Cut[]> = {
   'nucleo-sonoro': [
     { id: 'be03f0e4', ms: 1000 },
     { id: 'dd005c2b', ms: 1000 },
-    { id: 'ea00425a', ms: 1000, lift: 0 },
+    { id: 'a7abf219', ms: 1000, flat: { color: '#EFE8DE' } },
     { id: 'bd8ef165', ms: 1000 },
   ],
   'basic-records': [
     { id: 'c1f8fa77', clip: 'basic-lucus', ms: 2200 },
     { id: 'e4fcda38', clip: 'basic-falling-stars', ms: 2200 },
-    { id: 'dcf7370a', clip: 'basic-luciano', ratio: 0.8353, ms: 1800, lift: 0 },
+    { id: 'dcf7370a', clip: 'basic-luciano', ratio: 0.8353, ms: 1800, flat: { color: '#0A0416' }, lift: 0.055 },
     { id: '35e58912', clip: 'basic-techlodic', ms: 1900 },
     { id: '082c3385', ms: 1000 },
   ],

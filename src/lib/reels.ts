@@ -69,21 +69,34 @@ export const placeCut = (c: ReelCut, W: number, H: number): { box: Rect; art: [n
   if (c.flat) {
     const w = W * (c.flat.width ?? 1), h = w / c.ratio;
     // intera e un po' in alto: sotto ci sono il nome e il pulsante
-    return { box: { x: (W - w) / 2, y: Math.max(64, (H - 300 + 72 - h) / 2), w, h }, art: [0, 0, 1, 1] };
+    return { box: { x: (W - w) / 2, y: Math.max(64, (H - 300 + 72 - h) / 2) - H * (c.lift ?? 0), w, h }, art: [0, 0, 1, 1] };
   }
   const w = Math.max(W, H * c.ratio), h = w / c.ratio;
   return { box: { x: (W - w) * c.focus[0], y: (H - h) * c.focus[1] - H * (c.lift ?? LIFT), w, h }, art: [0, 0, 1, 1] };
 };
 
 const eye = typeof document === 'undefined' ? null : document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+const stills = new Map<string, HTMLImageElement>();
+/** Quello che si vede davvero di un taglio: finché il video non è arrivato al suo posto c'è la sua anteprima. */
+export const seenOf = (take: HTMLElement | undefined, c: ReelCut): HTMLImageElement | HTMLVideoElement | null => {
+  const video = take?.querySelector('video');
+  if (!video || video.readyState > 1 || !c.still) return video ?? take?.querySelector('img') ?? null;
+  let im = stills.get(c.still);
+  if (!im) {
+    im = new Image();
+    im.src = c.still;
+    stills.set(c.still, im);
+  }
+  return im;
+};
 
 /**
- * Quanto è chiaro un taglio in cima allo schermo, da 0 a 1: lì passano il nome del sito e l'ora, che su un fondo chiaro
- * diventano scuri. Null se non si può leggere (l'immagine non è ancora arrivata).
+ * Quanto è chiaro un taglio in cima allo schermo, da 0 a 1: lì passano il nome del sito e il suono, che su un fondo chiaro
+ * diventano scuri. Null se il browser non lo lascia leggere. Finché l'immagine non è arrivata c'è il fondo del reel, che è scuro.
  */
 export const topLight = (el: HTMLImageElement | HTMLVideoElement, c: ReelCut, W: number, H: number): number | null => {
   const [w, h] = el instanceof HTMLVideoElement ? [el.videoWidth, el.videoHeight] : [el.naturalWidth, el.naturalHeight];
-  if (!eye || !w || !h) return null;
+  if (!eye) return null;
   const { box } = placeCut(c, W, H);
   // una grafica intera comincia più in basso: in cima si vede il suo fondo, non lei
   if (c.flat && box.y > 40) {
@@ -92,6 +105,7 @@ export const topLight = (el: HTMLImageElement | HTMLVideoElement, c: ReelCut, W:
     const [r, v, b] = eye.getImageData(0, 0, 1, 1).data;
     return (r * 0.299 + v * 0.587 + b * 0.114) / 255;
   }
+  if (!w || !h) return 0;
   const k = w / box.w;
   const x = Math.max(0, -box.x * k), y = Math.max(0, -box.y * k);
   try {

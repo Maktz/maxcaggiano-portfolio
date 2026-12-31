@@ -7,7 +7,7 @@ import { canLoop, runLoop } from '@/lib/loops';
 import { altOf, posterOf } from '@/lib/mediaSphere';
 import { duskOf, handOf, passage, travelOf } from '@/lib/passage';
 import { pathOf } from '@/lib/projectPath';
-import { cutSrc, edgeOf, placeCut, reelOf, topLight, type ReelCut } from '@/lib/reels';
+import { cutSrc, edgeOf, placeCut, reelOf, seenOf, topLight, type ReelCut } from '@/lib/reels';
 import { ss } from '@/lib/scene/math';
 import { viewportSize } from '@/lib/viewport';
 
@@ -108,7 +108,7 @@ export default function Reels({ handle, projects, works, covered, onOpen, onShar
       const video = shown?.querySelector('video');
       if (time - s.look > 250) {
         s.look = time;
-        const seen = video ?? shown?.querySelector('img');
+        const seen = seenOf(shown, c);
         const light = seen ? topLight(seen, c, size[0], size[1]) : null;
         // due soglie: un fondo a metà strada non deve far lampeggiare i testi
         if (light !== null) s.pale = light > (s.pale ? 0.5 : 0.62);
