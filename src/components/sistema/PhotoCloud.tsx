@@ -6,6 +6,7 @@ import { reducedMotion } from '@/lib/motionPreference';
 import { isShort, photoHeight, stripHeight } from '@/lib/scene/journey';
 import { ss } from '@/lib/scene/math';
 import { viewportSize } from '@/lib/viewport';
+import Still from './Still';
 
 /** Radianti al secondo: la nuvola fa un giro in poco più di un minuto. */
 const DRIFT = 0.09;
@@ -162,7 +163,7 @@ export default function PhotoCloud({ story, near }: { story: string; near: boole
             onClick={() => { if (!moved.current) setPicked(picked === i ? null : i); }}
           >
             {/* la versione grande arriva solo per la foto scelta */}
-            <img src={near ? `/storia/${p.src}-s.webp` : undefined} alt="" decoding="async" draggable={false} />
+            <Still src={near ? `/storia/${p.src}-s.webp` : undefined} alt="" decoding="async" draggable={false} />
             {picked === i && <img src={`/storia/${p.src}.jpg`} alt="" decoding="async" draggable={false} />}
           </button>
         ))}

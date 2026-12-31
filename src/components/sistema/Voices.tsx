@@ -5,6 +5,7 @@ import { SLOW, ease, sayPace, wrap } from '@/lib/drift';
 import { reducedMotion } from '@/lib/motionPreference';
 import { stripHeight } from '@/lib/scene/journey';
 import { viewportSize } from '@/lib/viewport';
+import Still from './Still';
 
 /** Pixel al secondo: si legge una didascalia prima che esca. */
 const DRIFT = 40;
@@ -29,7 +30,7 @@ function Card({ v, copy, near }: { v: Voice; copy: boolean; near: boolean }) {
     return (
       <li style={sized(v)}>
         <figure className="vo-shot">
-          <img src={near ? v.media.src : undefined} alt={copy ? '' : v.media.alt} decoding="async" draggable={false} />
+          <Still src={near ? v.media.src : undefined} alt={copy ? '' : v.media.alt} decoding="async" draggable={false} />
           <figcaption className="t-ui"><span>{v.top}</span><span>{v.text}</span></figcaption>
         </figure>
       </li>
@@ -47,7 +48,7 @@ function Card({ v, copy, near }: { v: Voice; copy: boolean; near: boolean }) {
     <li className={v.media ? undefined : 'vo-quote'} style={sized(v)}>
       <a href={v.href} target="_blank" rel="noreferrer" draggable={false} tabIndex={copy ? -1 : undefined}>
         {v.media
-          ? <img src={near ? v.media.src : undefined} alt={v.media.alt} decoding="async" draggable={false} />
+          ? <Still src={near ? v.media.src : undefined} alt={v.media.alt} decoding="async" draggable={false} />
           : <blockquote cite={v.href}>«{v.text}»</blockquote>}
         <span className="t-ui">{v.media ? <><span>{v.top}</span><span>{v.text}</span></> : <span>{v.top}</span>}</span>
       </a>

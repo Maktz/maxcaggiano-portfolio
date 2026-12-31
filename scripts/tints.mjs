@@ -1,4 +1,5 @@
-// Il colore medio di ogni immagine delle schede e dei reel, in src/data/tints.json: si vede al suo posto finché non arriva.
+// Il colore medio delle immagini del sito, in src/data/tints.json: si vede al loro posto finché non arrivano.
+// Schede, reel, nuvola di foto e interviste. La parete dei lavori non ne ha bisogno: lì resta l'immagine di prima.
 // Gira prima di ogni build e dopo `npm run video:posters`: calcola solo quelli che mancano. Se la rete non risponde resta quello che c'è,
 // e un'immagine senza colore si comporta come prima.
 // Le chiavi sono le prime sei cifre del file su Sanity, o il nome per le immagini del repository. Vuoto = l'immagine è trasparente.
@@ -55,9 +56,9 @@ const work = async () => {
 };
 await Promise.all(Array.from({ length: 8 }, work));
 
-// copertine dei video, tagli dei reel e foto dei lavori stanno nel repository: li legge `sips`, che c'è solo sul Mac dove si preparano
+// copertine dei video, tagli dei reel, foto dei lavori, foto di Max e della stampa stanno nel repository: li legge `sips`, che c'è solo sul Mac dove si preparano
 if (process.platform === 'darwin') {
-  const local = ['video', 'reel', 'foto'].flatMap((d) => readdirSync(join(pub, d)).filter((f) => /\.(webp|jpg)$/.test(f)).map((f) => [d === 'video' ? f.slice(0, 6) : f.replace(/(-\d+)?\.\w+$/, ''), join(pub, d, f)]));
+  const local = ['video', 'reel', 'foto', 'storia', 'cv-media'].flatMap((d) => readdirSync(join(pub, d)).filter((f) => (d === 'storia' ? /-s\.webp$/ : /\.(webp|jpg)$/).test(f)).map((f) => [d === 'video' ? f.slice(0, 6) : f.replace(/(-\d+)?\.\w+$/, ''), join(pub, d, f)]));
   const tmp = await mkdtemp(join(tmpdir(), 'tinte-'));
   for (const [k, f] of local) {
     if (done[k] !== undefined) continue;

@@ -5,7 +5,7 @@
 // le foto accanto, che pesano dieci volte meno, arrivavano anche cinque secondi dopo. Ora ognuno si scarica intero, pochi alla volta,
 // quando le immagini attorno ci sono già e solo finché serve. Nel tag il percorso sta in `data-src`: da dove si prende lo dice lib/films.ts.
 
-import { filmOf } from './films';
+import { CDN, filmOf } from './films';
 import { reducedMotion } from './motionPreference';
 
 const saving = typeof navigator !== 'undefined' && (navigator as { connection?: { saveData?: boolean } }).connection?.saveData === true;
@@ -26,6 +26,8 @@ interface Job { url: string; rank: number; order: number; who: Set<HTMLVideoElem
 const kept = new Map<string, string>();
 const jobs = new Map<string, Job>();
 const wanted = new WeakSet<HTMLVideoElement>();
+/** I filmati in vista che aspettano ancora la copertina. */
+const held = new WeakMap<HTMLVideoElement, number>();
 let running = 0;
 let count = 0;
 
@@ -84,9 +86,13 @@ const carry = async (job: Job): Promise<void> => {
 /** Le immagini che stanno arrivando nella scheda: passano prima loro. */
 const stills = new Set<HTMLImageElement>();
 
-/** Un'immagine appena chiesta: finché non c'è, non parte nessun filmato nuovo. */
+/**
+ * Un'immagine appena chiesta: finché non c'è, non parte nessun filmato nuovo.
+ * Conta solo se arriva dallo stesso posto dei filmati. Le copertine le manda il server del sito: pesano poco,
+ * e un suo intoppo non deve tenere fermi tutti gli altri.
+ */
 export const awaitStill = (im: HTMLImageElement): void => {
-  if (im.complete || stills.has(im)) return;
+  if (im.complete || stills.has(im) || !im.src.startsWith(CDN)) return;
   stills.add(im);
   const done = () => {
     clearTimeout(timer);
@@ -129,11 +135,16 @@ export const loopSrc = (path: string): string => kept.get(path) ?? filmOf(path);
 /** Non serve più: se è in fila esce, se sta arrivando si ferma e lascia la rete agli altri. */
 export const dropLoop = (v: HTMLVideoElement): void => {
   wanted.delete(v);
+  clearTimeout(held.get(v));
+  held.delete(v);
   const job = jobs.get(v.dataset.src ?? '');
   if (!job?.who.delete(v) || job.who.size) return;
   if (job.stop) job.stop.abort();
   else jobs.delete(job.url);
 };
+
+/** Quanto un filmato in vista aspetta la sua copertina. Di solito c'è già; se tarda, sotto c'è il suo colore e il filmato parte lo stesso. */
+const COVER_MS = 400;
 
 const tried = new WeakMap<HTMLVideoElement, number>();
 const RETRY = 1500;
@@ -153,6 +164,7 @@ export const runLoop = (v: HTMLVideoElement, on: boolean): void => {
     // prima la copertina: è quella che si vede
     const cover = v.previousElementSibling;
     if (!(cover instanceof HTMLImageElement) || cover.complete) askLoop(v, 0);
+    else if (!held.has(v)) held.set(v, window.setTimeout(() => { if (wanted.has(v)) askLoop(v, 0); }, COVER_MS));
     return;
   }
   if (!v.paused) return;
