@@ -328,6 +328,12 @@ export class Scene {
 
   setDossier(on: boolean): void {
     this.doss = on;
+  }
+
+  /** Una scheda aperta, o in arrivo da un link: finché c'è, la scena non scarica le foto degli altri lavori. */
+  private quiet = false;
+  setQuiet(on: boolean): void {
+    this.quiet = on;
     this.photos?.wait(on);
   }
 
@@ -529,6 +535,7 @@ export class Scene {
       this.QU = this.uniforms(this.planeProg, PLANE_UNIFORMS);
       this.quadVAO = this.quad([this.planeProg]);
       this.photos = new Photos(this.gl!, (vs, fs) => this.program(vs, fs));
+      this.photos.wait(this.quiet);
       this.photos.onLoad = (i, el) => { this.workPal[i] ??= this.pair(coverColors(el)); };
       return true;
     } catch (err) {

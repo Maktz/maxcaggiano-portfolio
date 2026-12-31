@@ -261,7 +261,7 @@ export class Photos {
   get low(): number { return this.p < 0.3 ? this.a : this.b; }
   get top(): number { return this.p < 0.8 ? this.a : this.b; }
   /** La prima foto che si vedrà è arrivata, o non arriverà. */
-  get first(): boolean { if (this.reels) return true; const s = this.slots[this.want]; return !s?.shots || s[this.side] !== undefined; }
+  get first(): boolean { if (this.reels || this.still) return true; const s = this.slots[this.want]; return !s?.shots || s[this.side] !== undefined; }
 
   set(shots: (Shots | null)[], first: number): void {
     const same = shots.length === this.slots.length && shots.every((s, i) => JSON.stringify(s) === JSON.stringify(this.slots[i].shots));

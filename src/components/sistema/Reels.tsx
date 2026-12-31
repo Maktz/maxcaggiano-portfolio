@@ -9,6 +9,7 @@ import { duskOf, handOf, passage, travelOf } from '@/lib/passage';
 import { pathOf } from '@/lib/projectPath';
 import { cutSrc, edgeOf, placeCut, reelOf, seenOf, topLight, type ReelCut } from '@/lib/reels';
 import { ss } from '@/lib/scene/math';
+import { tintOf } from '@/lib/tints';
 import { viewportSize } from '@/lib/viewport';
 
 /** A ogni fotogramma la scena dice quali due voci sono in vista e a che punto è il passaggio fra l'una e l'altra. */
@@ -269,7 +270,7 @@ function Take({ c, i, state, size: [W, H], title }: { c: ReelCut; i: number; sta
       className={`cut ${state}`.trim()}
       data-i={i}
       // una grafica intera porta con sé il suo fondo: senza, attorno si vedrebbe ancora il taglio di prima
-      style={{ left: box.x, top: box.y, width: box.w, height: box.h, '--ms': `${c.ms}ms`, backgroundImage: c.still ? `url(${c.still})` : undefined, boxShadow: c.flat ? `0 0 0 100vmax ${c.flat.color}` : undefined } as CSSProperties}
+      style={{ left: box.x, top: box.y, width: box.w, height: box.h, '--ms': `${c.ms}ms`, backgroundColor: tintOf(c.still ?? c.url ?? c.image), backgroundImage: c.still ? `url(${c.still})` : undefined, boxShadow: c.flat ? `0 0 0 100vmax ${c.flat.color}` : undefined } as CSSProperties}
     >
       {c.video ? (
         <video ref={hold} data-src={c.video} poster={c.still} muted loop playsInline preload="auto" tabIndex={-1} aria-label={altOf(c.url ?? '', title)} />

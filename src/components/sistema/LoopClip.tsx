@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { canLoop, dropLoop, runLoop } from '@/lib/loops';
 import { altOf, posterOf } from '@/lib/mediaSphere';
+import Still from './Still';
 
 interface Props {
   url: string;
@@ -39,7 +40,7 @@ export default function LoopClip({ url, onLoop }: Props) {
   if (!poster) return null;
   return (
     <>
-      <img
+      <Still
         src={poster.src}
         alt={altOf(url, '')}
         loading="lazy"

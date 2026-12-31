@@ -6,7 +6,7 @@
   "scripts": {
     "predev": "node scripts/font.mjs",
     "dev": "vite",
-    "prebuild": "node scripts/font.mjs && node scripts/projects-snapshot.mjs",
+    "prebuild": "node scripts/font.mjs && node scripts/projects-snapshot.mjs && node scripts/tints.mjs",
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
@@ -14,7 +14,7 @@
     "cv:pdf": "node scripts/cv-pdf.mjs",
     "social": "node scripts/social.mjs",
     "covers": "node scripts/covers.mjs",
-    "video:posters": "node scripts/video-posters.mjs",
+    "video:posters": "node scripts/video-posters.mjs && node scripts/tints.mjs",
     "studio": "cd studio && npx sanity dev"
   },
   "dependencies": {

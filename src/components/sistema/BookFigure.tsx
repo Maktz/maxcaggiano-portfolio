@@ -5,6 +5,7 @@ import { useSideWheel } from '@/hooks/useSideWheel';
 import { thumbOf } from '@/lib/mediaSphere';
 import { reducedMotion } from '@/lib/motionPreference';
 import FigureKind from './FigureKind';
+import Still from './Still';
 
 /** Quanto deve correre il mouse perché sia una pagina girata e non un clic. */
 const DRAG = 36;
@@ -77,7 +78,7 @@ export default function BookFigure({ fig, pages, onOpen }: { fig: ProcessFigure;
           onScroll={(e) => setPage(Math.round(e.currentTarget.scrollLeft / Math.max(1, e.currentTarget.clientWidth)))}
         >
           {pages.map((url, i) => (
-            <img key={url} src={thumbOf(url, 960)} alt={i ? '' : fig.caption} loading={eager ? 'eager' : 'lazy'} decoding="async" draggable={false} style={fig.ratio ? { aspectRatio: String(fig.ratio) } : undefined} />
+            <Still key={url} src={thumbOf(url, 960)} alt={i ? '' : fig.caption} loading={eager ? 'eager' : 'lazy'} decoding="async" draggable={false} style={fig.ratio ? { aspectRatio: String(fig.ratio) } : undefined} />
           ))}
         </div>
       </div>

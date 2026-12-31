@@ -519,6 +519,9 @@ export default function Experience() {
   useEffect(() => {
     sceneRef.current?.setDossier(sheet.shown !== null || letter);
   }, [sheet.shown, letter]);
+  // da un link la scheda è già in arrivo mentre la polvere si raccoglie: sotto non si scarica quello che non si vede
+  const ahead = open !== null || found >= 0;
+  useEffect(() => { sceneRef.current?.setQuiet(ahead); }, [ahead]);
   useEffect(() => {
     const on = open !== null;
     if (on === wasOpen.current) return;
@@ -632,7 +635,7 @@ export default function Experience() {
           handle={reelsRef}
           projects={projects}
           works={works}
-          covered={layered}
+          covered={layered || ahead}
           onOpen={(i) => enter(pathOf(projects[i]), { kind: 'reel', ...passage.face })}
           onShare={(i) => push({ layer: 'share', of: slugOf(projects[i].title) })}
           onAll={() => sceneRef.current?.glide(wallAt)}

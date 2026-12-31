@@ -7,6 +7,7 @@ import { clamp } from '@/lib/scene/math';
 import { bloomOf, handOf, passage, travelOf, type Rect } from '@/lib/passage';
 import { PITCH_MAX, altOf, facing, hasRoom, placeDirs, posterOf, rotate, stepSpring, cardSet, type Box, type Spring } from '@/lib/mediaSphere';
 import LoopClip from './LoopClip';
+import Still from './Still';
 
 /** Durata come la scrive un lettore video: 1:05. */
 const clock = (s: number) => {
@@ -327,7 +328,7 @@ export default function MediaSphere({ items, title, onOpen, focus }: Props) {
           {g.tipo === 'video' ? (
             <Clip url={g.url} onSize={(w, h) => measured(i, w, h)} onLoop={(v) => { loops.current[i] = v; }} />
           ) : (
-            <img
+            <Still
               {...(i === lead && skin ? skin : cardSet(g.url, i === lead))}
               alt={altOf(g.url, '')}
               loading={i === lead ? 'eager' : 'lazy'}

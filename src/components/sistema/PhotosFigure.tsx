@@ -1,6 +1,7 @@
 import type { ProcessFigure } from '@/data/projects';
 import { photoRows, ratioOfUrl } from '@/lib/mosaic';
 import { altOf, thumbOf } from '@/lib/mediaSphere';
+import Still from './Still';
 
 /**
  * Le foto di chi c'era: tutte insieme, intere, con il nome di chi le ha scattate. Non si sfogliano come un documento,
@@ -14,7 +15,7 @@ export default function PhotosFigure({ fig, photos, onOpen }: { fig: ProcessFigu
         <div key={row[0]} className="d-photo-row" style={{ gridTemplateColumns: row.map((i) => `${(ratios[i] * 100).toFixed(2)}fr`).join(' ') }}>
           {row.map((i) => (
             <button key={photos[i]} type="button" className="d-photo" onClick={() => onOpen(i)} aria-label={`Apri in grande la foto ${i + 1} di ${photos.length}: ${altOf(photos[i], fig.caption)}`}>
-              <img src={thumbOf(photos[i], row.length > 1 ? 720 : 1200)} alt="" loading="lazy" decoding="async" draggable={false} style={{ aspectRatio: String(ratios[i]) }} />
+              <Still src={thumbOf(photos[i], row.length > 1 ? 720 : 1200)} alt="" loading="lazy" decoding="async" draggable={false} style={{ aspectRatio: String(ratios[i]) }} />
             </button>
           ))}
         </div>

@@ -19,6 +19,7 @@ import LoopClip from './LoopClip';
 import MediaSphere from './MediaSphere';
 import PhotosFigure from './PhotosFigure';
 import SoundSwitch from './SoundSwitch';
+import Still from './Still';
 
 interface Props {
   projects: Project[];
@@ -50,7 +51,7 @@ function Figure({ fig, onOpen }: { fig: ProcessFigure; onOpen: (f: ProcessFigure
     <figure className="d-fig">
       <FigureKind of={fig} />
       <button type="button" className="d-fig-img" onClick={() => onOpen(fig)} aria-label={`Apri in grande: ${fig.caption || fig.label}`}>
-        <img src={thumbOf(fig.url, 1400)} alt={altOf(fig.url, fig.caption)} loading="lazy" style={fig.ratio ? { aspectRatio: String(fig.ratio) } : undefined} />
+        <Still src={thumbOf(fig.url, 1400)} alt={altOf(fig.url, fig.caption)} loading="lazy" style={fig.ratio ? { aspectRatio: String(fig.ratio) } : undefined} />
       </button>
       {fig.caption && <figcaption className="t-ui">{fig.caption}</figcaption>}
     </figure>
@@ -82,7 +83,7 @@ function Plates({ rows, gallery, title, onOpen }: { rows: PlateRow[]; gallery: G
                 ) : g.tipo === 'video' ? (
                   <video src={`${g.url}#t=0.1`} muted playsInline preload="none" aria-hidden="true" />
                 ) : (
-                  <img src={thumbOf(g.url, w)} alt={altOf(g.url, '')} loading="lazy" decoding="async" style={{ aspectRatio: String(ratioOf(g) ?? 1) }} />
+                  <Still src={thumbOf(g.url, w)} alt={altOf(g.url, '')} loading="lazy" decoding="async" style={{ aspectRatio: String(ratioOf(g) ?? 1) }} />
                 )}
                 {g.tipo === 'video' && !(light && canLoop) && <span className="d-plate-film t-ui">Guarda il video</span>}
               </button>

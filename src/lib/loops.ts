@@ -3,7 +3,7 @@
 //
 // Si scaricano da qui e non dal lettore. Lasciati al lettore, venti filmati tenevano occupata la rete tutti insieme e a goccia:
 // le foto accanto, che pesano dieci volte meno, arrivavano anche cinque secondi dopo. Ora ognuno si scarica intero, pochi alla volta,
-// quando la sua copertina c'è già e solo finché serve. Nel tag l'indirizzo sta in `data-src`.
+// quando le immagini attorno ci sono già e solo finché serve. Nel tag l'indirizzo sta in `data-src`.
 
 import { reducedMotion } from './motionPreference';
 
@@ -12,8 +12,12 @@ const saving = typeof navigator !== 'undefined' && (navigator as { connection?: 
 /** Falso per chi ha chiesto meno movimento o meno dati: resta la copertina, il video parte aprendolo. */
 export const canLoop = !reducedMotion && !saving;
 
-/** Quanti filmati scendono insieme. */
-const MOST = 2;
+/** Quanti filmati scendono insieme. Lo dice la linea: se il primo è stato lento ne scende uno solo, se è volato tre. */
+let most = 2;
+const SLOW_LINE = 250;
+const FAST_LINE = 1200;
+/** Un'immagine che non arriva non blocca i filmati: dopo questo tempo passano. */
+const PATIENCE = 5000;
 
 interface Job { url: string; rank: number; order: number; who: Set<HTMLVideoElement>; stop?: AbortController }
 
@@ -46,9 +50,15 @@ const carry = async (job: Job): Promise<void> => {
   running += 1;
   job.stop = new AbortController();
   let url = '';
+  const since = performance.now();
   try {
     const res = await fetch(job.url, { signal: job.stop.signal, priority: 'low' } as RequestInit);
-    if (res.ok) url = URL.createObjectURL(await res.blob());
+    if (res.ok) {
+      const film = await res.blob();
+      const pace = film.size / Math.max(1, performance.now() - since);
+      most = pace < SLOW_LINE ? 1 : pace > FAST_LINE ? 3 : 2;
+      url = URL.createObjectURL(film);
+    }
   } catch { /* interrotto perché non serviva più, o la rete è caduta */ }
   running -= 1;
   jobs.delete(job.url);
@@ -58,8 +68,24 @@ const carry = async (job: Job): Promise<void> => {
   next();
 };
 
+/** Le immagini che stanno arrivando nella scheda: passano prima loro. */
+const stills = new Set<HTMLImageElement>();
+
+/** Un'immagine appena chiesta: finché non c'è, non parte nessun filmato nuovo. */
+export const awaitStill = (im: HTMLImageElement): void => {
+  if (im.complete || stills.has(im)) return;
+  stills.add(im);
+  const done = () => {
+    clearTimeout(timer);
+    if (stills.delete(im)) next();
+  };
+  const timer = window.setTimeout(done, PATIENCE);
+  im.addEventListener('load', done, { once: true });
+  im.addEventListener('error', done, { once: true });
+};
+
 const next = (): void => {
-  while (running < MOST) {
+  while (running < most && !stills.size) {
     // fra quelli in vista l'ultimo arrivato, che ci resterà di più; fra quelli in arrivo il più vicino, che è stato chiesto per primo
     const job = [...jobs.values()].filter((j) => !j.stop).sort((a, b) => a.rank - b.rank || (a.rank ? a.order - b.order : b.order - a.order))[0];
     if (!job) return;
