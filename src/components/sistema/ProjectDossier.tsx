@@ -323,7 +323,7 @@ export default function ProjectDossier({ projects, index, item, tag, onItem, onT
       <div className="d-back" onClick={onBack} aria-hidden="true" />
       <div className="d-sheet" ref={sheetRef}>
         <div className="d-bar t-ui">
-          <SoundSwitch />
+          <SoundSwitch word />
           <div className="d-actions">
             {/* sul telefono le due frecce: con le parole la barra non ci sta */}
             {many && (

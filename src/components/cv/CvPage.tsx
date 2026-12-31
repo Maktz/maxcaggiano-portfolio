@@ -27,6 +27,8 @@ const CHAPTERS: Chapter[] = [
   ['Satelliti', 'Ogni pianeta ha anche i suoi satelliti'],
 ].map(([short, name]) => ({ label: short, stops: [{ short, name, cover: `/tappe/cv-${slugOf(short)}.webp` }] }));
 
+/** Il CV suona nella tonalità di «Chi sono», nello spartito del sito. */
+const SPOT = { place: 'io', step: 0 };
 /** Con il play il CV scorre come i titoli di coda, a passo di lettura: pixel al secondo. */
 const ROLL = 58;
 const stopEls = (): HTMLElement[] => [...document.querySelectorAll<HTMLElement>('.cv [data-stop]')];
@@ -133,10 +135,10 @@ export default function CvPage() {
     return rolled.current < document.documentElement.scrollHeight - innerHeight;
   };
 
-  useEffect(() => mindSound(true), []);
+  useEffect(() => { sound.place(SPOT); return mindSound(true); }, []);
   const first = useRef(true);
   useEffect(() => {
-    if (!first.current) sound.step(stop);
+    if (!first.current) sound.step(SPOT, stop);
     first.current = false;
   }, [stop]);
   useEffect(() => { if (call) sound.play('call'); }, [call]);

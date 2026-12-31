@@ -26,7 +26,7 @@ const Peaks = forwardRef<HTMLUListElement, Props>(function Peaks({ on, onLift, o
         const said = `${s.over ? 'oltre ' : ''}${s.people}`;
         return (
           <li key={s.slug} className="peak">
-            <a href={path} onClick={open(path)} onPointerEnter={() => onLift(i)} onFocus={() => onLift(i)}>
+            <a href={path} data-hang={1 + i * 3} onClick={open(path)} onPointerEnter={() => onLift(i)} onFocus={() => onLift(i)}>
               <span className="t-lead">{s.name}</span>
               <span className="t-ui">{on ? <Odometer value={said} /> : said}<span className="peak-who"> persone</span></span>
             </a>

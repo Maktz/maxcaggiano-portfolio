@@ -186,7 +186,7 @@ export default function Toolbar({ chapters, active, handle, hello, covered, play
       move(t, dt);
       const pos = l.pos.x, turn = l.word.step(dt), o = l.up.step(dt), ink = css.color, acc = root.style.getPropertyValue('--acc') || ink;
       // ogni tappa che passa sotto il segno fa uno scatto, ma solo se la gira una mano
-      if ((l.hand || l.fling !== null) && Math.round(pos) !== l.notch) sound.pluck(0.5, 0.2);
+      if ((l.hand || l.fling !== null) && Math.round(pos) !== l.notch) sound.notch(Math.round(pos));
       l.notch = Math.round(pos);
       const key = `${pos.toFixed(3)} ${turn.toFixed(3)} ${o.toFixed(3)} ${ink} ${acc}`;
       if (key === l.drawn) return;
@@ -326,7 +326,7 @@ export default function Toolbar({ chapters, active, handle, hello, covered, play
         className="gd-play"
         style={{ width: m.pic, height: m.h }}
         aria-label={play ? 'Pausa' : ended ? 'Ricomincia' : playLabel}
-        onClick={() => { setOpen(false); raise(false); toggle(); }}
+        onClick={() => { setOpen(false); raise(false); if (!play) sound.invite(); toggle(); }}
       >
         <img key={places[active]?.cover} src={places[active]?.cover} alt="" />
         <span><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d={ICONS[play ? 'pause' : ended ? 'again' : 'play']} fill="currentColor" /></svg></span>
@@ -351,7 +351,7 @@ export default function Toolbar({ chapters, active, handle, hello, covered, play
         <ul className="gd-box" style={{ height: m.rise }} {...inert(!up)}>
           {places.map((s) => (
             <li key={s.stop}>
-              <button type="button" className="gd-c" style={{ width: m.side, left: m.cx - m.side / 2 }} aria-label={s.name} aria-current={s.stop === active ? 'step' : undefined} onClick={() => go(s.stop)}>
+              <button type="button" className="gd-c" data-hang={s.stop} style={{ width: m.side, left: m.cx - m.side / 2 }} aria-label={s.name} aria-current={s.stop === active ? 'step' : undefined} onClick={() => go(s.stop)}>
                 {seen && <img src={s.cover} alt="" draggable={false} style={{ height: m.side }} />}
                 <span>{s.short}</span>
               </button>

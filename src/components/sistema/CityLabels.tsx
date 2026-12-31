@@ -22,6 +22,7 @@ const CityLabels = forwardRef<HTMLUListElement, Props>(function CityLabels({ act
             className={active === i ? 't-action on' : 't-action'}
             aria-pressed={active === i}
             aria-controls="city-info"
+            data-hang={2 + i * 2}
             onClick={() => onPick(i)}
             onFocus={(e) => { if (e.currentTarget.matches(':focus-visible')) onHover(i); }}
             onBlur={() => onHover(null)}

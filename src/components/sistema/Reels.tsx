@@ -2,6 +2,7 @@ import { useEffect, useImperativeHandle, useMemo, useRef, useState, type CSSProp
 import { LayoutGrid, Send } from 'lucide-react';
 import type { Project } from '@/data/projects';
 import type { WorkEntry } from '@/data/sistema';
+import { SLOW, ease, sayPace } from '@/lib/drift';
 import { canLoop, runLoop } from '@/lib/loops';
 import { altOf, posterOf } from '@/lib/mediaSphere';
 import { duskOf, handOf, passage, travelOf } from '@/lib/passage';
@@ -50,9 +51,11 @@ export default function Reels({ handle, projects, works, covered, onOpen, onShar
   const [size, setSize] = useState<[number, number]>(viewportSize);
   const root = useRef<HTMLDivElement>(null);
   const boxes = useRef<(HTMLElement | null)[]>([]);
-  const now = useRef({ front: 0, at: [] as number[], t: 0, last: 0, wait: 0, look: 0, pale: false, top: false });
+  const now = useRef({ front: 0, at: [] as number[], t: 0, last: 0, wait: 0, look: 0, pale: false, top: false, pace: 1 });
   const stopRef = useRef(false);
   stopRef.current = covered || held;
+  const heldRef = useRef(false);
+  heldRef.current = held;
 
   useEffect(() => {
     const el = root.current;
@@ -114,6 +117,9 @@ export default function Reels({ handle, projects, works, covered, onOpen, onShar
       // in cima c'è il reel che esce finché non è uscito del tutto
       if (p <= 0.5 || p > 0.98) s.top = s.pale;
       const go = at === s.front && !stopRef.current;
+      // tenendolo premuto l'immagine si ferma e il suono frena, senza spegnersi
+      s.pace = ease(s.pace, heldRef.current ? SLOW : 1, dt / 1000);
+      if (go || heldRef.current) sayPace(s.pace);
       if (video) runLoop(video, go);
       // la tappa cade su un pixel intero: il primo reel può fermarsi un soffio prima di 1, ed è arrivato lo stesso
       const pale = s.top && (a >= 0 || p > 0.98) && at < reels.length;

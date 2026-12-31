@@ -998,6 +998,17 @@ export class Scene {
     if (c) this.els.onTouch?.({ kind, x: dot3(o, c.x), y: dot3(o, c.y), side: -c.shift, k });
   }
 
+  /**
+   * Una nota della melodia del riposo, che si accende sulla forma: `x` è da che parte si sente, `y` quanto è acuta (−1–1).
+   * Nasce lo stesso anello di un clic, più piccolo: così si vede che è la nebulosa a suonare.
+   */
+  sing(x: number, y: number): void {
+    const c = this.cam;
+    if (!c || this.reduced || this.idle < 0.5) return;
+    const o = madd(madd(scale3(c.x, x), c.y, y), c.z, Math.sqrt(Math.max(0, 1 - x * x - y * y)));
+    this.pulses.add(norm3(o), 0.55, performance.now() / 1000, this.acc);
+  }
+
   /** La direzione in cui guarda la camera attraverso un punto dello schermo. */
   private rayTo(x: number, y: number): Vec3 | null {
     const c = this.cam;

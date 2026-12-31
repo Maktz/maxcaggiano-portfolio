@@ -41,6 +41,15 @@ export const stepsOf = (works: { title: string; cover?: string | null }[], metho
 
 export const chaptersOf = (steps: Step[]): Chapter[] => CHAPTERS.map((label, c) => ({ label, stops: steps.filter((s) => s.chapter === c) }));
 
+/** Dove suona ogni capitolo, nello spartito (lib/sound/score.ts). Nei lavori ogni progetto ha la sua tonalità. */
+const PLACES = ['casa', '', 'metodo', 'io', 'contatti'];
+/** Il luogo in cui suona la tappa `i`, e quale delle sue tappe è. */
+export const spotAt = (steps: Step[], i: number, works: { title: string }[]): { place: string; step: number } => {
+  const c = steps[i]?.chapter ?? 0, step = i - steps.findIndex((s) => s.chapter === c);
+  if (c !== 1) return { place: PLACES[c], step };
+  return { place: works[step] ? slugOf(works[step].title) : step === works.length ? 'tutti' : 'tuo', step: 0 };
+};
+
 /** Quanto resta ferma la tappa `i` quando il sito va da solo, in millisecondi. */
 export const stayAt = (steps: Step[], i: number): number => {
   const c = steps[i]?.chapter ?? 0, row = STAY[c];

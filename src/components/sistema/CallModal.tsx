@@ -143,7 +143,7 @@ export default function CallModal({ onClose, leaving }: { onClose: () => void; l
                   if (!days) return <span key={i}><Frame i={i} /></span>;
                   const key = dayKey(month, d), free = days[key]?.length ?? 0;
                   if (!free) return <span key={i} className="no" aria-hidden="true">{d}</span>;
-                  return <button key={i} type="button" style={{ '--i': i } as CSSProperties} aria-pressed={key === day} aria-label={`${dayName(key)}, ${free === 1 ? 'un orario libero' : `${free} orari liberi`}`} onClick={() => setDay(key)}>{d}</button>;
+                  return <button key={i} type="button" data-hang={d % 7 + Math.floor(d / 7)} style={{ '--i': i } as CSSProperties} aria-pressed={key === day} aria-label={`${dayName(key)}, ${free === 1 ? 'un orario libero' : `${free} orari liberi`}`} onClick={() => setDay(key)}>{d}</button>;
                 })}
               </div>
             </div>
@@ -151,7 +151,7 @@ export default function CallModal({ onClose, leaving }: { onClose: () => void; l
               <p className="cm-day" aria-live="polite">{days ? (times && day ? dayName(day) : 'Questo mese è pieno') : <Frame i={3} className="line big" />}</p>
               <div className="cm-slots" key={day}>
                 {times
-                  ? times.map((t, i) => <button key={t} type="button" style={{ '--i': i } as CSSProperties} onClick={() => { setAt(t); focus.current = '.cm-when button'; }}>{timeOf(t, tz)}</button>)
+                  ? times.map((t, i) => <button key={t} type="button" style={{ '--i': i } as CSSProperties} data-hang={i + 4} onClick={() => { setAt(t); focus.current = '.cm-when button'; }}>{timeOf(t, tz)}</button>)
                   : !days && Array.from({ length: SLOTS }, (_, i) => <span key={i}><Frame i={i * 2 + 1} /></span>)}
               </div>
               <p className="t-ui cm-zone">{here}</p>

@@ -1,6 +1,7 @@
 import { forwardRef, useLayoutEffect, useRef, type FormEvent } from 'react';
 import { fitText } from '@/lib/fitText';
 import type { SheetArt } from '@/lib/scene/titles';
+import { sound } from '@/lib/sound/sound';
 
 interface Props {
   name: string;
@@ -69,7 +70,7 @@ const YourBrand = forwardRef<HTMLInputElement, Props>(({ name, tall, onName, onS
             autoCapitalize="words"
             spellCheck={false}
             enterKeyHint="go"
-            onChange={(e) => onName(e.target.value)}
+            onChange={(e) => { sound.type(e.target.value, name); onName(e.target.value); }}
           />
         </span>
         <button type="submit" className="send t-action">Avvia il progetto</button>

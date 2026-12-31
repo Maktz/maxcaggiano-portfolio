@@ -4,9 +4,13 @@ import { sound } from '@/lib/sound/sound';
 
 const W = 34, H = 22;
 
-/** Un altoparlante, che si riconosce ovunque: da spento ha la croce, da acceso ne esce l'onda di quello che si sente. */
+/**
+ * Un altoparlante, che si riconosce ovunque: da spento ha la croce, da acceso ne esce l'onda di quello che si sente.
+ * Accanto, da acceso, la parola diventa la tonalità del posto in cui si è: ogni progetto ha la sua, come ha i suoi colori.
+ */
 export default function SoundSwitch({ word }: { word?: boolean }) {
   const on = useSyncExternalStore(sound.subscribe, sound.isOn, () => false);
+  const key = useSyncExternalStore(sound.subscribe, sound.key, () => '');
   const canvas = useRef<HTMLCanvasElement>(null);
   const live = useRef(on);
   live.current = on;
@@ -50,8 +54,8 @@ export default function SoundSwitch({ word }: { word?: boolean }) {
   }, []);
 
   return (
-    <button type="button" className="snd" aria-pressed={on} aria-label="Suono" onClick={sound.toggle}>
-      {word && <span aria-hidden="true">Suono</span>}
+    <button type="button" className="snd" aria-pressed={on} aria-label={key ? `Suono, ${key.replace('#', ' diesis')}` : 'Suono'} onClick={sound.toggle}>
+      {word && <span className={on ? 'snd-w on' : 'snd-w'} aria-hidden="true"><span key={key}>{key || 'Suono'}</span></span>}
       <canvas ref={canvas} aria-hidden="true" />
     </button>
   );

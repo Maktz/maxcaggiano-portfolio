@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { reducedMotion } from '@/lib/motionPreference';
+import { sound } from '@/lib/sound/sound';
 
 /** Quanti giri interi fa un rullo prima di fermarsi. */
 const TURNS = 2;
+/** Fra quanti secondi si vede ferma la cifra `k`: la frenata è lunga, e l'occhio la dà per arrivata a due terzi (`.od-w` in sistema.css). */
+const landAt = (k: number): number => (1.25 + k * 0.17) * 0.68;
 /** Un rullo: le dieci cifre, tante volte quanti sono i giri più l'ultimo. */
 const ROLL = Array.from({ length: (TURNS + 1) * 10 }, (_, i) => i % 10).join('\n');
 
@@ -14,16 +17,23 @@ const ROLL = Array.from({ length: (TURNS + 1) * 10 }, (_, i) => i % 10).join('\n
 export default function Odometer({ value }: { value: string }) {
   const ref = useRef<HTMLSpanElement>(null);
   const [go, setGo] = useState(false);
+  const chars = [...value];
+  const all = chars.filter((c) => /\d/.test(c)).length;
+  const digits = useRef(all);
+  digits.current = all;
   useEffect(() => {
     const el = ref.current;
     if (!el) return undefined;
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setGo(true); io.disconnect(); } }, { threshold: 0.6 });
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      setGo(true);
+      io.disconnect();
+      sound.reel(Array.from({ length: digits.current }, (_, k) => landAt(k)));
+    }, { threshold: 0.6 });
     io.observe(el);
     return () => io.disconnect();
   }, []);
-  if (reducedMotion || !/\d/.test(value)) return <>{value}</>;
-  const chars = [...value];
-  const all = chars.filter((c) => /\d/.test(c)).length;
+  if (reducedMotion || !all) return <>{value}</>;
   let k = -1;
   return (
     <span ref={ref} className="od">

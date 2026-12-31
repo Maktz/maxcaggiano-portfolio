@@ -10,7 +10,7 @@ import { paletteOf, paperOf } from '@/lib/brandPalette';
 import { pathOf, projectOf, slugOf } from '@/lib/projectPath';
 import { edgeMargin, margins } from '@/lib/scene/journey';
 import { placeNames } from '@/lib/scene/rings';
-import { chaptersOf, stayAt, stepsOf } from '@/lib/scene/steps';
+import { chaptersOf, spotAt, stayAt, stepsOf } from '@/lib/scene/steps';
 import { warm } from '@/lib/mediaSphere';
 import { CLOSE_MS, passage, type Origin } from '@/lib/passage';
 import { reducedMotion } from '@/lib/motionPreference';
@@ -356,9 +356,11 @@ export default function Experience() {
       setPre('done');
     }
     sceneRef.current = scene;
+    const hush = sound.singTo((x, y) => scene.sing(x, y));
     // le prove automatiche vanno dritte a una tappa
     if (import.meta.env.DEV) Object.assign(window, { __goTo: (i: number) => scene.goTo(i, true) });
     return () => {
+      hush();
       scene.dispose();
       sceneRef.current = null;
     };
@@ -463,11 +465,10 @@ export default function Experience() {
   };
   openRef.current = open !== null || letter || call || toShare >= 0;
   useSoundscape({
-    project: open ?? (isProject && steps[stop]?.chapter === 1 ? work : -1),
+    ...(open === null ? spotAt(steps, stop, projects) : { place: slugOf(projects[open].title), step: 0 }),
     stop,
     layer: open !== null || letter,
     view: layers.tag ?? (layers.item === null ? null : String(layers.item)),
-    city,
     call,
   });
   useEffect(() => {

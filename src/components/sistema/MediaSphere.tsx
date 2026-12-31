@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { GalleryItem } from '@/data/projects';
+import { SLOW, ease, sayPace } from '@/lib/drift';
 import { canLoop, runLoop } from '@/lib/loops';
 import { reducedMotion } from '@/lib/motionPreference';
 import { clamp } from '@/lib/scene/math';
@@ -129,6 +130,7 @@ export default function MediaSphere({ items, title, onOpen, focus }: Props) {
     let raf = 0;
     let last = performance.now();
     let W = 0, H = 0, R = 0, P = 0;
+    let pace = 1, over = false;
     // chi sta davanti sboccia per primo
     const rank = dirs.map((d) => (1 - (d[0] * dirs[lead][0] + d[1] * dirs[lead][1] + d[2] * dirs[lead][2])) / 2);
     /** Dove si posa la grafica in arrivo: davanti e al centro, alla misura che ha lì la sua scheda. */
@@ -166,12 +168,14 @@ export default function MediaSphere({ items, title, onOpen, focus }: Props) {
       raf = requestAnimationFrame(frame);
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
-      // da sola la sfera gira piano, ma solo quando nessuno la sta toccando
-      if (!reducedMotion && now > tg.idleAt) tg.yaw += dt * 0.07;
       if (reducedMotion) {
         yaw.current.x = tg.yaw;
         pitch.current.x = tg.pitch;
       } else {
+        // da sola gira piano, ma solo quando nessuno la sta toccando. Con il puntatore su una scheda rallenta: si riesce a prenderla
+        pace = ease(pace, over ? SLOW : 1, dt);
+        if (now > tg.idleAt) tg.yaw += dt * 0.07 * pace;
+        if (!covered.current) sayPace(pace);
         stepSpring(yaw.current, tg.yaw, 5, dt);
         stepSpring(pitch.current, tg.pitch, 5, dt);
       }
@@ -252,6 +256,7 @@ export default function MediaSphere({ items, title, onOpen, focus }: Props) {
       hold();
     };
     const onMove = (e: PointerEvent) => {
+      if (e.pointerType === 'mouse') over = !drag && !!(e.target as Element | null)?.closest?.('.ms-card');
       if (!drag || e.pointerId !== drag.id) return;
       const dx = e.clientX - drag.x;
       const dy = e.clientY - drag.y;
