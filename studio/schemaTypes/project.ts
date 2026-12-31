@@ -201,7 +201,7 @@ export const project = defineType({
       title: 'Grafiche di processo',
       type: 'array',
       description:
-        'Grafiche che spiegano un punto preciso del racconto: schizzi, bozze, griglie, palette. Ognuna ha un nome; nel testo scrivi [[nome]] dove deve comparire. Da 0 a 12 per progetto.',
+        'Grafiche che spiegano un punto preciso del racconto: schizzi, bozze, griglie, palette. Ognuna ha un nome; nel testo scrivi [[nome]] dove deve comparire. Fino a 30 per progetto.',
       validation: (Rule) =>
         Rule.max(30).custom((items: { tag?: string }[] | undefined) => {
           const tags = (items ?? []).map((i) => i.tag).filter(Boolean);
@@ -247,7 +247,7 @@ export const project = defineType({
               name: 'pages',
               title: 'Pagine da sfogliare',
               type: 'array',
-              description: 'Per un documento o una serie, per esempio un brand book, dei post o delle foto: carica le immagini in ordine, tutte della stessa misura. Nella scheda si sfoglia. Lascia vuoto per una grafica normale.',
+              description: 'Per un documento o una serie. Con il tipo Foto si vedono tutte insieme, anche di formati diversi: nella didascalia scrivi chi le ha scattate. Con gli altri tipi si sfogliano, per esempio un brand book o dei post: caricale in ordine e tutte della stessa misura. Lascia vuoto per una grafica normale.',
               of: [{ type: 'image', options: { accept: 'image/jpeg,image/png,image/webp' } }],
               options: { layout: 'grid' },
               validation: (Rule) => Rule.max(60),
@@ -256,7 +256,7 @@ export const project = defineType({
               name: 'clips',
               title: 'Video',
               type: 'array',
-              description: 'Più video insieme, per esempio i momenti di un evento: MP4, tutti della stessa forma. Con tre, il primo si vede grande. L’immagine qui sopra resta obbligatoria: usa un fotogramma.',
+              description: 'Più video insieme, per esempio il live di un artista e il post che lo annunciava: MP4. Due o tre possono avere forme diverse, e con tre il primo si vede grande; da quattro in su, tutti della stessa forma. L’immagine qui sopra resta obbligatoria: usa un fotogramma.',
               of: [{ type: 'file', options: { accept: 'video/mp4,video/quicktime' } }],
               validation: (Rule) => Rule.max(6),
             }),

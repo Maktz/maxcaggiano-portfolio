@@ -22,10 +22,10 @@ export function ProjectGuide() {
           Paragrafi brevi, separati da una riga vuota. Il grassetto solo per ciò che va evidenziato. Se compili il Racconto, la scheda usa quello al posto dello Statement.
         </Rule>
         <Rule title="Grafiche di processo">
-          Carica ogni grafica nel campo “Grafiche di processo” e dalle un nome: solo minuscole, numeri e trattini, per esempio <Code size={1}>schizzo-logo</Code>. Poi scrivi nel testo <Code size={1}>[[schizzo-logo]]</Code> nel punto esatto in cui deve comparire: la scheda divide il testo lì e mette la grafica in mezzo. Un nome per grafica, ogni nome usato una volta. Da 0 a 12 grafiche per progetto.
+          Carica ogni grafica nel campo “Grafiche di processo” e dalle un nome: solo minuscole, numeri e trattini, per esempio <Code size={1}>schizzo-logo</Code>. Poi scrivi nel testo <Code size={1}>[[schizzo-logo]]</Code> nel punto esatto in cui deve comparire: la scheda divide il testo lì e mette la grafica in mezzo. Un nome per grafica, ogni nome usato una volta. Fino a 30 grafiche per progetto.
         </Rule>
         <Rule title="Didascalia e tipo">
-          Ogni grafica di processo ha una didascalia breve (cosa si guarda) e un tipo: Schizzo, Bozza, Griglia, Palette, Prima e dopo, Riferimento, Costruzione, Caratteri, Pittogrammi, Applicazioni, Manifesti, Copertine, Fotogrammi, Foto, Post, Brand book. Un documento di più pagine, o una serie di post o foto, si carica in “Pagine da sfogliare”.
+          Ogni grafica di processo ha una didascalia breve (cosa si guarda) e un tipo: Schizzo, Bozza, Griglia, Palette, Prima e dopo, Riferimento, Costruzione, Caratteri, Pittogrammi, Applicazioni, Manifesti, Copertine, Fotogrammi, Foto, Post, Brand book. Un documento di più pagine, o una serie di post o foto, si carica in “Pagine da sfogliare”. Per le foto degli altri scegli il tipo Foto e scrivi l’autore nella didascalia, per esempio “Foto di @nome, Pride 2025.”: una grafica per ogni autore.
         </Rule>
         <Rule title="Immagine a tutto schermo">
           È la foto che riempie lo schermo nei lavori, sotto il logo: una orizzontale e, se vuoi, una verticale per il telefono. Lo schermo la ritaglia, quindi sposta l’hotspot sul soggetto. Se nella foto il logo si vede già, attiva l’opzione sotto la foto.
