@@ -9,7 +9,7 @@
    Il testo è un bianco sporco con un filo di giallo, come carta vecchia sotto una luce calda.
    La scena legge --ink: polvere e titoli 3D prendono lo stesso colore della pagina.
    Un colore solo per tutto il testo: la gerarchia la fanno misura e posizione, mai il grigio */
-:root{color-scheme:dark;--bg:#18181B;--ink:#ECE4CF;--ln:rgba(236,228,207,.22)}
+:root{color-scheme:dark;--bg:#18181B;--ink:#ECE4CF;--ln:rgba(236,228,207,.22);--band:#0F0F11}
 
 /* ============ colore ============
    Due tinte, vermiglio e oltremare, che vivono nella scena: onde che attraversano la sfera.
@@ -88,33 +88,63 @@ a{color:inherit;text-decoration:none}
 @media (max-aspect-ratio:1/1){:root{--edge:24px}}
 /* telefono in orizzontale (isShort in lib/scene/journey.ts) */
 @media (max-height:519px) and (min-aspect-ratio:1/1){:root{--edge:48px}}
-/* la cornice resta ferma: il nome in alto a sinistra e la barra in basso, anche sopra la scheda di un progetto */
+/* la cornice resta ferma: il nome in alto e la barra in basso, anche sopra la scheda di un progetto */
 .hud{position:fixed;z-index:25}
 .hud-tl{top:22px;left:var(--edge)}
 .hud a{pointer-events:auto}
+/* a destra l'altra pagina e il suono. Sotto una scheda aperta lascia il posto ai suoi comandi, che hanno il suono con loro */
+.hud-tr{top:22px;right:var(--edge);display:flex;align-items:center;gap:26px;height:22px}
+.hud :is(a,.snd){font-weight:500}
+.hud-tr a{padding:11px 0;color:inherit;text-decoration:none}
+.has-dossier .hud-tr{opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .2s}
+.snd{display:flex;align-items:center;gap:10px;height:44px;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;cursor:pointer;pointer-events:auto;-webkit-tap-highlight-color:transparent}
+.snd canvas{width:34px;height:22px}
 /* ============ la barra in fondo ============
-   L'orizzonte di un pianeta di polvere, uguale in ogni pagina e sotto le schede dei progetti: a sinistra il suono, allo zenit
-   la tappa in cui si è, a destra «Prenota una call». Pianeta e nomi stanno su una tela (lib/toolbar/horizon.ts);
-   --bar-h è quanto spunta a riposo, lo stesso numero di barHeight() in journey.ts: i testi si fermano lì sopra */
+   Un giradischi, uguale in ogni pagina e sotto le schede dei progetti: a sinistra la copertina di dove si è con il play sopra,
+   in mezzo la ghiera con le sezioni, a destra «Prenota una call». Alzata, mostra una copertina per tappa.
+   La fascia è piena: si legge sopra la polvere come sopra una foto chiara. Dove stanno tacche, parole e copertine lo decide
+   Toolbar.tsx con le misure di lib/toolbar/dial.ts; --bar-h è lo stesso numero di barHeight() in journey.ts */
 :root{--bar-h:78px}
 .bar{--sheet:72px;--spring:cubic-bezier(.3,1.35,.5,1);--spring:linear(0,0.108,0.337,0.59,0.807,0.963,1.055,1.096,1.099,1.083,1.058,1.033,1.013,1.0,0.992,0.99,0.99,0.993,0.995,1);
  position:fixed;left:0;right:0;bottom:0;z-index:24;height:0;color:var(--ink);user-select:none;-webkit-user-select:none;transition:transform 1.1s cubic-bezier(.2,.8,.2,1),visibility 0s}
-.bar :is(button,a){margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.hz,.hz-hit{position:absolute;left:0;bottom:0}
-.hz{pointer-events:none}
-/* di lato si gira, in su e in giù resta lo scroll della pagina; sotto una scheda aperta non c'è niente da scorrere */
-.hz-hit{touch-action:pan-y;cursor:grab;-webkit-tap-highlight-color:transparent}
-.has-dossier .hz-hit{touch-action:none}
-.hz-hit:active{cursor:grabbing}
-/* gli stessi nomi, per la tastiera e per chi ascolta la pagina: dove si è lo mostra il pianeta */
-.hz-list{position:absolute;left:50%;bottom:40px;width:1px;height:1px;margin:0;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;list-style:none}
-/* sorge quando la polvere si è raccolta; tramonta quando una grafica prende tutto lo schermo */
+.bar button{margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+/* sale quando la polvere si è raccolta; scende quando una grafica prende tutto lo schermo */
 .pre-load .bar{transform:translateY(110px);visibility:hidden}
 .has-view .bar{transform:translateY(130px);visibility:hidden;transition:transform .45s cubic-bezier(.5,0,.8,.4),visibility 0s .45s}
-/* spento la parola è barrata, acceso la riga le scende sotto e vibra con il suono (lib/toolbar/soundLine.ts) */
-.bar .bar-snd{position:absolute;left:var(--edge);bottom:4px;height:44px;padding:10px 0;font:500 16px/24px "MC",sans-serif}
-.bar-snd::before{content:"";position:absolute;inset:-4px -14px}
-.bar-snd canvas{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+.gd-band{position:absolute;left:0;right:0;bottom:0;background:var(--band);will-change:transform}
+.bar .gd-play{position:absolute;left:0;bottom:0;z-index:1;overflow:hidden;background:var(--bg)}
+/* la copertina è scurita: su quelle chiare il tasto spariva */
+.gd-play img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.6);animation:gd-in .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes gd-in{from{clip-path:inset(100% 0 0)}}
+.gd-play span{--d:42px;position:absolute;left:50%;top:50%;display:grid;place-items:center;width:var(--d);height:var(--d);margin:calc(var(--d)/-2) 0 0 calc(var(--d)/-2);border-radius:50%;background:var(--ink);color:var(--bg);transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+.gd-play svg{width:40%;height:40%}
+@media (hover:hover){.gd-play:hover span{transform:scale(1.1)}}
+.bar .gd-play:focus-visible{outline-offset:-4px}
+.bar .gd-now{position:absolute;bottom:0;z-index:1;box-sizing:border-box;height:var(--bar-h);padding:0 0 0 20px;display:grid;align-content:center;font:500 15px/20px "MC",sans-serif;white-space:nowrap}
+.gd-now strong{font:700 18px/23px "MC",sans-serif;letter-spacing:-.015em}
+.gd-slide{display:inline-grid;overflow:hidden}
+.gd-slide>span{animation:gd-up .45s cubic-bezier(.2,.8,.2,1)}
+.gd-slide>.back{animation-name:gd-down}
+@keyframes gd-up{from{transform:translateY(100%)}}
+@keyframes gd-down{from{transform:translateY(-100%)}}
+.gd-zone{position:absolute;inset:0;pointer-events:none}
+.gd-dial{position:absolute;bottom:0;pointer-events:auto;touch-action:none;cursor:grab}
+.gd-zone.grab,.gd-zone.grab *{cursor:grabbing}
+/* nel CV la pagina scorre da sé: di lato si gira, in su e in giù resta lo scroll */
+.cv .gd-dial{touch-action:pan-y}
+.gd-dial canvas{position:absolute;left:0;bottom:0;pointer-events:none}
+.gd-knob{position:absolute;bottom:36px;width:44px;height:40px;margin-left:-22px;pointer-events:none}
+.bar .gd-w{position:absolute;left:0;bottom:0;height:46px;white-space:nowrap;font:700 28px/1 "MC",sans-serif;letter-spacing:-.012em;transform-origin:50% 62%;touch-action:inherit}
+.gd-w::before{content:"";position:absolute;inset:-4px -16px 0}
+.gd-box{position:absolute;left:0;right:0;bottom:var(--bar-h);margin:0;padding:0;overflow:hidden;list-style:none;touch-action:none;cursor:grab}
+.bar.open .gd-box{pointer-events:auto}
+.bar .gd-c{position:absolute;top:16px;visibility:hidden;text-align:center;font:700 18px/22px "MC",sans-serif;letter-spacing:-.015em;transform-origin:50% 100%;backface-visibility:hidden;touch-action:none}
+.gd-c img{display:block;width:100%;object-fit:cover;background:var(--bg);user-select:none;-webkit-user-drag:none}
+.gd-c span{display:block;margin:7px -30px 0;white-space:nowrap}
+/* con le copertine in vista il foglio della call sta giù: lì sopra ci sono loro */
+.bar.open :is(.bc-sheet,.bc-up){animation:none!important;transform:none!important}
+.bar.open .bc-up,.bar.open .bar-call::after{opacity:0!important}
+@media (max-width:1240px){.gd-now{display:none!important}}
 /* «Prenota una call»: il foglio di calendario spunta dall'angolo, pieno e chiaro. Sotto il cursore sale con una molla e dice anche l'ora;
    la scritta resta ferma. Dove il foglio era a riposo compare la linea dello strappo, come nei calendari a fogli */
 .bar .bar-call{--rise:62px;position:absolute;right:0;bottom:0;display:flex;align-items:flex-end;height:var(--sheet);padding:0 24px 17px 22px;color:var(--bg);white-space:nowrap}
@@ -122,7 +152,7 @@ a{color:inherit;text-decoration:none}
 .bc-sheet{position:absolute;inset:0 0 -96px;background:var(--ink);transition:transform .7s var(--spring)}
 /* su una copertina chiara la carta sparirebbe nella carta: la stacca un'ombra larga, come un foglio appoggiato */
 .pale-top .bc-sheet{box-shadow:0 0 0 .5px rgb(24 24 27/.16),0 -4px 36px rgb(24 24 27/.2)}
-/* da invisibile non deve prendere i tocchi: lì sotto c'è il pianeta */
+/* da invisibile non deve prendere i tocchi */
 .bc-up{position:absolute;left:22px;right:24px;bottom:calc(100% + 11px);display:grid;opacity:0;transform:translateY(16px);transition:opacity .2s,transform .4s ease;pointer-events:none}
 .bar-call::after{content:"";position:absolute;left:22px;right:24px;top:0;border-top:1px dashed;opacity:0;transition:opacity .25s;pointer-events:none}
 .bc-day{position:relative;display:flex;align-items:flex-end;gap:14px}
@@ -140,16 +170,25 @@ a{color:inherit;text-decoration:none}
 :root:not(:has(.pre-load)) .hello::after{--ink-to:.45;animation:bc-ink 4.4s 1.4s backwards}
 @keyframes bc-hello{0%,100%{transform:none}0%{animation-timing-function:var(--spring)}16%,86%{transform:translateY(calc(-1*var(--rise)))}86%{animation-timing-function:cubic-bezier(.5,0,.2,1)}}
 @keyframes bc-ink{0%,4%,96%,100%{opacity:0;transform:none}10%,86%{opacity:var(--ink-to,1);transform:none}}
-/* telefono in verticale: lo zenit sta nel vuoto fra «Suono» e il foglio, sotto il pollice */
+/* telefono in verticale: copertina, ghiera e foglio si toccano, senza vuoti in mezzo */
 @media (max-width:900px) and (max-aspect-ratio:1/1){
  :root{--bar-h:66px}
  .bar{--sheet:64px}
- .bar .bar-snd{bottom:2px;font-size:14px}
- .bar .bar-call{--rise:58px;padding:0 20px 14px 18px}
- .bc-up,.bar-call::after{left:18px;right:20px}
- .bc-day{gap:12px}
- .bc-day b{font-size:46px;line-height:35px}
- .bc-day strong{line-height:18px}
+ .bar .bar-call.small{--rise:72px;padding:0 15px 14px 14px;font:500 14px/17px "MC",sans-serif}
+ .bc-day{gap:9px;align-items:center}
+ .bc-day b{font-size:40px;line-height:34px}
+ .bc-day strong{line-height:17px}
+ .bc-up{left:14px;right:8px;bottom:calc(100% + 9px)}
+ .bar .bc-up span{font-size:14px;line-height:18px}
+ .bar-call::after{left:14px;right:15px}
+ .hud-tr{gap:20px}
+ .hud-tr .snd span{display:none}
+ /* nei reel resta solo l'audio, dove lo mettono tutti */
+ .in-works .hud-tr a{display:none}
+ .bar .gd-w{height:38px}
+ .gd-play span{--d:38px}
+ .bar .gd-c{top:13px;font-size:15px;line-height:19px}
+ .gd-c span{margin-top:6px}
  /* mentre si scrive la barra si toglie: con la tastiera aperta coprirebbe la lettera */
  :root:has(:is(.letter,.yb) input:focus) .bar{transform:translateY(110px);visibility:hidden;transition:transform .25s,visibility 0s .25s}
 }
@@ -159,13 +198,20 @@ a{color:inherit;text-decoration:none}
  .hud-tl{top:16px}
  .d-sheet .d-bar{padding:10px var(--edge)}
  .bar{--sheet:48px}
- .bar .bar-snd{bottom:0;height:40px;padding:8px 0;font-size:14px}
+ .hud-tr{top:16px}
+ /* fra il nome e il suono c'è la sfera: di chi faccio parte e dove sto lo dice il CV */
+ .so-where{display:none}
+ .bar .gd-w{height:30px}
+ .gd-knob{bottom:20px;height:28px}
+ .gd-play span{--d:36px}
+ .bar .gd-c{top:10px;font-size:14px;line-height:18px}
+ .gd-c span{margin-top:4px}
  .bc-day>span>span{font-size:13px;line-height:16px}
  .bar .bar-call{padding-bottom:9px}
  .bc-day b{font-size:40px;line-height:30px}
  .bc-day strong{line-height:16px}
 }
-@media (prefers-reduced-motion:reduce){.bar,.bc-sheet,.bc-up{transition:none!important;animation:none!important}}
+@media (prefers-reduced-motion:reduce){.bar,.bc-sheet,.bc-up,.gd-play img,.gd-slide>span{transition:none!important;animation:none!important}}
 a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:4px}
 
 /* ============ didascalie ============
@@ -294,7 +340,7 @@ body.holding{user-select:none}
 .so-line{display:none;line-height:18px;max-width:calc(100% - 172px);text-wrap:balance}
 @media (max-aspect-ratio:1/1){.sb-open{bottom:calc(var(--bar-h) + 11px)}.sb-open>:not(.so-line){display:none}.sb-open .so-line{display:block}}
 .sb-open span{display:block}
-.so-where{align-self:flex-start;text-align:right}
+.so-where{align-self:flex-start;text-align:right;margin-right:176px!important}
 /* "Il tuo progetto qui": la frase dell'apertura, nello stesso punto e nella stessa misura, con il soggetto da scrivere */
 .sb-work.free{inset:0 var(--edge) 4vh;grid-template-columns:auto;place-content:center;justify-items:center;gap:0}
 .yb{display:grid;justify-items:center;gap:28px;text-align:center}
@@ -506,6 +552,7 @@ body:has(.bar:hover,:is(.hud,.sb-work) :is(a,button):hover) .ring.open::after{op
 .has-dossier .blocks,.has-dossier .cap,.has-dossier .hit,.has-dossier .cities{opacity:0!important;visibility:hidden!important}
 .d-sheet{position:absolute;inset:0 0 var(--bar-h);display:grid;grid-template-rows:auto minmax(0,1fr);pointer-events:none}
 .d-sheet>*{pointer-events:auto}
+.d-bar .snd{margin:-11px 0}
 .d-bar{position:relative;z-index:2;display:flex;justify-content:flex-end;align-items:center;gap:16px;padding:16px var(--edge)}
 .d-actions{display:flex;gap:24px}
 .d-actions button{font:inherit;letter-spacing:inherit;color:var(--ink);background:none;border:0;padding:6px 0;cursor:pointer;text-decoration:underline 1px transparent;text-underline-offset:4px;transition:text-decoration-color .25s}

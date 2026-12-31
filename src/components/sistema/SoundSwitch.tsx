@@ -1,27 +1,57 @@
 import { useEffect, useRef, useSyncExternalStore } from 'react';
+import { reducedMotion } from '@/lib/motionPreference';
 import { sound } from '@/lib/sound/sound';
-import { SoundLine } from '@/lib/toolbar/soundLine';
 
-/** L'angolo sinistro della barra. Spento, la parola è barrata; acceso, la riga le scende sotto e vibra con quello che si sente. */
-export default function SoundSwitch() {
+const W = 34, H = 22;
+
+/** Un altoparlante, che si riconosce ovunque: da spento ha la croce, da acceso ne esce l'onda di quello che si sente. */
+export default function SoundSwitch({ word }: { word?: boolean }) {
   const on = useSyncExternalStore(sound.subscribe, sound.isOn, () => false);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const line = useRef<SoundLine | null>(null);
+  const live = useRef(on);
+  live.current = on;
 
   useEffect(() => {
-    const cv = canvas.current;
-    if (!cv?.parentElement) return undefined;
-    const l = new SoundLine(cv, sound.isOn(), () => sound.hear()?.v ?? 0);
-    line.current = l;
-    const see = new ResizeObserver(() => l.size(cv.offsetWidth, cv.offsetHeight));
-    see.observe(cv.parentElement);
-    return () => { see.disconnect(); l.dispose(); line.current = null; };
+    const c = canvas.current, g = c?.getContext('2d');
+    if (!c || !g) return undefined;
+    const d = Math.min(3, devicePixelRatio || 1), css = getComputedStyle(c);
+    c.width = W * d;
+    c.height = H * d;
+    let raf = 0, a = 0, drawn = '';
+    const tick = (now: number) => {
+      raf = requestAnimationFrame(tick);
+      a += ((live.current ? 0.42 + Math.min(1, (sound.hear()?.v ?? 0) * 1.3) * 0.58 : 0) - a) * 0.14;
+      // spento è un disegno fermo: si rifà solo se cambia il colore, sulle copertine chiare
+      const ink = css.color, still = a < 0.004;
+      if (still && drawn === ink) return;
+      drawn = still ? ink : '';
+      const t = reducedMotion ? 0 : now / 1000;
+      g.setTransform(d, 0, 0, d, 0, 0);
+      g.clearRect(0, 0, W, H);
+      g.lineWidth = 2;
+      g.lineCap = g.lineJoin = 'round';
+      g.strokeStyle = g.fillStyle = ink;
+      g.beginPath();
+      for (const [x, y] of [[1.5, 8], [5, 8], [10, 3.5], [10, 18.5], [5, 14], [1.5, 14]]) g.lineTo(x, y);
+      g.closePath();
+      g.fill();
+      g.stroke();
+      const x0 = 15, r = 4 * Math.max(0, 1 - a * 5), cx = x0 + 5, span = W - 1 - x0;
+      g.beginPath();
+      if (r > 0) { g.moveTo(cx - r, 11 - r); g.lineTo(cx + r, 11 + r); g.moveTo(cx + r, 11 - r); g.lineTo(cx - r, 11 + r); }
+      if (a > 0.02) {
+        g.moveTo(x0, H / 2);
+        for (let x = 0.75; x <= span; x += 0.75) g.lineTo(x0 + x, H / 2 + Math.sin((x / span) * Math.PI) * a * 9 * (0.75 * Math.sin(x * 0.72 - t * 6) + 0.25 * Math.sin(x * 1.2 + t * 8)));
+      }
+      g.stroke();
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
   }, []);
-  useEffect(() => line.current?.set(on), [on]);
 
   return (
-    <button type="button" className="bar-snd" aria-pressed={on} aria-label="Suono" onClick={sound.toggle}>
-      <span aria-hidden="true">Suono</span>
+    <button type="button" className="snd" aria-pressed={on} aria-label="Suono" onClick={sound.toggle}>
+      {word && <span aria-hidden="true">Suono</span>}
       <canvas ref={canvas} aria-hidden="true" />
     </button>
   );

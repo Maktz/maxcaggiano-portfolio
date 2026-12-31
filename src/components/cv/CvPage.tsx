@@ -4,34 +4,30 @@ import { arrival, readingIndex, shares } from '@/lib/cv/mass';
 import { MassScene, type Placement } from '@/lib/cv/massScene';
 import { lerp, ss } from '@/lib/scene/math';
 import { edgeMargin } from '@/lib/scene/journey';
+import { alongStops } from '@/lib/scene/steps';
 import { reducedMotion } from '@/lib/motionPreference';
+import { slugOf } from '@/lib/projectPath';
 import { mindSound, sound } from '@/lib/sound/sound';
 import type { Chapter } from '@/lib/toolbar/places';
 import { viewportSize } from '@/lib/viewport';
 import CallModal from '../sistema/CallModal';
+import HeadLinks from '../sistema/HeadLinks';
 import Toolbar, { type ToolbarHandle } from '../sistema/Toolbar';
 import CvPaper from './CvPaper';
 
 /** Le sezioni del CV che sono una tappa nella barra, con il nome che hanno lì. Le certificazioni stanno negli studi. */
 const STOP_OF: Record<string, string> = { 'Talk e docenze': 'Talk', Formazione: 'Studi', 'In breve': 'In breve' };
 
-/** La stessa barra del sito: qui è aperto il CV, gli altri capitoli portano alla loro sezione. */
+/** La stessa barra del sito, con le sezioni di questa pagina: ognuna è una tappa sola. Al sito si torna dal nome e da «Portfolio». */
 const CHAPTERS: Chapter[] = [
-  { label: 'Inizio', href: '/', stops: [] },
-  { label: 'Lavori', href: '/#lavori', stops: [] },
-  { label: 'Metodo', href: '/#metodo', stops: [] },
-  { label: 'Chi sono', href: '/#chi-sono', stops: [] },
-  {
-    label: 'CV',
-    stops: [
-      { short: 'Profilo', name: CV_INTRO.name },
-      { short: 'Esperienze', name: 'Esperienze' },
-      ...CV_SECTIONS.filter((sec) => STOP_OF[sec.title]).map((sec) => ({ short: STOP_OF[sec.title], name: sec.title })),
-      { short: 'Satelliti', name: 'Ogni pianeta ha anche i suoi satelliti' },
-    ],
-  },
-  { label: 'Contatti', href: '/#contatti', stops: [] },
-];
+  ['Profilo', CV_INTRO.name],
+  ['Esperienze', 'Esperienze'],
+  ...CV_SECTIONS.filter((sec) => STOP_OF[sec.title]).map((sec) => [STOP_OF[sec.title], sec.title]),
+  ['Satelliti', 'Ogni pianeta ha anche i suoi satelliti'],
+].map(([short, name]) => ({ label: short, stops: [{ short, name, cover: `/tappe/cv-${slugOf(short)}.webp` }] }));
+
+/** Con il play il CV scorre come i titoli di coda, a passo di lettura: pixel al secondo. */
+const ROLL = 58;
 const stopEls = (): HTMLElement[] => [...document.querySelectorAll<HTMLElement>('.cv [data-stop]')];
 /** Dove si posa la pagina per ogni tappa. */
 const stopTops = (): number[] => stopEls().map((el, i) => (i ? el.getBoundingClientRect().top + scrollY - (parseFloat(getComputedStyle(el).scrollMarginTop) || 0) : 0));
@@ -91,10 +87,11 @@ export default function CvPage() {
   const [call, setCall] = useState(false);
   const hang = useCallback(() => setCall(false), []);
   const [stop, setStop] = useState(0);
+  const [ended, setEnded] = useState(false);
   const barRef = useRef<ToolbarHandle>(null);
   const mainRef = useRef<HTMLElement>(null);
 
-  // il pianeta in fondo gira con la lettura e dice la sezione in cui si è
+  // la ghiera in fondo gira con la lettura e dice la sezione in cui si è
   const aimed = useRef({ i: 0, y: 0 });
   useEffect(() => {
     const read = () => {
@@ -104,8 +101,8 @@ export default function CvPage() {
       const { i, y } = aimed.current;
       const at = Math.abs(scrollY - y) < 3 ? i : Math.max(0, tops.filter((t) => t <= line).length - 1);
       setStop(at);
-      // qui ci si ferma ovunque: il nome resta allo zenit, è la polvere che gira con la pagina
-      barRef.current?.follow(at, undefined, scrollY * 0.16);
+      setEnded(scrollY >= document.documentElement.scrollHeight - innerHeight - 4);
+      barRef.current?.follow(alongStops(scrollY, stopTops()));
     };
     read();
     addEventListener('scroll', read, { passive: true });
@@ -124,6 +121,15 @@ export default function CvPage() {
     const a = Math.floor(pos);
     window.scrollTo({ top: lerp(tops[a], tops[Math.min(tops.length - 1, a + 1)], pos - a), behavior: 'instant' as ScrollBehavior });
     aimed.current = { i: Math.round(pos), y: scrollY };
+  };
+
+  // la pagina si muove di frazioni di pixel, ma chi la legge ne dà indietro il numero intero: il conto si tiene qui
+  const rolled = useRef(0);
+  const roll = (dt: number): boolean => {
+    if (Math.abs(rolled.current - scrollY) > 2) rolled.current = scrollY;
+    rolled.current += ROLL * dt;
+    window.scrollTo({ top: rolled.current, behavior: 'instant' as ScrollBehavior });
+    return rolled.current < document.documentElement.scrollHeight - innerHeight;
   };
 
   useEffect(() => mindSound(true), []);
@@ -236,8 +242,10 @@ export default function CvPage() {
         <div className="grain" aria-hidden="true" />
         <header>
         <div className="hud hud-tl t-ui"><a href="/">Max Caggiano</a></div>
+        <HeadLinks href="/" label="Portfolio" />
         </header>
-        <Toolbar handle={barRef} chapters={CHAPTERS} active={stop} covered={call} onGo={goTo} onScrub={scrub} onCall={() => setCall(true)} />
+        <Toolbar handle={barRef} chapters={CHAPTERS} active={stop} covered={call} onGo={goTo} onScrub={scrub} onCall={() => setCall(true)}
+          intro={['Leggi il CV', 'scorre da solo']} playLabel="Play: il CV scorre da solo" player={{ kind: 'roll', roll, jump: goTo, ended }} />
 
         <main ref={mainRef} className="cv-main">
           <header className="cv-head" data-stop>

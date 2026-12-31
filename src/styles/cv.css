@@ -1,8 +1,8 @@
 /* ============ CV ============
    Stessi margini, stessi ruoli tipografici e stesso taglio del Metodo: forma a sinistra, testo a destra a bandiera. */
 .cv-gl{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
-/* in verticale il testo svanisce prima del nome e della sfera, invece di passarci sotto; dove sta di fianco non serve */
-.cv-veil{position:fixed;inset:0 0 auto;height:0;z-index:3;pointer-events:none}
+/* il testo svanisce prima della testata, invece di passarci sotto; in verticale anche prima della sfera */
+.cv-veil{position:fixed;inset:0 0 auto;height:76px;z-index:3;pointer-events:none;background:linear-gradient(var(--bg) 62%,transparent)}
 .cv-main{position:relative;z-index:2;margin-left:36%;margin-right:var(--edge);padding-bottom:var(--bar-h)}
 .cv-list{scroll-margin-top:40px}
 .cv-main p,.cv-main h1,.cv-main h2,.cv-main h3{margin:0}

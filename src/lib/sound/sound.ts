@@ -23,7 +23,7 @@ const SLIP = 10;
 /** Il mouse che passa sulla scena suona come un dito su un'arpa: quante corde, e quanto deve correre per pizzicarle. */
 const STRINGS = 9;
 const PLUCK = 0.16;
-const TOUCHABLE = 'a,button,[role=button],.hz-hit,input,textarea,.ms-card,.city';
+const TOUCHABLE = 'a,button,[role=button],.gd-zone,input,textarea,.ms-card,.city';
 
 let on = false;
 let ctx: AudioContext | null = null;
@@ -208,7 +208,7 @@ export const mindSound = (page = false): (() => void) => {
   };
   // chi l'aveva acceso l'altra volta lo ritrova al primo tocco; se il tocco è sull'interruttore decide quello
   const first = (e: Event) => {
-    if ((e.target as Element | null)?.closest?.('.bar-snd')) { unarm(); return; }
+    if ((e.target as Element | null)?.closest?.('.snd')) { unarm(); return; }
     unarm();
     void start();
   };
@@ -236,7 +236,7 @@ export const mindSound = (page = false): (() => void) => {
   let finger: { id: number; x: number; y: number; el: Element | null } | null = null;
   const down = (e: PointerEvent) => {
     const el = e.target as Element | null;
-    if (!on || el?.closest?.('.bar-snd')) return;
+    if (!on || el?.closest?.('.snd')) return;
     const [x, y] = place(e);
     move.x = x;
     move.y = y;
@@ -259,7 +259,7 @@ export const mindSound = (page = false): (() => void) => {
   // un tasto premuto dalla tastiera arriva come un clic senza mano
   const key = (e: MouseEvent) => {
     const el = e.target as Element | null;
-    if (!on || e.detail || !e.isTrusted || !el || el.closest('.bar-snd')) return;
+    if (!on || e.detail || !e.isTrusted || !el || el.closest('.snd')) return;
     const r = el.getBoundingClientRect();
     strike((r.left + r.width / 2) / innerWidth, el);
   };

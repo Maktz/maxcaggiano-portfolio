@@ -13,6 +13,7 @@ import BookView from './BookView';
 import ClipsFigure from './ClipsFigure';
 import LoopClip from './LoopClip';
 import MediaSphere from './MediaSphere';
+import SoundSwitch from './SoundSwitch';
 
 interface Props {
   projects: Project[];
@@ -242,10 +243,11 @@ export default function ProjectDossier({ projects, index, item, tag, onItem, onT
       lenis.destroy();
       lenisRef.current = null;
     };
-  }, []);
-  // la rotella sopra la barra scorre il racconto: il pianeta alzato ne copre la fine
+    // cambiando progetto la colonna è un'altra: legato alla prima, lo scroll morbido si perdeva
+  }, [index]);
+  // la rotella sopra la barra scorre il racconto: alzata, ne copre la fine
   useEffect(() => {
-    const planet = document.querySelector('.hz-hit');
+    const dial = document.querySelector('.gd-zone');
     const pass = (e: Event) => {
       const { deltaX, deltaY } = e as WheelEvent;
       if (Math.abs(deltaY) <= Math.abs(deltaX)) return;
@@ -253,8 +255,8 @@ export default function ProjectDossier({ projects, index, item, tag, onItem, onT
       if (lenis) lenis.scrollTo(lenis.targetScroll + deltaY);
       else for (const el of [textRef.current, sheetRef.current]) el?.scrollBy({ top: deltaY });
     };
-    planet?.addEventListener('wheel', pass, { passive: true });
-    return () => planet?.removeEventListener('wheel', pass);
+    dial?.addEventListener('wheel', pass, { passive: true });
+    return () => dial?.removeEventListener('wheel', pass);
   }, []);
 
   // cambiando progetto il racconto riparte dall'alto
@@ -313,6 +315,7 @@ export default function ProjectDossier({ projects, index, item, tag, onItem, onT
       <div className="d-back" onClick={onBack} aria-hidden="true" />
       <div className="d-sheet" ref={sheetRef}>
         <div className="d-bar t-ui">
+          <SoundSwitch />
           <div className="d-actions">
             {/* sul telefono le due frecce: con le parole la barra non ci sta */}
             {many && (

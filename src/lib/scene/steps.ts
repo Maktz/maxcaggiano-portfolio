@@ -1,6 +1,7 @@
 // Le tappe del percorso, come si leggono nella barra in basso: una per ogni punto in cui la pagina si ferma (snapStops).
 
 import { clamp } from './math';
+import { slugOf } from '../projectPath';
 import type { Chapter, Stop } from '../toolbar/places';
 
 export interface Step extends Stop {
@@ -18,24 +19,32 @@ const SHORT: Record<string, string> = {
 
 const CHAPTERS = ['Inizio', 'Lavori', 'Metodo', 'Chi sono', 'Contatti'];
 
+/** Quanto resta ferma ogni schermata quando il sito va da solo, in secondi: un lavoro si guarda, una fase del metodo si legge. */
+const STAY = [[3.6, 4.2], [5.6], [6.8], [7.2, 8.5, 7.5, 7.2, 6.5], [6]];
+
+/** Le tappe che hanno la copertina ritagliata da scripts/covers.mjs. Un lavoro nuovo usa la sua, finché non la si rifà. */
+const COVERED = new Set(['universo', 'polvere', 'life', 'pride', 'nucleo-sonoro', 'basic', 'dido', 'magnolia', 'tutti', 'il-tuo', 'mappa', 'rotta', 'costruzione', 'misura', 'foto', 'territorio', 'brand', 'interviste', 'talk', 'contatti']);
+const coverOf = (short: string, own?: string | null): string => (COVERED.has(slugOf(short)) ? `/tappe/${slugOf(short)}.webp` : own ?? '');
+
 /** Le tappe nell'ordine di snapStops: apertura, polvere, lavori, metodo, le cinque di chi sono, contatti. */
-export const stepsOf = (works: string[], method: string[]): Step[] => {
-  const run = (chapter: number, names: string[]): Step[] => names.map((name) => ({ name, short: SHORT[name] ?? name, chapter }));
+export const stepsOf = (works: { title: string; cover?: string | null }[], method: string[]): Step[] => {
+  const step = (chapter: number, name: string, short = SHORT[name] ?? name, own?: string | null): Step => ({ name, short, chapter, cover: coverOf(short, own) });
   return [
-    { name: 'Ogni brand merita il suo universo', short: 'Universo', chapter: 0 },
-    { name: "Un'idea all'inizio è polvere, il metodo le dà forma", short: 'Polvere', chapter: 0 },
-    ...run(1, works),
-    ...run(2, method),
-    ...run(3, ['Nasco fotografo', 'Scolpisco il territorio', 'Progetto brand dal 2017', 'Davanti a un microfono', 'Davanti a una platea']),
-    { name: 'Avvia un progetto', short: 'Contatti', chapter: 4 },
+    step(0, 'Ogni brand merita il suo universo', 'Universo'),
+    step(0, "Un'idea all'inizio è polvere, il metodo le dà forma", 'Polvere'),
+    ...works.map((w) => step(1, w.title, undefined, w.cover)),
+    ...method.map((name) => step(2, name)),
+    ...['Nasco fotografo', 'Scolpisco il territorio', 'Progetto brand dal 2017', 'Davanti a un microfono', 'Davanti a una platea'].map((name) => step(3, name)),
+    step(4, 'Avvia un progetto', 'Contatti'),
   ];
 };
 
-/** I capitoli della barra. Il CV è una pagina sua: sta prima dei contatti, che chiudono sempre. */
-export const chaptersOf = (steps: Step[]): Chapter[] => {
-  const list: Chapter[] = CHAPTERS.map((label, c) => ({ label, stops: steps.filter((s) => s.chapter === c) }));
-  list.splice(CHAPTERS.length - 1, 0, { label: 'CV', href: '/cv', stops: [] });
-  return list;
+export const chaptersOf = (steps: Step[]): Chapter[] => CHAPTERS.map((label, c) => ({ label, stops: steps.filter((s) => s.chapter === c) }));
+
+/** Quanto resta ferma la tappa `i` quando il sito va da solo, in millisecondi. */
+export const stayAt = (steps: Step[], i: number): number => {
+  const c = steps[i]?.chapter ?? 0, row = STAY[c];
+  return (row[i - steps.findIndex((s) => s.chapter === c)] ?? row[row.length - 1]) * 1000;
 };
 
 /** A che punto del percorso si è: 2,5 è a metà fra la terza e la quarta tappa. `T` e le tappe sono in schermate. */

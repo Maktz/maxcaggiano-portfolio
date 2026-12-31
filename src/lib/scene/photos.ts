@@ -31,12 +31,6 @@ void main(){ vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); gl_Position
 const DROPS = 8;
 /** Ogni quanto spazio il cursore ne lascia una, in altezze dello schermo. */
 const BRUSH = 0.07;
-/** Quanto si affaccia la foto di un lavoro indicato nella barra: quasi a metà schermo. Più in basso sarebbe tutta nella parte scurita. */
-const PEEK = 0.46;
-/** Il cursore deve fermarsi un momento su un nome: chi attraversa la barra per andare altrove non muove niente. */
-const LINGER = 0.11;
-/** Il contrario di passEase: da dove riprende l'onda di una foto già affacciata. */
-const passBack = (e: number): number => 1 - (1 - clamp(e)) ** (1 / 1.7);
 
 const FS = `#version 300 es
 precision highp float;
@@ -227,9 +221,7 @@ export class Photos {
   private b = -1;
   private p = 0;
   /** un salto fra due lavori lontani: l'onda va dritta dall'uno all'altro, senza far sfilare quelli in mezzo */
-  private leap: { from: number; to: number; x: number; up: boolean } | null = null;
-  /** la foto che si affaccia: quale, e quanto è salita. `aim` è quella indicata adesso */
-  private look = { to: -1, k: 0, aim: -1, since: 0 };
+  private leap: { from: number; to: number; x: number } | null = null;
   private hold = { x: 0, y: 0, k: 0, on: false };
   private drops: { x: number; y: number; t: number; k: number }[] = [];
   private brushAt = { x: 0, y: 0, t: 0 };
@@ -252,7 +244,7 @@ export class Photos {
   /** Il lavoro che si vede di più, o -1 se è la nebulosa. */
   get front(): number { return this.p < 0.5 ? this.a : this.b; }
   /** 1 quando una foto è ferma e intera, 0 a metà passaggio: il testo si ritira mentre passa l'onda. */
-  get calm(): number { return this.look.k > 0 ? 1 - clamp(this.look.k / (PEEK * 0.7)) : Math.abs(this.p - 0.5) * 2; }
+  get calm(): number { return Math.abs(this.p - 0.5) * 2; }
   /** Quanto le foto coprono la nebulosa da cui si arriva. */
   get veil(): number { return this.a >= 0 ? 1 : this.p; }
   /** L'onda sale dal basso: il testo in fondo cambia foto prima del nome in cima. */
@@ -365,7 +357,7 @@ export class Photos {
     }
   }
 
-  private get moving(): boolean { return !!this.leap || (this.look.k <= 0 && this.p > 0.01 && this.p < 0.99); }
+  private get moving(): boolean { return !!this.leap || (this.p > 0.01 && this.p < 0.99); }
 
   private upload(el: ImageBitmap | HTMLImageElement, shot: Shot, part: Box): Loaded {
     const tex = this.texture(el);
@@ -446,18 +438,11 @@ export class Photos {
   update(P: number, dt: number, cut: boolean): void {
     const n = this.slots.length;
     const far = Math.abs(P - this.at) > 0.75;
-    const peeked = this.look.k > 0 ? this.look : null;
     if (cut) this.leap = null;
-    else if (far) {
-      const to = Math.round(P);
-      // se quella foto era già affacciata l'onda riprende da lì, e sale dal basso anche tornando indietro
-      const up = peeked?.to === to;
-      this.leap = { from: this.leap ? this.leap.to : Math.round(this.at), to, x: up ? passBack(peeked!.k) : 0, up };
-    }
+    else if (far) this.leap = { from: this.leap ? this.leap.to : Math.round(this.at), to: Math.round(P), x: 0 };
     this.at = P;
     this.clock += dt;
     this.drops = this.drops.filter((d) => this.clock - d.t < 2);
-    if (cut || this.leap || Math.abs(P - Math.round(P)) > 0.002) this.look = { to: -1, k: 0, aim: -1, since: 0 };
     // si carica piano finché si tiene, e si scarica di colpo
     this.hold.k += ((this.hold.on ? 1 : 0) - this.hold.k) * (1 - Math.exp(-dt * (this.hold.on ? 3.2 : 12)));
     if (cut) { this.a = this.b = Math.round(P); this.p = 0; }
@@ -466,15 +451,11 @@ export class Photos {
       // se intanto si riprende a scorrere, il salto si sbriga
       l.x += (dt * 1000 * (Math.abs(P - l.to) > 0.02 ? 3 : 1)) / PASS_MS;
       const e = passEase(l.x);
-      const up = l.up || l.to > l.from;
+      const up = l.to > l.from;
       this.a = up ? l.from : l.to;
       this.b = up ? l.to : l.from;
       this.p = up ? e : 1 - e;
       if (l.x >= 1) this.leap = null;
-    } else if (this.peeping(Math.round(P), dt)) {
-      this.a = Math.round(P);
-      this.b = this.look.to;
-      this.p = this.look.k;
     } else {
       this.a = Math.floor(P + 1e-4);
       this.b = this.a + 1;
@@ -485,27 +466,9 @@ export class Photos {
     for (const i of [this.a, this.b]) { const l = this.of(i); if (l) l.seen = Math.min(1, l.seen + dt * 3.5); }
   }
 
-  /** Il lavoro indicato nella barra, o null. */
-  peek(i: number | null): void {
-    this.look.aim = i !== null && this.slots[i]?.[this.side] ? i : -1;
-    this.look.since = this.clock;
-  }
-
   /** Premuta in un punto, e lasciata: restituisce quanto si era caricata. */
   press(x: number, y: number): void { if (!this.reels && this.on(this.front)) Object.assign(this.hold, { x, y, on: true }); }
   release(): number { this.hold.on = false; return this.hold.k; }
-
-  /** Fa salire o scendere la foto affacciata. Falso se non ce n'è nessuna. */
-  private peeping(at: number, dt: number): boolean {
-    const l = this.look;
-    const aim = l.aim === at || (l.k <= 0.004 && this.clock - l.since < LINGER) ? -1 : l.aim;
-    // da un nome all'altro la prima si ritira, poi sale la seconda
-    if (l.k <= 0.004) { l.to = aim; l.k = 0; }
-    if (l.to < 0) return false;
-    const on = l.to === aim;
-    l.k += ((on ? PEEK : 0) - l.k) * (1 - Math.exp(-dt * (on ? 7 : 15)));
-    return true;
-  }
 
   /** Il cursore che passa lascia increspature: una ogni tanto spazio, più forti se va svelto. */
   brush(x: number, y: number, t: number): void {

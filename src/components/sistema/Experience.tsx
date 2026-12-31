@@ -10,7 +10,7 @@ import { paletteOf } from '@/lib/brandPalette';
 import { pathOf, projectOf, slugOf } from '@/lib/projectPath';
 import { edgeMargin, margins } from '@/lib/scene/journey';
 import { placeNames } from '@/lib/scene/rings';
-import { chaptersOf, stepsOf } from '@/lib/scene/steps';
+import { chaptersOf, stayAt, stepsOf } from '@/lib/scene/steps';
 import { warm } from '@/lib/mediaSphere';
 import { CLOSE_MS, passage, type Origin } from '@/lib/passage';
 import { reducedMotion } from '@/lib/motionPreference';
@@ -21,6 +21,7 @@ import CityLabels from './CityLabels';
 import PhotoCloud from './PhotoCloud';
 import ProjectDossier from './ProjectDossier';
 import Reels, { type ReelsHandle } from './Reels';
+import HeadLinks from './HeadLinks';
 import Toolbar, { type ToolbarHandle } from './Toolbar';
 import AllWorks, { type WallWork } from './AllWorks';
 import Voices from './Voices';
@@ -104,7 +105,7 @@ export default function Experience() {
   const wallAt = projects.length;
   const wallAtRef = useRef(wallAt);
   wallAtRef.current = wallAt;
-  const steps = useMemo(() => stepsOf(works.map((w) => w.title), PHASES), [works]);
+  const steps = useMemo(() => stepsOf(works.map((w) => ({ title: w.title, cover: w.shots && `${w.shots.wide.url.split('?')[0]}?w=264&h=264&fit=crop&auto=format` })), PHASES), [works]);
   const chapters = useMemo(() => chaptersOf(steps), [steps]);
   const barRef = useRef<ToolbarHandle>(null);
 
@@ -310,7 +311,7 @@ export default function Experience() {
       }
       // il pianeta in fondo gira con la scena; il menu dice già dove si sta andando
       if (scene.ok) {
-        barRef.current?.follow(f.along, f.tints);
+        barRef.current?.follow(f.along);
         if (f.stop !== lastStop) setStop((lastStop = f.stop));
       }
       if (f.work !== lastWork) setWork((lastWork = f.work));
@@ -422,6 +423,12 @@ export default function Experience() {
     elsewhere.current = true;
     sc?.goTo(i, true);
     window.setTimeout(back, reducedMotion ? 0 : 200);
+  };
+  // il sito va avanti da solo: dalla scheda di un progetto prima si torna al percorso
+  const tour = (d: number) => {
+    sceneRef.current?.stir();
+    if (open !== null) back();
+    if (d) toStop(stop + d);
   };
   openRef.current = open !== null || letter || call || toShare >= 0;
   useSoundscape({
@@ -551,6 +558,7 @@ export default function Experience() {
       <div className="hud hud-tl t-ui">
         <a href="#" onClick={toStart}>Max Caggiano</a>
       </div>
+      <HeadLinks href="/cv" label="CV" />
       </header>
       <Toolbar
         handle={barRef}
@@ -558,8 +566,11 @@ export default function Experience() {
         chapters={chapters}
         active={stop}
         covered={zoomed || letter || call || toShare >= 0}
+        intro={['Guarda il sito', 'in due minuti']}
+        playLabel={open === null ? 'Play: il sito va avanti da solo' : 'Play: chiude la scheda e il sito va avanti da solo'}
+        player={{ kind: 'steps', step: tour, jump: (i) => (noGL ? toStop(i) : sceneRef.current?.goTo(i, true)) }}
+        stay={stayAt(steps, stop)}
         onGo={toStop}
-        onPeek={(i) => sceneRef.current?.peek(open === null && i !== null && steps[i].chapter === 1 && steps[stop].chapter === 1 ? i - FIRST_WORK : null)}
         onScrub={open === null && !noGL ? (pos) => sceneRef.current?.scrub(pos) : undefined}
         onCall={() => push({ layer: 'call' })}
       />

@@ -79,8 +79,6 @@ export interface FrameInfo {
   blocks: Record<string, ScreenBlock>;
   /** la tinta del momento, in esadecimale: quella del capitolo o, ai lavori, quella del progetto davanti */
   accent: string;
-  /** le due delle onde, che sfumano da un progetto all'altro: le porta anche la polvere della barra */
-  tints: readonly Vec3[];
   /** dove si trova ogni città lungo la sua orbita, sullo schermo */
   seats: Seat[];
   /** quanto è gonfia la sfera dei contatti (0–1) e se la scena riposa: li ascolta il suono */
@@ -334,11 +332,6 @@ export class Scene {
     window.scrollTo({ top: this.workTop(i), behavior: 'instant' as ScrollBehavior });
   }
 
-  /** Il cursore sul nome di un altro lavoro: la sua foto si affaccia dal basso. Null quando se ne va. */
-  peek(i: number | null): void {
-    this.photos?.peek(this.free && !this.reduced ? i : null);
-  }
-
   /** Un clic su una foto la increspa dal punto toccato: più a lungo la si è tenuta premuta, più è forte. */
   ripple(x: number, y: number): void {
     if (!this.reduced) this.photos?.ripple(x, y, 1.1 + this.charge * 1.6);
@@ -383,6 +376,9 @@ export class Scene {
     this.yours = clamp(k);
     if (i >= 0 && !this.works[i].shots) this.workPal[i] = this.pair(c);
   }
+
+  /** Il sito va avanti da solo: qualcuno lo sta guardando anche se non tocca niente, e l'idle non deve partire. */
+  stir(): void { this.lastInput = performance.now(); }
 
   surprise(ms = 500): void {
     this.s.surUntil = performance.now() + ms;
@@ -843,8 +839,8 @@ export class Scene {
     const dy = g.y - f.clientY;
     if (!g.live) {
       // un dito che preme non sta mai del tutto fermo: sopra una foto un tremolio non è ancora uno scroll.
-      // Sul pianeta della barra di lato lo si fa girare, in su e in giù si scorre: anche lì si aspetta di capirlo
-      if (this.held instanceof Element && this.held.closest('.hit,.reel,.hz-hit') && Math.hypot(f.clientX - g.x, dy) < 7) {
+      // La ghiera della barra di lato la si fa girare, in su e in giù si scorre: anche lì si aspetta di capirlo
+      if (this.held instanceof Element && this.held.closest('.hit,.reel,.gd-zone') && Math.hypot(f.clientX - g.x, dy) < 7) {
         g.shaky = true;
         e.preventDefault();
         return;
@@ -1137,7 +1133,6 @@ export class Scene {
       aligns: this.aligns,
       blocks: this.blocks,
       accent: toHex(target),
-      tints: this.waveC,
       seats: this.seats,
       beat: (w.contact ?? 0) * this.beatNow,
       idle: this.idle > 0.5,
@@ -1207,7 +1202,7 @@ export class Scene {
     // da solo ai contatti il cuore va al centro dello schermo
     const shift = -c.sx * (1 - this.soloMove);
     proj[8] = shift;
-    // sola ai contatti sta a metà di quello che resta sopra la barra, non a metà schermo: sembrava cadere sul pianeta
+    // sola ai contatti sta a metà di quello che resta sopra la barra, non a metà schermo: sembrava cadere sulla barra
     proj[9] = -lerp(c.sy, barHeight(this.W, this.H) / this.H, this.soloMove);
     this.cam = {
       eye,

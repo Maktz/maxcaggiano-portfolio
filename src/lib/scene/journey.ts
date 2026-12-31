@@ -337,7 +337,7 @@ export const edgeMargin = (W: number, H: number): number => (isShort(W, H) ? 48 
 /** Un telefono girato in orizzontale: largo, ma alto meno di metà di un portatile. Ha margini e corpi suoi. */
 export const isShort = (W: number, H: number): boolean => W > H && H < 520;
 
-/** Quanto spunta a riposo il pianeta della barra (toolbar/horizon.ts). È lo stesso numero di --bar-h in sistema.css. */
+/** L'altezza della barra in fondo, quando è giù. È lo stesso numero di --bar-h in sistema.css. */
 export const barHeight = (W: number, H: number): number => (isShort(W, H) ? 50 : W <= 900 && H >= W ? 66 : 78);
 
 /**
