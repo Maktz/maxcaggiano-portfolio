@@ -1075,12 +1075,12 @@
     "_key": "n1qqsw870",
     "_type": "image",
     "asset": {
-     "_ref": "image-7c1fb23f548f6c3b2c7c3695d6e5ddb02534bb50-1600x2400-jpg",
+     "_ref": "image-acd39de8df305262ed0f14b31a65b456966f612e-1600x2400-jpg",
      "_type": "reference"
     },
     "height": 2400,
     "mimeType": "image/jpeg",
-    "url": "https://cdn.sanity.io/images/iu3awpfi/production/7c1fb23f548f6c3b2c7c3695d6e5ddb02534bb50-1600x2400.jpg",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/acd39de8df305262ed0f14b31a65b456966f612e-1600x2400.jpg",
     "width": 1600
    },
    {
@@ -1147,13 +1147,13 @@
     "_key": "n1svfeott",
     "_type": "image",
     "asset": {
-     "_ref": "image-ddebd176c15812fc54974578d79c6130f0ad86bd-1184x1776-jpg",
+     "_ref": "image-df8a7fac705ca57a0040b23b78422038e34e74a3-2400x1705-jpg",
      "_type": "reference"
     },
-    "height": 1776,
+    "height": 1705,
     "mimeType": "image/jpeg",
-    "url": "https://cdn.sanity.io/images/iu3awpfi/production/ddebd176c15812fc54974578d79c6130f0ad86bd-1184x1776.jpg",
-    "width": 1184
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/df8a7fac705ca57a0040b23b78422038e34e74a3-2400x1705.jpg",
+    "width": 2400
    },
    {
     "_key": "5ceb62622d0c",
@@ -1183,12 +1183,12 @@
     "_key": "n1tay4woh",
     "_type": "image",
     "asset": {
-     "_ref": "image-7d614d4f328536802548e177e2540b3617d4523c-1600x2400-jpg",
+     "_ref": "image-5c1e9f9b7170f24b27f5781c1239693a7a461de0-1600x2400-jpg",
      "_type": "reference"
     },
     "height": 2400,
     "mimeType": "image/jpeg",
-    "url": "https://cdn.sanity.io/images/iu3awpfi/production/7d614d4f328536802548e177e2540b3617d4523c-1600x2400.jpg",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/5c1e9f9b7170f24b27f5781c1239693a7a461de0-1600x2400.jpg",
     "width": 1600
    },
    {
@@ -1255,13 +1255,13 @@
     "_key": "n1vev4j25",
     "_type": "image",
     "asset": {
-     "_ref": "image-d8902bca59e4eadd73588ed46d05a8f4cfdb415d-1348x2400-jpg",
+     "_ref": "image-4aba184c273d894e2baffa54eba1e2cd1173f796-1920x1280-jpg",
      "_type": "reference"
     },
-    "height": 2400,
+    "height": 1280,
     "mimeType": "image/jpeg",
-    "url": "https://cdn.sanity.io/images/iu3awpfi/production/d8902bca59e4eadd73588ed46d05a8f4cfdb415d-1348x2400.jpg",
-    "width": 1348
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/4aba184c273d894e2baffa54eba1e2cd1173f796-1920x1280.jpg",
+    "width": 1920
    },
    {
     "_key": "83fb03c73747",
@@ -1291,13 +1291,13 @@
     "_key": "n1w1kdrmd",
     "_type": "image",
     "asset": {
-     "_ref": "image-405b51f8f52800f80296d753fa7bcf8dd3565963-1184x1776-jpg",
+     "_ref": "image-0f9c96c97a321e5122eb626845894022ed224432-2400x1764-jpg",
      "_type": "reference"
     },
-    "height": 1776,
+    "height": 1764,
     "mimeType": "image/jpeg",
-    "url": "https://cdn.sanity.io/images/iu3awpfi/production/405b51f8f52800f80296d753fa7bcf8dd3565963-1184x1776.jpg",
-    "width": 1184
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/0f9c96c97a321e5122eb626845894022ed224432-2400x1764.jpg",
+    "width": 2400
    },
    {
     "_key": "bb9c86928f46",
@@ -1500,7 +1500,7 @@
     "width": 1080
    },
    {
-    "caption": "Lo striscione, dal file alla strada.",
+    "caption": "Lo striscione, dal file alla strada. Foto di @princia.gif.",
     "clips": null,
     "height": 2799,
     "kind": "Applicazioni",
@@ -1595,53 +1595,58 @@
     "width": 1080
    },
    {
-    "caption": "Foto di @fotosfigate, Pride 2025.",
+    "caption": "Foto di @princia.gif, Pride 2026.",
     "clips": null,
     "height": 2400,
     "kind": "Foto",
     "pages": [
-     "https://cdn.sanity.io/images/iu3awpfi/production/7d614d4f328536802548e177e2540b3617d4523c-1600x2400.jpg",
-     "https://cdn.sanity.io/images/iu3awpfi/production/7c1fb23f548f6c3b2c7c3695d6e5ddb02534bb50-1600x2400.jpg",
-     "https://cdn.sanity.io/images/iu3awpfi/production/8c02037848e9f7cf608b8c800575feb37f1e33a4-1600x2400.jpg",
-     "https://cdn.sanity.io/images/iu3awpfi/production/1acfa5a177d3fcdb07fc746a6bb6a8480746c37a-1600x2400.jpg",
-     "https://cdn.sanity.io/images/iu3awpfi/production/246dcf1953a0bde5a6d6f0283141a43c573680fb-1600x2400.jpg"
+     "https://cdn.sanity.io/images/iu3awpfi/production/acd39de8df305262ed0f14b31a65b456966f612e-1600x2400.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/4c2043e0e1f809d376ae2691a2b65eb70de796c2-2400x1600.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/5c1e9f9b7170f24b27f5781c1239693a7a461de0-1600x2400.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/e7f06217ecaca35ff7330a743f11e4dfbf25a710-2600x1734.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/66ea71a7aa7a36b7ee06713b559588c5ab5bb749-1600x2400.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/20532e2602581004a47b7deb4478e6000d25af3f-2400x1600.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/11e84880c47f5ba863397698da946e67813d601e-2400x1600.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/4daa9a9c2300e4004d82e6e5a2190d3d761254de-2600x1734.jpg"
     ],
     "rows": null,
-    "tag": "foto-figate",
-    "url": "https://cdn.sanity.io/images/iu3awpfi/production/7d614d4f328536802548e177e2540b3617d4523c-1600x2400.jpg",
+    "tag": "foto-sara",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/acd39de8df305262ed0f14b31a65b456966f612e-1600x2400.jpg",
     "width": 1600
    },
    {
-    "caption": "Foto di @lauraapmp__, Pride 2025.",
+    "caption": "Foto di @_lauraapmp__, Pride 2026.",
     "clips": null,
-    "height": 1776,
+    "height": 1280,
     "kind": "Foto",
     "pages": [
-     "https://cdn.sanity.io/images/iu3awpfi/production/ddebd176c15812fc54974578d79c6130f0ad86bd-1184x1776.jpg",
-     "https://cdn.sanity.io/images/iu3awpfi/production/405b51f8f52800f80296d753fa7bcf8dd3565963-1184x1776.jpg",
-     "https://cdn.sanity.io/images/iu3awpfi/production/5ce071a2261e9e9a28cff4e6722158e9b8ec919a-1184x1776.jpg",
-     "https://cdn.sanity.io/images/iu3awpfi/production/0dd459b8649ed04564d67548b2e7b9bccc1c5974-1776x1184.jpg",
-     "https://cdn.sanity.io/images/iu3awpfi/production/b130cd9a5824263821ad1e71db07af40862f77ff-1776x1184.jpg"
+     "https://cdn.sanity.io/images/iu3awpfi/production/4aba184c273d894e2baffa54eba1e2cd1173f796-1920x1280.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/90389ddb019600745f42f318b7913ed99ca8cd1e-1280x1920.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/3913c97a6b97a989f4e4745d14a34cad0f7c3a8f-1920x1280.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/f3146d21897edb31c338bb2fe4537591ff94d758-1920x1280.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/699d4e16334fc0ca6022d92bfbf7e08c9569d6c1-1280x1920.jpg"
     ],
     "rows": null,
-    "tag": "foto-laura",
-    "url": "https://cdn.sanity.io/images/iu3awpfi/production/ddebd176c15812fc54974578d79c6130f0ad86bd-1184x1776.jpg",
-    "width": 1184
+    "tag": "foto-laura-26",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/4aba184c273d894e2baffa54eba1e2cd1173f796-1920x1280.jpg",
+    "width": 1920
    },
    {
-    "caption": "Foto di @alssfn, Pride 2025.",
+    "caption": "Foto di @francesca_langone_, Pride 2026.",
     "clips": null,
-    "height": 2400,
+    "height": 1705,
     "kind": "Foto",
     "pages": [
-     "https://cdn.sanity.io/images/iu3awpfi/production/d8902bca59e4eadd73588ed46d05a8f4cfdb415d-1348x2400.jpg",
-     "https://cdn.sanity.io/images/iu3awpfi/production/ea5ae6eb6005178ec0fb7634abe7ececd835abc0-1348x2400.jpg",
-     "https://cdn.sanity.io/images/iu3awpfi/production/fe1e25f9cda46f9881301c5848259f5fc11d45e6-1348x2400.jpg"
+     "https://cdn.sanity.io/images/iu3awpfi/production/df8a7fac705ca57a0040b23b78422038e34e74a3-2400x1705.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/3171fd1ed88cf8f744acfa981862e4f6ee60badc-2400x1600.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/56dd2db2cbaf0f24d6a7de177b19941fab0e42bc-1601x2400.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/5ba93815d2599edb27a8e5751dcc39823cdb13e8-2400x1600.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/0f9c96c97a321e5122eb626845894022ed224432-2400x1764.jpg"
     ],
     "rows": null,
-    "tag": "foto-alessia",
-    "url": "https://cdn.sanity.io/images/iu3awpfi/production/d8902bca59e4eadd73588ed46d05a8f4cfdb415d-1348x2400.jpg",
-    "width": 1348
+    "tag": "foto-francesca",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/df8a7fac705ca57a0040b23b78422038e34e74a3-2400x1705.jpg",
+    "width": 2400
    },
    {
     "caption": "Insight di Instagram, account @potenzabasilicata.pride, dal 3 giugno al 31 agosto 2026.",
@@ -1730,6 +1735,51 @@
     "tag": "archivio",
     "url": "https://cdn.sanity.io/images/iu3awpfi/production/e0356fd76d1ffd2a69485afec9103d054cedaa8e-2760x1980.jpg",
     "width": 2760
+   },
+   {
+    "caption": "Foto di @fotosfigate, Pride 2025.",
+    "clips": null,
+    "height": 2400,
+    "kind": "Foto",
+    "pages": [
+     "https://cdn.sanity.io/images/iu3awpfi/production/7d614d4f328536802548e177e2540b3617d4523c-1600x2400.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/8c02037848e9f7cf608b8c800575feb37f1e33a4-1600x2400.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/1acfa5a177d3fcdb07fc746a6bb6a8480746c37a-1600x2400.jpg"
+    ],
+    "rows": null,
+    "tag": "foto-figate",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/7d614d4f328536802548e177e2540b3617d4523c-1600x2400.jpg",
+    "width": 1600
+   },
+   {
+    "caption": "Foto di @lauraapmp__, Pride 2025.",
+    "clips": null,
+    "height": 1776,
+    "kind": "Foto",
+    "pages": [
+     "https://cdn.sanity.io/images/iu3awpfi/production/ddebd176c15812fc54974578d79c6130f0ad86bd-1184x1776.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/405b51f8f52800f80296d753fa7bcf8dd3565963-1184x1776.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/5ce071a2261e9e9a28cff4e6722158e9b8ec919a-1184x1776.jpg"
+    ],
+    "rows": null,
+    "tag": "foto-laura",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/ddebd176c15812fc54974578d79c6130f0ad86bd-1184x1776.jpg",
+    "width": 1184
+   },
+   {
+    "caption": "Foto di @alssfn, Pride 2025.",
+    "clips": null,
+    "height": 2400,
+    "kind": "Foto",
+    "pages": [
+     "https://cdn.sanity.io/images/iu3awpfi/production/d8902bca59e4eadd73588ed46d05a8f4cfdb415d-1348x2400.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/ea5ae6eb6005178ec0fb7634abe7ececd835abc0-1348x2400.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/fe1e25f9cda46f9881301c5848259f5fc11d45e6-1348x2400.jpg"
+    ],
+    "rows": null,
+    "tag": "foto-alessia",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/d8902bca59e4eadd73588ed46d05a8f4cfdb415d-1348x2400.jpg",
+    "width": 1348
    }
   ],
   "projectCode": "potenza_basilicata_pride",
@@ -1953,7 +2003,7 @@
     "children": [
      {
       "marks": [],
-      "text": "Tutte le forme dei corpi sono queste. Le foto sono del 2025, di @fotosfigate, @lauraapmp__ e @alssfn. [[foto-figate]] [[foto-laura]] [[foto-alessia]]"
+      "text": "Tutte le forme dei corpi sono queste. [[foto-sara]] [[foto-laura-26]] [[foto-francesca]]"
      }
     ],
     "listItem": null,
@@ -1983,7 +2033,7 @@
     "children": [
      {
       "marks": [],
-      "text": "Nel 2024 e nel 2025 il Pride aveva un’altra identità. [[archivio]]"
+      "text": "Nel 2024 e nel 2025 il Pride aveva un’altra identità. [[archivio]] [[foto-figate]] [[foto-laura]] [[foto-alessia]]"
      }
     ],
     "listItem": null,

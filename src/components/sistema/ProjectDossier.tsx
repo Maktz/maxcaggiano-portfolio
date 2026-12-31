@@ -330,8 +330,9 @@ export default function ProjectDossier({ projects, index, item, tag, onItem, onT
         ? paragraphs(p.strategy).map((text) => ({ kind: 'p', spans: [{ text, strong: false }] }))
         : [];
   const parts = placePlates(placeFigures(blocks, p.processFigures ?? []), plateRows(gallery, ratioOf, (p.processFigures ?? []).flatMap((f) => [f.url, ...(f.pages ?? []), ...(f.clips ?? [])])));
-  // una foto che sta anche nel racconto porta con sé il nome di chi l'ha scattata, da qualunque parte la si apra
-  const credit = (url: string) => p.processFigures?.find((f) => f.label === 'Foto' && (f.pages ?? [f.url]).some((u) => sameFile(u, url)))?.caption;
+  // una foto che sta anche nel racconto porta con sé il nome di chi l'ha scattata, da qualunque parte la si apra;
+  // quelle che stanno solo nella nuvola lo portano in fondo alla loro descrizione
+  const credit = (url: string) => p.processFigures?.find((f) => f.label === 'Foto' && (f.pages ?? [f.url]).some((u) => sameFile(u, url)))?.caption ?? altOf(url, '').match(/Foto di @.+$/)?.[0];
 
   return (
     <div className={leaving ? 'dossier out' : 'dossier'} data-from={from} role="dialog" aria-labelledby="dossier-title" data-nohold>
