@@ -3,8 +3,9 @@
 //
 // Si scaricano da qui e non dal lettore. Lasciati al lettore, venti filmati tenevano occupata la rete tutti insieme e a goccia:
 // le foto accanto, che pesano dieci volte meno, arrivavano anche cinque secondi dopo. Ora ognuno si scarica intero, pochi alla volta,
-// quando le immagini attorno ci sono già e solo finché serve. Nel tag l'indirizzo sta in `data-src`.
+// quando le immagini attorno ci sono già e solo finché serve. Nel tag il percorso sta in `data-src`: da dove si prende lo dice lib/films.ts.
 
+import { filmOf } from './films';
 import { reducedMotion } from './motionPreference';
 
 const saving = typeof navigator !== 'undefined' && (navigator as { connection?: { saveData?: boolean } }).connection?.saveData === true;
@@ -33,7 +34,7 @@ let plain = false;
 
 const give = (v: HTMLVideoElement, url: string): void => {
   if (v.src) return;
-  const file = v.dataset.src;
+  const file = v.dataset.src && filmOf(v.dataset.src);
   v.src = url;
   if (file && url !== file) {
     v.addEventListener('error', () => {
@@ -46,25 +47,37 @@ const give = (v: HTMLVideoElement, url: string): void => {
   if (wanted.has(v)) v.play().catch(() => {});
 };
 
+/** Falso dove la CDN non si lascia leggere (un'anteprima del sito su un altro indirizzo): da lì in poi si prendono i file del sito. */
+let far = true;
+
+const bring = async (from: string, signal: AbortSignal): Promise<Blob | null> => {
+  const since = performance.now();
+  try {
+    const res = await fetch(from, { signal, priority: 'low' } as RequestInit);
+    if (!res.ok) return null;
+    const film = await res.blob();
+    const pace = film.size / Math.max(1, performance.now() - since);
+    most = pace < SLOW_LINE ? 1 : pace > FAST_LINE ? 3 : 2;
+    return film;
+  } catch { return null; /* interrotto perché non serviva più, o la rete è caduta */ }
+};
+
 const carry = async (job: Job): Promise<void> => {
   running += 1;
   job.stop = new AbortController();
-  let url = '';
-  const since = performance.now();
-  try {
-    const res = await fetch(job.url, { signal: job.stop.signal, priority: 'low' } as RequestInit);
-    if (res.ok) {
-      const film = await res.blob();
-      const pace = film.size / Math.max(1, performance.now() - since);
-      most = pace < SLOW_LINE ? 1 : pace > FAST_LINE ? 3 : 2;
-      url = URL.createObjectURL(film);
-    }
-  } catch { /* interrotto perché non serviva più, o la rete è caduta */ }
+  const { signal } = job.stop;
+  const away = filmOf(job.url);
+  let film = far || away === job.url ? await bring(away, signal) : null;
+  if (!film && away !== job.url && !signal.aborted) {
+    film = await bring(job.url, signal);
+    if (film) far = false;
+  }
+  const url = film ? URL.createObjectURL(film) : '';
   running -= 1;
   jobs.delete(job.url);
   if (url) kept.set(job.url, url);
   // se non è arrivato ma qualcuno lo aspetta ancora, ci prova il lettore da solo
-  job.who.forEach((v) => give(v, url || job.url));
+  job.who.forEach((v) => give(v, url || away));
   next();
 };
 
@@ -97,7 +110,7 @@ const next = (): void => {
 export const askLoop = (v: HTMLVideoElement, rank = 1): void => {
   const url = v.dataset.src;
   if (!url || v.src || !canLoop) return;
-  if (plain) { if (rank === 0) give(v, url); return; }
+  if (plain) { if (rank === 0) give(v, filmOf(url)); return; }
   const here = kept.get(url);
   if (here) { give(v, here); return; }
   const old = jobs.get(url);
@@ -109,6 +122,9 @@ export const askLoop = (v: HTMLVideoElement, rank = 1): void => {
   jobs.set(url, { url, rank, order: (count += 1), who: new Set([v]) });
   next();
 };
+
+/** L'indirizzo di un'anteprima per un lettore qualunque: quella già in memoria, se c'è. */
+export const loopSrc = (path: string): string => kept.get(path) ?? filmOf(path);
 
 /** Non serve più: se è in fila esce, se sta arrivando si ferma e lascia la rete agli altri. */
 export const dropLoop = (v: HTMLVideoElement): void => {

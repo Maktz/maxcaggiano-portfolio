@@ -15,6 +15,7 @@
     "social": "node scripts/social.mjs",
     "covers": "node scripts/covers.mjs",
     "video:posters": "node scripts/video-posters.mjs && node scripts/tints.mjs",
+    "video:cdn": "cd studio && npx sanity exec scripts/filmati.ts --with-user-token",
     "studio": "cd studio && npx sanity dev"
   },
   "dependencies": {

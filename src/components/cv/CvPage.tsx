@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'rea
 import { CV_ENTRIES, CV_INTRO, CV_PDF, CV_SECTIONS, LINKEDIN_URL, SATELLITES, type CvEntry, type CvMedia } from '@/data/cv';
 import { arrival, readingIndex, shares } from '@/lib/cv/mass';
 import { MassScene, type Placement } from '@/lib/cv/massScene';
+import { filmOf } from '@/lib/films';
 import { lerp, ss } from '@/lib/scene/math';
 import { edgeMargin } from '@/lib/scene/journey';
 import { alongStops } from '@/lib/scene/steps';
@@ -56,7 +57,7 @@ function Clip({ m }: { m: CvMedia }) {
     io.observe(v);
     return () => io.disconnect();
   }, []);
-  return <video ref={ref} className="cv-media" src={m.video} poster={m.src} aria-label={m.alt} muted loop playsInline preload="none" />;
+  return <video ref={ref} className="cv-media" src={m.video && filmOf(m.video)} poster={m.src} aria-label={m.alt} muted loop playsInline preload="none" />;
 }
 
 /** Una riga per esperienza: quando e dove a sinistra, il resto a destra. L'immagine si affaccia accanto al cursore. */

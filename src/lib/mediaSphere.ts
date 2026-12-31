@@ -5,6 +5,7 @@
 import type { GalleryItem } from '@/data/projects';
 import ALT from '@/data/mediaAlt.json';
 import POSTERS from '@/data/posters.json';
+import { filmOf } from './films';
 
 export type Dir = [number, number, number];
 
@@ -150,7 +151,7 @@ interface Light {
 export const posterOf = (url: string): (Light & { src: string; loop: string; full: string }) | null => {
   const id = url.split('/').pop()?.replace(/\.\w+$/, '') ?? '';
   const p = (POSTERS as Record<string, Light>)[id];
-  return p ? { ...p, src: `/video/${id}.webp`, loop: `/video/${id}.mp4`, full: p.web ? `/video/${id}-web.mp4` : url } : null;
+  return p ? { ...p, src: `/video/${id}.webp`, loop: `/video/${id}.mp4`, full: p.web ? filmOf(`/video/${id}-web.mp4`) : url } : null;
 };
 
 /**

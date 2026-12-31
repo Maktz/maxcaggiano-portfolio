@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FocusEvent, type KeyboardEvent, type MouseEvent, type PointerEvent } from 'react';
 import type { WorkMedia } from '@/data/allWorks';
 import Odometer from './Odometer';
+import { filmOf } from '@/lib/films';
 import { fitText } from '@/lib/fitText';
 import { reducedMotion as still } from '@/lib/motionPreference';
 
@@ -160,7 +161,7 @@ export default function AllWorks({ works, tall, paused, onOpen }: Props) {
 function Shot({ media, out }: { media: WorkMedia; out?: boolean }) {
   const cls = out ? 'aw-shot out' : 'aw-shot';
   if (media.video && !still) {
-    return <video className={cls} src={media.video} poster={media.src} muted loop playsInline autoPlay aria-label={media.alt} />;
+    return <video className={cls} src={filmOf(media.video)} poster={media.src} muted loop playsInline autoPlay aria-label={media.alt} />;
   }
   return <img className={cls} src={media.src} alt={out ? '' : media.alt} draggable={false} />;
 }

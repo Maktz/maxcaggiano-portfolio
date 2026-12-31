@@ -3,7 +3,7 @@ import Lenis from 'lenis';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { GalleryItem, ProcessFigure, Project, StoryBlock } from '@/data/projects';
 import { fetchAhead } from '@/lib/ahead';
-import { canLoop } from '@/lib/loops';
+import { canLoop, loopSrc } from '@/lib/loops';
 import { altOf, posterOf, thumbOf } from '@/lib/mediaSphere';
 import { reducedMotion } from '@/lib/motionPreference';
 import { splitFigure, splitResult } from '@/lib/resultText';
@@ -174,7 +174,7 @@ function Film({ src, label }: { src: string; label: string }) {
   if (!light) return film;
   return (
     <div className="d-film" style={{ '--r': light.ratio, '--w': `${light.width}px`, backgroundImage: `url("${light.src}")` } as CSSProperties}>
-      {!ready && <video src={light.loop} autoPlay muted loop playsInline aria-hidden="true" tabIndex={-1} />}
+      {!ready && <video src={loopSrc(light.loop)} autoPlay muted loop playsInline aria-hidden="true" tabIndex={-1} />}
       {film}
     </div>
   );
