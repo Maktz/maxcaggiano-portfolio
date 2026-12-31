@@ -260,6 +260,26 @@ export const project = defineType({
               of: [{ type: 'file', options: { accept: 'video/mp4,video/quicktime' } }],
               validation: (Rule) => Rule.max(6),
             }),
+            defineField({
+              name: 'rows',
+              title: 'Dati che girano',
+              type: 'array',
+              description: 'Per i risultati: scritti qui, nella scheda i numeri girano e le barre crescono, al posto dell’immagine. Una riga senza titolo è una cifra grande; le righe con lo stesso titolo diventano barre sotto quel titolo.',
+              of: [
+                {
+                  type: 'object',
+                  name: 'dataRow',
+                  title: 'Dato',
+                  fields: [
+                    defineField({ name: 'value', title: 'Valore', type: 'string', description: 'Es. 107.000, 6,5%, +31%.', validation: (Rule) => Rule.required() }),
+                    defineField({ name: 'label', title: 'Etichetta', type: 'string', description: 'Es. Aprile, Potenza, visite alla pagina dei biglietti.', validation: (Rule) => Rule.required() }),
+                    defineField({ name: 'group', title: 'Titolo delle barre', type: 'string', description: 'Es. Mese per mese. Vuoto per una cifra grande.' }),
+                  ],
+                  preview: { select: { title: 'value', label: 'label', group: 'group' }, prepare: ({ title, label, group }) => ({ title: `${title} ${label ?? ''}`, subtitle: group }) },
+                },
+              ],
+              validation: (Rule) => Rule.max(20),
+            }),
           ],
           preview: { select: { title: 'tag', subtitle: 'kind', media: 'image' } },
         },

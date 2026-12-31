@@ -326,6 +326,8 @@ export default function Experience() {
       setPre('done');
     }
     sceneRef.current = scene;
+    // le prove automatiche vanno dritte a una tappa
+    if (import.meta.env.DEV) Object.assign(window, { __goTo: (i: number) => scene.goTo(i, true) });
     return () => {
       scene.dispose();
       sceneRef.current = null;

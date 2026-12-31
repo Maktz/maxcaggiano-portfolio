@@ -335,6 +335,7 @@
     "height": 1350,
     "kind": "Riferimento",
     "pages": null,
+    "rows": null,
     "tag": "storia-instagram",
     "url": "https://cdn.sanity.io/images/iu3awpfi/production/8d79a64d39fba560806f23abfd3ca9cb1b760475-1080x1350.jpg",
     "width": 1080
@@ -349,6 +350,7 @@
      "https://cdn.sanity.io/images/iu3awpfi/production/c5877126650ff22da55331fe78615504f44fd0b2-2400x1350.jpg",
      "https://cdn.sanity.io/images/iu3awpfi/production/fd53fb701e1ffc16852a7036476cbe52a6b150c4-2400x1350.jpg"
     ],
+    "rows": null,
     "tag": "naming",
     "url": "https://cdn.sanity.io/images/iu3awpfi/production/fca5a325ca2803f8b46359f74f032ea7e03baf74-2400x1350.jpg",
     "width": 2400
@@ -359,6 +361,7 @@
     "height": 1400,
     "kind": "Costruzione",
     "pages": null,
+    "rows": null,
     "tag": "marchio",
     "url": "https://cdn.sanity.io/images/iu3awpfi/production/a616426b56bb998d697f387db02e78b9cf774264-2400x1400.png",
     "width": 2400
@@ -369,6 +372,7 @@
     "height": 1800,
     "kind": "Applicazioni",
     "pages": null,
+    "rows": null,
     "tag": "allestimento",
     "url": "https://cdn.sanity.io/images/iu3awpfi/production/53e9523489999482c77062d3e479710ab776e244-2400x1800.jpg",
     "width": 2400
@@ -386,6 +390,7 @@
      "https://cdn.sanity.io/images/iu3awpfi/production/7dce6f948bfe0ed288b55edc290d7e9947abbd20-1583x2265.jpg",
      "https://cdn.sanity.io/images/iu3awpfi/production/7839a2bcce5f5dc9047a8b51562f90255d12468a-1583x2265.jpg"
     ],
+    "rows": null,
     "tag": "temi",
     "url": "https://cdn.sanity.io/images/iu3awpfi/production/6136c642b646c329b08265a41541878ecb6d1f06-1583x2265.jpg",
     "width": 1583
@@ -396,6 +401,7 @@
     "height": 1051,
     "kind": "Fotogrammi",
     "pages": null,
+    "rows": null,
     "tag": "spot",
     "url": "https://cdn.sanity.io/images/iu3awpfi/production/37d05a34e333c0fff1626a73eb1d1adb43b41ebf-2400x1051.jpg",
     "width": 2400
@@ -406,6 +412,7 @@
     "height": 1697,
     "kind": "Applicazioni",
     "pages": null,
+    "rows": null,
     "tag": "formati",
     "url": "https://cdn.sanity.io/images/iu3awpfi/production/74116595ce340bcb13831089497c1e14108a166e-2400x1697.png",
     "width": 2400
@@ -416,6 +423,7 @@
     "height": 1817,
     "kind": "Foto",
     "pages": null,
+    "rows": null,
     "tag": "open-call",
     "url": "https://cdn.sanity.io/images/iu3awpfi/production/f2661dd171de831487a31131e7309367ce436be7-2728x1817.jpg",
     "width": 2728
@@ -434,6 +442,7 @@
      "https://cdn.sanity.io/images/iu3awpfi/production/dc73738acb0e79e8b4c33125ed31f803751034ac-1700x1700.jpg",
      "https://cdn.sanity.io/images/iu3awpfi/production/adbe936fc4d63869e88ff4a39dfdca42672f7046-1700x1700.jpg"
     ],
+    "rows": null,
     "tag": "festival",
     "url": "https://cdn.sanity.io/images/iu3awpfi/production/500748121832adefa7644dc00e2d8dcb40c2be66-1700x1700.jpg",
     "width": 1700
@@ -448,6 +457,7 @@
      "https://cdn.sanity.io/images/iu3awpfi/production/8fb57d765dcb06bb11f1677d260db2b9dbca0a44-2400x1348.jpg",
      "https://cdn.sanity.io/images/iu3awpfi/production/1204b126eb711bfc5ff0817202dff72ab3bf56e9-2400x1348.jpg"
     ],
+    "rows": null,
     "tag": "proposta",
     "url": "https://cdn.sanity.io/images/iu3awpfi/production/05f9eadfe19ee658bdb8e0efdb918f31ef41bfc7-2400x1348.jpg",
     "width": 2400
@@ -465,6 +475,7 @@
      "https://cdn.sanity.io/images/iu3awpfi/production/ac6e3ce1dfc74e195a92028ab964518d8d4a0652-2400x1348.jpg",
      "https://cdn.sanity.io/images/iu3awpfi/production/677428e13a9f5eafae639e9bde1a60a6113907a3-2382x1330.jpg"
     ],
+    "rows": null,
     "tag": "presentazione",
     "url": "https://cdn.sanity.io/images/iu3awpfi/production/eeff75cc6bf4f0980a89543d80351dddc637fbcc-2400x1348.jpg",
     "width": 2400
@@ -479,6 +490,7 @@
      "https://cdn.sanity.io/images/iu3awpfi/production/691644e10d69e1c3ff6f18ed1f2bb4452ba90db1-2400x1348.jpg",
      "https://cdn.sanity.io/images/iu3awpfi/production/b9704dc209b89d0b59901f63c6d454d5fb477f5b-2400x1348.jpg"
     ],
+    "rows": null,
     "tag": "spazi",
     "url": "https://cdn.sanity.io/images/iu3awpfi/production/6392523e8091cb4f2fd7f7f5c4d98228807e0873-2400x1348.jpg",
     "width": 2400
@@ -489,6 +501,7 @@
     "height": 2000,
     "kind": "Costruzione",
     "pages": null,
+    "rows": null,
     "tag": "campagne",
     "url": "https://cdn.sanity.io/images/iu3awpfi/production/070b90ef89fdd5cfde63833194ffe89fc18903a9-1600x2000.png",
     "width": 1600
@@ -505,6 +518,7 @@
      "https://cdn.sanity.io/images/iu3awpfi/production/cf02dcc20d8238d34510f6259837da724bf83c75-1170x2080.jpg",
      "https://cdn.sanity.io/images/iu3awpfi/production/8d9adb48b6defb1839f7bf4ca9da9e71875587b8-1170x2080.jpg"
     ],
+    "rows": null,
     "tag": "ticket",
     "url": "https://cdn.sanity.io/images/iu3awpfi/production/b4d0e18055d278f14ca56cc4ac4e2fa3d9eb715f-1170x2080.jpg",
     "width": 1170
@@ -518,6 +532,78 @@
      "https://cdn.sanity.io/images/iu3awpfi/production/642ede26fec3c0fdb40c80898aece9f6afebef17-1600x2000.png",
      "https://cdn.sanity.io/images/iu3awpfi/production/a205a89b2d985973b16def6a211d1b6834a1c313-1600x2000.png"
     ],
+    "rows": [
+     {
+      "group": null,
+      "label": "visite alla pagina dei biglietti, dal 2025 al 2026",
+      "value": "+31%"
+     },
+     {
+      "group": null,
+      "label": "biglietti venduti online",
+      "value": "+23%"
+     },
+     {
+      "group": "Dove si comprava nel 2026",
+      "label": "Sito del festival",
+      "value": "31%"
+     },
+     {
+      "group": "Dove si comprava nel 2026",
+      "label": "Eventbrite",
+      "value": "29%"
+     },
+     {
+      "group": "Dove si comprava nel 2026",
+      "label": "Link condiviso",
+      "value": "17%"
+     },
+     {
+      "group": "Dove si comprava nel 2026",
+      "label": "Fonte non nota",
+      "value": "23%"
+     },
+     {
+      "group": "Come sono arrivati i biglietti nel 2025",
+      "label": "Sponsorizzate",
+      "value": "65,3%"
+     },
+     {
+      "group": "Come sono arrivati i biglietti nel 2025",
+      "label": "Social, gratis",
+      "value": "31%"
+     },
+     {
+      "group": "Come sono arrivati i biglietti nel 2025",
+      "label": "Diretto",
+      "value": "3,7%"
+     },
+     {
+      "group": "Da quali province, nel 2025",
+      "label": "Napoli",
+      "value": "27,1%"
+     },
+     {
+      "group": "Da quali province, nel 2025",
+      "label": "Roma",
+      "value": "26,4%"
+     },
+     {
+      "group": "Da quali province, nel 2025",
+      "label": "Bari",
+      "value": "20,2%"
+     },
+     {
+      "group": "Da quali province, nel 2025",
+      "label": "Taranto",
+      "value": "11%"
+     },
+     {
+      "group": "Da quali province, nel 2025",
+      "label": "Salerno",
+      "value": "5,6%"
+     }
+    ],
     "tag": "biglietti",
     "url": "https://cdn.sanity.io/images/iu3awpfi/production/642ede26fec3c0fdb40c80898aece9f6afebef17-1600x2000.png",
     "width": 1600
@@ -528,6 +614,7 @@
     "height": 2424,
     "kind": "Prima e dopo",
     "pages": null,
+    "rows": null,
     "tag": "confronto",
     "url": "https://cdn.sanity.io/images/iu3awpfi/production/8cb771781622dbc96af4c91564bc47c40cc8c8c0-1800x2424.jpg",
     "width": 1800
@@ -541,6 +628,7 @@
      "https://cdn.sanity.io/images/iu3awpfi/production/d59f8cce220b89ea10c9744198004e79f4173324-1600x2000.jpg",
      "https://cdn.sanity.io/images/iu3awpfi/production/b23ce6d87d0105719ca6c21e14b8cf56a7c56b1d-1600x2000.jpg"
     ],
+    "rows": null,
     "tag": "micelio",
     "url": "https://cdn.sanity.io/images/iu3awpfi/production/d59f8cce220b89ea10c9744198004e79f4173324-1600x2000.jpg",
     "width": 1600
@@ -555,6 +643,7 @@
      "https://cdn.sanity.io/images/iu3awpfi/production/163e386cde96f2fffd2f472c847a43865af8977f-1600x2000.jpg",
      "https://cdn.sanity.io/images/iu3awpfi/production/5cbde8b759e93a1041661bfebb2d72bf091cbe8d-1600x2000.jpg"
     ],
+    "rows": null,
     "tag": "archivio-materico",
     "url": "https://cdn.sanity.io/images/iu3awpfi/production/792ae8063796fc89152641edad93fea43c6662c0-1600x2000.jpg",
     "width": 1600
@@ -571,6 +660,7 @@
      "https://cdn.sanity.io/images/iu3awpfi/production/db7c74d77860f54333e05b11984249752a0361ee-2100x1400.jpg",
      "https://cdn.sanity.io/images/iu3awpfi/production/9ad5f83fabe0ce14fef16d25248184935bc705d3-2100x1400.jpg"
     ],
+    "rows": null,
     "tag": "laboratori",
     "url": "https://cdn.sanity.io/images/iu3awpfi/production/cdc1ac46aaf3fbd8bdc4921187e18b6b6af7d5eb-2100x1400.jpg",
     "width": 2100
@@ -585,6 +675,7 @@
     "height": 1280,
     "kind": "Backstage",
     "pages": null,
+    "rows": null,
     "tag": "quinte",
     "url": "https://cdn.sanity.io/images/iu3awpfi/production/c565ff22a99de6e3240f6d42ec01d64aa1cb1e7c-720x1280.jpg",
     "width": 720
@@ -602,6 +693,7 @@
      "https://cdn.sanity.io/images/iu3awpfi/production/70a529bfd0ac16c46e97bb27320acfbce453f979-1170x2080.jpg",
      "https://cdn.sanity.io/images/iu3awpfi/production/1ef0aac0f03f894a3bc3b06f051a1813f4602c44-1170x2080.jpg"
     ],
+    "rows": null,
     "tag": "backstage",
     "url": "https://cdn.sanity.io/images/iu3awpfi/production/8d7adf03581148ef3fa1a4a04e37cc97d2d094e4-1170x2080.jpg",
     "width": 1170
@@ -612,6 +704,48 @@
     "height": 1760,
     "kind": "Dati",
     "pages": null,
+    "rows": [
+     {
+      "group": null,
+      "label": "visualizzazioni su Instagram fra aprile e giugno 2026",
+      "value": "565.000"
+     },
+     {
+      "group": "Mese per mese",
+      "label": "Aprile",
+      "value": "107.000"
+     },
+     {
+      "group": "Mese per mese",
+      "label": "Maggio",
+      "value": "209.000"
+     },
+     {
+      "group": "Mese per mese",
+      "label": "Giugno",
+      "value": "248.000"
+     },
+     {
+      "group": "Le prime città di chi segue",
+      "label": "Potenza",
+      "value": "11,4%"
+     },
+     {
+      "group": "Le prime città di chi segue",
+      "label": "Roma",
+      "value": "6,5%"
+     },
+     {
+      "group": "Le prime città di chi segue",
+      "label": "Milano",
+      "value": "6,2%"
+     },
+     {
+      "group": "Le prime città di chi segue",
+      "label": "Napoli",
+      "value": "4,3%"
+     }
+    ],
     "tag": "instagram",
     "url": "https://cdn.sanity.io/images/iu3awpfi/production/d4136b08fa04d34a45103e12e6f23ad15ef950e6-1600x1760.png",
     "width": 1600
@@ -1154,6 +1288,7 @@
     "height": 2400,
     "kind": "Costruzione",
     "pages": null,
+    "rows": null,
     "tag": "corpi",
     "url": "https://cdn.sanity.io/images/iu3awpfi/production/079b10b5f23947a22ed51021538f5d8693d43d81-2400x2400.png",
     "width": 2400
@@ -1164,6 +1299,7 @@
     "height": 2400,
     "kind": "Caratteri",
     "pages": null,
+    "rows": null,
     "tag": "caratteri",
     "url": "https://cdn.sanity.io/images/iu3awpfi/production/645c77ec8de8c7a4cb63ed3cd84e45352d0b852d-2400x2400.png",
     "width": 2400
@@ -1178,6 +1314,7 @@
     "height": 1442,
     "kind": "Video",
     "pages": null,
+    "rows": null,
     "tag": "movimento",
     "url": "https://cdn.sanity.io/images/iu3awpfi/production/283080dbac4ae061ea6d9a3c6dbd93acd61ee64c-1080x1442.jpg",
     "width": 1080
@@ -1188,6 +1325,7 @@
     "height": 2740,
     "kind": "Costruzione",
     "pages": null,
+    "rows": null,
     "tag": "torre",
     "url": "https://cdn.sanity.io/images/iu3awpfi/production/931a919bc84981c5f19b5d1e413f5cb13d011123-2400x2740.jpg",
     "width": 2400
@@ -1210,6 +1348,7 @@
      "https://cdn.sanity.io/images/iu3awpfi/production/eefad201d8afb73c44930a9a40198f1b3285a81f-2400x1350.jpg",
      "https://cdn.sanity.io/images/iu3awpfi/production/d34de7eda75b14c28d46699f540292d61cbf4425-2400x1350.jpg"
     ],
+    "rows": null,
     "tag": "comune",
     "url": "https://cdn.sanity.io/images/iu3awpfi/production/321b5544c55fbd1627df4f7404c5a3c5027b8ba3-2400x1350.jpg",
     "width": 2400
@@ -1220,6 +1359,7 @@
     "height": 1602,
     "kind": "Post",
     "pages": null,
+    "rows": null,
     "tag": "artisti",
     "url": "https://cdn.sanity.io/images/iu3awpfi/production/355befae4e493c1d4a92900926d43af31bf618dc-2400x1602.jpg",
     "width": 2400
@@ -1230,6 +1370,7 @@
     "height": 2000,
     "kind": "Foto",
     "pages": null,
+    "rows": null,
     "tag": "sottopasso",
     "url": "https://cdn.sanity.io/images/iu3awpfi/production/d50543df10df9674c78ba4c5ac782de7ced32861-1500x2000.jpg",
     "width": 1500
@@ -1244,6 +1385,7 @@
     "height": 1920,
     "kind": "Video",
     "pages": null,
+    "rows": null,
     "tag": "evento",
     "url": "https://cdn.sanity.io/images/iu3awpfi/production/4fb7b9ee89cdd2438660d1c85bfdabd694a1cf98-1080x1920.jpg",
     "width": 1080
@@ -1258,6 +1400,7 @@
     "height": 1920,
     "kind": "Video",
     "pages": null,
+    "rows": null,
     "tag": "festa",
     "url": "https://cdn.sanity.io/images/iu3awpfi/production/bc2a5c768b7d87230f6d5a1e22cc6248603d5573-1080x1920.jpg",
     "width": 1080
@@ -1268,6 +1411,7 @@
     "height": 2799,
     "kind": "Applicazioni",
     "pages": null,
+    "rows": null,
     "tag": "striscione",
     "url": "https://cdn.sanity.io/images/iu3awpfi/production/5e0fcb3216f08372a1afa67fad90f399d85f4169-2400x2799.jpg",
     "width": 2400
@@ -1278,6 +1422,7 @@
     "height": 2050,
     "kind": "Applicazioni",
     "pages": null,
+    "rows": null,
     "tag": "percorso",
     "url": "https://cdn.sanity.io/images/iu3awpfi/production/8dde830f14d0f0c78bdc62dac99a893e58825ee3-2400x2050.jpg",
     "width": 2400
@@ -1288,6 +1433,7 @@
     "height": 1980,
     "kind": "Dati",
     "pages": null,
+    "rows": null,
     "tag": "dati",
     "url": "https://cdn.sanity.io/images/iu3awpfi/production/ccb98f1ecfc160a48105778ef5739a670897284d-2760x1980.jpg",
     "width": 2760
@@ -1312,6 +1458,7 @@
      "https://cdn.sanity.io/images/iu3awpfi/production/b5a5d5db7d85a17e6735dbf0e9980c35fdee54d8-1620x2163.jpg",
      "https://cdn.sanity.io/images/iu3awpfi/production/60b340e2f687c1867a8c86c6d66dc69dc5ec5d03-1620x2163.jpg"
     ],
+    "rows": null,
     "tag": "post",
     "url": "https://cdn.sanity.io/images/iu3awpfi/production/03cad3233773b837c701a5a3e12b8304f483c413-1620x2163.jpg",
     "width": 1620
@@ -1326,6 +1473,7 @@
      "https://cdn.sanity.io/images/iu3awpfi/production/5f7dffe4183e721fbb6833d5faa3fd3ddc5b0aff-1080x774.jpg",
      "https://cdn.sanity.io/images/iu3awpfi/production/a72b4ec034bdd3b536aee5415e7e768e93e1fc15-2600x1865.jpg"
     ],
+    "rows": null,
     "tag": "archivio",
     "url": "https://cdn.sanity.io/images/iu3awpfi/production/e0356fd76d1ffd2a69485afec9103d054cedaa8e-2760x1980.jpg",
     "width": 2760
@@ -1785,6 +1933,7 @@
     "height": 1192,
     "kind": "Costruzione",
     "pages": null,
+    "rows": null,
     "tag": "costruzione",
     "url": "https://cdn.sanity.io/images/iu3awpfi/production/6f08cc4e6b4ec24f474d59a1ac59222706d9b35b-2392x1192.png",
     "width": 2392
@@ -1795,6 +1944,7 @@
     "height": 1920,
     "kind": "Pittogrammi",
     "pages": null,
+    "rows": null,
     "tag": "pittogrammi",
     "url": "https://cdn.sanity.io/images/iu3awpfi/production/192bb8be73bfefb7cc6d800e722ccdba43644aa5-2400x1920.png",
     "width": 2400
@@ -1805,6 +1955,7 @@
     "height": 1350,
     "kind": "Palette",
     "pages": null,
+    "rows": null,
     "tag": "palette",
     "url": "https://cdn.sanity.io/images/iu3awpfi/production/172d6198db0f9aee2abfd27358c511f7b178e69a-2400x1350.jpg",
     "width": 2400
@@ -1815,6 +1966,7 @@
     "height": 1600,
     "kind": "Costruzione",
     "pages": null,
+    "rows": null,
     "tag": "retino",
     "url": "https://cdn.sanity.io/images/iu3awpfi/production/e69d5afdef1b0aa72ca51a6b02cdc4137525a72e-2400x1600.jpg",
     "width": 2400
@@ -1834,6 +1986,7 @@
      "https://cdn.sanity.io/images/iu3awpfi/production/01fa9e98744fcb401200bc1712b613b092bdb271-2800x2100.jpg",
      "https://cdn.sanity.io/images/iu3awpfi/production/7286104f49586b5132d0a043f21cefe06c66df3b-2640x1980.jpg"
     ],
+    "rows": null,
     "tag": "studio",
     "url": "https://cdn.sanity.io/images/iu3awpfi/production/0fc8963041e24791ea5f92d5ed77260864ac3a89-2800x2100.jpg",
     "width": 2800
@@ -1849,6 +2002,7 @@
      "https://cdn.sanity.io/images/iu3awpfi/production/e85c74999ff8acab8f569eae529d09c723da670e-1787x2526.jpg",
      "https://cdn.sanity.io/images/iu3awpfi/production/d116d3a5406071b68e2e563a6ccaa94855c5e8cb-1787x2526.jpg"
     ],
+    "rows": null,
     "tag": "volantini",
     "url": "https://cdn.sanity.io/images/iu3awpfi/production/976941fdc9efdab07d80f25c86b9759a482de03d-1786x2526.jpg",
     "width": 1786
@@ -1874,6 +2028,7 @@
      "https://cdn.sanity.io/images/iu3awpfi/production/1f8c10d0cc46bbc9b32f142e97e2464270107696-1080x1440.jpg",
      "https://cdn.sanity.io/images/iu3awpfi/production/ed1c4a45a7f48fbf05dbe9faa078c5ad2d93be46-1080x1440.jpg"
     ],
+    "rows": null,
     "tag": "post",
     "url": "https://cdn.sanity.io/images/iu3awpfi/production/4c8d2ca5ce169321c710ab5764b75acf4cef2e97-2880x3840.jpg",
     "width": 2880
@@ -2372,6 +2527,7 @@
     "height": 1080,
     "kind": "Applicazioni",
     "pages": null,
+    "rows": null,
     "tag": "lucus",
     "url": "https://cdn.sanity.io/images/iu3awpfi/production/41a2128345f02b57bca0122abe162a14bf83baa3-1080x1080.jpg",
     "width": 1080
@@ -2386,6 +2542,7 @@
      "https://cdn.sanity.io/images/iu3awpfi/production/317353b4f31c08dbac751404d7693a4d84c62965-1440x1440.jpg",
      "https://cdn.sanity.io/images/iu3awpfi/production/be9a852164f06c337228abf4055dba0f2925e444-1440x1440.jpg"
     ],
+    "rows": null,
     "tag": "sacred-forest",
     "url": "https://cdn.sanity.io/images/iu3awpfi/production/096ee7a4c8da4c65efcfed9ce53d0eaf9b7bcdf6-1440x1440.jpg",
     "width": 1440
@@ -2401,6 +2558,7 @@
      "https://cdn.sanity.io/images/iu3awpfi/production/a0a52d28cbf6d189284e9a9facc4f66c212d4e64-1592x2255.jpg",
      "https://cdn.sanity.io/images/iu3awpfi/production/eb7a021ac49b4dffcca2076c2a15c79627a260c6-1592x2255.jpg"
     ],
+    "rows": null,
     "tag": "manifesti",
     "url": "https://cdn.sanity.io/images/iu3awpfi/production/8a4c6d9bfe855be06d4b585e54dd9d16a100e361-1600x2263.jpg",
     "width": 1600
@@ -2418,6 +2576,7 @@
      "https://cdn.sanity.io/images/iu3awpfi/production/51e4515389fe9cec91617efdae68849d8c54783e-1080x1920.jpg",
      "https://cdn.sanity.io/images/iu3awpfi/production/075a82c42be13bb2eb7786a5a31c9e1509508224-1080x1920.jpg"
     ],
+    "rows": null,
     "tag": "storie",
     "url": "https://cdn.sanity.io/images/iu3awpfi/production/51f4002cc70def422b7497030e81cd33c9a63ced-1080x1920.jpg",
     "width": 1080
@@ -2428,6 +2587,7 @@
     "height": 1080,
     "kind": "Applicazioni",
     "pages": null,
+    "rows": null,
     "tag": "tessere",
     "url": "https://cdn.sanity.io/images/iu3awpfi/production/a22ae5e64c8cdfe82d1bed92c37bf82507ffba59-1080x1080.jpg",
     "width": 1080
@@ -2438,6 +2598,7 @@
     "height": 2400,
     "kind": "Griglia",
     "pages": null,
+    "rows": null,
     "tag": "griglia",
     "url": "https://cdn.sanity.io/images/iu3awpfi/production/5a9d5eb5c22b61b4fbf2f655d92a57ba90e8f7d9-1800x2400.png",
     "width": 1800
@@ -2448,6 +2609,7 @@
     "height": 1408,
     "kind": "Fotogrammi",
     "pages": null,
+    "rows": null,
     "tag": "fotogrammi",
     "url": "https://cdn.sanity.io/images/iu3awpfi/production/07028f81711d9b183f43ca39dcfb5be271bf5609-2400x1408.jpg",
     "width": 2400
@@ -2460,6 +2622,7 @@
     "height": 862,
     "kind": "Video",
     "pages": null,
+    "rows": null,
     "tag": "luciano",
     "url": "https://cdn.sanity.io/images/iu3awpfi/production/983120e157a2404ec9ab060de921c1979d065e5f-720x862.jpg",
     "width": 720
@@ -2474,6 +2637,7 @@
      "https://cdn.sanity.io/images/iu3awpfi/production/d1cb9695a727cb357dc8bd8839de81f2bfc5cf2c-1440x1800.jpg",
      "https://cdn.sanity.io/images/iu3awpfi/production/d33bfb004379aebd44ae47ff9f5dbb433cad1250-1440x1800.jpg"
     ],
+    "rows": null,
     "tag": "serata",
     "url": "https://cdn.sanity.io/images/iu3awpfi/production/95f7d083ae6704dcd2d227f614903f18ab21d2e6-1080x1350.jpg",
     "width": 1080
@@ -2490,6 +2654,7 @@
      "https://cdn.sanity.io/images/iu3awpfi/production/c8471639581690315343f9c784c483017da986dd-2000x2000.jpg",
      "https://cdn.sanity.io/images/iu3awpfi/production/f6d6bf7f19a38b94b51cef7e63795a51fa999549-2000x1999.jpg"
     ],
+    "rows": null,
     "tag": "copertine",
     "url": "https://cdn.sanity.io/images/iu3awpfi/production/969e6c8ff05271b49c72866cbadbbda461a893e6-2000x2000.jpg",
     "width": 2000
@@ -2513,6 +2678,7 @@
      "https://cdn.sanity.io/images/iu3awpfi/production/cd7233855ba19dcfe6eeea822a5037249f8e757f-1620x2025.jpg",
      "https://cdn.sanity.io/images/iu3awpfi/production/fb18604ac20523184918de7383c0718d59eba43f-1620x2025.jpg"
     ],
+    "rows": null,
     "tag": "post",
     "url": "https://cdn.sanity.io/images/iu3awpfi/production/cb47b7756f07eabdbde792c57cf7a5bef237d4b9-1620x2025.jpg",
     "width": 1620
@@ -2527,6 +2693,7 @@
     "height": 960,
     "kind": "Video",
     "pages": null,
+    "rows": null,
     "tag": "oppido",
     "url": "https://cdn.sanity.io/images/iu3awpfi/production/346f1b28a27858fa1caa87e72053a01e08b07dac-720x960.jpg",
     "width": 720
@@ -2541,6 +2708,7 @@
     "height": 900,
     "kind": "Video",
     "pages": null,
+    "rows": null,
     "tag": "incontri",
     "url": "https://cdn.sanity.io/images/iu3awpfi/production/e04f2dddbbb0b3f2cfd0ae65e8e843e1f076882d-720x900.jpg",
     "width": 720
@@ -2551,6 +2719,28 @@
     "height": 1440,
     "kind": "Dati",
     "pages": null,
+    "rows": [
+     {
+      "group": null,
+      "label": "visualizzazioni su Instagram a gennaio 2026, il mese di Synapse: più di un quarto di quelle degli ultimi sedici mesi",
+      "value": "70.000"
+     },
+     {
+      "group": "Da dove lo seguono",
+      "label": "Potenza",
+      "value": "27%"
+     },
+     {
+      "group": "Da dove lo seguono",
+      "label": "Resto d’Italia",
+      "value": "48%"
+     },
+     {
+      "group": "Da dove lo seguono",
+      "label": "Estero",
+      "value": "25%"
+     }
+    ],
     "tag": "instagram",
     "url": "https://cdn.sanity.io/images/iu3awpfi/production/837bbb907a6ad9ea77df47cbb46f29559ca2d774-1600x1440.png",
     "width": 1600
@@ -3010,6 +3200,7 @@
      "https://cdn.sanity.io/images/iu3awpfi/production/d8f94d0cf4444b2e0c64786d3f26846232b67e92-2400x1350.png",
      "https://cdn.sanity.io/images/iu3awpfi/production/f4826f6ed5eb7ee46ea70f247710833a61d22d15-2400x1350.png"
     ],
+    "rows": null,
     "tag": "brand-book",
     "url": "https://cdn.sanity.io/images/iu3awpfi/production/9157b64d5fb277563666159e42bd3e43e62b33d0-2400x1350.png",
     "width": 2400
@@ -3325,6 +3516,7 @@
     "height": 1200,
     "kind": "Costruzione",
     "pages": null,
+    "rows": null,
     "tag": "segno",
     "url": "https://cdn.sanity.io/images/iu3awpfi/production/9bd0d4da46bcac16eebe3099c0092f7b8fc90e1a-2400x1200.png",
     "width": 2400
@@ -3335,6 +3527,7 @@
     "height": 1200,
     "kind": "Caratteri",
     "pages": null,
+    "rows": null,
     "tag": "caratteri",
     "url": "https://cdn.sanity.io/images/iu3awpfi/production/c3b881862790e0c07341a00276475e5eb9e1bb8e-2400x1200.png",
     "width": 2400
@@ -3350,6 +3543,7 @@
      "https://cdn.sanity.io/images/iu3awpfi/production/969308012b841f2082a651a380ec7971dbbf4c92-816x1021.jpg",
      "https://cdn.sanity.io/images/iu3awpfi/production/b00c8e5e28923a8e56a9ccc287f70c423c72b260-737x921.jpg"
     ],
+    "rows": null,
     "tag": "stanza",
     "url": "https://cdn.sanity.io/images/iu3awpfi/production/f0de5adc80aaea3a9ad877f61587456b9e0079b9-1368x1711.jpg",
     "width": 1368
@@ -3360,6 +3554,7 @@
     "height": 1800,
     "kind": "Applicazioni",
     "pages": null,
+    "rows": null,
     "tag": "annunci",
     "url": "https://cdn.sanity.io/images/iu3awpfi/production/a0338c526d8fd97dc38da75da8268ecbd81c651c-2400x1800.jpg",
     "width": 2400

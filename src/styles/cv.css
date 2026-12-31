@@ -22,6 +22,9 @@
 .cv-text .t-lead{margin-top:-6px!important}
 .cv-stats{display:flex;flex-wrap:wrap;gap:4px 28px;margin-top:4px!important}
 .cv-stats b{font-weight:var(--display-weight);letter-spacing:-.02em}
+/* a schermo il numero è grande sopra le sue parole; sul PDF resta in riga, o il CV non starebbe in una pagina */
+@media screen{.cv-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 16px;margin:14px 0 10px!important}.cv-stats span:has(>b){display:block;text-wrap:balance}.cv-stats b{display:block;font:var(--display-weight) 48px/52px var(--display-family),sans-serif;letter-spacing:-.045em}}
+@media screen and (max-width:900px){.cv-stats b{font-size:32px;line-height:38px}}
 .cv-rows{margin:0;width:100%;max-width:none!important}
 .cv-rows div{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:4px 32px;padding:8px 0;border-top:1px solid var(--ln)}
 .cv-rows div:last-child{border-bottom:1px solid var(--ln)}

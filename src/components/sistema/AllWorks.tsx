@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FocusEvent, type KeyboardEvent, type MouseEvent, type PointerEvent } from 'react';
 import type { WorkMedia } from '@/data/allWorks';
+import Odometer from './Odometer';
 import { fitText } from '@/lib/fitText';
 import { reducedMotion as still } from '@/lib/motionPreference';
 
@@ -145,7 +146,8 @@ export default function AllWorks({ works, tall, paused, onOpen }: Props) {
         </div>
         <figcaption className="t-body">
           <span>
-            {work.what}
+            {/* l'anno in fondo gira nei suoi rulli quando cambia lavoro: le parole si scambiano e basta */}
+            {work.what.split(/(\d{4})/).map((t, i) => (i % 2 ? <Odometer key={i - work.what.split(/(\d{4})/).length} value={t} /> : t))}
             {work.more && <span className="aw-more">{work.more}</span>}
           </span>
           {work.href && <a href={work.href} className="t-action" onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); onOpen(work.href!, view()); }}>Apri il progetto</a>}

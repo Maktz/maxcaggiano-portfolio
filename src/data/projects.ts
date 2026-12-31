@@ -19,6 +19,15 @@ export interface ProcessFigure {
   pages?: string[];
   /** I video, se il punto si racconta in movimento. */
   clips?: string[];
+  /** I dati, se il punto si racconta con i numeri: nella scheda prendono il posto dell'immagine. */
+  rows?: DataRow[];
+}
+
+/** Un dato: "107.000", "Aprile", "Mese per mese". Senza `group` è una cifra grande, con è una barra. */
+export interface DataRow {
+  value: string;
+  label: string;
+  group?: string;
 }
 
 /** Un blocco del Racconto: paragrafo, titoletto, citazione o voce di elenco, con i pezzi in grassetto. */

@@ -74,7 +74,7 @@ export const SIDE = {
 export const METHOD_COPY: string[] = [
   'Prima di progettare ascolto. Leggo le recensioni dei tuoi clienti, guardo chi fa il tuo mestiere, cerco chi ti vuole già bene e dove si ritrova.',
   'Poi scegliamo i touchpoint: un sito, un palco, un feed. Chi arriva deve capire dove si trova e avere un motivo per restare.',
-  'Nascono il marchio, la voce, le prime pagine. Te le mostro quando sono ancora a matita, così le cambiamo insieme finché non le senti tue.',
+  'Nascono il marchio, la voce, le prime pagine. Te le mostro prima che siano finite, così le cambiamo insieme finché non le senti tue.',
   'Un giorno si apre. Dopo qualche settimana contiamo chi è rimasto, chi è tornato, chi ha portato un amico. E sistemiamo quello che non va.',
 ];
 

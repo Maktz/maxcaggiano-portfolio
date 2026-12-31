@@ -8,6 +8,8 @@ export interface FreeSlot {
   date: string;
   month: string;
   time: string;
+  /** il momento esatto, come lo dà il calendario */
+  at: string;
 }
 
 const part = (d: Date, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('it-IT', { timeZone: ZONE, ...o }).format(d);
@@ -23,15 +25,20 @@ export const readSlot = (start: unknown, now = Date.now()): FreeSlot | null => {
     date: part(at, { day: 'numeric' }),
     month: part(at, { month: 'long' }),
     time: part(at, { hour: '2-digit', minute: '2-digit' }),
+    at: at.toISOString(),
   };
 };
 
 let asked: Promise<FreeSlot | null> | undefined;
+let known: FreeSlot | null = null;
 /** Una domanda sola per visita, anche se il pulsante c'è in più posti */
-const ask = () => (asked ??= fetch('/api/slot').then((r) => (r.ok ? r.json() : null)).then((d: { start?: unknown } | null) => readSlot(d?.start)).catch(() => null));
+const ask = () => (asked ??= fetch('/api/slot').then((r) => (r.ok ? r.json() : null)).then((d: { start?: unknown } | null) => (known = readSlot(d?.start))).catch(() => null));
+
+/** Quello che si sa già, senza aspettare: la finestra della call si apre sul mese giusto. */
+export const freeSlotNow = (): FreeSlot | null => known;
 
 export const useFreeSlot = (): FreeSlot | null => {
-  const [slot, setSlot] = useState<FreeSlot | null>(null);
+  const [slot, setSlot] = useState<FreeSlot | null>(known);
   useEffect(() => {
     let on = true;
     void ask().then((s) => { if (on) setSlot(s); });

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { PHOTOS } from '@/data/photos';
+import { SLOW, ease, sayPace } from '@/lib/drift';
 import { fibonacciDirs, rotate, stepSpring, type Spring } from '@/lib/mediaSphere';
 import { reducedMotion } from '@/lib/motionPreference';
 import { isShort, photoHeight, stripHeight } from '@/lib/scene/journey';
@@ -13,7 +14,7 @@ const GRAB = 6;
 /**
  * Le foto di Max, tutte insieme: una nuvola che gira piano attorno alla nebulosa, come polvere più grossa.
  * Una nuvola e non una sfera: larga quanto lo schermo, e ogni foto ha la sua distanza dal centro, così si coprono a caso.
- * Il cursore o il dito la girano; una foto scelta viene avanti intera, e la sua didascalia sta sempre nello stesso punto.
+ * Il cursore la rallenta, e la gira trascinandola, come il dito; una foto scelta viene avanti intera, e la sua didascalia sta sempre nello stesso punto.
  */
 export default function PhotoCloud({ story }: { story: string }) {
   const stage = useRef<HTMLDivElement>(null);
@@ -63,6 +64,8 @@ export default function PhotoCloud({ story }: { story: string }) {
     addEventListener('resize', size);
     let drag: { id: number; x: number; from: number } | null = null;
     let hover = false;
+    // il passo, da 0 a 1: sotto il puntatore rallenta, con una foto scelta si ferma
+    let pace = 0;
     const tick = (now: number) => {
       raf = requestAnimationFrame(tick);
       const dt = Math.min(0.05, (now - last) / 1000);
@@ -70,7 +73,9 @@ export default function PhotoCloud({ story }: { story: string }) {
       // lontano da questa tappa non si calcola niente
       if (el.closest<HTMLElement>('.sb')?.style.visibility === 'hidden') return;
       const pick = pickRef.current;
-      if (!reducedMotion && !drag && !hover && pick === null) spin.current += DRIFT * dt;
+      pace = ease(pace, reducedMotion || drag || pick !== null ? 0 : hover ? SLOW : 1, dt);
+      spin.current += DRIFT * dt * pace;
+      sayPace(pace);
       stepSpring(yaw, spin.current, 7, dt);
       stepSpring(veil, pick === null ? 0 : 1, 9, dt);
       let best = -2, who = 0;

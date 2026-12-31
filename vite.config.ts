@@ -3,9 +3,16 @@ import react from '@vitejs/plugin-react';
 import { fileURLToPath, URL } from 'node:url';
 import { head } from './scripts/head';
 import slot from './api/slot.mjs';
+import slots from './api/slots.mjs';
 
-/** In locale la funzione di Vercel la serve Vite, così il pulsante mostra la data vera anche qui. */
-const api = (): Plugin => ({ name: 'api', configureServer: (s) => { s.middlewares.use('/api/slot', (q, r) => void slot(q, r)); } });
+/** In locale le funzioni di Vercel le serve Vite, così il pulsante e il calendario mostrano le date vere anche qui. */
+const api = (): Plugin => ({
+  name: 'api',
+  configureServer: (s) => {
+    s.middlewares.use('/api/slots', (q, r) => void slots(q, r));
+    s.middlewares.use('/api/slot', (q, r) => void slot(q, r));
+  },
+});
 
 // https://vitejs.dev/config/
 export default defineConfig({

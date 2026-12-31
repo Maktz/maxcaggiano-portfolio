@@ -11,6 +11,7 @@ import { mindSound, sound } from '@/lib/sound/sound';
 import type { Chapter } from '@/lib/toolbar/places';
 import { viewportSize } from '@/lib/viewport';
 import CallModal from '../sistema/CallModal';
+import Odometer from '../sistema/Odometer';
 import HeadLinks from '../sistema/HeadLinks';
 import Toolbar, { type ToolbarHandle } from '../sistema/Toolbar';
 import CvPaper from './CvPaper';
@@ -65,7 +66,7 @@ function Entry({ e }: { e: CvEntry }) {
         <h3 className="t-display cv-org">{e.org}</h3>
         <p className="t-lead">{e.role}</p>
         <p className="t-body">{e.body}</p>
-        {e.stats && <p className="cv-stats t-body">{e.stats.map(([n, what]) => <span key={what}><b>{n}</b> {what}</span>)}</p>}
+        {e.stats && <p className="cv-stats t-body">{e.stats.map(([n, what]) => <span key={what}><b><Odometer value={n} /></b> {what}</span>)}</p>}
         {e.points?.map((p) => <p key={p} className="t-body">{p}.</p>)}
         {e.clients && (
           <>

@@ -20,11 +20,13 @@ export const toFigures = (raw: SanityProcessImage[] | null | undefined): Process
     if (!f?.tag || !f.url) return [];
     const pages = (f.pages ?? []).filter((u): u is string => !!u);
     const clips = (f.clips ?? []).filter((u): u is string => !!u);
+    const rows = (f.rows ?? []).flatMap((r) => (r?.value?.trim() && r.label?.trim() ? [{ value: r.value.trim(), label: r.label.trim(), ...(r.group?.trim() ? { group: r.group.trim() } : {}) }] : []));
     return [{
       tag: f.tag, url: f.url, caption: (f.caption ?? '').trim(), label: (f.kind ?? '').trim(), ratio: f.width && f.height ? f.width / f.height : undefined,
       // una pagina sola non si sfoglia: resta una grafica
       ...(pages.length > 1 ? { pages } : {}),
       ...(clips.length ? { clips } : {}),
+      ...(rows.length ? { rows } : {}),
     }];
   });
 

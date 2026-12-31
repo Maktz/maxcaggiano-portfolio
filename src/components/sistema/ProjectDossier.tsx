@@ -5,7 +5,9 @@ import type { GalleryItem, ProcessFigure, Project, StoryBlock } from '@/data/pro
 import { canLoop } from '@/lib/loops';
 import { altOf, posterOf, thumbOf } from '@/lib/mediaSphere';
 import { reducedMotion } from '@/lib/motionPreference';
-import { splitResult } from '@/lib/resultText';
+import { splitFigure, splitResult } from '@/lib/resultText';
+import DataFigure from './DataFigure';
+import Odometer from './Odometer';
 import { placePlates, plateRows, type PlateRow, type StoryPiece } from '@/lib/storyPlates';
 import { isDerivedBrief, paragraphs, placeFigures, stripTags } from '@/lib/storyText';
 import BookFigure from './BookFigure';
@@ -101,7 +103,8 @@ function Story({ parts, onFig, plates }: { parts: StoryPiece[]; onFig: (f: Proce
     if (b.kind === 'plates') out.push(<Fragment key={i}>{plates(b.rows)}</Fragment>);
     else if (b.kind === 'fig') {
       const { fig } = b;
-      if (fig.clips) out.push(<ClipsFigure key={i} fig={fig} clips={fig.clips} onOpen={(at) => onFig(fig, at)} />);
+      if (fig.rows) out.push(<DataFigure key={i} fig={fig} rows={fig.rows} />);
+      else if (fig.clips) out.push(<ClipsFigure key={i} fig={fig} clips={fig.clips} onOpen={(at) => onFig(fig, at)} />);
       else if (fig.pages) out.push(<BookFigure key={i} fig={fig} pages={fig.pages} onOpen={(at) => onFig(fig, at)} />);
       else out.push(<Figure key={i} fig={fig} onOpen={onFig} />);
     }
@@ -338,9 +341,11 @@ export default function ProjectDossier({ projects, index, item, tag, onItem, onT
                 <ul className="d-metrics">
                   {p.metrics.map((m, i) => {
                     const { figure, words } = splitResult(m.value, m.label);
+                    const { lead, number } = splitFigure(figure);
                     return (
                       <li key={i}>
-                        {figure && <span className="d-figure">{figure} </span>}
+                        {figure && <span className="d-lead t-ui">{lead && `${lead} `}</span>}
+                        {figure && <span className="d-figure"><Odometer value={number} /> </span>}
                         {words && <span className="t-body">{words}</span>}
                       </li>
                     );
@@ -351,7 +356,7 @@ export default function ProjectDossier({ projects, index, item, tag, onItem, onT
                 {facts(p).map(([k, v]) => (
                   <div key={k}>
                     <dt>{k}</dt>
-                    <dd>{v}</dd>
+                    <dd>{k === 'Anno' ? <Odometer value={v} /> : v}</dd>
                   </div>
                 ))}
               </dl>
