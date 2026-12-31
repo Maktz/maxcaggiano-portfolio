@@ -72,6 +72,8 @@ export interface Mood {
   chime: [n: number, span: number];
   /** la firma: le poche note con cui un luogo si presenta. Chi la suona, e per ogni nota il suo gradino e dopo quanti passi arriva */
   sign: [by: Player, notes: [degree: number, after: number][]];
+  /** cosa trasmette il segnale, in codice Morse: un progetto la sua iniziale */
+  morse: string;
   /** su che gradino sta l'accordo a ogni tappa del luogo. Il metodo sale di uno alla volta, e atterrando torna sulla nota di casa */
   path?: number[];
   fx: Fx;
@@ -82,26 +84,29 @@ export interface Mood {
  * scorrendo si sente di essere altrove, e la coda di un lavoro non stona mai sull'altro.
  */
 export const SCORE: Record<string, Mood> = {
-  casa: { name: 'Mi maggiore', key: 0, mode: 'maggiore', shape: [0, 3, 6, 7, 9], bed: [0, 3, 7, 9], beat: 0.5, chime: [3, 0.15], sign: ['fiato', [[5, 0], [8, 0.8], [12, 1.6]]], fx: { level: 0.8, chorus: [0.25, 6, 5] } },
+  casa: { name: 'Mi maggiore', key: 0, mode: 'maggiore', shape: [0, 3, 6, 7, 9], bed: [0, 3, 7, 9], beat: 0.5, chime: [3, 0.15], morse: '--', sign: ['fiato', [[5, 0], [8, 0.8], [12, 1.6]]], fx: { level: 0.8, chorus: [0.25, 6, 5] } },
   // un festival: tante voci che entrano una sull'altra, nessuna davanti
-  'life-design-festival': { name: 'La maggiore', key: 5, mode: 'maggiore', shape: [0, 3, 5, 7, 9], bed: [0, 3, 5, 7, 9], beat: 0.42, chime: [4, 0.2], sign: ['fiato', [[5, 0], [7, 0.3], [8, 0.6], [10, 0.9], [12, 1.2]]], fx: { level: 0.7, chorus: [0.65, 11, 3.6], veil: 1.15 } },
+  'life-design-festival': { name: 'La maggiore', key: 5, mode: 'maggiore', shape: [0, 3, 5, 7, 9], bed: [0, 3, 5, 7, 9], beat: 0.42, chime: [4, 0.2], morse: '.-..', sign: ['fiato', [[5, 0], [7, 0.3], [8, 0.6], [10, 0.9], [12, 1.2]]], fx: { level: 0.7, chorus: [0.65, 11, 3.6], veil: 1.15 } },
   // un corteo: il fondo va a passo di marcia, i tamburi davanti, e una lama passa per tutto lo spettro come i colori di una bandiera
-  'potenza-basilicata-pride': { name: 'Re maggiore', key: -2, mode: 'maggiore', shape: [0, 3, 5, 7, 8], bed: [0, 3, 5, 7], beat: 0.3, chime: [5, 0.17], sign: ['hang', [[8, 0], [8, 0.75], [10, 1], [12, 2], [11, 2.75], [13, 3]]], fx: { trem: [0.34, 1.9], sweep: [7, 8], veil: 1.35 } },
+  'potenza-basilicata-pride': { name: 'Re maggiore', key: -2, mode: 'maggiore', shape: [0, 3, 5, 7, 8], bed: [0, 3, 5, 7], beat: 0.3, chime: [5, 0.17], morse: '.--.', sign: ['hang', [[8, 0], [8, 0.75], [10, 1], [12, 2], [11, 2.75], [13, 3]]], fx: { trem: [0.34, 1.9], sweep: [7, 8], veil: 1.35 } },
   // uno studio di registrazione: le sei corde a vuoto della chitarra, e il rimbalzo corto di una stanza trattata
-  'nucleo-sonoro': { name: 'Mi minore', key: 0, mode: 'minore', shape: [0, 2, 4, 6, 8], bed: [0, 2, 4, 6], beat: 0.5, chime: [2, 0.21], sign: ['fiato', [[0, 0], [2, 0.16], [4, 0.32], [6, 0.48], [8, 0.64], [10, 0.8]]], fx: { level: 1.25, echo: [0.089, 0.3, 0.42], room: 0.7 } },
+  'nucleo-sonoro': { name: 'Mi minore', key: 0, mode: 'minore', shape: [0, 2, 4, 6, 8], bed: [0, 2, 4, 6], beat: 0.5, chime: [2, 0.21], morse: '-.', sign: ['fiato', [[0, 0], [2, 0.16], [4, 0.32], [6, 0.48], [8, 0.64], [10, 0.8]]], fx: { level: 1.25, echo: [0.089, 0.3, 0.42], room: 0.7 } },
   // un'etichetta techno: 118 battiti, il fondo schiacciato dalla cassa e l'eco che cade fuori dal tempo
-  'basic-records': { name: 'Fa# minore', key: 2, mode: 'minore', shape: [0, 3, 5, 6, 9], bed: [0, 3, 6, 9], beat: 60 / 118 / 2, chime: [2, 0.127], sign: ['hang', [[5, 0], [9, 1.5], [8, 3]]], fx: { trem: [0.42, 118 / 60, true], echo: [(60 / 118) * 0.75, 0.55, 0.4], veil: 0.8 } },
+  'basic-records': { name: 'Fa# minore', key: 2, mode: 'minore', shape: [0, 3, 5, 6, 9], bed: [0, 3, 6, 9], beat: 60 / 118 / 2, chime: [2, 0.127], morse: '-...', sign: ['hang', [[5, 0], [9, 1.5], [8, 3]]], fx: { trem: [0.42, 118 / 60, true], echo: [(60 / 118) * 0.75, 0.55, 0.4], veil: 0.8 } },
   // i camion con la pubblicità: il suono arriva da una parte, passa e se ne va
-  'dido-adv': { name: 'Si maggiore', key: -5, mode: 'maggiore', shape: [0, 3, 6, 7, 8], bed: [0, 3, 7, 10], beat: 0.34, chime: [3, 0.11], sign: ['fiato', [[13, 0], [12, 1], [10, 2.2]]], fx: { level: 0.8, pan: [0.8, 6.5], wow: [10, 3.2], veil: 1.2 } },
+  'dido-adv': { name: 'Si maggiore', key: -5, mode: 'maggiore', shape: [0, 3, 6, 7, 8], bed: [0, 3, 7, 10], beat: 0.34, chime: [3, 0.11], morse: '-..', sign: ['fiato', [[13, 0], [12, 1], [10, 2.2]]], fx: { level: 0.8, pan: [0.8, 6.5], wow: [10, 3.2], veil: 1.2 } },
   // una casa di notte: un nastro un po' consumato, una stanza grande, il carillon che rallenta
-  magnolia: { name: 'Do# minore', key: -3, mode: 'minore', shape: [0, 3, 6, 8, 9], bed: [0, 3, 6, 8], beat: 0.62, chime: [3, 0.34], sign: ['carillon', [[8, 0], [10, 0.5], [11, 1.05], [13, 1.7]]], fx: { level: 0.65, wow: [7, 1.7], room: 1.35, veil: 0.75 } },
-  tutti: { name: 'Mi maggiore', key: 0, mode: 'maggiore', shape: [0, 3, 6, 7, 9], bed: [0, 3, 7, 9], beat: 0.38, chime: [3, 0.15], sign: ['carillon', [[5, 0], [7, 0.4], [8, 0.8], [10, 1.2], [12, 1.6], [13, 2]]], fx: { chorus: [0.45, 8, 4] } },
+  magnolia: { name: 'Do# minore', key: -3, mode: 'minore', shape: [0, 3, 6, 8, 9], bed: [0, 3, 6, 8], beat: 0.62, chime: [3, 0.34], morse: '--', sign: ['carillon', [[8, 0], [10, 0.5], [11, 1.05], [13, 1.7]]], fx: { level: 0.65, wow: [7, 1.7], room: 1.35, veil: 0.75 } },
+  // il segnale è la V, la lettera che i radioamatori mandano in prova
+  tutti: { name: 'Mi maggiore', key: 0, mode: 'maggiore', shape: [0, 3, 6, 7, 9], bed: [0, 3, 7, 9], beat: 0.38, chime: [3, 0.15], morse: '...-', sign: ['carillon', [[5, 0], [7, 0.4], [8, 0.8], [10, 1.2], [12, 1.6], [13, 2]]], fx: { chorus: [0.45, 8, 4] } },
   // lo spazio in affitto: né maggiore né minore, perché quello lo decide chi arriva. Asciutto come un jingle
-  tuo: { name: 'Si sospeso', key: -5, mode: 'sospesa', shape: [0, 3, 5, 8, 10], bed: [0, 2, 5, 8], beat: 0.36, chime: [3, 0.12], sign: ['hang', [[5, 0], [7, 1], [8, 1.5], [10, 2.5]]], fx: { level: 1.15, room: 0.6, veil: 1.3 } },
-  metodo: { name: 'Mi maggiore', key: 0, mode: 'maggiore', shape: [0, 3, 6, 7, 9], bed: [0, 3, 7, 9], beat: 0.4, chime: [3, 0.15], sign: ['fiato', [[6, 0]]], path: [1, 2, 3, 4, 5], fx: { level: 0.9, echo: [0.233, 0.3, 0.16], room: 0.85 } },
+  // il segnale è un punto interrogativo
+  tuo: { name: 'Si sospeso', key: -5, mode: 'sospesa', shape: [0, 3, 5, 8, 10], bed: [0, 2, 5, 8], beat: 0.36, chime: [3, 0.12], morse: '..--..', sign: ['hang', [[5, 0], [7, 1], [8, 1.5], [10, 2.5]]], fx: { level: 1.15, room: 0.6, veil: 1.3 } },
+  metodo: { name: 'Mi maggiore', key: 0, mode: 'maggiore', shape: [0, 3, 6, 7, 9], bed: [0, 3, 7, 9], beat: 0.4, chime: [3, 0.15], morse: '--', sign: ['fiato', [[6, 0]]], path: [1, 2, 3, 4, 5], fx: { level: 0.9, echo: [0.233, 0.3, 0.16], room: 0.85 } },
   // la quarta al posto della terza: resta in sospeso, e si scioglie arrivando ai contatti
-  io: { name: 'Mi sospeso', key: 0, mode: 'sospesa', shape: [0, 2, 5, 7, 8], bed: [0, 2, 5, 8], beat: 0.55, chime: [3, 0.18], sign: ['fiato', [[5, 0], [7, 0.8], [8, 1.8]]], fx: { chorus: [0.35, 8, 6], wow: [4, 5], veil: 0.9 } },
-  contatti: { name: 'Mi maggiore', key: 0, mode: 'maggiore', shape: [0, 3, 6, 7, 9], bed: [0, 3, 5, 7], beat: 0.6, chime: [3, 0.15], sign: ['fiato', [[5, 0], [8, 0.7], [10, 1.5], [12, 2.4]]], fx: { level: 0.8, chorus: [0.3, 6, 5] } },
+  io: { name: 'Mi sospeso', key: 0, mode: 'sospesa', shape: [0, 2, 5, 7, 8], bed: [0, 2, 5, 8], beat: 0.55, chime: [3, 0.18], morse: '..', sign: ['fiato', [[5, 0], [7, 0.8], [8, 1.8]]], fx: { chorus: [0.35, 8, 6], wow: [4, 5], veil: 0.9 } },
+  // il segnale è la K: alla radio vuol dire «passo, tocca a te»
+  contatti: { name: 'Mi maggiore', key: 0, mode: 'maggiore', shape: [0, 3, 6, 7, 9], bed: [0, 3, 5, 7], beat: 0.6, chime: [3, 0.15], morse: '-.-', sign: ['fiato', [[5, 0], [8, 0.7], [10, 1.5], [12, 2.4]]], fx: { level: 0.8, chorus: [0.3, 6, 5] } },
 };
 /** Un progetto nuovo suona come casa finché non ha la sua riga qui sopra. */
 export const moodOf = (place: string): Mood => SCORE[place] ?? SCORE.casa;

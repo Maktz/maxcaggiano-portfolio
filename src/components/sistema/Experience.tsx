@@ -168,6 +168,13 @@ export default function Experience() {
   const wasOpen = useRef(false);
   const facing = (i: number): Origin => (pre === 'done' && work === i && works[i]?.shots && steps[stop]?.chapter === 1 ? (tall ? { kind: 'reel', ...passage.face } : { kind: 'photo' }) : null);
   if (open !== null && !wasOpen.current) passage.origin = entry.current.path === location.pathname ? entry.current.from : facing(open);
+  // si passa a un altro progetto senza chiudere, dalla barra o con le frecce: l'immagine da cui si era entrati è di quello di prima
+  // e nella sfera nuova resterebbe al centro. Si ricorda solo che si veniva dal reel, che sotto sta ancora al buio
+  const inside = useRef(open);
+  if (open !== inside.current) {
+    if (open !== null && inside.current !== null) passage.origin = passage.origin?.kind === 'reel' ? { kind: 'reel' } : passage.origin?.kind === 'photo' ? passage.origin : null;
+    inside.current = open;
+  }
   const [note, setNote] = useState('Il modulo non è ancora attivo.');
 
   useEffect(() => {
@@ -552,8 +559,6 @@ export default function Experience() {
   const step = useCallback(
     (d: number) => {
       if (open === null) return;
-      // l'immagine toccata nella parete era di un altro progetto: chiudendo non ci si torna sopra
-      if (passage.origin?.kind === 'image') passage.origin = null;
       swap(null, pathOf(projects[(open + d + projects.length) % projects.length]));
     },
     [open, projects, swap],

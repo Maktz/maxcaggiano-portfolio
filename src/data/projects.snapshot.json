@@ -1075,13 +1075,13 @@
     "_key": "n1qqsw870",
     "_type": "image",
     "asset": {
-     "_ref": "image-acd39de8df305262ed0f14b31a65b456966f612e-1600x2400-jpg",
+     "_ref": "image-6d3c87793303ac192c155480323eda43f709bec4-2400x1600-jpg",
      "_type": "reference"
     },
-    "height": 2400,
+    "height": 1600,
     "mimeType": "image/jpeg",
-    "url": "https://cdn.sanity.io/images/iu3awpfi/production/acd39de8df305262ed0f14b31a65b456966f612e-1600x2400.jpg",
-    "width": 1600
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/6d3c87793303ac192c155480323eda43f709bec4-2400x1600.jpg",
+    "width": 2400
    },
    {
     "_key": "17aa3987fd94",
@@ -1291,13 +1291,13 @@
     "_key": "n1w1kdrmd",
     "_type": "image",
     "asset": {
-     "_ref": "image-0f9c96c97a321e5122eb626845894022ed224432-2400x1764-jpg",
+     "_ref": "image-79ed5d9330204fb6f4420e0f93dedb7b2baf3986-1920x1280-jpg",
      "_type": "reference"
     },
-    "height": 1764,
+    "height": 1280,
     "mimeType": "image/jpeg",
-    "url": "https://cdn.sanity.io/images/iu3awpfi/production/0f9c96c97a321e5122eb626845894022ed224432-2400x1764.jpg",
-    "width": 2400
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/79ed5d9330204fb6f4420e0f93dedb7b2baf3986-1920x1280.jpg",
+    "width": 1920
    },
    {
     "_key": "bb9c86928f46",
@@ -1485,6 +1485,20 @@
     "width": 1312
    },
    {
+    "caption": "Soledenso dal vivo. Foto di @princia.gif.",
+    "clips": null,
+    "height": 1600,
+    "kind": "Foto",
+    "pages": [
+     "https://cdn.sanity.io/images/iu3awpfi/production/d7d6d886cc2b7eec3ec03551c945b94288a17e63-1512x2400.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/7c50f3e29867b06dc4879b99350db3b7e33ff433-2400x1600.jpg"
+    ],
+    "rows": null,
+    "tag": "soledenso-live",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/7c50f3e29867b06dc4879b99350db3b7e33ff433-2400x1600.jpg",
+    "width": 2400
+   },
+   {
     "caption": "Il corteo del 22 agosto 2026.",
     "clips": [
      "https://cdn.sanity.io/files/iu3awpfi/production/7edf3188a08393777b603808ea64f6b8c830ec47.mp4",
@@ -1597,22 +1611,21 @@
    {
     "caption": "Foto di @princia.gif, Pride 2026.",
     "clips": null,
-    "height": 2400,
+    "height": 1600,
     "kind": "Foto",
     "pages": [
-     "https://cdn.sanity.io/images/iu3awpfi/production/acd39de8df305262ed0f14b31a65b456966f612e-1600x2400.jpg",
-     "https://cdn.sanity.io/images/iu3awpfi/production/4c2043e0e1f809d376ae2691a2b65eb70de796c2-2400x1600.jpg",
-     "https://cdn.sanity.io/images/iu3awpfi/production/5c1e9f9b7170f24b27f5781c1239693a7a461de0-1600x2400.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/6d3c87793303ac192c155480323eda43f709bec4-2400x1600.jpg",
      "https://cdn.sanity.io/images/iu3awpfi/production/e7f06217ecaca35ff7330a743f11e4dfbf25a710-2600x1734.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/f9ab72596742c3e33ec97e90a032ff3c6e594efa-2400x1600.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/5c1e9f9b7170f24b27f5781c1239693a7a461de0-1600x2400.jpg",
      "https://cdn.sanity.io/images/iu3awpfi/production/66ea71a7aa7a36b7ee06713b559588c5ab5bb749-1600x2400.jpg",
-     "https://cdn.sanity.io/images/iu3awpfi/production/20532e2602581004a47b7deb4478e6000d25af3f-2400x1600.jpg",
      "https://cdn.sanity.io/images/iu3awpfi/production/11e84880c47f5ba863397698da946e67813d601e-2400x1600.jpg",
      "https://cdn.sanity.io/images/iu3awpfi/production/4daa9a9c2300e4004d82e6e5a2190d3d761254de-2600x1734.jpg"
     ],
     "rows": null,
     "tag": "foto-sara",
-    "url": "https://cdn.sanity.io/images/iu3awpfi/production/acd39de8df305262ed0f14b31a65b456966f612e-1600x2400.jpg",
-    "width": 1600
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/6d3c87793303ac192c155480323eda43f709bec4-2400x1600.jpg",
+    "width": 2400
    },
    {
     "caption": "Foto di @_lauraapmp__, Pride 2026.",
@@ -1620,32 +1633,33 @@
     "height": 1280,
     "kind": "Foto",
     "pages": [
-     "https://cdn.sanity.io/images/iu3awpfi/production/4aba184c273d894e2baffa54eba1e2cd1173f796-1920x1280.jpg",
-     "https://cdn.sanity.io/images/iu3awpfi/production/90389ddb019600745f42f318b7913ed99ca8cd1e-1280x1920.jpg",
-     "https://cdn.sanity.io/images/iu3awpfi/production/3913c97a6b97a989f4e4745d14a34cad0f7c3a8f-1920x1280.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/79ed5d9330204fb6f4420e0f93dedb7b2baf3986-1920x1280.jpg",
      "https://cdn.sanity.io/images/iu3awpfi/production/f3146d21897edb31c338bb2fe4537591ff94d758-1920x1280.jpg",
-     "https://cdn.sanity.io/images/iu3awpfi/production/699d4e16334fc0ca6022d92bfbf7e08c9569d6c1-1280x1920.jpg"
+     "https://cdn.sanity.io/images/iu3awpfi/production/a7033424af7dd5b3d6dcc6f402f078f45adb1605-1920x1280.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/a31075fd10e8dac462cc0576c57662b914a893bf-1421x1280.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/4aba184c273d894e2baffa54eba1e2cd1173f796-1920x1280.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/3913c97a6b97a989f4e4745d14a34cad0f7c3a8f-1920x1280.jpg"
     ],
     "rows": null,
     "tag": "foto-laura-26",
-    "url": "https://cdn.sanity.io/images/iu3awpfi/production/4aba184c273d894e2baffa54eba1e2cd1173f796-1920x1280.jpg",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/79ed5d9330204fb6f4420e0f93dedb7b2baf3986-1920x1280.jpg",
     "width": 1920
    },
    {
     "caption": "Foto di @francesca_langone_, Pride 2026.",
     "clips": null,
-    "height": 1705,
+    "height": 1600,
     "kind": "Foto",
     "pages": [
-     "https://cdn.sanity.io/images/iu3awpfi/production/df8a7fac705ca57a0040b23b78422038e34e74a3-2400x1705.jpg",
      "https://cdn.sanity.io/images/iu3awpfi/production/3171fd1ed88cf8f744acfa981862e4f6ee60badc-2400x1600.jpg",
-     "https://cdn.sanity.io/images/iu3awpfi/production/56dd2db2cbaf0f24d6a7de177b19941fab0e42bc-1601x2400.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/df8a7fac705ca57a0040b23b78422038e34e74a3-2400x1705.jpg",
      "https://cdn.sanity.io/images/iu3awpfi/production/5ba93815d2599edb27a8e5751dcc39823cdb13e8-2400x1600.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/56dd2db2cbaf0f24d6a7de177b19941fab0e42bc-1601x2400.jpg",
      "https://cdn.sanity.io/images/iu3awpfi/production/0f9c96c97a321e5122eb626845894022ed224432-2400x1764.jpg"
     ],
     "rows": null,
     "tag": "foto-francesca",
-    "url": "https://cdn.sanity.io/images/iu3awpfi/production/df8a7fac705ca57a0040b23b78422038e34e74a3-2400x1705.jpg",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/3171fd1ed88cf8f744acfa981862e4f6ee60badc-2400x1600.jpg",
     "width": 2400
    },
    {
@@ -1933,7 +1947,7 @@
     "children": [
      {
       "marks": [],
-      "text": "Il concentramento è alle quattro, sotto la torre. Primi in scaletta Soledenso, chitarra e voce. [[soledenso]]"
+      "text": "Il concentramento è alle quattro, sotto la torre. Primi in scaletta Soledenso, chitarra e voce. [[soledenso]] [[soledenso-live]]"
      }
     ],
     "listItem": null,
@@ -3047,6 +3061,21 @@
     "width": 1620
    },
    {
+    "caption": "MicroMacro, 23 novembre 2024, con Scarj e Double C. La proiezione sull’albero è della notte del 30 giugno 2024.",
+    "clips": [
+     "https://cdn.sanity.io/files/iu3awpfi/production/a1a79c1a90704654e30f14e102abfd5a6b64d2de.mp4",
+     "https://cdn.sanity.io/files/iu3awpfi/production/ec1172df3ff5376f8a7af4227eeba20c1a5a6df6.mp4",
+     "https://cdn.sanity.io/files/iu3awpfi/production/dc6a0674d2c3156d5e564fb0629c86a7d6c2f724.mp4"
+    ],
+    "height": 1350,
+    "kind": "Video",
+    "pages": null,
+    "rows": null,
+    "tag": "proiezioni",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/514bab5c3e4f47a0c14e132a5c7f3d6e2428a482-1080x1350.jpg",
+    "width": 1080
+   },
+   {
     "caption": "Sylvatica Nox, Oppido Lucano, 21 agosto 2025.",
     "clips": [
      "https://cdn.sanity.io/files/iu3awpfi/production/6522a17cf4f984a280c2540233f2e68f7ba2fc41.mp4",
@@ -3062,9 +3091,9 @@
     "width": 720
    },
    {
-    "caption": "Techlodic davanti a Number One, e la locandina animata di Live Sequences al Pipistrello Pub.",
+    "caption": "BASIC al Pipistrello Pub per Halloween 2023, la locandina animata di Live Sequences e la piazza davanti a Number One.",
     "clips": [
-     "https://cdn.sanity.io/files/iu3awpfi/production/cc6d493f992aad0d1bd16f3e06c3c2937e6e72d9.mp4",
+     "https://cdn.sanity.io/files/iu3awpfi/production/f3558b69f25130fa8822a80d93d69763eea09009.mp4",
      "https://cdn.sanity.io/files/iu3awpfi/production/36fbc517b8121c66a8bcb2b95d0fe2f0a08c91cb.mp4",
      "https://cdn.sanity.io/files/iu3awpfi/production/51b84e754e91ee191900f93efa14e6daa3e13432.mp4"
     ],
@@ -3190,6 +3219,16 @@
     "children": [
      {
       "marks": [],
+      "text": "Poi c’è la luce. A MicroMacro il nome di chi suonava scorreva proiettato dietro la consolle, mescolato ai visual. Una notte di giugno la proiezione è finita su un albero, sopra la testa di chi ballava. [[proiezioni]]"
+     }
+    ],
+    "listItem": null,
+    "style": "normal"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
       "text": "Il 21 agosto 2025 il bosco era un altro, sul Monte Belvedere di Oppido Lucano, per Sylvatica Nox. Alle tre di notte in consolle c’eravamo io e Scarj, poi Keng~ a sorpresa. [[oppido]]"
      }
     ],
@@ -3200,7 +3239,7 @@
     "children": [
      {
       "marks": [],
-      "text": "A volte i miei lavori si incontrano. Al Pipistrello Pub, di cui ho curato l’identità digitale, BASIC ha aperto il 2024 con Live Sequences, techno suonata dal vivo, ed è tornata per Halloween 2025. Number One è il community bar per cui ho progettato logo e menu: nella piazza davanti BASIC ha fatto Ravemas, il 24 e 25 dicembre 2024, e poi Techlodic. [[incontri]]"
+      "text": "A volte i miei lavori si incontrano. Al Pipistrello Pub, di cui ho curato l’identità digitale, BASIC ha passato Halloween 2023, ha aperto il 2024 con Live Sequences, techno suonata dal vivo, ed è tornata per Halloween 2025. Number One è il community bar per cui ho progettato logo e menu: nella piazza davanti BASIC ha fatto Ravemas, il 24 e 25 dicembre 2024, e poi Techlodic. [[incontri]]"
      }
     ],
     "listItem": null,

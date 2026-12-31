@@ -7,6 +7,7 @@
 import { RISE } from '@/lib/scene/land';
 import { RING } from '@/lib/scene/pulses';
 import { CHIME, ladderOf, makeChime } from './chime';
+import { SIGNAL, makeSignal } from './signal';
 import { makeHang } from './hang';
 import { kitOf } from './nodes';
 import { makeRack } from './rack';
@@ -158,6 +159,11 @@ export const makeAria = (ctx: BaseAudioContext, out: AudioNode, sing?: Sing): Ar
   rack.padOut.connect(veil);
   const sky = gain(SKY.still, filter('highpass', 150, 0.5, rack.pad));
   const { glint, sprinkle } = makeChime(ctx, end, [[room, 0.16], [rack.send, 0.3]]);
+  // il segnale è asciutto come una radio vicina: poca stanza, e l'eco del luogo
+  const wire = gain(1, end);
+  wire.connect(gain(0.1, room));
+  wire.connect(gain(0.3, rack.send));
+  const wired = makeSignal(ctx, wire, breath);
   // l'hang sotto le dita sta davanti; quello che batte da solo arriva dal fondo della stanza
   const drum = gain(1, end);
   drum.connect(gain(0.22, room));
@@ -167,6 +173,11 @@ export const makeAria = (ctx: BaseAudioContext, out: AudioNode, sing?: Sing): Ar
   far.connect(gain(0.2, end));
   far.connect(gain(0.2, rack.send));
   const { hit, warm } = makeHang(ctx, drum, far);
+  // e quello lontano arriva dalla stanza, come una stazione presa per caso
+  const away = makeSignal(ctx, far, breath);
+  /** i gesti si alternano: uno lo prende il carillon, quello dopo il segnale */
+  let said = 0;
+  const radio = () => said++ % 2 === 1;
   /** le note del tamburo che il luogo nuovo userà, ancora da preparare: una a fotogramma */
   let cold: number[] = [];
 
@@ -409,6 +420,8 @@ export const makeAria = (ctx: BaseAudioContext, out: AudioNode, sing?: Sing): Ar
   /** Un accento sul fondo, una volta medio-basso e una medio-alto: da lontano, come una nota sfuggita. */
   const accent = (n: number, t: number) => {
     const high = golden(n, 0.4) < 0.45;
+    // un accento alto su due è il segnale del luogo, da lontano
+    if (high && golden(n, 0.9) < 0.5) { away.send(mood.morse, chord, { t, g: SIGNAL.g * 0.4, pan: 0.8 * (2 * golden(n, 0.7) - 1), pick: n }); return; }
     const notes = high ? spreadOf(chord, 5.9, 12.2) : spreadOf(chord, 1.5, 3.1);
     const k = notes[Math.floor(golden(n * 2, 0.2) * notes.length)];
     if (k) strike(k, t, high ? 0.03 : 0.05, 0.8 * (2 * golden(n, 0.7) - 1), true);
@@ -539,6 +552,7 @@ export const makeAria = (ctx: BaseAudioContext, out: AudioNode, sing?: Sing): Ar
       puff(chord[1], 0.075 * g, (x - 0.5) * 1.2, 1.1);
     },
     spark: (x, k = 1) => {
+      if (radio()) { wired.send(mood.morse, chord, { t: ctx.currentTime, g: SIGNAL.g * (0.5 + 0.5 * k), pan: (x - 0.5) * 1.2, pick: said >> 1 }); return; }
       const [n, span] = mood.chime;
       sprinkle(ladderOf(chord), { t: ctx.currentTime, n: Math.max(2, Math.round(n * k)), span: span * k, g: CHIME.g * (0.5 + 0.5 * k), x: (x - 0.5) * 1.2, at: 0.1 + 0.3 * Math.random() });
     },
@@ -559,7 +573,10 @@ export const makeAria = (ctx: BaseAudioContext, out: AudioNode, sing?: Sing): Ar
       const [n, span] = mood.chime;
       stir();
       puff(strings[from], 0.11 * v, side * 0.4 + x * 0.6, 1.1, skin);
-      sprinkle(ladder, { t, n, span, g: CHIME.g * v * 1.1, x: side * 0.4 + x * 0.6, at: ((y + 1) / 2) * 0.7 });
+      // un'onda la raccoglie il carillon, quella dopo il segnale: parte la lettera, e ogni granello toccato risponde con un bit
+      const bits = radio();
+      if (bits) wired.send(mood.morse, chord, { t, g: SIGNAL.g * v, pan: side * 0.4 + x * 0.6, pick: said >> 1 });
+      else sprinkle(ladder, { t, n, span, g: CHIME.g * v * 1.1, x: side * 0.4 + x * 0.6, at: ((y + 1) / 2) * 0.7 });
       // poi qualche granello che la luce raggiunge suona la sua nota: più fitte dove l'anello è largo, e si spengono con lui.
       // Chi sta in alto sulla forma suona più acuto, chi sta dietro suona lontano
       const z = Math.sqrt(Math.max(0, 1 - x * x - y * y));
@@ -582,7 +599,9 @@ export const makeAria = (ctx: BaseAudioContext, out: AudioNode, sing?: Sing): Ar
           const at = (k: number, o: number) => o * Math.cos(a) + (u1[k] * Math.cos(spin) + u2[k] * Math.sin(spin)) * Math.sin(a);
           const [px, py, pz] = [at(0, x), at(1, y), at(2, z)];
           const step = Math.round(((py + 1) / 2) * (ladder.length - 1) + Math.random() - 0.5);
-          glint(t + when, ladder[Math.max(0, Math.min(ladder.length - 1, step))], CHIME.g * v * Math.exp(-RING.fade * s) * (0.45 + 0.55 * Math.random()) * (pz < 0 ? 0.4 : 1), side * 0.4 + 0.8 * px, pz < 0);
+          const hz = ladder[Math.max(0, Math.min(ladder.length - 1, step))], g = v * Math.exp(-RING.fade * s) * (0.45 + 0.55 * Math.random()) * (pz < 0 ? 0.4 : 1), pan = side * 0.4 + 0.8 * px;
+          if (bits) wired.bit(t + when, hz / 2, SIGNAL.g * 0.8 * g, pan);
+          else glint(t + when, hz, CHIME.g * g, pan, pz < 0);
         }
       }
 
