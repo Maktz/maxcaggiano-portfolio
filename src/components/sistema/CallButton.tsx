@@ -1,3 +1,4 @@
+import { askMonth, monthOpen, zone } from '@/lib/callDays';
 import { useFreeSlot } from '@/lib/freeSlot';
 import Odometer from './Odometer';
 
@@ -10,11 +11,15 @@ import Odometer from './Odometer';
  */
 export default function CallButton({ onClick, hello, small }: { onClick: () => void; hello?: boolean; small?: boolean }) {
   const s = useFreeSlot();
+  // gli orari si chiedono appena il cursore o il dito ci arriva: quando la finestra si apre spesso ci sono già
+  const warm = () => void askMonth(monthOpen(s), zone());
   return (
     <button
       type="button"
       className={['bar-call', small ? 'small' : '', hello ? 'hello' : ''].join(' ').trim()}
       onClick={onClick}
+      onPointerEnter={warm}
+      onFocus={warm}
       aria-label={s ? `Prenota una call. Primo posto libero: ${s.day} ${s.date} ${s.month} alle ${s.time}` : 'Prenota una call di 30 minuti'}
     >
       <span className="bc-sheet" aria-hidden="true" />

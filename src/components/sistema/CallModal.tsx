@@ -4,7 +4,7 @@ import { useModal } from '@/hooks/useModal';
 import { LINKEDIN_URL } from '@/data/cv';
 import { CAL_LINK, showCalendar } from '@/lib/booking';
 import { freeSlotNow } from '@/lib/freeSlot';
-import { askMonth, dayKey, dayName, gridOf, monthAdd, monthName, monthNow, timeOf, zone, type Month } from '@/lib/callDays';
+import { askMonth, dayKey, dayName, gridOf, monthAdd, monthName, monthNow, monthOpen, timeOf, zone, type Month } from '@/lib/callDays';
 import Odometer from './Odometer';
 
 const WEEK = ['lun', 'mar', 'mer', 'gio', 'ven', 'sab', 'dom'];
@@ -58,10 +58,7 @@ export default function CallModal({ onClose, leaving }: { onClose: () => void; l
   const [tz] = useState(zone);
   const [first] = useState(() => monthNow());
   // il pulsante che apre questa finestra sa già qual è il primo posto libero: si comincia da quel mese
-  const [month, setMonth] = useState(() => {
-    const soon = freeSlotNow();
-    return soon ? monthNow(new Date(soon.at)) : first;
-  });
+  const [month, setMonth] = useState(() => monthOpen(freeSlotNow()));
   const [got, setGot] = useState<Record<string, Month | null>>({});
   const [day, setDay] = useState<string | null>(null);
   const [at, setAt] = useState<string | null>(null);

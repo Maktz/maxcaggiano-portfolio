@@ -23,13 +23,13 @@ const sized = (v: Voice): CSSProperties | undefined => {
   return { '--h': `calc(var(--vh) * ${v.scale ?? 1})`, ...(v.ratio ? { width: `calc(var(--h) * ${v.ratio.toFixed(3)})` } : {}) } as CSSProperties;
 };
 
-function Card({ v, copy }: { v: Voice; copy: boolean }) {
+function Card({ v, copy, near }: { v: Voice; copy: boolean; near: boolean }) {
   // una foto che non porta da nessuna parte: si guarda e basta
   if (!v.href && v.media) {
     return (
       <li style={sized(v)}>
         <figure className="vo-shot">
-          <img src={v.media.src} alt={copy ? '' : v.media.alt} loading="lazy" draggable={false} />
+          <img src={near ? v.media.src : undefined} alt={copy ? '' : v.media.alt} decoding="async" draggable={false} />
           <figcaption className="t-ui"><span>{v.top}</span><span>{v.text}</span></figcaption>
         </figure>
       </li>
@@ -47,7 +47,7 @@ function Card({ v, copy }: { v: Voice; copy: boolean }) {
     <li className={v.media ? undefined : 'vo-quote'} style={sized(v)}>
       <a href={v.href} target="_blank" rel="noreferrer" draggable={false} tabIndex={copy ? -1 : undefined}>
         {v.media
-          ? <img src={v.media.src} alt={v.media.alt} loading="lazy" draggable={false} />
+          ? <img src={near ? v.media.src : undefined} alt={v.media.alt} decoding="async" draggable={false} />
           : <blockquote cite={v.href}>«{v.text}»</blockquote>}
         <span className="t-ui">{v.media ? <><span>{v.top}</span><span>{v.text}</span></> : <span>{v.top}</span>}</span>
       </a>
@@ -74,8 +74,9 @@ interface Motion {
  * il mouse la trascina e la lancia, e lei prosegue da quella parte; le frecce vanno alla voce accanto; un tasto la ferma.
  * Il dito la muove come ogni cosa che si scorre di lato. È scritta più volte: arrivata in fondo a una copia ricomincia senza salti.
  * Se è corta ne servono tre, altrimenti su uno schermo largo la seconda copia finirebbe prima del bordo.
+ * `near`: le foto si scaricano solo quando ci si avvicina, come quelle della nuvola (PhotoCloud).
  */
-export default function Voices({ items, label, copies = 2 }: { items: Voice[]; label: string; copies?: number }) {
+export default function Voices({ items, label, near, copies = 2 }: { items: Voice[]; label: string; near: boolean; copies?: number }) {
   const box = useRef<HTMLDivElement>(null);
   const [still, setStill] = useState(reducedMotion);
   const m = useRef<Motion>({ v: 0, dir: 1, over: false, held: false, still, glide: null, since: 0 });
@@ -194,7 +195,7 @@ export default function Voices({ items, label, copies = 2 }: { items: Voice[]; l
       >
         {Array.from({ length: copies }, (_, n) => (
           <ul key={n} aria-label={n ? undefined : label} aria-hidden={n ? true : undefined}>
-            {items.map((v) => <Card key={v.top + v.text} v={v} copy={n > 0} />)}
+            {items.map((v) => <Card key={v.top + v.text} v={v} copy={n > 0} near={near} />)}
           </ul>
         ))}
       </div>

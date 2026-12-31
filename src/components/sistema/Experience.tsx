@@ -134,6 +134,9 @@ export default function Experience() {
 
   const [work, setWork] = useState(0);
   const [stop, setStop] = useState(0);
+  // la tappa più lontana raggiunta: le foto di una sezione si scaricano qualche passo prima di arrivarci, e poi restano
+  const [reached, setReached] = useState(0);
+  useEffect(() => setReached((n) => Math.max(n, stop)), [stop]);
   const [tall, setTall] = useState(() => { const [w, h] = viewportSize(); return h > w; });
   const [brand, setBrand] = useState('');
   const [noGL, setNoGL] = useState(false);
@@ -660,7 +663,7 @@ export default function Experience() {
           </div>
         ))}
         <div className="sb sb-press" data-w="born">
-          <PhotoCloud story={SIDE.born.body} />
+          <PhotoCloud story={SIDE.born.body} near={noGL || reached > wallAt} />
         </div>
         <div className="sb sb-about" data-w="about">
           <div className={city === null ? 'swap' : 'swap has-city'}>
@@ -688,10 +691,10 @@ export default function Experience() {
           <Words className="t-body" text={SIDE.land.body} />
         </div>
         <div className="sb sb-press" data-w="press">
-          <Voices items={INTERVIEWS} label="Interviste" />
+          <Voices items={INTERVIEWS} label="Interviste" near={noGL || reached > wallAt + 4} />
         </div>
         <div className="sb sb-press" data-w="talks">
-          <Voices items={LECTURES} label="Docenze e talk" copies={3} />
+          <Voices items={LECTURES} label="Docenze e talk" near={noGL || reached > wallAt + 5} copies={3} />
         </div>
         <div className="sb sb-contact" data-w="contact">
           <Letter id="f" note={note} onSubmit={submit} onInput={typed} onCall={() => push({ layer: 'call' })} />

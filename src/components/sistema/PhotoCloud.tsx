@@ -15,8 +15,9 @@ const GRAB = 6;
  * Le foto di Max, tutte insieme: una nuvola che gira piano attorno alla nebulosa, come polvere più grossa.
  * Una nuvola e non una sfera: larga quanto lo schermo, e ogni foto ha la sua distanza dal centro, così si coprono a caso.
  * Il cursore la rallenta, e la gira trascinandola, come il dito; una foto scelta viene avanti intera, e la sua didascalia sta sempre nello stesso punto.
+ * `near`: si scaricano solo quando ci si avvicina. Per il browser sono sempre a schermo, e prenderebbero la rete al primo lavoro.
  */
-export default function PhotoCloud({ story }: { story: string }) {
+export default function PhotoCloud({ story, near }: { story: string; near: boolean }) {
   const stage = useRef<HTMLDivElement>(null);
   const cards = useRef<(HTMLButtonElement | null)[]>([]);
   const [front, setFront] = useState(0);
@@ -161,7 +162,7 @@ export default function PhotoCloud({ story }: { story: string }) {
             onClick={() => { if (!moved.current) setPicked(picked === i ? null : i); }}
           >
             {/* la versione grande arriva solo per la foto scelta */}
-            <img src={`/storia/${p.src}-s.jpg`} alt="" loading="lazy" decoding="async" draggable={false} />
+            <img src={near ? `/storia/${p.src}-s.webp` : undefined} alt="" decoding="async" draggable={false} />
             {picked === i && <img src={`/storia/${p.src}.jpg`} alt="" decoding="async" draggable={false} />}
           </button>
         ))}

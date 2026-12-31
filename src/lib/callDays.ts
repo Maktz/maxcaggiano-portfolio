@@ -30,6 +30,9 @@ export const monthName = (m: string): string => said(noon(`${m}-01`), { month: '
 export const dayName = (day: string): string => said(noon(day), { weekday: 'long', day: 'numeric', month: 'long' });
 export const timeOf = (at: string, timeZone: string): string => said(new Date(at), { hour: '2-digit', minute: '2-digit', timeZone });
 
+/** Il mese da cui comincia la finestra: quello del primo posto libero, che il pulsante sa già. */
+export const monthOpen = (soon: { at: string } | null): string => monthNow(soon ? new Date(soon.at) : new Date());
+
 const known = new Map<string, Promise<Month | null>>();
 /** Un mese si chiede una volta sola per visita. Se non arriva, la volta dopo si riprova. */
 export const askMonth = (m: string, tz: string): Promise<Month | null> => {
