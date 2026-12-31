@@ -1,5 +1,9 @@
-// Le anteprime dei video che girano da sole nelle schede: mute, brevi e leggere (meno di 1 MB l'una).
+// Le anteprime dei video che girano da sole: mute, brevi e leggere (meno di 1 MB l'una).
 // Gli originali pesano fino a 320 MB: farli partire tutti insieme bloccherebbe la scheda appena aperta.
+//
+// Si scaricano da qui e non dal lettore. Lasciati al lettore, venti filmati tenevano occupata la rete tutti insieme e a goccia:
+// le foto accanto, che pesano dieci volte meno, arrivavano anche cinque secondi dopo. Ora ognuno si scarica intero, pochi alla volta,
+// quando la sua copertina c'è già e solo finché serve. Nel tag l'indirizzo sta in `data-src`.
 
 import { reducedMotion } from './motionPreference';
 
@@ -7,6 +11,87 @@ const saving = typeof navigator !== 'undefined' && (navigator as { connection?: 
 
 /** Falso per chi ha chiesto meno movimento o meno dati: resta la copertina, il video parte aprendolo. */
 export const canLoop = !reducedMotion && !saving;
+
+/** Quanti filmati scendono insieme. */
+const MOST = 2;
+
+interface Job { url: string; rank: number; order: number; who: Set<HTMLVideoElement>; stop?: AbortController }
+
+/** I filmati già arrivati: riaprendo una scheda non si riscaricano. */
+const kept = new Map<string, string>();
+const jobs = new Map<string, Job>();
+const wanted = new WeakSet<HTMLVideoElement>();
+let running = 0;
+let count = 0;
+
+/** Diventa vero se un browser non sa leggere un filmato già in memoria: da lì in poi se li scarica lui. */
+let plain = false;
+
+const give = (v: HTMLVideoElement, url: string): void => {
+  if (v.src) return;
+  const file = v.dataset.src;
+  v.src = url;
+  if (file && url !== file) {
+    v.addEventListener('error', () => {
+      if (v.src !== url) return;
+      plain = true;
+      v.src = file;
+      if (wanted.has(v)) v.play().catch(() => {});
+    }, { once: true });
+  }
+  if (wanted.has(v)) v.play().catch(() => {});
+};
+
+const carry = async (job: Job): Promise<void> => {
+  running += 1;
+  job.stop = new AbortController();
+  let url = '';
+  try {
+    const res = await fetch(job.url, { signal: job.stop.signal, priority: 'low' } as RequestInit);
+    if (res.ok) url = URL.createObjectURL(await res.blob());
+  } catch { /* interrotto perché non serviva più, o la rete è caduta */ }
+  running -= 1;
+  jobs.delete(job.url);
+  if (url) kept.set(job.url, url);
+  // se non è arrivato ma qualcuno lo aspetta ancora, ci prova il lettore da solo
+  job.who.forEach((v) => give(v, url || job.url));
+  next();
+};
+
+const next = (): void => {
+  while (running < MOST) {
+    // fra quelli in vista l'ultimo arrivato, che ci resterà di più; fra quelli in arrivo il più vicino, che è stato chiesto per primo
+    const job = [...jobs.values()].filter((j) => !j.stop).sort((a, b) => a.rank - b.rank || (a.rank ? a.order - b.order : b.order - a.order))[0];
+    if (!job) return;
+    void carry(job);
+  }
+};
+
+/** Chiede un filmato senza farlo partire. Vince il numero più basso: 0 è in vista adesso, gli altri lo saranno. Si può chiamare a ogni fotogramma. */
+export const askLoop = (v: HTMLVideoElement, rank = 1): void => {
+  const url = v.dataset.src;
+  if (!url || v.src || !canLoop) return;
+  if (plain) { if (rank === 0) give(v, url); return; }
+  const here = kept.get(url);
+  if (here) { give(v, here); return; }
+  const old = jobs.get(url);
+  if (old) {
+    old.who.add(v);
+    if (rank < old.rank) Object.assign(old, { rank, order: (count += 1) });
+    return;
+  }
+  jobs.set(url, { url, rank, order: (count += 1), who: new Set([v]) });
+  next();
+};
+
+/** Non serve più: se è in fila esce, se sta arrivando si ferma e lascia la rete agli altri. */
+export const dropLoop = (v: HTMLVideoElement): void => {
+  wanted.delete(v);
+  const job = jobs.get(v.dataset.src ?? '');
+  if (!job?.who.delete(v) || job.who.size) return;
+  if (job.stop) job.stop.abort();
+  else jobs.delete(job.url);
+};
 
 const tried = new WeakMap<HTMLVideoElement, number>();
 const RETRY = 1500;
@@ -18,6 +103,14 @@ const RETRY = 1500;
 export const runLoop = (v: HTMLVideoElement, on: boolean): void => {
   if (!on) {
     if (!v.paused) v.pause();
+    dropLoop(v);
+    return;
+  }
+  wanted.add(v);
+  if (!v.src) {
+    // prima la copertina: è quella che si vede
+    const cover = v.previousElementSibling;
+    if (!(cover instanceof HTMLImageElement) || cover.complete) askLoop(v, 0);
     return;
   }
   if (!v.paused) return;

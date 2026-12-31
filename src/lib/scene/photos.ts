@@ -214,6 +214,8 @@ export class Photos {
   private H = 1;
   private dpr = 1;
   private queue = 0;
+  /** c'è una scheda aperta: arriva solo la foto del lavoro da cui si è partiti, le altre aspettano */
+  private still = false;
   /** la fila in corso, o -1: mentre gira si accorge da sola di ciò che cambia */
   private running = -1;
   private want = 0;
@@ -268,6 +270,13 @@ export class Photos {
     this.slots = shots.map((s) => ({ shots: s }));
     this.want = first;
     void this.fetchAll();
+  }
+
+  /** Con una scheda aperta la rete è tutta sua. */
+  wait(on: boolean): void {
+    if (this.still === on) return;
+    this.still = on;
+    if (!on) void this.fetchAll();
   }
 
   /** Il colore della carta: può cambiare mentre la si guarda, e la scritta non va ridisegnata. */
@@ -354,7 +363,7 @@ export class Photos {
         .map((s, i) => ({ s, i }))
         .filter(({ s, i }) => {
           const l = s[side];
-          return s.shots && l !== null && (!l || !this.enough(l, s.shots[side])) && Math.abs(i - this.want) <= this.reach;
+          return s.shots && l !== null && (!l || !this.enough(l, s.shots[side])) && Math.abs(i - this.want) <= (this.still ? 0 : this.reach);
         })
         .sort((x, y) => Math.abs(x.i - this.want) - Math.abs(y.i - this.want))[0];
       if (!next) { this.running = -1; return; }

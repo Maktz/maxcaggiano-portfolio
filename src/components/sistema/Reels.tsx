@@ -1,9 +1,9 @@
-import { useEffect, useImperativeHandle, useMemo, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent, type Ref } from 'react';
+import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent, type Ref } from 'react';
 import { LayoutGrid, Send } from 'lucide-react';
 import type { Project } from '@/data/projects';
 import type { WorkEntry } from '@/data/sistema';
 import { SLOW, ease, sayPace } from '@/lib/drift';
-import { canLoop, runLoop } from '@/lib/loops';
+import { askLoop, canLoop, dropLoop, runLoop } from '@/lib/loops';
 import { altOf, posterOf } from '@/lib/mediaSphere';
 import { duskOf, handOf, passage, travelOf } from '@/lib/passage';
 import { pathOf } from '@/lib/projectPath';
@@ -56,6 +56,11 @@ export default function Reels({ handle, projects, works, covered, onOpen, onShar
   stopRef.current = covered || held;
   const heldRef = useRef(false);
   heldRef.current = held;
+  const coveredRef = useRef(covered);
+  coveredRef.current = covered;
+  // chi arriva su una scheda da un link non vede ancora il feed: i vicini e i loro tagli si preparano quando la chiude
+  const [met, setMet] = useState(!covered);
+  useEffect(() => { if (!covered) setMet(true); }, [covered]);
 
   useEffect(() => {
     const el = root.current;
@@ -121,6 +126,11 @@ export default function Reels({ handle, projects, works, covered, onOpen, onShar
       s.pace = ease(s.pace, heldRef.current ? SLOW : 1, dt / 1000);
       if (go || heldRef.current) sayPace(s.pace);
       if (video) runLoop(video, go);
+      // con una finestra sopra non si scarica niente. Se no arrivano prima il prossimo taglio di questo reel, poi l'inizio di quello dopo
+      if (!coveredRef.current) boxes.current.slice(s.front, s.front + 2).forEach((box, k) => {
+        const soon = box?.querySelector<HTMLVideoElement>(`.cut[data-i="${((s.at[s.front + k] ?? 0) + 1) % (reels[s.front + k]?.length || 1)}"] video`);
+        if (soon && !soon.src) askLoop(soon, k + 1);
+      });
       // la tappa cade su un pixel intero: il primo reel può fermarsi un soffio prima di 1, ed è arrivato lo stesso
       const pale = s.top && (a >= 0 || p > 0.98) && at < reels.length;
       // durante il passaggio il montaggio aspetta: si torna sul taglio da cui si era partiti
@@ -190,7 +200,7 @@ export default function Reels({ handle, projects, works, covered, onOpen, onShar
             <i className="reel-dusk" />
             {/* i vicini hanno già pronto anche il taglio dopo la copertina: chi scorre in fretta non aspetta.
                 Il taglio appena passato resta sotto a quello nuovo: fra i due non c'è mai il fondo */}
-            {takes.map((c, k) => (Math.abs(i - front) < 2 && (k === cut || k === next || (on && (k === 0 || k === was)))
+            {takes.map((c, k) => ((met ? Math.abs(i - front) < 2 : on) && (k === cut || k === next || (on && (k === 0 || k === was)))
               ? <Take key={c.key} c={c} i={k} state={k === cut ? 'on' : k === was && on ? 'was' : ''} size={size} title={p.title} />
               : null))}
             <div className="reel-over">
@@ -252,6 +262,8 @@ const pass = (reel: HTMLElement, shown: HTMLElement | undefined, c: ReelCut, [W,
 /** Un taglio: un'immagine che si avvicina appena, o un pezzo di video muto. */
 function Take({ c, i, state, size: [W, H], title }: { c: ReelCut; i: number; state: '' | 'on' | 'was'; size: [number, number]; title: string }) {
   const { box } = placeCut(c, W, H);
+  const film = useRef<HTMLVideoElement | null>(null);
+  const hold = useCallback((v: HTMLVideoElement | null) => { if (!v && film.current) dropLoop(film.current); film.current = v; }, []);
   return (
     <div
       className={`cut ${state}`.trim()}
@@ -260,7 +272,7 @@ function Take({ c, i, state, size: [W, H], title }: { c: ReelCut; i: number; sta
       style={{ left: box.x, top: box.y, width: box.w, height: box.h, '--ms': `${c.ms}ms`, backgroundImage: c.still ? `url(${c.still})` : undefined, boxShadow: c.flat ? `0 0 0 100vmax ${c.flat.color}` : undefined } as CSSProperties}
     >
       {c.video ? (
-        <video src={c.video} poster={c.still} muted loop playsInline preload="auto" tabIndex={-1} aria-label={altOf(c.url ?? '', title)} />
+        <video ref={hold} data-src={c.video} poster={c.still} muted loop playsInline preload="auto" tabIndex={-1} aria-label={altOf(c.url ?? '', title)} />
       ) : (
         <img
           src={cutSrc(c, W, H)}

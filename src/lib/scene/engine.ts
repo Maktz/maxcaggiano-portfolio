@@ -328,6 +328,7 @@ export class Scene {
 
   setDossier(on: boolean): void {
     this.doss = on;
+    this.photos?.wait(on);
   }
 
   /** L'ultimo tocco sulla scena: da lì parte un anello d'onda. */

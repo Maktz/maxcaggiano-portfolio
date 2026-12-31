@@ -23,7 +23,7 @@ export default function BookFigure({ fig, pages, onOpen }: { fig: ProcessFigure;
   const [page, setPage] = useState(0);
   // la pagina verso cui si sta andando: due clic veloci sulla freccia ne girano due, anche se la prima è ancora in viaggio
   const target = useRef({ page: 0, at: 0 });
-  // le pagine si scaricano man mano; quando si comincia a sfogliare servono tutte, o si vedrebbero buchi
+  // le prime due pagine arrivano quando il documento si avvicina (lib/ahead.ts); quando si comincia a sfogliare servono tutte, o si vedrebbero buchi
   const [eager, setEager] = useState(false);
 
   const turn = (d: number) => {
@@ -77,7 +77,7 @@ export default function BookFigure({ fig, pages, onOpen }: { fig: ProcessFigure;
           onScroll={(e) => setPage(Math.round(e.currentTarget.scrollLeft / Math.max(1, e.currentTarget.clientWidth)))}
         >
           {pages.map((url, i) => (
-            <img key={url} src={thumbOf(url, 960)} alt={i ? '' : fig.caption} loading={eager || i < 2 ? 'eager' : 'lazy'} decoding="async" draggable={false} style={fig.ratio ? { aspectRatio: String(fig.ratio) } : undefined} />
+            <img key={url} src={thumbOf(url, 960)} alt={i ? '' : fig.caption} loading={eager ? 'eager' : 'lazy'} decoding="async" draggable={false} style={fig.ratio ? { aspectRatio: String(fig.ratio) } : undefined} />
           ))}
         </div>
       </div>

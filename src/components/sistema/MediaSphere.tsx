@@ -73,6 +73,8 @@ export default function MediaSphere({ items, title, onOpen, focus }: Props) {
   const loops = useRef<(HTMLVideoElement | null)[]>([]);
   // con un elemento aperto in grande la sfera è coperta: le anteprime si fermano
   const covered = useRef(false);
+  // sul telefono la scheda scorre e la sfera esce dallo schermo: lì i suoi video non li vede nessuno
+  const away = useRef(false);
   covered.current = focus !== null;
   // si entra dalla copertina, o dall'immagine toccata nella parete: quella sta davanti
   const lead = useMemo(() => {
@@ -237,10 +239,12 @@ export default function MediaSphere({ items, title, onOpen, focus }: Props) {
         clear.current[i] = live;
         el.tabIndex = live ? 0 : -1;
       });
-      const front = covered.current ? [] : seen.filter((o) => loops.current[o.i] && o.t > 0.58).slice(0, LIVE).map((o) => o.i);
+      const front = covered.current || away.current ? [] : seen.filter((o) => loops.current[o.i] && o.t > 0.58).slice(0, LIVE).map((o) => o.i);
       loops.current.forEach((v, i) => { if (v) runLoop(v, front.includes(i)); });
     };
     raf = requestAnimationFrame(frame);
+    const eye = new IntersectionObserver(([e]) => { away.current = !e.isIntersecting; });
+    eye.observe(stage);
 
     // la rotella fa girare la sfera; il trascinamento la fa girare in tutte e due le direzioni
     const hold = () => { tg.idleAt = performance.now() + 4000; };
@@ -284,6 +288,7 @@ export default function MediaSphere({ items, title, onOpen, focus }: Props) {
     return () => {
       cancelAnimationFrame(raf);
       ro.disconnect();
+      eye.disconnect();
       stage.removeEventListener('wheel', onWheel);
       stage.removeEventListener('pointerdown', onDown);
       removeEventListener('pointermove', onMove);

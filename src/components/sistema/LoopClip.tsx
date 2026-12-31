@@ -1,5 +1,5 @@
-import { useEffect, useRef } from 'react';
-import { canLoop, runLoop } from '@/lib/loops';
+import { useCallback, useEffect, useRef } from 'react';
+import { canLoop, dropLoop, runLoop } from '@/lib/loops';
 import { altOf, posterOf } from '@/lib/mediaSphere';
 
 interface Props {
@@ -14,13 +14,24 @@ interface Props {
  */
 export default function LoopClip({ url, onLoop }: Props) {
   const ref = useRef<HTMLVideoElement | null>(null);
+  const near = useRef(false);
   const poster = posterOf(url);
   const auto = !onLoop;
+  // sempre la stessa funzione: con una nuova a ogni disegno il filmato risulterebbe tolto e rimesso, e quello che sta arrivando si fermerebbe
+  const tell = useRef(onLoop);
+  tell.current = onLoop;
+  const hold = useCallback((v: HTMLVideoElement | null) => {
+    if (!v && ref.current) dropLoop(ref.current);
+    ref.current = v;
+    tell.current?.(v);
+  }, []);
+  // il filmato aspetta la sua copertina, che arrivi o no: se nel frattempo è già in vista parte adesso
+  const covered = () => { if (near.current && ref.current) runLoop(ref.current, true); };
 
   useEffect(() => {
     const v = ref.current;
     if (!v || !auto) return undefined;
-    const io = new IntersectionObserver(([e]) => runLoop(v, e.isIntersecting), { threshold: 0.35 });
+    const io = new IntersectionObserver(([e]) => runLoop(v, (near.current = e.isIntersecting)), { threshold: 0.35 });
     io.observe(v);
     return () => io.disconnect();
   }, [auto, url]);
@@ -28,12 +39,22 @@ export default function LoopClip({ url, onLoop }: Props) {
   if (!poster) return null;
   return (
     <>
-      <img src={poster.src} alt={altOf(url, '')} loading="lazy" decoding="async" draggable={false} style={auto ? { aspectRatio: String(poster.ratio) } : undefined} />
+      <img
+        src={poster.src}
+        alt={altOf(url, '')}
+        loading="lazy"
+        decoding="async"
+        draggable={false}
+        style={auto ? { aspectRatio: String(poster.ratio) } : undefined}
+        onLoad={covered}
+        onError={covered}
+      />
       {canLoop && (
         <video
-          ref={(v) => { ref.current = v; onLoop?.(v); }}
+          key={poster.loop}
+          ref={hold}
           className="loop"
-          src={poster.loop}
+          data-src={poster.loop}
           muted
           loop
           playsInline

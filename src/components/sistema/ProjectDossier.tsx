@@ -2,6 +2,7 @@ import { Fragment, useCallback, useEffect, useRef, useState, type CSSProperties 
 import Lenis from 'lenis';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { GalleryItem, ProcessFigure, Project, StoryBlock } from '@/data/projects';
+import { fetchAhead } from '@/lib/ahead';
 import { canLoop } from '@/lib/loops';
 import { altOf, posterOf, thumbOf } from '@/lib/mediaSphere';
 import { reducedMotion } from '@/lib/motionPreference';
@@ -251,6 +252,19 @@ export default function ProjectDossier({ projects, index, item, tag, onItem, onT
     };
     // cambiando progetto la colonna è un'altra: legato alla prima, lo scroll morbido si perdeva
   }, [index]);
+  // le immagini del racconto arrivano prima di chi legge. A scorrere è la colonna del testo su computer, tutta la scheda sul telefono
+  useEffect(() => {
+    const wide = matchMedia('(min-width: 901px)');
+    let stop = () => {};
+    const start = () => {
+      stop();
+      const text = textRef.current, root = wide.matches ? text : sheetRef.current;
+      if (text && root) stop = fetchAhead(root, text);
+    };
+    start();
+    wide.addEventListener('change', start);
+    return () => { stop(); wide.removeEventListener('change', start); };
+  }, [p]);
   // la rotella sopra la barra scorre il racconto: alzata, ne copre la fine
   useEffect(() => {
     const dial = document.querySelector('.gd-zone');
