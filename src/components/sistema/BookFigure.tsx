@@ -4,6 +4,7 @@ import type { ProcessFigure } from '@/data/projects';
 import { useSideWheel } from '@/hooks/useSideWheel';
 import { thumbOf } from '@/lib/mediaSphere';
 import { reducedMotion } from '@/lib/motionPreference';
+import FigureKind from './FigureKind';
 
 /** Quanto deve correre il mouse perché sia una pagina girata e non un clic. */
 const DRAG = 36;
@@ -47,7 +48,7 @@ export default function BookFigure({ fig, pages, onOpen }: { fig: ProcessFigure;
 
   return (
     <figure className={fig.label === 'Archivio' ? 'd-fig d-book past' : 'd-fig d-book'} onKeyDown={onKey}>
-      {fig.label && <span className="d-fig-kind t-ui">{fig.label}</span>}
+      <FigureKind of={fig} />
       <div
         ref={viewRef}
         className="d-book-view"

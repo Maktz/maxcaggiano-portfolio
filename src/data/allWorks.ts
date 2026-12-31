@@ -56,7 +56,7 @@ export const OTHER_WORKS: OtherWork[] = [
   {
     name: 'DolceLupo',
     what: 'Video, Tito, 2023',
-    more: 'Siamo in falegnameria. Una sagoma ripassata a matita, la sega a nastro, e l’asse diventa una testa di lupo su cui si taglia il cioccolato.',
+    more: 'Prima del cioccolato c’è il tagliere. Il video racconta come un’asse di legno prende la forma di una testa di lupo.',
     media: [old('freelance-dolcelupo', 'Video DolceLupo: in falegnameria un’asse di legno diventa il tagliere per il cioccolato', true)],
   },
   {
@@ -89,13 +89,13 @@ export const OTHER_WORKS: OtherWork[] = [
   {
     name: 'BeQui Smart Café',
     what: 'Grafiche e menu, art direction di Michele Arleo, 2026',
-    more: 'Il bar accetta i buoni pasto, e due mani ne reggono uno come un trofeo. Il menu cambia ogni giorno, il blu e il rosa restano.',
+    more: 'Un menu diverso ogni giorno, per un bar che si riconosce sempre: cambia il piatto, il blu e il rosa restano.',
     media: [old('freelance-bequi', 'Grafiche per BeQui Smart Café: menu del giorno, buoni pasto e Sit-in Coffee')],
   },
   {
     name: 'Lucus Fest',
     what: 'Festival di BASIC Records, volantini e social, 2022',
-    more: 'Tre giorni di luglio in un agriturismo di Vaglio, sotto un albero e un colibrì. Nel pieghevole ci sono gli artisti, i laboratori e dove piantare la tenda.',
+    more: 'Il tema del 2022 era un volo, “Welcome aboard our flight to the light”. Un pieghevole solo tiene tutto il festival: artisti, laboratori, campeggio.',
     media: [
       m('lucus-volantino', 'Il pieghevole del Lucus Fest 2022'),
       m('lucus-marchio', 'L’albero e il colibrì del Lucus Fest'),
@@ -105,7 +105,7 @@ export const OTHER_WORKS: OtherWork[] = [
   {
     name: 'Consulte studentesche',
     what: 'Logo e social per il 30° anniversario, Potenza, 2026',
-    more: 'Un convegno al liceo Flacco, con un deputato e i consiglieri fra i relatori e gli studenti ad ascoltare. Doveva essere istituzionale e leggersi bene anche con la dislessia: i titoli sono in Incostant, di Type01. Il marchio è il numero, con il tricolore sotto.',
+    more: 'Trent’anni di consulte studentesche, in un convegno al liceo Flacco. Il tono doveva essere istituzionale e i testi leggibili anche con la dislessia: i titoli sono in Incostant, di Type01. Il marchio è il numero stesso.',
     media: [
       m('consulte-marchio', 'Il marchio del 30° anniversario delle consulte studentesche, bianco su blu con il tricolore'),
       m('consulte-locandina', 'La locandina del convegno “Una voce che resta”, il 10 ottobre 2026 al Liceo Flacco di Potenza'),
@@ -118,7 +118,7 @@ export const OTHER_WORKS: OtherWork[] = [
   {
     name: 'Pipistrello Pub',
     what: 'Identità digitale, Potenza, 2022–2025',
-    more: 'Le stesse caselle nere tengono tutto: i dj di Bosco Elettronico appesi a un albero, un panino, la storia di una birra. BASIC Records ci ha suonato per Live Sequences e per Halloween.',
+    more: 'Una griglia di caselle nere per tutto quello che succede al pub: le serate, il menu, le birre. Per Bosco Elettronico i nomi dei dj sono i rami, e a ogni data l’albero cambia colore. BASIC Records ci ha suonato per Live Sequences e per Halloween.',
     media: [
       m('pipistrello-logo', 'Il marchio del Pipistrello Pub'),
       m('pipistrello-bosco-nero', 'Bosco Elettronico, Urban jungle vol. 2: i nomi dei dj sui rami di un albero nero e arancione'),

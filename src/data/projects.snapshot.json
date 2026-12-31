@@ -367,7 +367,7 @@
     "width": 2400
    },
    {
-    "caption": "Lo studio dell’allestimento per il Terminal Gallitello: stendardo sulla facciata e totem all’ingresso.",
+    "caption": "Lo studio dell’allestimento per il Terminal Gallitello.",
     "clips": null,
     "height": 1800,
     "kind": "Applicazioni",
@@ -481,7 +481,7 @@
     "width": 2400
    },
    {
-    "caption": "Il Terminal nel 2026 con i percorsi di pubblico e viaggiatori, lo schema del palco e la pianta del 2025.",
+    "caption": "Percorsi, palco e pianta del Terminal.",
     "clips": null,
     "height": 1348,
     "kind": "Planimetria",
@@ -634,7 +634,7 @@
     "width": 1600
    },
    {
-    "caption": "Archivio Materico di Progetto 131: il libro finito, lo striscione sui binari, i materiali.",
+    "caption": "Archivio Materico, il laboratorio di Progetto 131.",
     "clips": null,
     "height": 2000,
     "kind": "Laboratori",
@@ -666,7 +666,7 @@
     "width": 2100
    },
    {
-    "caption": "MSD Design monta la lounge, il Terminal il giorno prima, le porte che si aprono.",
+    "caption": "Dal montaggio all’apertura delle porte.",
     "clips": [
      "https://cdn.sanity.io/files/iu3awpfi/production/08adeeef56f3e4e9545699e03e3465e23e25396e.mp4",
      "https://cdn.sanity.io/files/iu3awpfi/production/197a988fb51804e9e5b393ebe7ed2e94fa7b1bea.mp4",
@@ -892,7 +892,7 @@
     "children": [
      {
       "marks": [],
-      "text": "L’anno dopo da quelle relazioni sono nate delle partnership. Progetto 131, che mette insieme gruppi creativi lucani, ha aperto Archivio Materico: si andava a caccia di texture al Terminal Gallitello e ogni gruppo scriveva un capitolo dello stesso libro. Lo tengono insieme dei bulloni, come quello di Depero. [[archivio-materico]]"
+      "text": "L’anno dopo da quelle relazioni sono nate delle partnership. Progetto 131, che mette insieme gruppi creativi lucani, ha aperto Archivio Materico: si andava a caccia di texture al Terminal Gallitello e ogni gruppo scriveva un capitolo dello stesso libro. Ne è uscito un volume imbullonato, come quello di Depero. [[archivio-materico]]"
      }
     ],
     "listItem": null,
@@ -912,7 +912,7 @@
     "children": [
      {
       "marks": [],
-      "text": "Un micelio scompone quello che trova, lo rende fertile e mette in contatto piante lontane. Qui la materia era una stazione, e i treni delle Appulo Lucane passavano accanto ai tavoli. MSD Design nel 2025 era tra gli sponsor, nel 2026 ha arredato la lounge con i suoi pezzi. Avena, AutoElite e UnIdea sono tornati; con loro sono arrivati BCC Basilicata, Il Salone di Gino, l’Ordine degli Architetti e il B&B Al Convento."
+      "text": "Un micelio scompone quello che trova, lo rende fertile e mette in contatto piante lontane. Qui la materia era una stazione: il Terminal Gallitello ha continuato a far partire i treni, e intanto era la sede di un festival. MSD Design nel 2025 era tra gli sponsor, nel 2026 la lounge l’ha arredata lei. Avena, AutoElite e UnIdea sono tornati; con loro sono arrivati BCC Basilicata, Il Salone di Gino, l’Ordine degli Architetti e il B&B Al Convento."
      }
     ],
     "listItem": null,
@@ -932,7 +932,7 @@
     "children": [
      {
       "marks": [],
-      "text": "Il giorno prima il Terminal è vuoto, e qualcuno ci porta a spasso il cane. Poi arriva il furgone dei divani, e sulla scaletta qualcuno aggiunge a mano “Prova in Pausona”. [[quinte]] Molte di queste storie le hanno pubblicate gli altri, relatori, volontari e pubblico, taggando il festival. [[backstage]]"
+      "text": "Il giorno prima il Terminal è una stazione vuota. Il giorno dopo si aprono le porte su un palco, una mostra e una lounge. [[quinte]] Il resto lo hanno raccontato gli altri: relatori, volontari e pubblico, storia dopo storia. [[backstage]]"
      }
     ],
     "listItem": null,
@@ -952,7 +952,7 @@
     "children": [
      {
       "marks": [],
-      "text": "Il digital marketing di Life l’ho seguito io, dai testi dei post alle campagne a pagamento. Per il team ho scritto due guide, una sui copy e una sulle sponsorizzate, così chiunque pubblicasse aveva la stessa voce: giovane, diretta, con frasi tipo “Ogni font è un ecosistema”."
+      "text": "Il digital marketing di Life l’ho seguito io, dai testi dei post alle campagne a pagamento. Per il team ho scritto due guide, una sui copy e una sulle sponsorizzate, così la voce restava una sola, chiunque pubblicasse. Giovane, diretta. Un esempio: “Ogni font è un ecosistema”."
      }
     ],
     "listItem": null,
@@ -1026,7 +1026,7 @@
  },
  {
   "_id": "ee3986fb-878b-4f9b-a5d3-d02bfd48dc91",
-  "brief": "Tutte le forme dei corpi. Come tradurre un claim in identità visiva.",
+  "brief": "Un Pride di provincia e un claim preso alla lettera: tutte le forme dei corpi.",
   "client": "Potenza Basilicata Pride",
   "deliverables": [
    "Visual identity",
@@ -1051,13 +1051,13 @@
     "_key": "foto-sottopasso",
     "_type": "image",
     "asset": {
-     "_ref": "image-d50543df10df9674c78ba4c5ac782de7ced32861-1500x2000-jpg",
+     "_ref": "image-58441c5503a8c89e446a1ff1a3e79e291f41e74b-1800x2400-jpg",
      "_type": "reference"
     },
-    "height": 2000,
+    "height": 2400,
     "mimeType": "image/jpeg",
-    "url": "https://cdn.sanity.io/images/iu3awpfi/production/d50543df10df9674c78ba4c5ac782de7ced32861-1500x2000.jpg",
-    "width": 1500
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/58441c5503a8c89e446a1ff1a3e79e291f41e74b-1800x2400.jpg",
+    "width": 1800
    },
    {
     "_key": "1eaec02e748b",
@@ -1072,15 +1072,27 @@
     "width": null
    },
    {
+    "_key": "n1qqsw870",
+    "_type": "image",
+    "asset": {
+     "_ref": "image-7c1fb23f548f6c3b2c7c3695d6e5ddb02534bb50-1600x2400-jpg",
+     "_type": "reference"
+    },
+    "height": 2400,
+    "mimeType": "image/jpeg",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/7c1fb23f548f6c3b2c7c3695d6e5ddb02534bb50-1600x2400.jpg",
+    "width": 1600
+   },
+   {
     "_key": "17aa3987fd94",
     "_type": "image",
     "asset": {
-     "_ref": "image-fda64edc35d870bd57c867d22bab7716684a2b95-2000x1333-jpg",
+     "_ref": "image-2da8e96458bc8a2c4eea05325ce2a4aa7ed03c36-2000x1333-jpg",
      "_type": "reference"
     },
     "height": 1333,
     "mimeType": "image/jpeg",
-    "url": "https://cdn.sanity.io/images/iu3awpfi/production/fda64edc35d870bd57c867d22bab7716684a2b95-2000x1333.jpg",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/2da8e96458bc8a2c4eea05325ce2a4aa7ed03c36-2000x1333.jpg",
     "width": 2000
    },
    {
@@ -1096,15 +1108,27 @@
     "width": null
    },
    {
-    "_key": "video-striscione",
+    "_key": "n1rgvbu82",
     "_type": "file",
     "asset": {
-     "_ref": "file-1af085253b5d0285234f73680016652b34ebee7f-mp4",
+     "_ref": "file-b6ab9b151227a549c7c293724881bd864f870ed1-mp4",
      "_type": "reference"
     },
     "height": null,
     "mimeType": "video/mp4",
-    "url": "https://cdn.sanity.io/files/iu3awpfi/production/1af085253b5d0285234f73680016652b34ebee7f.mp4",
+    "url": "https://cdn.sanity.io/files/iu3awpfi/production/b6ab9b151227a549c7c293724881bd864f870ed1.mp4",
+    "width": null
+   },
+   {
+    "_key": "video-striscione",
+    "_type": "file",
+    "asset": {
+     "_ref": "file-1ad1b5a426559599f2e86aef974d3b6a4c5b6c5a-mp4",
+     "_type": "reference"
+    },
+    "height": null,
+    "mimeType": "video/mp4",
+    "url": "https://cdn.sanity.io/files/iu3awpfi/production/1ad1b5a426559599f2e86aef974d3b6a4c5b6c5a.mp4",
     "width": null
    },
    {
@@ -1120,16 +1144,28 @@
     "width": null
    },
    {
+    "_key": "n1svfeott",
+    "_type": "image",
+    "asset": {
+     "_ref": "image-ddebd176c15812fc54974578d79c6130f0ad86bd-1184x1776-jpg",
+     "_type": "reference"
+    },
+    "height": 1776,
+    "mimeType": "image/jpeg",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/ddebd176c15812fc54974578d79c6130f0ad86bd-1184x1776.jpg",
+    "width": 1184
+   },
+   {
     "_key": "5ceb62622d0c",
     "_type": "image",
     "asset": {
-     "_ref": "image-99f9acce69c59f91404c0975dc1a174222f7f9e7-5184x3456-jpg",
+     "_ref": "image-e7f06217ecaca35ff7330a743f11e4dfbf25a710-2600x1734-jpg",
      "_type": "reference"
     },
-    "height": 3456,
+    "height": 1734,
     "mimeType": "image/jpeg",
-    "url": "https://cdn.sanity.io/images/iu3awpfi/production/99f9acce69c59f91404c0975dc1a174222f7f9e7-5184x3456.jpg",
-    "width": 5184
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/e7f06217ecaca35ff7330a743f11e4dfbf25a710-2600x1734.jpg",
+    "width": 2600
    },
    {
     "_key": "b84e75a7ab12",
@@ -1142,6 +1178,18 @@
     "mimeType": "video/mp4",
     "url": "https://cdn.sanity.io/files/iu3awpfi/production/5035c0f8940e1f7cd819da86609ba47ea9693952.mp4",
     "width": null
+   },
+   {
+    "_key": "n1tay4woh",
+    "_type": "image",
+    "asset": {
+     "_ref": "image-7d614d4f328536802548e177e2540b3617d4523c-1600x2400-jpg",
+     "_type": "reference"
+    },
+    "height": 2400,
+    "mimeType": "image/jpeg",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/7d614d4f328536802548e177e2540b3617d4523c-1600x2400.jpg",
+    "width": 1600
    },
    {
     "_key": "627bc051478b",
@@ -1168,16 +1216,28 @@
     "width": null
    },
    {
+    "_key": "n1uea6lw7",
+    "_type": "file",
+    "asset": {
+     "_ref": "file-ba6a5937a68342027ceb99331a062528e5a30e0f-mp4",
+     "_type": "reference"
+    },
+    "height": null,
+    "mimeType": "video/mp4",
+    "url": "https://cdn.sanity.io/files/iu3awpfi/production/ba6a5937a68342027ceb99331a062528e5a30e0f.mp4",
+    "width": null
+   },
+   {
     "_key": "b253e8b19a30",
     "_type": "image",
     "asset": {
-     "_ref": "image-8bb4522bc83fac4fccbf6bb737e7cbc84c702a7d-5184x3456-jpg",
+     "_ref": "image-4daa9a9c2300e4004d82e6e5a2190d3d761254de-2600x1734-jpg",
      "_type": "reference"
     },
-    "height": 3456,
+    "height": 1734,
     "mimeType": "image/jpeg",
-    "url": "https://cdn.sanity.io/images/iu3awpfi/production/8bb4522bc83fac4fccbf6bb737e7cbc84c702a7d-5184x3456.jpg",
-    "width": 5184
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/4daa9a9c2300e4004d82e6e5a2190d3d761254de-2600x1734.jpg",
+    "width": 2600
    },
    {
     "_key": "prideshowreelmp4",
@@ -1190,6 +1250,18 @@
     "mimeType": "video/mp4",
     "url": "https://cdn.sanity.io/files/iu3awpfi/production/f94013665c1e2f3de0dacbc7d2ce588e91aac9b3.mp4",
     "width": null
+   },
+   {
+    "_key": "n1vev4j25",
+    "_type": "image",
+    "asset": {
+     "_ref": "image-d8902bca59e4eadd73588ed46d05a8f4cfdb415d-1348x2400-jpg",
+     "_type": "reference"
+    },
+    "height": 2400,
+    "mimeType": "image/jpeg",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/d8902bca59e4eadd73588ed46d05a8f4cfdb415d-1348x2400.jpg",
+    "width": 1348
    },
    {
     "_key": "83fb03c73747",
@@ -1214,6 +1286,18 @@
     "mimeType": "video/mp4",
     "url": "https://cdn.sanity.io/files/iu3awpfi/production/98b3968e3c7a1cb930f62a941057d85bb1ffb419.mp4",
     "width": null
+   },
+   {
+    "_key": "n1w1kdrmd",
+    "_type": "image",
+    "asset": {
+     "_ref": "image-405b51f8f52800f80296d753fa7bcf8dd3565963-1184x1776-jpg",
+     "_type": "reference"
+    },
+    "height": 1776,
+    "mimeType": "image/jpeg",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/405b51f8f52800f80296d753fa7bcf8dd3565963-1184x1776.jpg",
+    "width": 1184
    },
    {
     "_key": "bb9c86928f46",
@@ -1243,12 +1327,12 @@
     "_key": "c3b5ce1c1f55",
     "_type": "file",
     "asset": {
-     "_ref": "file-5de3d193982f5490daadc2bfe88e51c97897d7fc-mov",
+     "_ref": "file-7edf3188a08393777b603808ea64f6b8c830ec47-mp4",
      "_type": "reference"
     },
     "height": null,
-    "mimeType": "video/quicktime",
-    "url": "https://cdn.sanity.io/files/iu3awpfi/production/5de3d193982f5490daadc2bfe88e51c97897d7fc.mov",
+    "mimeType": "video/mp4",
+    "url": "https://cdn.sanity.io/files/iu3awpfi/production/7edf3188a08393777b603808ea64f6b8c830ec47.mp4",
     "width": null
    }
   ],
@@ -1305,19 +1389,19 @@
     "width": 2400
    },
    {
-    "caption": "Tre post in movimento: due open call e “Perché siamo un Pride intersezionale”.",
+    "caption": "La locandina, la data, l’open call.",
     "clips": [
-     "https://cdn.sanity.io/files/iu3awpfi/production/9cc7d6426646875b2410b3aaa06c491014ffb0a9.mp4",
-     "https://cdn.sanity.io/files/iu3awpfi/production/6004a2e84af9a1e04516be1dfd2dfbc5af4d8924.mp4",
-     "https://cdn.sanity.io/files/iu3awpfi/production/691caef29c19221ba86117ecf3c027c346b21138.mp4"
+     "https://cdn.sanity.io/files/iu3awpfi/production/1298c93e7c94d03e56ef95bc34ac1d00f15b24c2.mp4",
+     "https://cdn.sanity.io/files/iu3awpfi/production/336216c16fa0cf6e661e6021dd60faaf3af24852.mp4",
+     "https://cdn.sanity.io/files/iu3awpfi/production/98b3968e3c7a1cb930f62a941057d85bb1ffb419.mp4"
     ],
-    "height": 1442,
+    "height": 1752,
     "kind": "Video",
     "pages": null,
     "rows": null,
-    "tag": "movimento",
-    "url": "https://cdn.sanity.io/images/iu3awpfi/production/283080dbac4ae061ea6d9a3c6dbd93acd61ee64c-1080x1442.jpg",
-    "width": 1080
+    "tag": "moto",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/9ae6f06d3d41c1d6241c121221b5209e2385611e-1312x1752.jpg",
+    "width": 1312
    },
    {
     "caption": "Il tracciato della torre sulla foto, e il logo.",
@@ -1329,6 +1413,39 @@
     "tag": "torre",
     "url": "https://cdn.sanity.io/images/iu3awpfi/production/931a919bc84981c5f19b5d1e413f5cb13d011123-2400x2740.jpg",
     "width": 2400
+   },
+   {
+    "caption": "L’open call, un post per ogni modo di esserci.",
+    "clips": [
+     "https://cdn.sanity.io/files/iu3awpfi/production/9cc7d6426646875b2410b3aaa06c491014ffb0a9.mp4",
+     "https://cdn.sanity.io/files/iu3awpfi/production/5c892c3825ca78c6c517654d92d41bd883d03bab.mp4",
+     "https://cdn.sanity.io/files/iu3awpfi/production/d3a88f99c209c146cdfb8b23673384686f223000.mp4",
+     "https://cdn.sanity.io/files/iu3awpfi/production/0f34799845d6e23cab27fe0fc9f7ba0c61f8f7a4.mp4",
+     "https://cdn.sanity.io/files/iu3awpfi/production/6004a2e84af9a1e04516be1dfd2dfbc5af4d8924.mp4",
+     "https://cdn.sanity.io/files/iu3awpfi/production/7fcf411ac8f33c8b2ed15e230a9d3a5ee9f27f28.mp4"
+    ],
+    "height": 1752,
+    "kind": "Video",
+    "pages": null,
+    "rows": null,
+    "tag": "opencall",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/9ae6f06d3d41c1d6241c121221b5209e2385611e-1312x1752.jpg",
+    "width": 1312
+   },
+   {
+    "caption": "Tre slide animate di “Perché siamo un Pride intersezionale”.",
+    "clips": [
+     "https://cdn.sanity.io/files/iu3awpfi/production/691caef29c19221ba86117ecf3c027c346b21138.mp4",
+     "https://cdn.sanity.io/files/iu3awpfi/production/ae6c2d0aeddab67169d0e9e876e7d075284bbac0.mp4",
+     "https://cdn.sanity.io/files/iu3awpfi/production/d80f4dbc6c54483ff640fcf58c35f6f85e592438.mp4"
+    ],
+    "height": 1752,
+    "kind": "Video",
+    "pages": null,
+    "rows": null,
+    "tag": "intersezioni",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/9ae6f06d3d41c1d6241c121221b5209e2385611e-1312x1752.jpg",
+    "width": 1312
    },
    {
     "caption": "La presentazione per il Comune di Potenza.",
@@ -1354,73 +1471,53 @@
     "width": 2400
    },
    {
-    "caption": "Ogni artista dentro una forma: Lucy e Gama.",
-    "clips": null,
-    "height": 1602,
-    "kind": "Post",
-    "pages": null,
-    "rows": null,
-    "tag": "artisti",
-    "url": "https://cdn.sanity.io/images/iu3awpfi/production/355befae4e493c1d4a92900926d43af31bf618dc-2400x1602.jpg",
-    "width": 2400
-   },
-   {
-    "caption": "Il corteo nel sottopasso, dietro il carro.",
-    "clips": null,
-    "height": 2000,
-    "kind": "Foto",
-    "pages": null,
-    "rows": null,
-    "tag": "sottopasso",
-    "url": "https://cdn.sanity.io/images/iu3awpfi/production/d50543df10df9674c78ba4c5ac782de7ced32861-1500x2000.jpg",
-    "width": 1500
-   },
-   {
-    "caption": "La testa del corteo, la musica in piazza, il corteo di sera.",
+    "caption": "Soledenso, Torre Guevara.",
     "clips": [
-     "https://cdn.sanity.io/files/iu3awpfi/production/1af085253b5d0285234f73680016652b34ebee7f.mp4",
-     "https://cdn.sanity.io/files/iu3awpfi/production/b1d02b5d9f13c5e366642b5fd4a329cf697e9d97.mp4",
-     "https://cdn.sanity.io/files/iu3awpfi/production/8386543642e927941fec50ddab335339dbe8bae1.mp4"
+     "https://cdn.sanity.io/files/iu3awpfi/production/5035c0f8940e1f7cd819da86609ba47ea9693952.mp4",
+     "https://cdn.sanity.io/files/iu3awpfi/production/507f2edc21e315d61816b8629c93ba2a20b52f11.mp4"
+    ],
+    "height": 1752,
+    "kind": "Video",
+    "pages": null,
+    "rows": null,
+    "tag": "soledenso",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/47fa7a761ef9ed9a10b9012cb0fbbc3923185d93-1312x1752.jpg",
+    "width": 1312
+   },
+   {
+    "caption": "Il corteo del 22 agosto 2026.",
+    "clips": [
+     "https://cdn.sanity.io/files/iu3awpfi/production/7edf3188a08393777b603808ea64f6b8c830ec47.mp4",
+     "https://cdn.sanity.io/files/iu3awpfi/production/1ad1b5a426559599f2e86aef974d3b6a4c5b6c5a.mp4",
+     "https://cdn.sanity.io/files/iu3awpfi/production/ecd3a1741449353d0f28bb6e304bbfac4e402de0.mp4"
     ],
     "height": 1920,
     "kind": "Video",
     "pages": null,
     "rows": null,
-    "tag": "evento",
-    "url": "https://cdn.sanity.io/images/iu3awpfi/production/4fb7b9ee89cdd2438660d1c85bfdabd694a1cf98-1080x1920.jpg",
+    "tag": "corteo",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/9cae476a937bff69063d29485dac545b921e4196-1080x1920.jpg",
     "width": 1080
    },
    {
-    "caption": "La festa: pole dance, dj set, il pubblico.",
-    "clips": [
-     "https://cdn.sanity.io/files/iu3awpfi/production/04fd98d0c87e876deceba017e5ba16b365a52e85.mp4",
-     "https://cdn.sanity.io/files/iu3awpfi/production/25b12d5c2c308d84fe6717df9e5201baf2628e58.mp4",
-     "https://cdn.sanity.io/files/iu3awpfi/production/d76c71420742ddc5d4eed305bb280b9907551962.mp4"
-    ],
-    "height": 1920,
-    "kind": "Video",
-    "pages": null,
-    "rows": null,
-    "tag": "festa",
-    "url": "https://cdn.sanity.io/images/iu3awpfi/production/bc2a5c768b7d87230f6d5a1e22cc6248603d5573-1080x1920.jpg",
-    "width": 1080
-   },
-   {
-    "caption": "Il file di stampa e la testa del corteo.",
+    "caption": "Lo striscione, dal file alla strada.",
     "clips": null,
     "height": 2799,
     "kind": "Applicazioni",
     "pages": null,
     "rows": null,
     "tag": "striscione",
-    "url": "https://cdn.sanity.io/images/iu3awpfi/production/5e0fcb3216f08372a1afa67fad90f399d85f4169-2400x2799.jpg",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/a04ef82b76871488d7f3a07146778f7bb629cc99-2400x2799.jpg",
     "width": 2400
    },
    {
-    "caption": "Il percorso del corteo, da Torre Guevara a Parco Baden Powell.",
-    "clips": null,
+    "caption": "Il percorso, da Torre Guevara a Parco Baden Powell.",
+    "clips": [
+     "https://cdn.sanity.io/files/iu3awpfi/production/3bc84903065255727204bc7baab85bbfafcce41e.mp4",
+     "https://cdn.sanity.io/files/iu3awpfi/production/9fe6d0cfb538b54301afe037780bc294dddbc5b7.mp4"
+    ],
     "height": 2050,
-    "kind": "Applicazioni",
+    "kind": "Video",
     "pages": null,
     "rows": null,
     "tag": "percorso",
@@ -1428,13 +1525,169 @@
     "width": 2400
    },
    {
-    "caption": "Gli insight di Instagram del 2026.",
+    "caption": "Lucy, durante la parata.",
+    "clips": [
+     "https://cdn.sanity.io/files/iu3awpfi/production/31f98e79c34d532a6a9e516a84b967ff1cd06e28.mp4",
+     "https://cdn.sanity.io/files/iu3awpfi/production/9eb11a70a38b057aa27491e694ee27726c82e9ab.mp4"
+    ],
+    "height": 1752,
+    "kind": "Video",
+    "pages": null,
+    "rows": null,
+    "tag": "lucy",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/5dd01bd67b815e28fa161e4254e12662864f1031-1312x1752.jpg",
+    "width": 1312
+   },
+   {
+    "caption": "Quasi al parco. Foto di Max Caggiano.",
+    "clips": null,
+    "height": 2400,
+    "kind": "Foto",
+    "pages": null,
+    "rows": null,
+    "tag": "sottopasso",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/58441c5503a8c89e446a1ff1a3e79e291f41e74b-1800x2400.jpg",
+    "width": 1800
+   },
+   {
+    "caption": "Soul Fitness, Parco Baden Powell.",
+    "clips": [
+     "https://cdn.sanity.io/files/iu3awpfi/production/b6ab9b151227a549c7c293724881bd864f870ed1.mp4",
+     "https://cdn.sanity.io/files/iu3awpfi/production/9b4008c47fa5b9188ac0384a6458f56f2d441ec5.mp4",
+     "https://cdn.sanity.io/files/iu3awpfi/production/95936df98f78fd4f41cf2ebc3e5cdfedc4e921c0.mp4"
+    ],
+    "height": 1920,
+    "kind": "Video",
+    "pages": null,
+    "rows": null,
+    "tag": "soul-fitness",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/2b0da589898ba6e0cf63d498fc9c472890edd1bb-1080x1920.jpg",
+    "width": 1080
+   },
+   {
+    "caption": "Gama, Parco Baden Powell.",
+    "clips": [
+     "https://cdn.sanity.io/files/iu3awpfi/production/ba6a5937a68342027ceb99331a062528e5a30e0f.mp4",
+     "https://cdn.sanity.io/files/iu3awpfi/production/85a0245c4fa17857a05687dc9b7e574cef8cab3e.mp4",
+     "https://cdn.sanity.io/files/iu3awpfi/production/5563cb498ec859fce7f39028375978531e772b8f.mp4"
+    ],
+    "height": 1920,
+    "kind": "Video",
+    "pages": null,
+    "rows": null,
+    "tag": "gama",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/fb77f1ccfd856168f43c1f699bbe540ad913243f-1080x1920.jpg",
+    "width": 1080
+   },
+   {
+    "caption": "BASIC Records, after party a Parco Baden Powell.",
+    "clips": [
+     "https://cdn.sanity.io/files/iu3awpfi/production/d95c9e5f4773f9b291d2290036412d4fb07c1cf0.mp4",
+     "https://cdn.sanity.io/files/iu3awpfi/production/9f1636e73692ecf6986d0f31e4a1b701c65b0aa5.mp4",
+     "https://cdn.sanity.io/files/iu3awpfi/production/a1fb8725ac8589348b197dc6cb8319138a5747af.mp4"
+    ],
+    "height": 1920,
+    "kind": "Video",
+    "pages": null,
+    "rows": null,
+    "tag": "basic",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/e0ff62f39ef2e8943f1fc049d4e2e90600e05113-1080x1920.jpg",
+    "width": 1080
+   },
+   {
+    "caption": "Foto di @fotosfigate, Pride 2025.",
+    "clips": null,
+    "height": 2400,
+    "kind": "Foto",
+    "pages": [
+     "https://cdn.sanity.io/images/iu3awpfi/production/7d614d4f328536802548e177e2540b3617d4523c-1600x2400.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/7c1fb23f548f6c3b2c7c3695d6e5ddb02534bb50-1600x2400.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/8c02037848e9f7cf608b8c800575feb37f1e33a4-1600x2400.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/1acfa5a177d3fcdb07fc746a6bb6a8480746c37a-1600x2400.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/246dcf1953a0bde5a6d6f0283141a43c573680fb-1600x2400.jpg"
+    ],
+    "rows": null,
+    "tag": "foto-figate",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/7d614d4f328536802548e177e2540b3617d4523c-1600x2400.jpg",
+    "width": 1600
+   },
+   {
+    "caption": "Foto di @lauraapmp__, Pride 2025.",
+    "clips": null,
+    "height": 1776,
+    "kind": "Foto",
+    "pages": [
+     "https://cdn.sanity.io/images/iu3awpfi/production/ddebd176c15812fc54974578d79c6130f0ad86bd-1184x1776.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/405b51f8f52800f80296d753fa7bcf8dd3565963-1184x1776.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/5ce071a2261e9e9a28cff4e6722158e9b8ec919a-1184x1776.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/0dd459b8649ed04564d67548b2e7b9bccc1c5974-1776x1184.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/b130cd9a5824263821ad1e71db07af40862f77ff-1776x1184.jpg"
+    ],
+    "rows": null,
+    "tag": "foto-laura",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/ddebd176c15812fc54974578d79c6130f0ad86bd-1184x1776.jpg",
+    "width": 1184
+   },
+   {
+    "caption": "Foto di @alssfn, Pride 2025.",
+    "clips": null,
+    "height": 2400,
+    "kind": "Foto",
+    "pages": [
+     "https://cdn.sanity.io/images/iu3awpfi/production/d8902bca59e4eadd73588ed46d05a8f4cfdb415d-1348x2400.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/ea5ae6eb6005178ec0fb7634abe7ececd835abc0-1348x2400.jpg",
+     "https://cdn.sanity.io/images/iu3awpfi/production/fe1e25f9cda46f9881301c5848259f5fc11d45e6-1348x2400.jpg"
+    ],
+    "rows": null,
+    "tag": "foto-alessia",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/d8902bca59e4eadd73588ed46d05a8f4cfdb415d-1348x2400.jpg",
+    "width": 1348
+   },
+   {
+    "caption": "Insight di Instagram, account @potenzabasilicata.pride, dal 3 giugno al 31 agosto 2026.",
     "clips": null,
     "height": 1980,
     "kind": "Dati",
     "pages": null,
-    "rows": null,
+    "rows": [
+     {
+      "group": null,
+      "label": "visualizzazioni in 90 giorni",
+      "value": "241.149"
+     },
+     {
+      "group": null,
+      "label": "da chi non seguiva l’account",
+      "value": "59,8%"
+     },
+     {
+      "group": "Dove sono state viste",
+      "label": "Storie",
+      "value": "106.000"
+     },
+     {
+      "group": "Dove sono state viste",
+      "label": "Post",
+      "value": "84.000"
+     },
+     {
+      "group": "Dove sono state viste",
+      "label": "Reel",
+      "value": "39.000"
+     }
+    ],
     "tag": "dati",
+    "url": "https://cdn.sanity.io/images/iu3awpfi/production/ccb98f1ecfc160a48105778ef5739a670897284d-2760x1980.jpg",
+    "width": 2760
+   },
+   {
+    "caption": "Il profilo e gli insight, ad agosto 2026.",
+    "clips": null,
+    "height": 1980,
+    "kind": "Post",
+    "pages": null,
+    "rows": null,
+    "tag": "profilo",
     "url": "https://cdn.sanity.io/images/iu3awpfi/production/ccb98f1ecfc160a48105778ef5739a670897284d-2760x1980.jpg",
     "width": 2760
    },
@@ -1520,7 +1773,7 @@
     "children": [
      {
       "marks": [],
-      "text": "Il carattere fa la stessa cosa. È uno solo, il Martian Grotesk, e dentro una frase può passare dal sottile al nerissimo. [[caratteri]] Sui social non sta mai fermo niente: le forme girano, le parole cambiano peso."
+      "text": "Il carattere fa la stessa cosa. È uno solo, il Martian Grotesk, e dentro una frase può passare dal sottile al nerissimo. [[caratteri]] Sui social non sta mai fermo niente: le forme girano, le parole cambiano peso. [[moto]]"
      }
     ],
     "listItem": null,
@@ -1560,7 +1813,7 @@
     "children": [
      {
       "marks": [],
-      "text": "Un Pride in una città piccola ha bisogno di sapere chi c’è. Due open call, una per chi si esibisce e una per le associazioni, sono uscite sui social con la stessa identità del corteo: chiunque poteva proporsi. Un terzo post spiega perché è un Pride intersezionale. [[movimento]]"
+      "text": "Un Pride in una città piccola ha bisogno di sapere chi c’è. L’open call lo ha chiesto a tutti: chi suona, chi mixa, chi fotografa, chi si esibisce per strada, le associazioni, i negozi disposti a esporre la bandiera. [[opencall]] Una serie a parte spiega perché è un Pride intersezionale. [[intersezioni]]"
      }
     ],
     "listItem": null,
@@ -1600,7 +1853,17 @@
     "children": [
      {
       "marks": [],
-      "text": "Con il team abbiamo scelto anche gli artisti e la musica. Il riferimento era “Bring Your Love” di Madonna e Sabrina Carpenter; attorno Raffaella Carrà, Loredana Bertè, Queen, Cher, Lady Gaga, Britney Spears, Beyoncé e Charli xcx, poi sonorità latine e dance-pop di oggi. Volevamo che al corteo chiunque, a qualsiasi età, riconoscesse il pezzo al primo ascolto. [[artisti]]"
+      "text": "Con il team abbiamo scelto anche gli artisti e la musica. Il riferimento era “Bring Your Love” di Madonna e Sabrina Carpenter; attorno Raffaella Carrà, Loredana Bertè, Queen, Cher, Lady Gaga, Britney Spears, Beyoncé e Charli xcx, poi sonorità latine e dance-pop di oggi. Volevamo che al corteo chiunque, a qualsiasi età, riconoscesse il pezzo al primo ascolto."
+     }
+    ],
+    "listItem": null,
+    "style": "normal"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "Ogni artista ha avuto una forma e un colore: prima sui social, uno alla volta, poi per strada."
      }
     ],
     "listItem": null,
@@ -1620,7 +1883,7 @@
     "children": [
      {
       "marks": [],
-      "text": "Più di 500 persone hanno attraversato il centro storico fino a Parco Baden Powell. [[sottopasso]] In testa c’era lo striscione, con le quattro forme e il claim. [[evento]] [[striscione]] [[percorso]]"
+      "text": "Il concentramento è alle quattro, sotto la torre. Primi in scaletta Soledenso, chitarra e voce. [[soledenso]]"
      }
     ],
     "listItem": null,
@@ -1630,7 +1893,67 @@
     "children": [
      {
       "marks": [],
-      "text": "Dopo il tramonto si è continuato a ballare, con lo striscione appeso davanti al palco. [[festa]]"
+      "text": "Poi si parte. Più di 500 persone attraversano il centro storico e scendono fino a Parco Baden Powell. [[corteo]] [[striscione]] [[percorso]]"
+     }
+    ],
+    "listItem": null,
+    "style": "normal"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "Lungo la strada c’è Lucy, drag nata a Tricarico nel 2021, a una festa in casa. [[lucy]] [[sottopasso]]"
+     }
+    ],
+    "listItem": null,
+    "style": "normal"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "Al parco è già buio, e la festa comincia in aria con la pole dance di Soul Fitness. [[soul-fitness]]"
+     }
+    ],
+    "listItem": null,
+    "style": "normal"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "Il set di Gama sta a metà fra un concerto e un dj set: le sue canzoni dentro un flusso che non si ferma. [[gama]]"
+     }
+    ],
+    "listItem": null,
+    "style": "normal"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "Alle undici e mezza si balla ancora, con i dj di BASIC Records. È un altro dei miei lavori, e da tre anni al Pride porta l’impianto. [[basic]]"
+     }
+    ],
+    "listItem": null,
+    "style": "normal"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "Chi c’era"
+     }
+    ],
+    "listItem": null,
+    "style": "h3"
+   },
+   {
+    "children": [
+     {
+      "marks": [],
+      "text": "Tutte le forme dei corpi sono queste. Le foto sono del 2025, di @fotosfigate, @lauraapmp__ e @alssfn. [[foto-figate]] [[foto-laura]] [[foto-alessia]]"
      }
     ],
     "listItem": null,
@@ -1650,17 +1973,7 @@
     "children": [
      {
       "marks": [],
-      "text": "Sui social il Pride è cominciato settimane prima: le open call, gli artisti uno alla volta, poi il percorso."
-     }
-    ],
-    "listItem": null,
-    "style": "normal"
-   },
-   {
-    "children": [
-     {
-      "marks": [],
-      "text": "Nei 30 giorni attorno all’evento l’account ha fatto oltre 221.000 visualizzazioni e 3.300 interazioni; in 90 giorni più di 241.000 e quasi 4.000. Quasi il 60% arriva da chi non ci seguiva. [[dati]] [[post]]"
+      "text": "Sui social il Pride è cominciato settimane prima: l’open call, gli artisti uno alla volta, poi il percorso. Quasi tutto è successo in agosto: 221.000 visualizzazioni su 241.000, e 3.366 interazioni. [[dati]] [[profilo]] [[post]]"
      }
     ],
     "listItem": null,
@@ -1961,7 +2274,7 @@
     "width": 2400
    },
    {
-    "caption": "Il retino da vicino: i punti gialli sulla carta naturale.",
+    "caption": "Il retino, da vicino.",
     "clips": null,
     "height": 1600,
     "kind": "Costruzione",
@@ -2045,7 +2358,7 @@
     "children": [
      {
       "marks": [],
-      "text": "Nucleo Sonoro è una sala prove e uno studio di registrazione, mixing e mastering in Viale del Basento, a Potenza. Lo spazio funzionava già, con i suoi pannelli acustici arancioni. Mancava un’identità."
+      "text": "Nucleo Sonoro è una sala prove e uno studio di registrazione, mixing e mastering in Viale del Basento, a Potenza. Lo studio funzionava già. Mancava un’identità."
      }
     ],
     "listItem": null,
@@ -2085,7 +2398,7 @@
     "children": [
      {
       "marks": [],
-      "text": "Si legge nell’avatar di Instagram e su una tote bag. Dalla stessa griglia e dalle stesse curve vengono i pittogrammi. [[pittogrammi]]"
+      "text": "Funziona piccolo in un avatar e grande su una tote bag. Dalla stessa griglia e dalle stesse curve vengono i pittogrammi. [[pittogrammi]]"
      }
     ],
     "listItem": null,
@@ -2797,7 +3110,7 @@
     "children": [
      {
       "marks": [],
-      "text": "Il claim del Lucus è “The Sacred Forest waits for You”, la foresta sacra ti aspetta. La foresta c’è davvero: è il palco principale, sotto gli alberi, fra teli bucati e stoffe fluo. Nel reel di fine festival BASIC lo riassume così: “3 giorni, 2 stage musicali, una comunità danzante”. [[sacred-forest]]"
+      "text": "Il claim del Lucus è “The Sacred Forest waits for You”, la foresta sacra ti aspetta. La foresta c’è davvero, ed è il palco principale: si balla fra gli alberi. Nel reel di fine festival BASIC lo riassume così: “3 giorni, 2 stage musicali, una comunità danzante”. [[sacred-forest]]"
      }
     ],
     "listItem": null,
@@ -2827,7 +3140,7 @@
     "children": [
      {
       "marks": [],
-      "text": "Il 21 agosto 2025 il bosco era un altro, sul Monte Belvedere di Oppido Lucano, per Sylvatica Nox. Il set cominciava alle tre di notte: in consolle io e Scarj, con Keng~ a sorpresa. [[oppido]]"
+      "text": "Il 21 agosto 2025 il bosco era un altro, sul Monte Belvedere di Oppido Lucano, per Sylvatica Nox. Alle tre di notte in consolle c’eravamo io e Scarj, poi Keng~ a sorpresa. [[oppido]]"
      }
     ],
     "listItem": null,
@@ -2857,7 +3170,7 @@
     "children": [
      {
       "marks": [],
-      "text": "Nel carosello che racconta la sua storia BASIC scrive “Through our community, we innovate sound experience in Basilicata”. In pratica è un’associazione, quindi chi entra può farne parte. Per Synapse, il 5 gennaio 2026, il luogo era segreto: lo chiedevi in DM, ti registravi su Resident Advisor e al cancello ritiravi la tessera scontata. La serata è comparsa tra gli eventi popolari del Sud Italia sulla piattaforma. [[storie]] [[tessere]]"
+      "text": "Nel carosello che racconta la sua storia BASIC scrive “Through our community, we innovate sound experience in Basilicata”. In pratica è un’associazione, quindi chi entra può farne parte. Per Synapse, il 5 gennaio 2026, il luogo era segreto: lo chiedevi in DM, ti registravi su Resident Advisor ed entravi da socio. La serata è comparsa tra gli eventi popolari del Sud Italia sulla piattaforma. [[storie]] [[tessere]]"
      }
     ],
     "listItem": null,
@@ -2937,7 +3250,7 @@
     "children": [
      {
       "marks": [],
-      "text": "Il 7 dicembre 2024 BASIC ha portato in consolle Luciano Esse, insieme a KPlay Records. Tutta la serata ha una sola immagine, una sfera di linee su un cielo viola: sui social gira, sui 500 biglietti numerati sta ferma. Al Basiliko’s il nome scorreva sul ledwall, sopra le teste. [[luciano]] [[serata]]"
+      "text": "Il 7 dicembre 2024 BASIC ha portato in consolle Luciano Esse, insieme a KPlay Records. Tutta la serata ha una sola immagine, una sfera di linee su un cielo viola: sui social gira, sui 500 biglietti numerati sta ferma. [[luciano]] [[serata]]"
      }
     ],
     "listItem": null,
@@ -3651,7 +3964,7 @@
     "children": [
      {
       "marks": [],
-      "text": "La prima volta Magnolia si vede su un telefono, in mezzo a decine di altre camere di Bologna. Su Booking la prima foto non è il letto, è l’insegna, con la “g” aperta come un fiore. Chi prenota la ritrova quando arriva in via Oberdan, e poi sulla chiave, sul sapone, sulla lettera di benvenuto. Quando va via lascia un voto: per ora la media è 8,8, su 434 recensioni. [[annunci]]"
+      "text": "La prima volta Magnolia si vede su un telefono, in mezzo a decine di altre camere di Bologna. Su Booking la prima foto non è il letto, è l’insegna: la “g” si vede prima della stanza. Chi prenota la ritrova quando arriva in via Oberdan, e poi sulla chiave, sul sapone, sulla lettera di benvenuto. Quando va via lascia un voto: per ora la media è 8,8, su 434 recensioni. [[annunci]]"
      }
     ],
     "listItem": null,

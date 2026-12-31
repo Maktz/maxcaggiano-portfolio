@@ -17,6 +17,8 @@ const PER_BREAK = 2;
 const AT_END = 3;
 
 const fileOf = (url: string): string => url.split(/[?#]/)[0].split('/').pop() ?? url;
+/** Lo stesso file, anche se arriva con misure diverse in coda all'indirizzo. */
+export const sameFile = (a: string, b: string): boolean => fileOf(a) === fileOf(b);
 
 /**
  * Le righe possibili, nell'ordine dello Studio. La prima grafica è la copertina, che il visitatore ha appena visto;

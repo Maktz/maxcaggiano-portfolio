@@ -7,14 +7,16 @@ import { altOf, posterOf, thumbOf } from '@/lib/mediaSphere';
 import { reducedMotion } from '@/lib/motionPreference';
 import { splitFigure, splitResult } from '@/lib/resultText';
 import DataFigure from './DataFigure';
+import FigureKind from './FigureKind';
 import Odometer from './Odometer';
-import { placePlates, plateRows, type PlateRow, type StoryPiece } from '@/lib/storyPlates';
+import { placePlates, plateRows, sameFile, type PlateRow, type StoryPiece } from '@/lib/storyPlates';
 import { isDerivedBrief, paragraphs, placeFigures, stripTags } from '@/lib/storyText';
 import BookFigure from './BookFigure';
 import BookView from './BookView';
 import ClipsFigure from './ClipsFigure';
 import LoopClip from './LoopClip';
 import MediaSphere from './MediaSphere';
+import PhotosFigure from './PhotosFigure';
 import SoundSwitch from './SoundSwitch';
 
 interface Props {
@@ -45,7 +47,7 @@ const TURN_MS = 220;
 function Figure({ fig, onOpen }: { fig: ProcessFigure; onOpen: (f: ProcessFigure) => void }) {
   return (
     <figure className="d-fig">
-      {fig.label && <span className="d-fig-kind t-ui">{fig.label}</span>}
+      <FigureKind of={fig} />
       <button type="button" className="d-fig-img" onClick={() => onOpen(fig)} aria-label={`Apri in grande: ${fig.caption || fig.label}`}>
         <img src={thumbOf(fig.url, 1400)} alt={altOf(fig.url, fig.caption)} loading="lazy" style={fig.ratio ? { aspectRatio: String(fig.ratio) } : undefined} />
       </button>
@@ -105,6 +107,7 @@ function Story({ parts, onFig, plates }: { parts: StoryPiece[]; onFig: (f: Proce
       const { fig } = b;
       if (fig.rows) out.push(<DataFigure key={i} fig={fig} rows={fig.rows} />);
       else if (fig.clips) out.push(<ClipsFigure key={i} fig={fig} clips={fig.clips} onOpen={(at) => onFig(fig, at)} />);
+      else if (fig.pages && fig.label === 'Foto') out.push(<PhotosFigure key={i} fig={fig} photos={fig.pages} onOpen={(at) => onFig(fig, at)} />);
       else if (fig.pages) out.push(<BookFigure key={i} fig={fig} pages={fig.pages} onOpen={(at) => onFig(fig, at)} />);
       else out.push(<Figure key={i} fig={fig} onOpen={onFig} />);
     }
@@ -311,7 +314,9 @@ export default function ProjectDossier({ projects, index, item, tag, onItem, onT
       : p.strategy && p.strategy !== p.brief
         ? paragraphs(p.strategy).map((text) => ({ kind: 'p', spans: [{ text, strong: false }] }))
         : [];
-  const parts = placePlates(placeFigures(blocks, p.processFigures ?? []), plateRows(gallery, ratioOf, (p.processFigures ?? []).flatMap((f) => [f.url, ...(f.pages ?? [])])));
+  const parts = placePlates(placeFigures(blocks, p.processFigures ?? []), plateRows(gallery, ratioOf, (p.processFigures ?? []).flatMap((f) => [f.url, ...(f.pages ?? []), ...(f.clips ?? [])])));
+  // una foto che sta anche nel racconto porta con sé il nome di chi l'ha scattata, da qualunque parte la si apra
+  const credit = (url: string) => p.processFigures?.find((f) => f.label === 'Foto' && (f.pages ?? [f.url]).some((u) => sameFile(u, url)))?.caption;
 
   return (
     <div className={leaving ? 'dossier out' : 'dossier'} data-from={from} role="dialog" aria-labelledby="dossier-title" data-nohold>
@@ -452,7 +457,7 @@ export default function ProjectDossier({ projects, index, item, tag, onItem, onT
             </figure>
             <div className="d-view-bar t-ui" onClick={(e) => { if (e.target === e.currentTarget) onBack(); }}>
               <span>
-                {view + 1}/{gallery.length}
+                {view + 1}/{gallery.length}{credit(gallery[view].url) && <span className="d-credit">{credit(gallery[view].url)}</span>}
               </span>
               <div className="d-actions">
                 <button type="button" onClick={() => onItem((view - 1 + gallery.length) % gallery.length)}>Precedente</button>

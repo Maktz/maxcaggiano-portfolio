@@ -67,7 +67,7 @@ export const SIDE = {
   },
   about: {
     // le città non si ripetono qui: le dice l'anello accanto
-    body: 'Ho cominciato con BASIC Records, un’etichetta di musica elettronica che oggi fa serate in piazza e ha dei soci con la tessera. Poi una storia Instagram è diventata LIFE Design Festival, di cui sono founder. Ogni volta si decide come parla un brand, che colori ha, dove si incontra la sua gente: si chiama world building. Sono delegato per la Basilicata dell’ADCI, l’Art Directors Club Italiano.',
+    body: 'Ho cominciato con BASIC Records, un’etichetta di musica elettronica che nel frattempo è diventata un’associazione e un festival. Poi una storia Instagram è diventata LIFE Design Festival, di cui sono founder. Ogni volta si decide come parla un brand, che colori ha, dove si incontra la sua gente: si chiama world building. Sono delegato per la Basilicata dell’ADCI, l’Art Directors Club Italiano.',
   },
   contact: { lead: 'Dimmi chi vorresti intorno al tuo brand. Se per ora hai solo un nome e una scadenza, va bene lo stesso.' },
 };

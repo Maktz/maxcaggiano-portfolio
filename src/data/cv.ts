@@ -96,7 +96,7 @@ export const CV_ENTRIES: CvEntry[] = [
     org: 'BASIC Records',
     role: 'Creative strategist',
     body: 'Strategia creativa per l’etichetta: format, luoghi, soci e il Lucus Fest.',
-    media: { src: '/cv-media/basic.jpg', alt: 'Grafica di Synapse, serata BASIC Records, su uno schermo LED' },
+    media: { src: '/cv-media/basic.jpg', alt: 'L’evento di Synapse, serata di BASIC Records, su Resident Advisor' },
   },
   {
     id: 'nextbe',
@@ -176,7 +176,7 @@ export const SATELLITES: { title: string; body: string; media: (CvMedia & { year
   },
   {
     title: 'DJ, come Maktz',
-    body: 'Techno melodica e psytrance, con il rock sotto. Ho suonato al Lucus Fest, il festival di BASIC Records, al Rave delle Comete e al Link di Bologna. Nel 2024 è uscito “Reality Is Nothing”, con Keng.',
+    body: 'Techno melodica e psytrance, ma si sente che vengo dal rock. Ho suonato al Lucus Fest, il festival di BASIC Records, al Rave delle Comete e al Link di Bologna. Nel 2024 è uscito “Reality Is Nothing”, con Keng.',
     media: [
       { year: '2021', src: '/cv-media/satellite-lucus.jpg', alt: 'Max Caggiano alla console del Lucus Fest, di notte, sotto una luce verde' },
       { year: '2026', src: '/cv-media/satellite-palco.jpg', video: '/cv-media/satellite-palco.mp4', alt: 'Max Caggiano suona su un palco blu, davanti a un’insegna al neon' },

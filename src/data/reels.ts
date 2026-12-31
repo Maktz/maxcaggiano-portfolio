@@ -26,12 +26,15 @@ export const REELS: Record<string, Cut[]> = {
     { id: '6a80f7c0', clip: 'life-link', ratio: 0.8, ms: 1500 },
     { id: '31fb74ae', clip: 'life-potenza', ms: 2200 },
   ],
+  // il logo, il corteo, poi due artiste: prima il post che le annuncia, subito dopo il loro live
   'potenza-basilicata-pride': [
-    { id: 'f9401366', clip: 'pride-torre', ms: 3400 },
-    { id: '1af08525', clip: 'pride-striscione', ms: 1800, focus: [0.4, 0.5] },
-    { id: '1298c93e', clip: 'pride-manifesto', ms: 1800, lift: 0 },
-    { id: '85a0245c', clip: 'pride-gama', ratio: 0.7484, ms: 1500, flat: { color: '#FBC502' } },
-    { id: '5de3d193', clip: 'pride-piazza', ms: 2200 },
+    { id: 'f9401366', clip: 'pride-torre', ms: 3000 },
+    { id: '1ad1b5a4', clip: 'pride-striscione', ms: 2000 },
+    { id: '9b4008c4', clip: 'pride-soul', ratio: 0.7484, ms: 1300, flat: { color: '#138D42' } },
+    { id: 'b6ab9b15', clip: 'pride-soul-live', ms: 2000 },
+    { id: '85a0245c', clip: 'pride-gama', ratio: 0.7484, ms: 1300, flat: { color: '#FBC502' } },
+    { id: 'ba6a5937', clip: 'pride-gama-live', ms: 2000 },
+    { id: '7edf3188', clip: 'pride-piazza', ms: 2200 },
   ],
   'nucleo-sonoro': [
     { id: 'be03f0e4', ms: 1000 },
