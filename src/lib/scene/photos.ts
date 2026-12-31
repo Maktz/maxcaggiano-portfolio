@@ -2,15 +2,16 @@
 // Da un lavoro all'altro un'onda attraversa lo schermo e trascina con sé la foto che lascia e quella che arriva.
 // Segue il dito e la rotella, non un suo orologio: chi va svelto passa oltre, chi torna indietro la vede tornare.
 //
-// I posti sono in fila: prima del primo e dopo l'ultimo ("Il tuo progetto qui") non c'è una foto ma la nebulosa,
-// disegnata sotto. Per questo si entra nei lavori e se ne esce con la stessa onda.
+// I posti sono in fila: prima del primo e dopo l'ultimo non c'è una foto ma la nebulosa, disegnata sotto.
+// Per questo si entra nei lavori e se ne esce con la stessa onda. Un posto può essere anche un foglio a tinta unita con una
+// scritta enorme: è la pagina pubblicitaria, che passa, si piega e si increspa come una copertina qualsiasi (sheet).
 //
 // In verticale le foto non si disegnano: lì i lavori sono un feed di reel (Reels.tsx), che legge da qui solo a che punto è.
 
 import type { Shot, Shots } from '@/data/stage';
 import { BG } from './shaders';
 import { duskOf, handOf, lerpRect, travelOf, type Rect } from '@/lib/passage';
-import { clamp, ss } from './math';
+import { clamp, ss, type Vec3 } from './math';
 
 /** Quanto dura il passaggio, in millisecondi. */
 export const PASS_MS = 600;
@@ -54,6 +55,9 @@ uniform vec4 uBox, uCrop;
 uniform float uSecond;
 // le due foto ridotte a una macchia di colore: è quello che resta dietro la scheda
 uniform sampler2D uGa, uGb;
+// quale delle due è il foglio, e il colore della carta: la sua immagine è solo la sagoma delle lettere
+uniform vec2 uSheet;
+uniform vec3 uPaper;
 out vec4 o;
 const vec3 BG = vec3(${BG.map((v) => v.toFixed(4)).join(', ')});
 const vec3 DEEP = vec3(.059, .059, .067);
@@ -68,10 +72,11 @@ vec3 glow(sampler2D t, float on){
   for (int i = -1; i < 2; i++) for (int j = -1; j < 2; j++) s += texture(t, u + vec2(i, j) * .07).rgb;
   return s / 9. * on;
 }
-vec4 photo(sampler2D t, vec4 f, vec4 c, vec4 part, float on, vec2 px){
+vec4 photo(sampler2D t, vec4 f, vec4 c, vec4 part, float on, float sheet, vec2 px){
   if (on < .5) return vec4(0.);
   vec2 v = f.xy * max(uR.x / f.x, uR.y / f.y) * c.x;
   vec3 col = texture(t, ((px + (v - uR) * f.zw) / v - part.xy) / part.zw).rgb * (1. - c.y);
+  if (sheet > .5) return vec4(mix(uPaper, BG, col.r), 1.);
   return vec4(lit(col, c, px.y / uR.y), 1.);
 }
 void main(){
@@ -97,15 +102,15 @@ void main(){
     px += v * uR.y * uPress.z * .3 * exp(-dot(v, v) * 9.);
   }
   vec4 c;
-  if (uP <= 0.) c = photo(uA, uFa, uCa, uPa, uOn.x, px);
-  else if (uP >= 1.) c = photo(uB, uFb, uCb, uPb, uOn.y, px);
+  if (uP <= 0.) c = photo(uA, uFa, uCa, uPa, uOn.x, uSheet.x, px);
+  else if (uP >= 1.) c = photo(uB, uFb, uCb, uPb, uOn.y, uSheet.y, px);
   else {
     // il fronte sale dal basso, come una pagina che scorre, ma è un'onda: curva, e piega la foto dove passa
     float x = px.x / uR.x * 5. + uP * 3.;
     float d = mix(-.32, 1.32, uP) - (1. - px.y / uR.y) - sin(x) * .035 - sin(px.x / uR.x * 11. - uP * 5.) * .012;
     float b = smoothstep(-.1, .1, d);
     vec2 k = vec2(cos(x) * .35, 1.) * exp(-d * d * 42.) * uR.y * .085;
-    c = mix(photo(uA, uFa, uCa, uPa, uOn.x, px - k * (1. - b)), photo(uB, uFb, uCb, uPb, uOn.y, px + k * b), b);
+    c = mix(photo(uA, uFa, uCa, uPa, uOn.x, uSheet.x, px - k * (1. - b)), photo(uB, uFb, uCb, uPb, uOn.y, uSheet.y, px + k * b), b);
   }
   c.rgb += crest * .045 * c.a;
   if (uGo.x > 0.) {
@@ -125,7 +130,7 @@ void main(){
   o = c * uOp;
 }`;
 
-const UNIFORMS = ['uA', 'uB', 'uR', 'uFa', 'uFb', 'uCa', 'uCb', 'uPa', 'uPb', 'uOn', 'uP', 'uOp', 'uDrop', 'uWet', 'uPress', 'uGo', 'uBox', 'uCrop', 'uSecond', 'uGa', 'uGb'] as const;
+const UNIFORMS = ['uA', 'uB', 'uR', 'uFa', 'uFb', 'uCa', 'uCb', 'uPa', 'uPb', 'uOn', 'uP', 'uOp', 'uDrop', 'uWet', 'uPress', 'uGo', 'uBox', 'uCrop', 'uSecond', 'uGa', 'uGb', 'uSheet', 'uPaper'] as const;
 
 type Box = [number, number, number, number];
 interface Loaded {
@@ -140,7 +145,7 @@ interface Loaded {
   pale: boolean;
   seen: number;
 }
-interface Slot { shots: Shots | null; wide?: Loaded | null; tall?: Loaded | null }
+interface Slot { shots: Shots | null; wide?: Loaded | null; tall?: Loaded | null; /** il foglio a tinta unita, dove non c'è una foto */ flat?: Loaded }
 
 /** Le misure stanno nel nome del file su Sanity, o nel ritaglio scelto nello Studio. */
 const RECT = /([?&])rect=(\d+),(\d+),(\d+),(\d+)/;
@@ -245,8 +250,11 @@ export class Photos {
   get front(): number { return this.p < 0.5 ? this.a : this.b; }
   /** 1 quando una foto è ferma e intera, 0 a metà passaggio: il testo si ritira mentre passa l'onda. */
   get calm(): number { return Math.abs(this.p - 0.5) * 2; }
-  /** Quanto le foto coprono la nebulosa da cui si arriva. */
-  get veil(): number { return this.a >= 0 ? 1 : this.p; }
+  /** Quanto le foto coprono la nebulosa: cresce con la prima onda, cala con l'ultima. */
+  get veil(): number {
+    const n = this.slots.length;
+    return this.a >= n ? 0 : this.b >= n ? 1 - this.p : this.a >= 0 ? 1 : this.p;
+  }
   /** L'onda sale dal basso: il testo in fondo cambia foto prima del nome in cima. */
   get low(): number { return this.p < 0.3 ? this.a : this.b; }
   get top(): number { return this.p < 0.8 ? this.a : this.b; }
@@ -260,6 +268,17 @@ export class Photos {
     this.slots = shots.map((s) => ({ shots: s }));
     this.want = first;
     void this.fetchAll();
+  }
+
+  /** Il colore della carta: può cambiare mentre la si guarda, e la scritta non va ridisegnata. */
+  paper: Vec3 = [1, 1, 1];
+  /** Il foglio di un posto senza foto. `art` è grande quanto lo schermo, nero, con le lettere in bianco. */
+  sheet(i: number, art: HTMLCanvasElement): void {
+    const s = this.slots[i];
+    if (!s) return;
+    if (s.flat) this.gl.deleteTexture(s.flat.tex);
+    const tex = this.texture(art);
+    s.flat = { tex, glow: tex, size: [art.width, art.height], part: [0, 0, 1, 1], scale: 1, pale: true, seen: 1 };
   }
 
   resize(w: number, h: number, dpr: number): void {
@@ -487,9 +506,9 @@ export class Photos {
     if (this.on(this.front)) this.drops = [...this.drops.slice(1 - DROPS), { x, y, t: this.clock, k }];
   }
 
-  private of(i: number): Loaded | null { return this.slots[i]?.[this.side] ?? null; }
+  private of(i: number): Loaded | null { return this.slots[i]?.flat ?? this.slots[i]?.[this.side] ?? null; }
   /** C'è una foto in quel posto, anche se non è ancora arrivata. Una che non arriva mai lascia vedere la nebulosa. */
-  private on(i: number): boolean { return !!this.slots[i]?.shots && this.slots[i][this.side] !== null; }
+  private on(i: number): boolean { return !!this.slots[i]?.flat || (!!this.slots[i]?.shots && this.slots[i][this.side] !== null); }
 
   /** Quanto è chiara la foto di un lavoro: se lo è, il testo sopra diventa scuro. */
   pale(i: number): boolean { return !this.reels && !!this.of(i)?.pale; }
@@ -523,6 +542,8 @@ export class Photos {
       gl.uniform4fv(U.uDrop, buf);
     }
     gl.uniform2f(U.uOn, this.on(this.a) ? 1 : 0, this.on(this.b) ? 1 : 0);
+    gl.uniform2f(U.uSheet, this.slots[this.a]?.flat ? 1 : 0, this.slots[this.b]?.flat ? 1 : 0);
+    gl.uniform3fv(U.uPaper, this.paper);
     const art = k > 0 ? this.art(this.front) : null;
     // la grafica in viaggio passa la mano alla scheda della sfera e solo dopo svanisce: fra le due non c'è mai un vuoto
     const live = art && to && k < 1 ? 1 - ss(0.4, 1, handOf(k)) * ss(0.7, 0.84, k) : 0;
@@ -558,7 +579,10 @@ export class Photos {
   private drop(): void {
     this.queue++;
     clearTimeout(this.late);
-    for (const s of this.slots) for (const l of [s.wide, s.tall]) if (l) this.free(l);
+    for (const s of this.slots) {
+      for (const l of [s.wide, s.tall]) if (l) this.free(l);
+      if (s.flat) this.gl.deleteTexture(s.flat.tex);
+    }
     this.slots = [];
   }
 

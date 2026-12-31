@@ -8,7 +8,8 @@
 // a ogni fotogramma tramite `onFrame`, senza passare per lo stato di React.
 
 import { clamp, cross3, dot3, lerp, lookAt, madd, multiply, norm3, perspective, scale3, screenRect, ss, type Mat4, type ScreenRect, type Vec3 } from './math';
-import { LAND, LAND_TILT, LandMarks } from './land';
+import { LAND, LAND_TILT, LandMarks, grownAt } from './land';
+import { SUMMITS } from '@/data/summits';
 import { barHeight, ROUTE, RS, STATION_IDS, STOPS, cameraAt, edgeMargin, margins, snapStops, chapterAt, local, makeLayout, makeTimeline, methodPhase, moveAt, navTargets, nodeOf, photoAt, routeAt, weightsAt, workAt, type Frame, type Layout, type Timeline, type Weights } from './journey';
 import { WheelReader, dragShare, keyStep, ownTouch, swiped, wheelPixels } from './gestures';
 import { ATTRIBUTES, STRIDE, buildDust, buildPassing, buildRoute, buildScribes, buildSphere, type PlacedTitle } from './particles';
@@ -25,7 +26,7 @@ import { PASS_MS, Photos, passEase } from './photos';
 import { BG, MAX_STATIONS, PLANE_FS, PLANE_VS, POINT_FS, POINT_VS } from './shaders';
 import { CITIES } from '@/data/cities';
 import { MAX_BANDS, PLANET, SPEED, angleAt, bandsOf, onRing, openAt, seen, startOf, tiltOf, type Seat } from './rings';
-import { FPX, PAD, drawTitle, makeTitle, readDisplayTokens, readInk, type DisplayTokens, type Title } from './titles';
+import { FPX, PAD, drawSheet, drawTitle, makeTitle, readDisplayTokens, readInk, type DisplayTokens, type SheetArt, type Title } from './titles';
 
 export interface StationTitle {
   id: string;
@@ -36,7 +37,7 @@ export interface StationTitle {
 
 export interface SceneWork {
   title: string;
-  /** le foto a tutto schermo; null per "Il tuo progetto qui", dietro cui resta la nebulosa */
+  /** le foto a tutto schermo; null per la parete, dietro cui resta la nebulosa, e per la pagina pubblicitaria, che ha un foglio a tinta unita */
   shots: Shots | null;
 }
 
@@ -81,6 +82,8 @@ export interface FrameInfo {
   accent: string;
   /** dove si trova ogni città lungo la sua orbita, sullo schermo */
   seats: Seat[];
+  /** le cime della carta, sullo schermo, e quanto sono cresciute (0–1) */
+  peaks: Peak[];
   /** quanto è gonfia la sfera dei contatti (0–1) e se la scena riposa: li ascolta il suono */
   beat: number;
   idle: boolean;
@@ -89,6 +92,8 @@ export interface FrameInfo {
 }
 
 export type NavTarget = keyof ReturnType<typeof navTargets>;
+
+export interface Peak { x: number; y: number; up: number }
 
 /** Un blocco di testo sullo schermo: il punto a cui si aggancia, la sua larghezza e da che lato si allinea. */
 export interface ScreenBlock { x: number; y: number; w: number; align: 'left' | 'right' | 'center' }
@@ -149,10 +154,12 @@ export class Scene {
   private gather = 0;
   private gatherT = 0;
   private released = false;
-  // la forma della nebulosa: pesi di nube, anello, spirale, disco e nucleo, ammorbiditi
-  private shape = [0, 0, 0, 0, 0, 0, 0];
-  /** le tracce di chi modella il territorio */
+  // la forma della nebulosa: pesi di nube, parabola, spirale, cubo, nodo, pianeta, territorio e città, ammorbiditi
+  private shape = [0, 0, 0, 0, 0, 0, 0, 0];
+  /** le tracce di chi modella il territorio, le sue cime sullo schermo, e da quanto si guarda la carta */
   private land = new LandMarks();
+  private peaks: Peak[] = [];
+  private landT = 0;
   /** secondi passati davanti alla polvere: dopo un attimo la frase continua, e la polvere prende forma */
   private formT = 0;
   // l'anello delle città: le fasce, quale è accesa, da quanto si sta aprendo
@@ -261,7 +268,7 @@ export class Scene {
   }
 
   /**
-   * I lavori, "Il tuo progetto qui" compreso. Può arrivare più volte: prima la copia salvata, poi Sanity.
+   * I lavori, la parete e la pagina pubblicitaria comprese. Può arrivare più volte: prima la copia salvata, poi Sanity.
    * `first`: quello che si vedrà per primo, se si arriva da un indirizzo diretto; la sua foto si carica prima.
    */
   setWorks(works: SceneWork[], first = 0): void {
@@ -269,6 +276,7 @@ export class Scene {
     this.tl = makeTimeline(this.works.length);
     this.workPal = this.works.map((w) => this.pair(brandOf(w.shots ? slugOf(w.title) : null)));
     this.photos?.set(this.works.map((w) => w.shots), first);
+    this.drawPaper();
     this.resize();
     this.build();
   }
@@ -367,14 +375,27 @@ export class Scene {
   }
 
   /**
-   * "Il tuo progetto qui": mentre si scrive il nome la nube prende i suoi colori (null per quelli del sito)
-   * e si raccoglie in un pianeta. `k` dice quanto: 0 polvere sparsa, 1 sfera chiusa.
+   * La pagina pubblicitaria: il foglio è color carta e, mentre si scrive il nome di un brand, prende la sua tinta.
+   * Da lì in poi quei due colori restano nella polvere e nel metodo: è la sua idea che prende forma.
    */
-  private yours = 0;
-  setYours(c: [Vec3, Vec3] | null, k: number): void {
-    const i = this.works.length - 1;
-    this.yours = clamp(k);
-    if (i >= 0 && !this.works[i].shots) this.workPal[i] = this.pair(c);
+  private paper: Vec3 = readInk();
+  private paperTo: Vec3 = this.paper;
+  private yours: [Vec3, Vec3] | null = null;
+  setYours(paper: Vec3 | null, c: [Vec3, Vec3] | null): void {
+    this.paperTo = paper ?? this.ink;
+    this.yours = this.pair(c);
+  }
+
+  private art: SheetArt = { px: 0, words: [] };
+  private artC = document.createElement('canvas');
+  /** La scritta del foglio: dove va ogni parola lo misura la pagina, che la tiene anche come testo. */
+  setSheet(art: SheetArt): void { this.art = art; this.drawPaper(); }
+  private drawPaper(): void {
+    const { photos } = this;
+    // in verticale il foglio è un reel come gli altri, e lo disegna la pagina
+    if (!photos || photos.reels || !this.works.length) return;
+    photos.paper = this.paper;
+    photos.sheet(this.works.length - 1, drawSheet(this.artC, this.art, this.tok, this.W, this.H, Math.min(2, this.sharpDpr())));
   }
 
   /** Il sito va avanti da solo: qualcuno lo sta guardando anche se non tocca niente, e l'idle non deve partire. */
@@ -750,8 +771,10 @@ export class Scene {
     const far = Math.abs(to - from) / this.H;
     // fra i lavori il passaggio ha il tempo della foto: parte subito, dura sempre uguale (photos.ts)
     const photo = this.amongWorks(from) && this.amongWorks(to);
+    // la sfera ha il tempo di incresparsi e strapparsi prima che salga il primo lavoro: è l'unico passaggio che si guarda
+    const burst = !photo && Math.min(from, to) < 1 && Math.max(from, to) / this.H < this.tl.workStart + 0.02;
     // altrove più la tappa è lontana più il viaggio è lungo, ma poco: chi scorre non deve aspettare
-    this.trip = { from, to, t0: performance.now(), photo, dur: photo ? PASS_MS * clamp(far / 0.7, 0.5, 1) : 420 + 230 * Math.min(2.4, far) };
+    this.trip = { from, to, t0: performance.now(), photo, dur: photo ? PASS_MS * clamp(far / 0.7, 0.5, 1) : burst ? 1050 * clamp(far / 0.9, 0.4, 1) : 420 + 230 * Math.min(2.4, far) };
   }
 
   private advance(now: number): void {
@@ -763,10 +786,10 @@ export class Scene {
     if (now - p.t0 >= p.dur) this.trip = null;
   }
 
-  /** Un punto della pagina, in pixel, dalla polvere che li precede fino all'ultimo dei lavori. */
+  /** Un punto della pagina, in pixel, dal primo all'ultimo dei lavori. Nel feed del telefono anche l'apertura: il primo reel la spinge su. */
   private amongWorks(y: number): boolean {
     const T = y / this.H;
-    return T > snapStops(this.tl)[1] - 0.05 && T < this.tl.workEnd + 0.02;
+    return T > (this.photos?.reels ? -0.05 : this.tl.workStart - 0.05) && T < this.tl.workEnd + 0.02;
   }
 
   /** Avanti o indietro di una tappa. */
@@ -1038,26 +1061,31 @@ export class Scene {
     // le foto seguono la pagina, non la molla: il gesto ha la sua risposta nello stesso istante
     const raw = scrollY / this.H;
     const photos = this.photos;
-    if (this.released) photos?.update(photoAt(raw, this.tl), dt, RM || this.settle);
+    if (this.released) photos?.update(photoAt(raw, this.tl, photos.reels), dt, RM || this.settle);
+    // il foglio della pagina pubblicitaria scivola verso la tinta del nome che si sta scrivendo
+    if (photos && this.paper.some((v, i) => Math.abs(v - this.paperTo[i]) > 0.002)) {
+      const kp = RM ? 1 : 1 - Math.exp(-dt * 6);
+      photos.paper = this.paper = this.paper.map((v, i) => v + (this.paperTo[i] - v) * kp) as Vec3;
+    }
     this.sharpen();
     // forma della nebulosa: ogni sezione ha la sua, fra una e l'altra torna sfera mentre la camera si stacca
-    // polvere e "Il tuo progetto qui": nube diffusa, che deve ancora prendere forma.
-    // Il metodo è un climax senza ritorni alla sfera fra una fase e l'altra: cono, clessidra, cubo, nodo
+    // polvere: nube diffusa, che deve ancora prendere forma, poi il nodo.
+    // Il metodo è un climax senza ritorni alla sfera fra una fase e l'altra: parabola, spirale, cubo, città
     const m0 = this.tl.method(0), m3 = this.tl.method(3);
     const inM = ss(m0 - 0.25, m0, T) * (1 - ss(m3 + 0.45, m3 + 0.7, T));
     const ph = methodPhase(T, this.tl);
     const mw = (j: number) => inM * clamp(1 - Math.abs(ph - j));
-    // dalla polvere ai lavori la nube resta nube: niente sfera di passaggio fra le due sezioni
-    const manE = this.tl.transfers[1];
-    const bridge = ss(manE - 0.2, manE, T) * (1 - ss(this.tl.workStart, this.tl.workStart + 0.2, T));
-    // dietro "Il tuo progetto qui" è a metà fra polvere e sfera, e si chiude man mano che si scrive il nome
+    // uscendo dai lavori si trova subito la polvere: niente sfera di passaggio fra le due sezioni
+    const { workEnd: worksE, manStart: manS } = this.tl;
+    const bridge = ss(worksE - 0.2, worksE, T) * (1 - ss(manS, manS + 0.2, T));
     // la seconda metà della frase arriva da sé, un attimo dopo la prima: mentre si legge, la polvere si stringe nel nodo del metodo
     this.formT = (w.man ?? 0) < 0.1 ? 0 : this.formT + ((w.man ?? 0) > 0.9 ? dt : 0);
     const form = RM ? 1 : ss(FORM_AT, FORM_AT + 0.8, this.formT);
     w.form = (w.man ?? 0) * form;
     w.out_form = (w.out_man ?? 0) * form;
-    const shT = [Math.max((w.man ?? 0) * (1 - form), 0.5 * (1 - this.yours) * (w.work ?? 0), bridge, burstAt(T, this.tl)), mw(0), mw(1), mw(2), Math.max(mw(3), w.form), w.about ?? 0, w.land ?? 0];
-    for (let i = 0; i < 7; i++) this.shape[i] = RM || this.settle ? shT[i] : this.shape[i] + (shT[i] - this.shape[i]) * (1 - Math.exp(-dt * 2.2));
+    // il nodo compare una volta sola, quando il metodo dà forma alla polvere: l'ultima fase ha una forma sua
+    const shT = [Math.max((w.man ?? 0) * (1 - form), 0.5 * (w.work ?? 0), bridge, burstAt(T, this.tl)), mw(0), mw(1), mw(2), w.form, w.about ?? 0, w.land ?? 0, mw(3)];
+    for (let i = 0; i < shT.length; i++) this.shape[i] = RM || this.settle ? shT[i] : this.shape[i] + (shT[i] - this.shape[i]) * (1 - Math.exp(-dt * 2.2));
     // idle: dopo IDLE_MS di quiete. Mai con una scheda aperta, durante il caricamento o mentre si scrive
     const ae = document.activeElement;
     const typing = !!ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA');
@@ -1096,10 +1124,11 @@ export class Scene {
     const work = clamp(front, 0, M - 1);
     const leaving = ss(this.tl.workEnd, this.tl.workEnd + 0.2, raw);
     const inWorks = front >= 0 && leaving < 0.5;
-    const chapter = inWorks ? 2 : chapterAt(T, this.tl);
+    const chapter = inWorks ? 1 : chapterAt(T, this.tl);
     this.curWork = work;
-    // ai lavori comandano i colori del progetto davanti, altrove le due tinte del sito
-    const own = chapter === 2 ? this.workPal[work] : null;
+    // ai lavori comandano i colori del progetto davanti, altrove le due tinte del sito. Se chi guarda ha scritto il nome
+    // del suo brand, la polvere e il metodo prendono i suoi
+    const own = chapter === 1 ? this.workPal[work] : chapter === 2 || chapter === 3 ? this.yours : null;
     const target = own ? own[0] : this.pal[CHAPTER_ACCENT[chapter]];
     const waves = own ?? this.pal;
     const ka = RM || this.settle ? 1 : 1 - Math.exp(-dt * 2.5);
@@ -1134,6 +1163,7 @@ export class Scene {
       blocks: this.blocks,
       accent: toHex(target),
       seats: this.seats,
+      peaks: this.peaks,
       beat: (w.contact ?? 0) * this.beatNow,
       idle: this.idle > 0.5,
       hold: this.s.hold,
@@ -1290,10 +1320,11 @@ export class Scene {
     gl.uniform1f(PU.uMaxPt, 12 * this.DPR);
     gl.uniform2f(PU.uMouse, s.mx, s.my);
     // il nodo che nasce dalla polvere esce dal raggio della sfera: si stringe, per restare fra menu e barra
-    // in idle la nebulosa si espande; da sola ai contatti meno, perché il battito resti leggibile come forma
-    gl.uniform1f(PU.uRs, RS * (1 + 0.22 * this.idle - 0.1 * this.soloMove - 0.2 * (w.form ?? 0)));
+    // in idle la nebulosa si espande; da sola ai contatti meno, perché il battito resti leggibile come forma.
+    // La carta quasi per niente: è già larga quanto lo schermo, e le cime ai lati uscirebbero con i loro nomi
+    gl.uniform1f(PU.uRs, RS * (1 + (0.22 - 0.18 * (w.land ?? 0)) * this.idle - 0.1 * this.soloMove - 0.2 * (w.form ?? 0)));
     gl.uniform1fv(PU.uShape, this.shape);
-    if (this.shape[6] > 1e-3) gl.uniform4fv(PU.uMark, this.land.step(t, RM));
+    this.summits(w.land ?? 0, dt, t, vp);
     this.rings(w.about ?? 0, dt, vp, !lay.wide || lay.short);
     gl.uniform4fv(PU.uBand, this.bandBuf);
     gl.uniform1fv(PU.uBandO, this.openBuf);
@@ -1303,7 +1334,7 @@ export class Scene {
     gl.uniform1f(PU.uOrbit, this.orbit);
     // sul telefono i granelli sono più piccoli: la stessa luce lascerebbe l'anello appena visibile
     gl.uniform1f(PU.uRingGain, small ? 2.1 : 1);
-    gl.uniform1f(PU.uSpread, 0.12 * (1 - this.yours) * ss(0, 1, w.work ?? 0));
+    gl.uniform1f(PU.uSpread, 0.12 * ss(0, 1, w.work ?? 0));
     // quanto le onde scolpiscono la forma: la regia per sezione sta in ripples.ts
     const rip = rippleAt({ T, tl: this.tl, w, still: this.still, idle: this.idle, move: moveAt(T, this.tl), echo: this.echo });
     gl.uniform1f(PU.uRipple, RM ? 0 : rip);
@@ -1416,6 +1447,26 @@ export class Scene {
       const at = screenRect(vp, madd(madd(scale3(r, p[0]), u, p[1]), n, p[2]), [0, 0], this.W, this.H, r, u);
       this.seats.push({ x: at?.x ?? 0, y: at?.y ?? 0, out: [ox, -oy], near: (Math.sin(a) + 1) / 2, open: at ? open : 0, seen: seen(flat) });
     });
+  }
+
+  /** La carta: le cime crescono all'arrivo, e il motore dice dove cadono sullo schermo perché la pagina ci scriva il nome. */
+  private summits(on: number, dt: number, t: number, vp: Mat4): void {
+    this.landT = on < 0.01 ? 0 : this.landT + (on > 0.4 ? dt : 0);
+    if (this.shape[6] > 1e-3) this.gl!.uniform4fv(this.PU.uMark, this.land.step(t, this.reduced, this.landT));
+    if (on < 0.01) { this.peaks = []; return; }
+    const [r, u, n] = this.camB;
+    const scale = RS * (1 + (0.22 - 0.18 * on) * this.idle);
+    this.peaks = SUMMITS.map((_, i) => {
+      const p = scale3(this.land.summit(i), scale);
+      const at = screenRect(vp, madd(madd(scale3(r, p[0]), u, p[1]), n, p[2]), [0, 0], this.W, this.H, r, u);
+      return { x: at?.x ?? 0, y: at?.y ?? 0, up: at ? (this.reduced ? 1 : grownAt(this.landT, i)) : 0 };
+    });
+  }
+
+  /** Una cima indicata si alza ancora un po': la terra risponde anche a chi passa sul suo nome. */
+  lift(i: number): void {
+    const [x, z] = SUMMITS[i].at;
+    if (!this.reduced) this.land.touch(x, z, performance.now() / 1000, 0.55);
   }
 
   /** Cursore e anello che lo segue con un po' di ritardo. */

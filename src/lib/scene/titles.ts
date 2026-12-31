@@ -35,6 +35,27 @@ export const readInk = (): [number, number, number] => {
   return [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255) as [number, number, number];
 };
 
+/** La scritta della pagina pubblicitaria: ogni parola con il suo punto d'appoggio, in pixel dello schermo. La misura la fa la pagina. */
+export interface SheetArt {
+  /** il corpo, in pixel */
+  px: number;
+  words: { text: string; x: number; y: number }[];
+}
+
+/** La sagoma della scritta su tutto lo schermo: bianca sul nero, i colori li mette lo shader (photos.ts). */
+export const drawSheet = (c: HTMLCanvasElement, art: SheetArt, tok: DisplayTokens, W: number, H: number, dpr: number): HTMLCanvasElement => {
+  c.width = Math.round(W * dpr);
+  c.height = Math.round(H * dpr);
+  const g = c.getContext('2d');
+  if (!g) return c;
+  g.fillStyle = '#000';
+  g.fillRect(0, 0, c.width, c.height);
+  setDisplay(g, tok, art.px * dpr);
+  g.fillStyle = '#fff';
+  for (const w of art.words) g.fillText(w.text, w.x * dpr, w.y * dpr);
+  return c;
+};
+
 /** Il titolo viene disegnato al doppio di quanto serve a schermo: non viene mai ingrandito. */
 export const FPX = 300;
 /** Margine attorno al testo: la sfocatura della profondità di campo non deve tagliarsi sul bordo. */
@@ -59,11 +80,11 @@ export const makeTitle = (id: string, wide: string[], narrow: string[], align: T
   measured: false,
 });
 
-const setDisplay = (g: CanvasRenderingContext2D, tok: DisplayTokens) => {
-  g.font = `${tok.weight} ${FPX}px ${tok.family}`;
+const setDisplay = (g: CanvasRenderingContext2D, tok: DisplayTokens, px = FPX) => {
+  g.font = `${tok.weight} ${px}px ${tok.family}`;
   // letterSpacing sul canvas manca in Safari meno recenti: lì il titolo esce senza crenatura, non rotto
-  if ('letterSpacing' in g) (g as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = `${tok.tracking * FPX}px`;
-  if ('wordSpacing' in g) (g as CanvasRenderingContext2D & { wordSpacing: string }).wordSpacing = `${tok.word * FPX}px`;
+  if ('letterSpacing' in g) (g as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = `${tok.tracking * px}px`;
+  if ('wordSpacing' in g) (g as CanvasRenderingContext2D & { wordSpacing: string }).wordSpacing = `${tok.word * px}px`;
 };
 
 /** Disegna il titolo sul suo canvas, in bianco: il colore lo dà lo shader, dal token --ink. */

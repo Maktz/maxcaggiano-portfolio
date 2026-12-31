@@ -6,7 +6,7 @@ import { useSoundscape } from '@/hooks/useSoundscape';
 import { sound } from '@/lib/sound/sound';
 import { useLayers } from '@/hooks/useLayers';
 import { useProjects } from '@/hooks/useProjects';
-import { paletteOf } from '@/lib/brandPalette';
+import { paletteOf, paperOf } from '@/lib/brandPalette';
 import { pathOf, projectOf, slugOf } from '@/lib/projectPath';
 import { edgeMargin, margins } from '@/lib/scene/journey';
 import { placeNames } from '@/lib/scene/rings';
@@ -18,6 +18,7 @@ import { viewportSize } from '@/lib/viewport';
 import { CITIES } from '@/data/cities';
 import { OTHER_WORKS } from '@/data/allWorks';
 import CityLabels from './CityLabels';
+import Peaks from './Peaks';
 import PhotoCloud from './PhotoCloud';
 import ProjectDossier from './ProjectDossier';
 import Reels, { type ReelsHandle } from './Reels';
@@ -38,10 +39,8 @@ const HASH: Record<string, NavTarget> = { '#lavori': 'works', '#metodo': 'method
 /** Senza WebGL non c'è un percorso: la pagina scorre, e la barra porta al testo di ogni capitolo. */
 const PLAIN = ['.hud-tl', '.sb-work.all', '[data-w=s0]', '[data-w=born]', '[data-w=contact]'];
 
-/** La tappa del primo lavoro: prima ci sono l'apertura e la polvere. */
-const FIRST_WORK = 2;
-/** I due lavori che hanno cambiato un posto: si aprono da "Scolpisco il territorio". */
-const TERRITORY: [string, string][] = [['life-design-festival', 'Apri LIFE'], ['potenza-basilicata-pride', 'Apri il Pride']];
+/** La tappa del primo lavoro: prima c'è solo l'apertura. */
+const FIRST_WORK = 1;
 
 /** Le fasi del metodo, con i nomi che hanno nei titoli della scena. */
 const PHASES = STATIONS.filter((s) => /^s\d$/.test(s.id)).map((s) => s.wide.join(' '));
@@ -105,6 +104,8 @@ export default function Experience() {
   const wallAt = projects.length;
   const wallAtRef = useRef(wallAt);
   wallAtRef.current = wallAt;
+  const lastRef = useRef(works.length - 1);
+  lastRef.current = works.length - 1;
   const steps = useMemo(() => stepsOf(works.map((w) => ({ title: w.title, cover: w.shots && `${w.shots.wide.url.split('?')[0]}?w=264&h=264&fit=crop&auto=format` })), PHASES), [works]);
   const chapters = useMemo(() => chaptersOf(steps), [steps]);
   const barRef = useRef<ToolbarHandle>(null);
@@ -123,6 +124,9 @@ export default function Experience() {
   const hitRef = useRef<HTMLButtonElement>(null);
   const typedRef = useRef(0);
   const citiesRef = useRef<HTMLUListElement>(null);
+  const peaksRef = useRef<HTMLUListElement>(null);
+  /** sul telefono la pagina pubblicitaria è un reel come gli altri: un foglio spinto dal dito */
+  const adRef = useRef<HTMLDivElement>(null);
   const cityTimer = useRef(0);
   const reelsRef = useRef<ReelsHandle>(null);
   const openRef = useRef(false);
@@ -225,13 +229,23 @@ export default function Experience() {
       if (ring !== lastRing) ringRef.current?.classList.toggle('open', (lastRing = ring));
       // ai lavori l'interfaccia lascia spazio alla foto, e dove la foto è chiara diventa scura
       flag('in-works', f.inWorks);
-      flag('pale-low', f.pale.low);
+      // sul telefono il foglio sale e scende con il dito: 0 quando riempie lo schermo
+      const { a, b, p } = f.slide, last = lastRef.current;
+      const adY = a === last ? -p : b === last ? 1 - p : 2;
+      const ad = adRef.current;
+      if (ad) {
+        const on = Math.abs(adY) < 0.999;
+        ad.style.visibility = on ? 'visible' : 'hidden';
+        ad.inert = Math.abs(adY) > 0.5;
+        if (on) ad.style.transform = `translate3d(0,${(adY * 100).toFixed(3)}%,0)`;
+      }
+      flag('pale-low', f.pale.low || (!!ad && adY < 0.93 && adY > -0.03));
       if (workRowRef.current) { show(workRowRef.current, f.workText); workRowRef.current.inert = f.workText < 0.5; }
       if (openingRef.current) show(openingRef.current, (f.weights.hero ?? 0) * Math.max(0, 1 - f.veil * 4));
       const [W, H] = viewportSize();
       const reelPale = reelsRef.current?.tick(f.slide) ?? false;
-      flag('pale-top', f.pale.top || (f.inWorks && reelPale));
-      if (hitRef.current) hitRef.current.style.display = f.inWorks && f.work !== wallAtRef.current && (W >= H || f.work > wallAtRef.current) ? 'block' : 'none';
+      flag('pale-top', f.pale.top || (f.inWorks && reelPale) || (!!ad && adY < 0.04 && adY > -0.94));
+      if (hitRef.current) hitRef.current.style.display = f.inWorks && f.work !== wallAtRef.current && W >= H ? 'block' : 'none';
       if (H > W !== lastTall) setTall((lastTall = H > W));
       // ogni blocco di testo sta dove la sua sezione lo aggancia, e si sposta con la camera:
       // la sfera cambia posto da una sezione all'altra e il testo la segue nello spazio libero
@@ -266,7 +280,7 @@ export default function Experience() {
       for (const el of caps) {
         const id = el.dataset.w ?? '';
         const r = f.anchors[id];
-        // la prima foto copre la polvere: la sua frase se ne va prima che l'onda arrivi in cima
+        // dai lavori si esce nella polvere: la sua frase aspetta che l'ultima onda l'abbia scoperta
         const v = r ? (f.weights[id] ?? 0) * Math.max(0, 1 - f.veil * 4) : 0;
         show(el, v);
         if (!r) continue;
@@ -307,6 +321,19 @@ export default function Experience() {
           li.style.zIndex = String(Math.round(s.near * 10));
           b.style.pointerEvents = s.seen < 0.35 ? 'none' : '';
           b.style.transform = `translate(-50%,-50%) translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
+        });
+      }
+      // le cime della carta: il nome sta sopra la sua montagna, che si muove sotto le dita
+      const lw = f.weights.land ?? 0;
+      const tops = peaksRef.current;
+      if (tops) {
+        tops.inert = lw < 0.5;
+        tops.style.visibility = lw > 0.01 ? 'visible' : 'hidden';
+        // --roof: il nome più alto non sale mai sulla testata, sui telefoni bassi la carta comincia proprio lì
+        if (lw > 0.01) f.peaks.forEach((q, i) => {
+          const li = tops.children[i] as HTMLElement;
+          li.style.opacity = (lw * Math.max(0, (q.up - 0.35) / 0.65)).toFixed(3);
+          li.style.transform = `translate(${q.x.toFixed(1)}px,max(var(--roof),${q.y.toFixed(1)}px))`;
         });
       }
       // il pianeta in fondo gira con la scena; il menu dice già dove si sta andando
@@ -395,20 +422,19 @@ export default function Experience() {
     const url = el instanceof HTMLImageElement ? el.src : '';
     enter(href, r && url ? { kind: 'image', rect: { x: r.left, y: r.top, w: r.width, h: r.height }, url } : null);
   };
-  // il lavoro davanti: un progetto apre la sua scheda, "Il tuo progetto" porta il cursore nel suo campo
+  // il lavoro davanti: un progetto apre la sua scheda, "Spazio libero" porta il cursore nel suo campo
   const activate = (e: MouseEvent) => {
     e.preventDefault();
     if (isProject) enter(pathOf(projects[work]), facing(work));
     // sul telefono aprirebbe la tastiera a ogni tocco: lì si tocca il campo
     else if (fineRef.current) brandRef.current?.focus({ preventScroll: true });
   };
-  // il nome del brand di chi guarda: ogni lettera è un'onda, e la polvere si raccoglie nel suo universo
-  const named = (v: string) => {
-    setBrand(v);
-    // bastano sei lettere: i nomi corti devono chiudere la sfera come quelli lunghi
-    sceneRef.current?.setYours(paletteOf(v), v.trim().length / 6);
-    sceneRef.current?.pulseFrom('work', 0.45);
-  };
+  // il nome del brand di chi guarda: il foglio prende la sua tinta, e da lì in poi anche la polvere e il metodo
+  const paper = useMemo(() => paperOf(brand), [brand]);
+  useEffect(() => { sceneRef.current?.setYours(paper, paletteOf(brand)); }, [paper, brand]);
+  const yours = (
+    <YourBrand ref={brandRef} name={brand} tall={tall} onName={setBrand} onStart={() => push({ layer: 'letter' })} onLay={tall ? undefined : (art) => sceneRef.current?.setSheet(art)} />
+  );
   /**
    * Dalla barra si va ovunque, anche con una scheda aperta: fra due progetti cambia la scheda, altrove la scena
    * salta alla sezione e la scheda si chiude su di lei.
@@ -594,6 +620,9 @@ export default function Experience() {
         />
       )}
 
+      {/* e l'ultimo reel è uno spazio pubblicitario */}
+      {tall && !noGL && <div ref={adRef} className="ad" style={paper ? { backgroundColor: `rgb(${paper.map((v) => Math.round(v * 255)).join(' ')})` } : undefined}>{yours}</div>}
+
       {/* Didascalie: una frase sotto il titolo, nella polvere */}
       {CAPS.map(([id, text]) => (
         <div key={id} className="cap" data-w={id}>
@@ -621,9 +650,7 @@ export default function Experience() {
             </>
           ) : isWall ? (
             <AllWorks works={wall} tall={tall} paused={layered} onOpen={enterFrom} />
-          ) : (
-            <YourBrand ref={brandRef} name={brand} onName={named} onStart={() => push({ layer: 'letter' })} />
-          )}
+          ) : tall ? null : yours}
         </div>
         {/* senza WebGL non c'è un percorso da scorrere: la parete sta sempre in vista */}
         {noGL && <div className="sb-work all"><AllWorks works={wall} tall={tall} paused={layered} onOpen={enterFrom} /></div>}
@@ -634,15 +661,6 @@ export default function Experience() {
         ))}
         <div className="sb sb-press" data-w="born">
           <PhotoCloud story={SIDE.born.body} />
-        </div>
-        <div className="sb sb-land" data-w="land">
-          <Words className="t-body" text={SIDE.land.body} />
-          <p className="sb-links">
-            {TERRITORY.map(([slug, label]) => {
-              const p = projects.find((q) => slugOf(q.title) === slug);
-              return p && <a key={slug} href={pathOf(p)} className="o-open t-action" onClick={(e) => { e.preventDefault(); enter(pathOf(p), null); }}>{label}</a>;
-            })}
-          </p>
         </div>
         <div className="sb sb-about" data-w="about">
           <div className={city === null ? 'swap' : 'swap has-city'}>
@@ -666,6 +684,9 @@ export default function Experience() {
           <Lines rows={ABOUT_FACTS} />
           <a href="/cv" className="o-open t-action">Leggi il CV</a>
         </div>
+        <div className="sb sb-land" data-w="land">
+          <Words className="t-body" text={SIDE.land.body} />
+        </div>
         <div className="sb sb-press" data-w="press">
           <Voices items={INTERVIEWS} label="Interviste" />
         </div>
@@ -678,17 +699,18 @@ export default function Experience() {
       </section>
 
       <CityLabels ref={citiesRef} active={city} onHover={peekAt} onPick={(i) => { setPicked(picked === i ? null : i); setPeek(null); }} />
+      <Peaks ref={peaksRef} on={steps[stop]?.short === 'Territorio'} onLift={(i) => sceneRef.current?.lift(i)} onOpen={(path) => enter(path, null)} />
 
       <div ref={trackRef} className="track">
         <h1 className="sr">Ogni brand merita il suo universo</h1>
-        <h2 className="sr">Un'idea all'inizio è polvere, il metodo le dà forma</h2>
         <h2 className="sr">Lavori: {works.map((w) => w.title).join(', ')}</h2>
-        <h2 className="sr">Metodo: mappo il territorio, fisso la rotta, costruisco e poi aggiustiamo, atterriamo e misuriamo</h2>
+        <h2 className="sr">Un'idea all'inizio è polvere, il metodo le dà forma</h2>
+        <h2 className="sr">Metodo: capto i segnali, fisso la rotta, costruisco e poi aggiustiamo, atterriamo e misuriamo</h2>
         <h2 className="sr">Chi sono: nasco fotografo</h2>
-        <h2 className="sr">Installazioni relazionali e new media: scolpisco il territorio</h2>
         <h2 className="sr">Progetto brand dal 2017</h2>
-        <h2 className="sr">Interviste: davanti a un microfono</h2>
-        <h2 className="sr">Docenze e talk: davanti a una platea</h2>
+        <h2 className="sr">Installazioni relazionali e new media: scolpisco il territorio</h2>
+        <h2 className="sr">Interviste: ne parlo in TV e nei podcast</h2>
+        <h2 className="sr">Docenze e talk: entro in aula, salgo sul palco</h2>
         <h2 className="sr">Avvia un progetto</h2>
       </div>
       </main>

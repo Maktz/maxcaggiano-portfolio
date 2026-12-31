@@ -10,18 +10,20 @@ import { slugOf } from '../lib/projectPath';
 // Gli apostrofi restano: fanno parte delle parole.
 export const STATIONS: StationTitle[] = [
   { id: 'hero', wide: ['Ogni brand merita', 'il suo universo'], narrow: ['Ogni', 'brand', 'merita', 'il suo', 'universo'], align: 'center' },
+  // dopo i lavori: qui comincia il metodo
   { id: 'man', wide: ["Un'idea all'inizio", 'è polvere'], narrow: ["Un'idea", "all'inizio", 'è polvere'], align: 'center' },
   // la stessa frase che continua: arriva da sé, un attimo dopo, mentre la polvere si stringe in una forma
   { id: 'form', wide: ['il metodo', 'le dà forma'], narrow: ['il metodo', 'le dà forma'], align: 'center' },
-  { id: 's0', wide: ['Mappo il', 'territorio'], narrow: ['Mappo il', 'territorio'], align: 'left' },
+  { id: 's0', wide: ['Capto', 'i segnali'], narrow: ['Capto', 'i segnali'], align: 'left' },
   { id: 's1', wide: ['Fisso la rotta'], narrow: ['Fisso', 'la rotta'], align: 'left' },
   { id: 's2', wide: ['Costruisco', 'poi aggiustiamo'], narrow: ['Costruisco', 'poi aggiustiamo'], align: 'left' },
   { id: 's3', wide: ['Atterriamo', 'e misuriamo'], narrow: ['Atterriamo', 'e misuriamo'], align: 'left' },
+  // chi sono, una frase che va avanti di schermata in schermata: nasco, progetto, scolpisco, ne parlo, entro in aula
   { id: 'born', wide: ['Nasco fotografo'], narrow: ['Nasco', 'fotografo'], align: 'left' },
-  { id: 'land', wide: ['Scolpisco', 'il territorio'], narrow: ['Scolpisco', 'il territorio'], align: 'left' },
   { id: 'about', wide: ['Progetto brand', 'dal 2017'], narrow: ['Progetto brand', 'dal 2017'], align: 'left' },
-  { id: 'press', wide: ['Davanti a un microfono'], narrow: ['Davanti a', 'un microfono'], align: 'left' },
-  { id: 'talks', wide: ['Davanti a una platea'], narrow: ['Davanti a', 'una platea'], align: 'left' },
+  { id: 'land', wide: ['Scolpisco', 'il territorio'], narrow: ['Scolpisco', 'il territorio'], align: 'left' },
+  { id: 'press', wide: ['Ne parlo in TV e nei podcast'], narrow: ['Ne parlo in TV', 'e nei podcast'], align: 'left' },
+  { id: 'talks', wide: ['Entro in aula, salgo sul palco'], narrow: ['Entro in aula', 'salgo sul palco'], align: 'left' },
   { id: 'contact', wide: ['Avvia un', 'progetto'], narrow: ['Avvia un', 'progetto'], align: 'left' },
 ];
 
@@ -59,9 +61,9 @@ export const SIDE = {
   born: {
     body: 'Dal 2013 giravo con una macchina fotografica e aspettavo che succedesse qualcosa: un corteo, un treno, una sera a Genova. Poi ho voluto costruire i posti in cui le cose succedono.',
   },
-  // si legge davanti a una terra di polvere che si alza sotto il dito: il testo dice cosa sono, la scena lo fa provare
+  // si legge davanti a una carta in cui le montagne sono persone (src/data/summits.ts), e la terra si alza sotto il dito
   land: {
-    body: 'Con LIFE una stazione di Potenza è diventata un festival di design. Con il Pride più di 500 persone hanno attraversato il centro, in una regione da cui si va via anche perché non ci si sente accolti. Le chiamo installazioni antropologiche relazionali: l’opera la fa chi ci passa. Vale per i new media e per questa terra: se la tocchi, si alza.',
+    body: 'Ogni montagna è alta quanto le persone che sono venute. Per due giorni una stazione è stata un festival di design, il 22 agosto il centro di Potenza è stato un Pride. Sono installazioni antropologiche relazionali: l’opera la fa chi ci passa. Tocca la terra, si alza.',
   },
   about: {
     // le città non si ripetono qui: le dice l'anello accanto
@@ -72,7 +74,7 @@ export const SIDE = {
 
 // da telefono sotto il titolo ci stanno quattro righe: oltre le 145 battute il testo finisce sulla barra
 export const METHOD_COPY: string[] = [
-  'Prima di progettare ascolto. Leggo le recensioni dei tuoi clienti, guardo chi fa il tuo mestiere, cerco chi ti vuole già bene e dove si ritrova.',
+  'Prima di progettare ascolto: le recensioni dei tuoi clienti, chi fa il tuo stesso mestiere, chi ti vuole già bene e dove si ritrova.',
   'Poi scegliamo i touchpoint: un sito, un palco, un feed. Chi arriva deve capire dove si trova e avere un motivo per restare.',
   'Nascono il marchio, la voce, le prime pagine. Te le mostro prima che siano finite, così le cambiamo insieme finché non le senti tue.',
   'Un giorno si apre. Dopo qualche settimana contiamo chi è rimasto, chi è tornato, chi ha portato un amico. E sistemiamo quello che non va.',
@@ -101,9 +103,9 @@ export const ALL_WORKS: WorkEntry = {
   shots: null,
 };
 
-/** "Il tuo progetto qui" chiude sempre la fila: un posto libero fra i lavori. Il suo testo è in YourBrand.tsx. */
+/** La pagina pubblicitaria chiude sempre la fila: un posto libero fra i lavori in evidenza. Il suo testo è in YourBrand.tsx. */
 export const YOUR_PROJECT: WorkEntry = {
-  title: 'Il tuo progetto qui',
+  title: 'Spazio libero, il tuo progetto',
   role: '',
   shots: null,
 };

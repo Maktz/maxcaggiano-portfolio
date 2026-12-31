@@ -12,29 +12,29 @@ export interface Step extends Stop {
 /** I nomi come si dicono a voce: interi, nella barra, si tagliavano a metà. Un lavoro nuovo tiene il suo titolo. */
 const SHORT: Record<string, string> = {
   'Life Design Festival': 'LIFE', 'Potenza Basilicata Pride': 'Pride', 'BASIC Records': 'BASIC', 'Dido adv': 'Dido',
-  'Tutti i lavori': 'Tutti', 'Il tuo progetto qui': 'Il tuo',
-  'Mappo il territorio': 'Mappa', 'Fisso la rotta': 'Rotta', 'Costruisco poi aggiustiamo': 'Costruzione', 'Atterriamo e misuriamo': 'Misura',
-  'Nasco fotografo': 'Foto', 'Scolpisco il territorio': 'Territorio', 'Progetto brand dal 2017': 'Brand', 'Davanti a un microfono': 'Interviste', 'Davanti a una platea': 'Talk',
+  'Tutti i lavori': 'Tutti', 'Spazio libero, il tuo progetto': 'Il tuo',
+  "Un'idea all'inizio è polvere, il metodo le dà forma": 'Polvere',
+  'Capto i segnali': 'Segnali', 'Fisso la rotta': 'Rotta', 'Costruisco poi aggiustiamo': 'Costruzione', 'Atterriamo e misuriamo': 'Misura',
+  'Nasco fotografo': 'Foto', 'Scolpisco il territorio': 'Territorio', 'Progetto brand dal 2017': 'Brand', 'Ne parlo in TV e nei podcast': 'Interviste', 'Entro in aula, salgo sul palco': 'Talk',
 };
 
 const CHAPTERS = ['Inizio', 'Lavori', 'Metodo', 'Chi sono', 'Contatti'];
 
 /** Quanto resta ferma ogni schermata quando il sito va da solo, in secondi: un lavoro si guarda, una fase del metodo si legge. */
-const STAY = [[3.6, 4.2], [5.6], [6.8], [7.2, 8.5, 7.5, 7.2, 6.5], [6]];
+const STAY = [[3.6], [5.6], [6.4, 6.8], [7.2, 7.5, 8.5, 7.2, 6.5], [6]];
 
 /** Le tappe che hanno la copertina ritagliata da scripts/covers.mjs. Un lavoro nuovo usa la sua, finché non la si rifà. */
-const COVERED = new Set(['universo', 'polvere', 'life', 'pride', 'nucleo-sonoro', 'basic', 'dido', 'magnolia', 'tutti', 'il-tuo', 'mappa', 'rotta', 'costruzione', 'misura', 'foto', 'territorio', 'brand', 'interviste', 'talk', 'contatti']);
+const COVERED = new Set(['universo', 'polvere', 'life', 'pride', 'nucleo-sonoro', 'basic', 'dido', 'magnolia', 'tutti', 'il-tuo', 'segnali', 'rotta', 'costruzione', 'misura', 'foto', 'territorio', 'brand', 'interviste', 'talk', 'contatti']);
 const coverOf = (short: string, own?: string | null): string => (COVERED.has(slugOf(short)) ? `/tappe/${slugOf(short)}.webp` : own ?? '');
 
-/** Le tappe nell'ordine di snapStops: apertura, polvere, lavori, metodo, le cinque di chi sono, contatti. */
+/** Le tappe nell'ordine di snapStops: apertura, lavori, metodo a partire dalla polvere, le cinque di chi sono, contatti. */
 export const stepsOf = (works: { title: string; cover?: string | null }[], method: string[]): Step[] => {
   const step = (chapter: number, name: string, short = SHORT[name] ?? name, own?: string | null): Step => ({ name, short, chapter, cover: coverOf(short, own) });
   return [
     step(0, 'Ogni brand merita il suo universo', 'Universo'),
-    step(0, "Un'idea all'inizio è polvere, il metodo le dà forma", 'Polvere'),
     ...works.map((w) => step(1, w.title, undefined, w.cover)),
-    ...method.map((name) => step(2, name)),
-    ...['Nasco fotografo', 'Scolpisco il territorio', 'Progetto brand dal 2017', 'Davanti a un microfono', 'Davanti a una platea'].map((name) => step(3, name)),
+    ...["Un'idea all'inizio è polvere, il metodo le dà forma", ...method].map((name) => step(2, name)),
+    ...['Nasco fotografo', 'Progetto brand dal 2017', 'Scolpisco il territorio', 'Ne parlo in TV e nei podcast', 'Entro in aula, salgo sul palco'].map((name) => step(3, name)),
     step(4, 'Avvia un progetto', 'Contatti'),
   ];
 };

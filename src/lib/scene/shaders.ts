@@ -32,8 +32,8 @@ uniform float uWave, uWaveK;
 uniform float uPass;
 // il preloader: quanto la polvere si è raccolta nella sfera (0 sparsa nello spazio, 1 sfera intera)
 uniform float uGather;
-// forme della nebulosa per sezione: nube, anello, spirale, cubo, nodo, pianeta, territorio. Il resto del peso è la sfera
-uniform float uShape[7];
+// forme della nebulosa per sezione: nube, parabola, spirale, cubo, nodo, pianeta, territorio, città. Il resto del peso è la sfera
+uniform float uShape[8];
 // l'anello delle città: raggio, mezza larghezza, quota di granelli, quanto è accesa; e quanto ogni fascia si è aperta
 uniform vec4 uBand[${MAX_BANDS}]; uniform float uBandO[${MAX_BANDS}]; uniform float uBandAny, uTilt, uRingGain, uOrbit;
 uniform float uBreath;
@@ -95,13 +95,86 @@ vec3 flow(vec3 p){ float t = uTime;
 // Sono tutte volumi pieni, costruiti negli assi della camera della sezione, così si leggono sempre di fronte
 vec3 inCam(vec3 v){ return uCamR * v.x + uCamU * v.y + uCamN * v.z; }
 vec3 shapeCloud(vec3 d, float r){ return d * (1.05 + .7 * fract(r * 13.7)) + flow(d * 1.3) * .16; }
-// metodo, un climax: dalla sfera all'anello (si gira intorno, si esplora), alla spirale (tutto converge in un punto),
-// al cubo (si costruisce), al nodo a trifoglio (le fasi si intrecciano in una cosa sola)
-vec3 shapeTorus(float lo, float la){
-  float b = la * 2., R = .82, tr = .3;
-  vec3 p = vec3(cos(lo) * (R + tr * cos(b)), tr * sin(b), sin(lo) * (R + tr * cos(b)));
-  float k = 1.05;                                       // inclinato verso la camera: si legge come anello, non come una riga
-  return inCam(vec3(p.x, p.y * cos(k) - p.z * sin(k), p.y * sin(k) + p.z * cos(k)));
+float hash(float x){ return fract(sin(x) * 43758.5453); }
+// il metodo comincia quando la polvere si stringe in un nodo a trifoglio, le fasi intrecciate in una cosa sola. Poi una forma per fase:
+// la parabola (si ascolta), la spirale (tutto converge in un punto), il cubo (si costruisce), la città (si scende e si conta)
+//
+// Capto i segnali: un'antenna. I segnali scendono paralleli, toccano il disco e finiscono tutti nello stesso punto, il fuoco:
+// è quello che fa davvero una parabola. Anelli e spicchi sono i pannelli di un'antenna vera
+vec3 shapeDish(vec3 d, float lo, float rnd, out float lit){
+  const float A = .5, R = .98, F = .5;                  // F = 1 / 4A
+  float pick = hash(rnd * 71.3), u = hash(rnd * 19.7), v = hash(rnd * 37.9);
+  vec3 p;
+  if (pick < .6) {
+    float r = R * sqrt(u), a = lo, kind = hash(rnd * 5.1);
+    if (kind < .42) r = R * (floor(u * 7.) + 1.) / 7.;
+    else if (kind < .6) a = (floor(v * 24.) + .5) / 24. * 6.28318;
+    p = vec3(cos(a) * r, A * r * r, sin(a) * r);
+    lit = kind < .6 ? 1.25 : .5;
+  } else if (pick < .69) {
+    p = vec3(cos(lo) * R, A * R * R + (v - .5) * .018, sin(lo) * R);
+    lit = 1.7;
+  } else if (pick < .74) {
+    float a = floor(v * 3.) * 2.0944 + .6;
+    p = mix(vec3(cos(a) * R * .82, A * R * R * .6724, sin(a) * R * .82), vec3(0., F, 0.), u);
+    lit = 1.3;
+  } else if (pick < .79) {
+    p = vec3(0., F, 0.) + d * .05 * (.55 + .45 * u);
+    lit = 2.6;
+  } else {
+    // ogni raggio porta pacchetti di granelli, non una riga continua: così si vede che arrivano
+    float ray = floor(v * 40.), rr = R * .93 * sqrt(hash(ray * 3.1 + .7)), ra = hash(ray * 7.7 + .3) * 6.28318;
+    vec3 hit = vec3(cos(ra) * rr, A * rr * rr, sin(ra) * rr);
+    float t = fract((floor(u * 3.) + fract(u * 3.) * .34) / 3. + uTime * .11 + hash(ray + .5));
+    p = t < .66 ? mix(vec3(hit.x, 1.55, hit.z), hit, t / .66) : mix(hit, vec3(0., F, 0.), (t - .66) / .34);
+    lit = 1.6 * smoothstep(0., .22, t);
+  }
+  p.y -= .3;
+  // aperta verso chi guarda e verso l'alto
+  const float K = .92, L = -.42;
+  p = vec3(p.x, p.y * cos(K) - p.z * sin(K), p.y * sin(K) + p.z * cos(K));
+  return inCam(vec3(p.x * cos(L) - p.y * sin(L), p.x * sin(L) + p.y * cos(L), p.z));
+}
+// Atterriamo e misuriamo: una città vista dall'aereo mentre scende. I palazzi stanno su anelli concentrici, con un centro alto e un
+// quartiere più basso di lato, e l'altezza di ognuno cambia piano, come una misura che si aggiorna. Sono scatole di spigoli, a piani
+vec3 shapeCity(float lo, float rnd, out float lit){
+  float pick = hash(rnd * 71.3), u = hash(rnd * 19.7), v = hash(rnd * 37.9);
+  const float GAP = .18;
+  float turn = uTime * .035;
+  vec3 p;
+  if (pick < .1) {
+    // le strade, a metà fra una fila di palazzi e l'altra
+    float k = floor(u * 6.) + .5;
+    p = vec3(cos(lo) * k * GAP, 0., sin(lo) * k * GAP);
+    lit = .55;
+  } else {
+    // sull'anello k ci sono 6k palazzi: 1, 6, 12, 18, 24, 30
+    float n = floor(u * 90.999), k = n < .5 ? 0. : ceil((sqrt(9. + 12. * n) - 3.) / 6. - 1e-3);
+    float a = k < .5 ? 0. : (n - 3. * k * (k - 1.) - 1.) / (6. * k) * 6.28318 + k * .4, r = k * GAP;
+    vec2 at = vec2(cos(a), sin(a)) * r, side = at - vec2(-.5, .2);
+    float h = .07 + (1.12 * exp(-r * r * 4.6) + .42 * exp(-dot(side, side) * 14.)) * (.4 + .6 * hash(n * 1.7 + .2)) + .1 * pow(hash(n * 3.3 + .9), 4.);
+    h *= 1. + .07 * sin(uTime * .6 + n * 2.4);
+    float part = hash(rnd * 57.1), c = floor(v * 4.), e = fract(v * 4.);
+    vec2 q; float y;
+    if (part < .6) {
+      q = vec2(mod(c, 2.), floor(c / 2.)) * 2. - 1.;
+      y = h * e;
+      lit = .95;
+    } else {
+      y = part < .82 ? h : floor(hash(rnd * 13.9) * h / .1) * .1;
+      e = e * 2. - 1.;
+      q = c < 1. ? vec2(e, -1.) : c < 2. ? vec2(e, 1.) : c < 3. ? vec2(-1., e) : vec2(1., e);
+      lit = part < .82 ? 2.1 : .8;
+    }
+    a += turn;
+    vec2 way = vec2(cos(a), sin(a));
+    at = way * r;
+    q *= .038;
+    p = vec3(at.x + way.x * q.x - way.y * q.y, y, at.y + way.y * q.x + way.x * q.y);
+  }
+  p.y -= .24;
+  const float K = .62;
+  return inCam(vec3(p.x, p.y * cos(K) - p.z * sin(K), p.y * sin(K) + p.z * cos(K)) * 1.14);
 }
 vec3 shapeSpiral(float lo, float la, float r){
   // fisso la rotta: una spirale a due bracci che si stringe verso il centro, inclinata verso la camera.
@@ -136,7 +209,6 @@ vec3 shapeKnot(float lo, float la){
 }
 // chi sono: un pianeta con il suo anello. Ogni fascia è una città in cui ho un brand (rings.ts).
 // lit è la luce di ogni granello: il pianeta ha il giorno e la notte, e getta la sua ombra sull'anello
-float hash(float x){ return fract(sin(x) * 43758.5453); }
 vec3 shapeSaturn(vec3 d, float lo, float rnd, out float lit){
   const float PL = ${fl(PLANET)}, SH = ${fl(PLANET_SHARE)};
   vec3 L = normalize(vec3(-.62, .5, .6));
@@ -216,22 +288,26 @@ void main(){
     float lo = atan(d0.z, d0.x) + 3.1416, la = asin(clamp(d0.y, -1., 1.));
     // quanto questo granello appartiene a ogni forma. Mescolandole tutte nella stessa misura, anello e spirale
     // si tagliavano in due lembi netti: qui ogni granello parte quando tocca a lui, e la forma si scioglie in polvere
-    float ws = 0., k[7];
-    for (int i = 1; i < 7; i++) ws += uShape[i];
+    float ws = 0., k[8];
+    for (int i = 1; i < 8; i++) ws += uShape[i];
     k[0] = share(max(0., 1. - ws), 0., d0);
     float sum = k[0], top = k[0];
-    for (int i = 1; i < 7; i++) { k[i] = uShape[i] > .001 ? share(uShape[i], float(i), d0) : 0.; sum += k[i]; top = max(top, k[i]); }
-    for (int i = 0; i < 7; i++) k[i] /= sum;
-    vec3 q = vec3(0.); float lit = 1., lay = 1.;
+    for (int i = 1; i < 8; i++) { k[i] = uShape[i] > .001 ? share(uShape[i], float(i), d0) : 0.; sum += k[i]; top = max(top, k[i]); }
+    for (int i = 0; i < 8; i++) k[i] /= sum;
+    // la luce di ogni forma che ne ha una sua: pianeta, territorio, parabola, città. E la quota sulla carta
+    vec3 q = vec3(0.); float lit = 1., lay = 1., dsh = 1., cty = 1., alt = 0.;
     // sfera e nube sono lo stesso guscio più o meno aperto: fra loro non c'è niente da sciogliere.
-    // Attorno a "Il tuo progetto qui" la nube si allarga oltre la sfera: deve ancora prendere forma
+    // Dietro la parete dei lavori la nube si allarga oltre la sfera
     if (k[0] > 0.) q += mix(aA, shapeCloud(d0, aRand) * (1. + uSpread * (.45 + .75 * fract(aRand * 7.31))), min(1., uShape[0] / max(uShape[0], max(1. - ws, 1e-3)))) * k[0];
-    if (k[1] > 0.) q += shapeTorus(lo, la) * k[1];
+    if (k[1] > 0.) q += shapeDish(d0, lo, aRand, dsh) * k[1];
     if (k[2] > 0.) q += shapeSpiral(lo, la, aRand) * k[2];
     if (k[3] > 0.) q += shapeCube(d0, aRand) * k[3];
     if (k[4] > 0.) q += shapeKnot(lo, la) * k[4];
     if (k[5] > 0.) q += shapeSaturn(d0, lo, aRand, lit) * k[5];
-    if (k[6] > 0.) q += shapeLand(d0, aRand, lay) * k[6];
+    if (k[6] > 0.) q += shapeLand(d0, aRand, lay, alt) * k[6];
+    if (k[7] > 0.) q += shapeCity(lo, aRand, cty) * k[7];
+    // le forme fatte di linee sottili: lo stesso tremolio delle altre le scioglierebbe
+    float fine = max(max(k[6], k[7]), k[1]);
     // chi è in viaggio gira attorno al centro invece di tagliarlo in linea retta: una corrente, non un collasso
     float go = smoothstep(0., .5, 1. - top / sum);
     if (go > 0.) {
@@ -275,16 +351,20 @@ void main(){
     }
     // gli spigoli restano accesi anche negli avvallamenti: sono loro a dire che è un cubo
     if (k[3] > 0.) lum = mix(lum, onEdge(aRand) ? max(lum, 1.) * 1.9 : lum * 1.4, k[3]);
-    lum *= mix(1., lit, k[5]) * mix(1., lay, k[6]);
-    // le fasce sono sottili: lo stesso tremolio delle altre forme le scioglierebbe
-    q += vec3(sin(q.y * 3.1 + tt), sin(q.z * 2.7 + tt * 1.2), sin(q.x * 2.9 + tt * .8)) * .022 * (1. - .8 * k[5]) * (1. - .85 * k[6]);
+    // sul telefono i granelli sono piccoli e pochi: senza più luce le linee quasi non si vedono
+    float small = mix(1., uRingGain, .7);
+    lum *= mix(1., lit, k[5]) * mix(1., lay, k[6]) * mix(1., dsh * small, k[1]) * mix(1., cty * small, k[7]);
+    q += vec3(sin(q.y * 3.1 + tt), sin(q.z * 2.7 + tt * 1.2), sin(q.x * 2.9 + tt * .8)) * .022 * (1. - .8 * k[5]) * (1. - .85 * fine);
     vec3 dn = normalize(q + d0 * 1e-3);
     // le onde di colore passano sul guscio; dove passa un impulso la polvere si solleva, si accende e ne prende la tinta
     float pl = aGroup > .5 ? 0. : pulse(dn, pc);
     float wv = aGroup > .5 ? 0. : wave(dn, tint);
-    tk = wv;
+    // sulla carta il colore non passa a onde: dice la quota, come su un atlante. Oltremare in basso, vermiglio sui fianchi, bianco in cima
+    vec3 high = alt < .5 ? mix(uWaveC[1], uWaveC[0], smoothstep(.12, .5, alt)) : mix(uWaveC[0], uInk, smoothstep(.55, .92, alt));
+    tint = mix(tint, high, k[6]); wv *= 1. - k[6];
+    tk = max(wv, .92 * k[6]);
     tint = mix(tint, pc, clamp(pl * 1.5, 0., 1.)); tk = max(tk, clamp(pl * 1.1, 0., .85));
-    p = q * uRs * (1. + .02 * pl) + drift(aRand, .02) * (1. - .7 * k[6]);
+    p = q * uRs * (1. + .02 * pl) + drift(aRand, .02) * (1. - .7 * fine);
     // prima che il sito sia pronto la polvere è sparsa lontano e arriva un granello dopo l'altro:
     // la sfera si forma mentre carica, ed è lei la barra di avanzamento
     float g = ease(uGather * 1.7 - aRand * .7);

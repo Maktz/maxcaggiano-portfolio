@@ -14,7 +14,7 @@ export const TAN = Math.tan((17 * Math.PI) / 180);
 /** Raggio della sfera. */
 export const RS = 7;
 /** Tutte le stazioni in ordine di viaggio, fasi del metodo comprese. */
-export const STATION_IDS = ['hero', 'man', 'work', 's0', 's1', 's2', 's3', 'born', 'land', 'about', 'press', 'talks', 'contact'];
+export const STATION_IDS = ['hero', 'work', 'man', 's0', 's1', 's2', 's3', 'born', 'about', 'land', 'press', 'talks', 'contact'];
 
 /** Le tappe della rotta: una per ogni stazione, perché ogni cambio è lo stesso movimento e allunga la rotta. */
 export const ROUTE = STATION_IDS;
@@ -47,16 +47,17 @@ export const orbitLat = (lon: number): number =>
  */
 export const STOPS: Record<string, [number, number]> = {
   hero: [0, 10],
-  man: [45, -8],
-  work: [90, 10],
+  work: [55, 10],
+  // la polvere apre il metodo
+  man: [135, -8],
   // il metodo è una stazione sola: la camera resta ferma sulle quattro fasi e cambia solo la forma
   s0: [202, 8],
   s1: [202, 8],
   s2: [202, 8],
   s3: [202, 8],
   born: [245, -6],
-  land: [285, 6],
-  about: [315, -14],
+  about: [285, -14],
+  land: [315, 6],
   press: [330, -6],
   talks: [345, 3],
   contact: [360, 8],
@@ -67,18 +68,22 @@ export interface Timeline {
   works: number;
   workStart: number;
   workEnd: number;
+  /** la polvere: "Un'idea all'inizio è polvere, il metodo le dà forma" apre il metodo */
+  manStart: number;
+  manEnd: number;
   /** quando arriva la fase j del metodo */
   method: (j: number) => number;
   /** la fotografia: da dove vengo, prima tappa di chi sono */
   bornStart: number;
-  /** il territorio da scolpire: la seconda */
-  landStart: number;
+  /** i brand e le loro città: la seconda */
   aboutStart: number;
+  /** il territorio da scolpire: la terza */
+  landStart: number;
   /** interviste e poi docenze, le ultime due di chi sono */
   pressStart: number;
   talksStart: number;
   contactStart: number;
-  /** dove comincia ogni cambio di capitolo: apertura→polvere, polvere→lavori, lavori→metodo, metodo→fotografia, fotografia→territorio, territorio→progetto brand, progetto brand→interviste, interviste→docenze, docenze→contatti */
+  /** dove comincia ogni cambio di capitolo: apertura→lavori, lavori→polvere, polvere→metodo, metodo→fotografia, fotografia→progetto brand, progetto brand→territorio, territorio→interviste, interviste→docenze, docenze→contatti */
   transfers: number[];
   /** dove comincia ogni spostamento della camera, fasi del metodo comprese: uno per tratto di rotta */
   moves: number[];
@@ -87,24 +92,25 @@ export interface Timeline {
 
 export const makeTimeline = (works: number): Timeline => {
   const steps = Math.max(1, works - 1);
+  // dall'apertura si entra subito nei lavori: è la promessa, e loro sono la prova
   const heroEnd = 0.3;
-  const manStart = heroEnd + TRANSFER;
-  const manEnd = manStart + 0.55;
-  const workStart = manEnd + TRANSFER;
+  const workStart = heroEnd + TRANSFER;
   // ogni progetto ha tre quarti di schermata
   // in fondo un tratto fermo: l'ultimo elemento (il tuo progetto) resta intero prima che la camera riparta
   const workEnd = workStart + Math.max(1.4, steps * 0.75) + WORK_HOLD;
-  const methodStart = workEnd + TRANSFER;
+  const manStart = workEnd + TRANSFER;
+  const manEnd = manStart + 0.55;
+  const methodStart = manEnd + TRANSFER;
   // ogni fase del metodo è una stazione piena: fra l'una e l'altra la camera fa lo stesso movimento dei capitoli
   const method = (j: number) => methodStart + j * (STEP + TRANSFER);
   const methodEnd = method(3) + STEP;
   const bornStart = methodEnd + TRANSFER;
   const bornEnd = bornStart + 0.6;
-  const landStart = bornEnd + TRANSFER;
-  const landEnd = landStart + 0.6;
-  const aboutStart = landEnd + TRANSFER;
+  const aboutStart = bornEnd + TRANSFER;
   const aboutEnd = aboutStart + 0.85;
-  const pressStart = aboutEnd + TRANSFER;
+  const landStart = aboutEnd + TRANSFER;
+  const landEnd = landStart + 0.6;
+  const pressStart = landEnd + TRANSFER;
   const pressEnd = pressStart + 0.6;
   const talksStart = pressEnd + TRANSFER;
   const talksEnd = talksStart + 0.6;
@@ -113,22 +119,24 @@ export const makeTimeline = (works: number): Timeline => {
     works,
     workStart,
     workEnd,
+    manStart,
+    manEnd,
     method,
     bornStart,
-    landStart,
     aboutStart,
+    landStart,
     pressStart,
     talksStart,
     contactStart,
-    transfers: [heroEnd, manEnd, workEnd, methodEnd, bornEnd, landEnd, aboutEnd, pressEnd, talksEnd],
+    transfers: [heroEnd, workEnd, manEnd, methodEnd, bornEnd, aboutEnd, landEnd, pressEnd, talksEnd],
     // la camera si muove solo fra una sezione e l'altra, mai dentro la stessa
-    moves: [heroEnd, manEnd, workEnd, methodEnd, bornEnd, landEnd, aboutEnd, pressEnd, talksEnd],
+    moves: [heroEnd, workEnd, manEnd, methodEnd, bornEnd, aboutEnd, landEnd, pressEnd, talksEnd],
     total: contactStart + 0.5,
   };
 };
 
 /**
- * A che punto del metodo si è, in fasi: 0 sull'anello, 1 sulla spirale, 2 sul cubo, 3 sul nodo.
+ * A che punto del metodo si è, in fasi: 0 sulla parabola, 1 sulla spirale, 2 sul cubo, 3 sulla città.
  * Intero per tutto il tratto fermo di ogni fase, cresce solo nei passaggi fra l'una e l'altra.
  * Prima cresceva in modo continuo: fermandosi a metà di una fase la forma era già mescolata alla prossima.
  */
@@ -143,7 +151,8 @@ export const methodPhase = (T: number, tl: Timeline): number => {
 /** Dove porta ogni voce del menu, in schermate. */
 export const navTargets = (tl: Timeline) => ({
   works: tl.workStart,
-  method: tl.method(0),
+  // il metodo comincia dalla polvere
+  method: tl.manStart,
   // "Chi sono" comincia dalla fotografia
   about: tl.bornStart,
   land: tl.landStart,
@@ -154,7 +163,7 @@ export const navTargets = (tl: Timeline) => ({
   contact: tl.total,
 });
 
-/** Il capitolo in cui si è. 0 apertura, 1 polvere, 2 lavori, 3 metodo, 4 chi sono, 5 contatti. */
+/** Il capitolo in cui si è. 0 apertura, 1 lavori, 2 polvere, 3 metodo, 4 chi sono, 5 contatti. */
 export const chapterAt = (T: number, tl: Timeline): number => {
   // il capitolo cambia a metà del trasferimento, quando la camera è più lontana
   const k = tl.transfers.findIndex((t0) => T < t0 + TRANSFER / 2);
@@ -168,11 +177,11 @@ interface Win { a0: number; a1: number; b0: number; b1: number }
 
 /** Finestre delle stazioni, in schermate: la stazione arriva fra a0 e a1 e se ne va fra b0 e b1. */
 const windows = (tl: Timeline): Record<string, Win> => {
-  const [heroEnd, manEnd, workEnd, , bornEnd, landEnd, aboutEnd, pressEnd, talksEnd] = tl.transfers;
+  const [heroEnd, workEnd, manEnd, , bornEnd, aboutEnd, landEnd, pressEnd, talksEnd] = tl.transfers;
   const stay = (start: number, end: number): Win => ({ a0: start - 0.2, a1: start, b0: end, b1: end + 0.2 });
   const W: Record<string, Win> = {
     hero: { a0: -2, a1: -1, b0: heroEnd - 0.1, b1: heroEnd + 0.15 },
-    man: stay(heroEnd + TRANSFER, manEnd),
+    man: stay(tl.manStart, manEnd),
     work: stay(tl.workStart, workEnd),
     born: stay(tl.bornStart, bornEnd),
     land: stay(tl.landStart, landEnd),
@@ -380,23 +389,30 @@ export const workAt = (tl: Timeline, k: number): number => {
 };
 
 /**
- * Dove si è nella fila dei lavori: 0 il primo, 1 il secondo, e così via; -1 è la nebulosa da cui si arriva.
- * È la posizione della pagina, senza molle: l'onda fra due foto segue il gesto (photos.ts).
+ * Quando il primo lavoro comincia a salire, in schermate. Prima le onde crescono sulla sfera e la strappano: è da lì
+ * che nasce il primo lavoro. Nel feed del telefono invece sta attaccato al dito dall'inizio.
  */
-export const photoAt = (T: number, tl: Timeline): number => {
-  const from = tl.transfers[0] + TRANSFER + 0.08;
+const FIRST_WAVE = 0.34;
+const FIRST_PUSH = 0.03;
+
+/**
+ * Dove si è nella fila dei lavori: 0 il primo, 1 il secondo, e così via; -1 è la nebulosa da cui si arriva,
+ * uno oltre l'ultimo è la polvere in cui si esce. È la posizione della pagina, senza molle: l'onda segue il gesto (photos.ts).
+ */
+export const photoAt = (T: number, tl: Timeline, feed = false): number => {
+  const from = feed ? FIRST_PUSH : FIRST_WAVE;
   if (T < tl.workStart) return clamp((T - from) / (tl.workStart - from)) - 1;
   const steps = Math.max(1, tl.works - 1);
-  return clamp((T - tl.workStart) / (tl.workEnd - WORK_HOLD - tl.workStart)) * steps;
+  return clamp((T - tl.workStart) / (tl.workEnd - WORK_HOLD - tl.workStart)) * steps + clamp((T - tl.workEnd) / (tl.manStart - 0.04 - tl.workEnd));
 };
 
 /** Le tappe: i punti su cui la pagina si ferma. Ogni stazione, ogni progetto, ogni fase del metodo, in schermate. */
 export const snapStops = (tl: Timeline): number[] => {
-  const [heroEnd] = tl.transfers;
-  const out = [0, heroEnd + TRANSFER];
+  const out = [0];
   for (let k = 0; k <= Math.max(1, tl.works - 1); k++) out.push(workAt(tl, k));
+  out.push(tl.manStart);
   for (let j = 0; j < 4; j++) out.push(tl.method(j));
-  out.push(tl.bornStart, tl.landStart, tl.aboutStart, tl.pressStart, tl.talksStart, tl.total);
+  out.push(tl.bornStart, tl.aboutStart, tl.landStart, tl.pressStart, tl.talksStart, tl.total);
   return out;
 };
 
@@ -436,11 +452,11 @@ export const makeLayout = (asp: number, W: number, tl: Timeline, displaySize: nu
   /**
    * Telefono: quanto scende un testo lo decide la sua altezza vera, non una quota fissa. Se c'è spazio comincia appena
    * sotto la metà; se no sale quanto basta per fermarsi sopra la barra, e titolo e forma si stringono con lui.
-   * `y` e `rho` sono la forma quando lo spazio c'è tutto, `y` in pixel dall'alto.
+   * `y` e `rho` sono la forma quando lo spazio c'è tutto, `y` in pixel dall'alto; `from` dove comincerebbe il testo.
    */
-  const stand = (id: string, y: number, rho: number) => {
+  const stand = (id: string, y: number, rho: number, from = 0.54) => {
     const half = DS * H * 0.94;
-    const want = H * 0.54;
+    const want = H * from;
     const top = Math.min(want, H - mg.bottom - (texts[id] ?? 0));
     const sky = (t: number) => t - mg.gap - 2 * half - mg.top;
     const k = Math.max(0.45, Math.min(1, sky(top) / sky(want)));
@@ -453,8 +469,7 @@ export const makeLayout = (asp: number, W: number, tl: Timeline, displaySize: nu
         // al centro di quello che resta sopra la barra: a metà schermo la sfera toccava appena il bordo del pianeta in fondo
         hero: C({ cx: 0, cy: rise, rho: 0.78, tx: 0, ty: rise + 0.03, tw: 0.78, align: 'center' }),
         man: C({ cx: 0.4, cy: 0.04, rho: 0.84, tx: L, ty: 0.12, tw: 0.5, align: 'left' }),
-        // ai lavori la nebulosa si vede solo in "Il tuo progetto qui", l'ultimo: torna al centro come in apertura,
-        // perché la frase è la stessa e il soggetto lo scrive chi guarda
+        // ai lavori la nebulosa si vede solo dietro la parete con tutti gli altri
         work: C({ cx: 0, cy: 0.04, rho: 0.78, tx: 0, ty: 0.03, tw: 0.78, align: 'center' }),
         // metodo: la forma a sinistra, titolo e testo a destra su un solo bordo a bandiera, come in Chi sono.
         // La sfera è più piccola che altrove perché anello e nodo escono dal suo raggio: così restano nei margini
@@ -465,7 +480,7 @@ export const makeLayout = (asp: number, W: number, tl: Timeline, displaySize: nu
         s2: C({ cx: -0.42, cy: 0.12, rho: 0.54, tx: 0.08, ty: 0.36, tw: 0.42, align: 'left', bx: 0.08, by: 0, bw: 0.3, ba: 'left' }),
         s3: C({ cx: -0.42, cy: 0.12, rho: 0.54, tx: 0.08, ty: 0.36, tw: 0.42, align: 'left', bx: 0.08, by: 0, bw: 0.3, ba: 'left' }),
         // il territorio è largo più che alto: esce dal bordo destro, il testo resta su un solo filo a sinistra
-        land: C({ cx: 0.46, cy: -0.06, rho: 0.88, crop: true, tx: L, ty: 0.36, tw: 0.5, align: 'left', bx: L, by: 0, bw: 0.34, ba: 'left' }),
+        land: C({ cx: 0.44, cy: -0.2, rho: 0.96, crop: true, tx: L, ty: 0.36, tw: 0.5, align: 'left', bx: L, by: 0, bw: 0.34, ba: 'left' }),
         // l'anello è più largo della sfera: la misura segue la larghezza, così va da un margine all'altro senza toccare il testo
         about: C({ cx: -0.44, cy: 0, rho: Math.min(0.66, 0.385 * asp), tx: 0.08, ty: 0.36, tw: 0.4, align: 'left', bx: 0.08, by: 0, bw: 0.37, ba: 'left' }),
         // contatti: il testo tutto a sinistra, su un solo bordo, la sfera che respira a destra, lontana dal cursore
@@ -477,18 +492,18 @@ export const makeLayout = (asp: number, W: number, tl: Timeline, displaySize: nu
       }
     : {
         // telefono. L'apertura è un manifesto: il titolo grande quanto la colonna poggia sul fondo e il pianeta
-        // sorge dietro, tagliato dal bordo. La polvere ha lo stesso corpo e lo stesso piede: la seconda frase prende
-        // il posto della prima, e poi continua. Metodo: la forma sopra, larga quanto la colonna, titolo e testo sotto
+        // sorge dietro, tagliato dal bordo. La polvere, che apre il metodo, ha la stessa impaginazione: sono le due frasi
+        // che contano. Metodo: la forma sopra, larga quanto la colonna, titolo e testo sotto
         hero: C({ cx: 0.42, cy: 0.42, rho: 0.62, crop: true, tx: L, ty: 0, tw: TW, align: 'left', size: 200, foot: 120, up: H - mg.top - 140 }),
         man: C({ cx: 0.4, cy: 0.42, rho: 0.62, crop: true, tx: L, ty: 0, tw: TW, align: 'left', size: 200, foot: 216, up: H - mg.top - 230 }),
-        // "Il tuo progetto qui": la stessa inquadratura dell'apertura
         work: C({ cx: 0, cy: 0.04, rho: 0.44, tx: 0, ty: 0.04, tw: TW, align: 'center' }),
         s0: C({ ...shape, tx: L, ty: px(titleMid), tw: TW, align: 'left', bx: L, by: px(textTop), bw: TW, ba: 'left' }),
         s1: C({ ...shape, tx: L, ty: px(titleMid), tw: TW, align: 'left', bx: L, by: px(textTop), bw: TW, ba: 'left' }),
         s2: C({ ...shape, rho: shape.rho * 0.88, tx: L, ty: px(titleMid), tw: TW, align: 'left', bx: L, by: px(textTop), bw: TW, ba: 'left' }),
         s3: C({ ...shape, tx: L, ty: px(titleMid), tw: TW, align: 'left', bx: L, by: px(textTop), bw: TW, ba: 'left' }),
         born: C({ cx: 0, cy: bornSky, rho: 0.3, tx: L, ty: px(bornMid), tw: TW, align: 'left', bx: L, by: px(bornTop), bw: TW, ba: 'left' }),
-        land: C({ cx: 0, crop: true, ...stand('land', H * 0.25, 0.42) }),
+        // la carta è il contenuto: prende tutto quello che il testo non usa
+        land: C({ cx: 0, crop: true, ...stand('land', H * 0.32, 0.46, 0.68) }),
         // l'anello occupa tutta la colonna: i nomi delle città devono starci e toccarsi
         about: C({ cx: 0, ...stand('about', H * 0.22, 0.36) }),
         press: C({ cx: 0.42, cy: 0.5, rho: 0.5, crop: true, tx: L, ty: px(pressMid), tw: TW, align: 'left', bx: L, by: px(stripTop), bw: TW, ba: 'left' }),
@@ -501,7 +516,7 @@ export const makeLayout = (asp: number, W: number, tl: Timeline, displaySize: nu
     const col = (x: number): Partial<Comp> => ({ tx: x, ty: 0.9, tw: (1 - m - x) / 2, bx: x, by: 0.9, bw: (1 - m - x) / 2 });
     for (const id of ['s0', 's1', 's2', 's3']) Object.assign(comps[id], col(-0.04), { cx: -0.5 });
     // colonna più larga delle altre: una riga in meno, e i due link restano sopra la barra
-    Object.assign(comps.land, col(L), { cx: 0.56, tw: 0.46, bw: 0.54 });
+    Object.assign(comps.land, col(L), { cx: 0.42, rho: 0.82, tw: 0.46, bw: 0.44 });
     Object.assign(comps.about, col(-0.14), { cx: -0.56, rho: Math.min(0.8, 0.33 * asp) });
     Object.assign(comps.contact, col(L), { cx: 0.6, tw: 0.5, bw: 0.54 });
   }
@@ -571,16 +586,16 @@ export const makeLayout = (asp: number, W: number, tl: Timeline, displaySize: nu
     away(T0 + FAR_OUT, a, b, FAR_OUT / TRANSFER);
   };
 
-  const [heroEnd, manEnd, workEnd, methodEnd, bornEnd, landEnd, aboutEnd, pressEnd, talksEnd] = tl.transfers;
+  const [heroEnd, workEnd, manEnd, methodEnd, bornEnd, aboutEnd, landEnd, pressEnd, talksEnd] = tl.transfers;
   at(0, 'hero');
   at(heroEnd, 'hero', 0.97);
-  transfer(heroEnd, 'hero', 'man');
-  at(heroEnd + TRANSFER, 'man');
-  at(manEnd, 'man', 0.97);
-  transfer(manEnd, 'man', 'work');
+  transfer(heroEnd, 'hero', 'work');
   at(tl.workStart, 'work');
   at(workEnd, 'work', 0.985);
-  transfer(workEnd, 'work', 's0');
+  transfer(workEnd, 'work', 'man');
+  at(tl.manStart, 'man');
+  at(manEnd, 'man', 0.97);
+  transfer(manEnd, 'man', 's0');
   for (let j = 0; j < 4; j++) {
     const Tj = tl.method(j);
     at(Tj, `s${j}`);
@@ -589,13 +604,13 @@ export const makeLayout = (asp: number, W: number, tl: Timeline, displaySize: nu
   transfer(methodEnd, 's3', 'born');
   at(tl.bornStart, 'born');
   at(bornEnd, 'born', 0.985);
-  transfer(bornEnd, 'born', 'land');
-  at(tl.landStart, 'land');
-  at(landEnd, 'land', 0.985);
-  transfer(landEnd, 'land', 'about');
+  transfer(bornEnd, 'born', 'about');
   at(tl.aboutStart, 'about');
   at(aboutEnd, 'about', 0.98);
-  transfer(aboutEnd, 'about', 'press');
+  transfer(aboutEnd, 'about', 'land');
+  at(tl.landStart, 'land');
+  at(landEnd, 'land', 0.985);
+  transfer(landEnd, 'land', 'press');
   at(tl.pressStart, 'press');
   at(pressEnd, 'press', 0.985);
   transfer(pressEnd, 'press', 'talks');

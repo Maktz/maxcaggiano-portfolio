@@ -12,13 +12,13 @@ const STOPS = {
   universo: ['Contatti', 0.745, 0.51, 0.37], polvere: ['Polvere', 0.75, 0.5, 0.4],
   life: ['LIFE', 0.4, 0.288, 0.3], 'nucleo-sonoro': ['Nucleo Sonoro', 0.497, 0.41, 0.23],
   basic: ['BASIC', 0.49, 0.35, 0.33], dido: ['Dido', 0.497, 0.45, 0.26], magnolia: ['Magnolia', 0.606, 0.385, 0.27],
-  tutti: ['Tutti', 0.697, 0.438, 0.33], 'il-tuo': ['Contatti', 0.745, 0.51, 0.37],
-  mappa: ['Mappa', 0.29, 0.457, 0.36], rotta: ['Rotta', 0.29, 0.463, 0.35], costruzione: ['Costruzione', 0.2935, 0.475, 0.38], misura: ['Misura', 0.284, 0.432, 0.37],
-  foto: ['Foto', 0.516, 0.56, 0.24], territorio: ['Territorio', 0.716, 0.494, 0.36], brand: ['Brand', 0.303, 0.5, 0.36],
+  tutti: ['Tutti', 0.697, 0.438, 0.33], 'il-tuo': ['Il tuo', 0.2, 0.42, 0.3],
+  segnali: ['Segnali', 0.29, 0.457, 0.36], rotta: ['Rotta', 0.29, 0.463, 0.35], costruzione: ['Costruzione', 0.2935, 0.475, 0.38], misura: ['Misura', 0.284, 0.432, 0.37],
+  foto: ['Foto', 0.516, 0.56, 0.24], territorio: ['Territorio', 0.752, 0.46, 0.3], brand: ['Brand', 0.303, 0.5, 0.36],
   interviste: ['Interviste', 0.268, 0.568, 0.21], talk: ['Talk', 0.755, 0.568, 0.18], contatti: ['Contatti', 0.745, 0.51, 0.37],
 };
 /** La polvere è fatta per tutto lo schermo: a 98 pixel, senza schiarirla, resta un quadrato nero. */
-const DUST = ['universo', 'polvere', 'il-tuo', 'mappa', 'rotta', 'costruzione', 'misura', 'territorio', 'brand', 'contatti', 'cv-profilo'];
+const DUST = ['universo', 'polvere', 'segnali', 'rotta', 'costruzione', 'misura', 'territorio', 'brand', 'contatti', 'cv-profilo'];
 /** Il CV: la sfera della pagina, e le foto delle sue voci. */
 const CV = {
   'cv-profilo': [null, 0.2, 0.52, 0.32], 'cv-esperienze': ['cv-media/life.jpg', 0.52, 0.28, 0.42], 'cv-talk': ['cv-media/bari.jpg', 0.62, 0.36, 0.72],
@@ -55,7 +55,7 @@ const cut = async (name, image, [x, y, side]) => {
 };
 const cutter = await browser.newPage();
 const shoot = async (page) => ({ type: 'png', data: await page.screenshot({ encoding: 'base64' }) });
-const HIDE = '.bar,.hud,.cur,.ring{opacity:0!important}';
+const HIDE = '.bar,.hud,.cur,.ring,.cities,.peaks{opacity:0!important}';
 
 try {
   const mine = Object.entries(STOPS).filter(([n]) => wanted(n));

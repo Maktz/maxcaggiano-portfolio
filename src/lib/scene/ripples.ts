@@ -2,9 +2,9 @@
 // da dove si è nel viaggio, da quanto si sta fermi e dal tempo.
 //
 // La regia, sezione per sezione:
-// - apertura: la sfera è liscia. Dal primo scroll le onde crescono fino a strapparla:
-//   l'esplosione parziale della nube nasce dalle onde, non arriva da sola;
-// - polvere e "Il tuo progetto qui": un filo d'onda;
+// - apertura: la sfera è liscia. Dal primo scroll le onde crescono fino a strapparla, e dallo strappo esce il primo lavoro:
+//   l'esplosione della nube nasce dalle onde, non arriva da sola;
+// - polvere e parete dei lavori: un filo d'onda;
 // - metodo: liscio, tranne il cubo (costruisco, poi aggiustiamo), che resta increspato sempre.
 //   Le altre forme del metodo sono geometrie nette: le onde le confondevano, anche in idle;
 // - chi sono: liscio, le onde tornano solo in idle;
@@ -63,15 +63,13 @@ export interface RippleIn {
  * è quello che serve nell'apertura, dove le onde devono rompere la sfera.
  */
 export const rippleAt = ({ T, tl, w, still, idle, move, echo }: RippleIn): number => {
-  const [heroEnd, manEnd] = tl.transfers;
-  const manStart = heroEnd + (tl.workStart - manEnd);
   const g = (id: string) => w[id] ?? 0;
 
-  // apertura → polvere: crescono dal primo scroll, al culmine la sfera si apre in nube (burstAt), poi si posano
-  if (T < manEnd) {
-    const grow = ss(0.004, manStart * 0.6, T);
-    const open = burstAt(T, tl);
-    return grow * grow * 2.1 * (1 - open) + 0.15 * open * g('man');
+  // apertura → lavori: crescono dal primo scroll e al culmine la sfera si apre in nube (burstAt), mentre sale il primo lavoro
+  if (T < tl.workStart) {
+    // si vedono subito: è la risposta al gesto, mentre il primo lavoro sta ancora sotto
+    const grow = ss(-0.12, tl.workStart * 0.5, T) - ss(-0.12, tl.workStart * 0.5, 0);
+    return Math.max(0, grow) ** 1.3 * 2.2 * (1 - burstAt(T, tl));
   }
 
   const lavori = 0.15 * (g('man') + g('work')) * (1 - 0.5 * move);
@@ -89,13 +87,9 @@ export const rippleAt = ({ T, tl, w, still, idle, move, echo }: RippleIn): numbe
 
 /**
  * Quanto la sfera dell'apertura si è già aperta in nube: parte quando le onde sono al culmine
- * e finisce mentre arriva "Un'idea all'inizio è polvere". Oltre, la nube è quella della polvere.
+ * e finisce mentre il primo lavoro copre lo schermo.
  */
-export const burstAt = (T: number, tl: Timeline): number => {
-  const [heroEnd, manEnd] = tl.transfers;
-  const manStart = heroEnd + (tl.workStart - manEnd);
-  return T < manEnd ? ss(manStart * 0.55, manStart, T) : 0;
-};
+export const burstAt = (T: number, tl: Timeline): number => (T < tl.workStart ? ss(tl.workStart * 0.42, tl.workStart * 0.95, T) : 0);
 
 /** Quiete: sale piano quando lo scroll si ferma, scende subito quando riparte. */
 export const stillStep = (still: number, moving: boolean, dt: number): number =>

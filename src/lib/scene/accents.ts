@@ -13,8 +13,8 @@ const FALLBACK: Vec3[] = [
 ];
 
 /**
- * La tinta di ogni capitolo, come indice: 0 apertura, 1 polvere, 2 lavori, 3 metodo, 4 chi sono, 5 contatti.
- * Ai lavori vale solo per "Il tuo progetto" e per le foto senza colori vivi.
+ * La tinta di ogni capitolo, come indice: 0 apertura, 1 lavori, 2 polvere, 3 metodo, 4 chi sono, 5 contatti.
+ * Ai lavori vale solo per la parete, per la pagina pubblicitaria e per le foto senza colori vivi.
  */
 export const CHAPTER_ACCENT = [1, 0, 0, 1, 0, 0];
 

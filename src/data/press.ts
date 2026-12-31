@@ -1,4 +1,4 @@
-// Interviste e docenze: due tappe del sito, "Davanti a un microfono" e "Davanti a una platea".
+// Interviste e docenze: due tappe del sito, "Ne parlo in TV e nei podcast" e "Entro in aula, salgo sul palco".
 // Il CV prende da qui le righe dei talk, senza le foto.
 import type { CvMedia } from './cv';
 

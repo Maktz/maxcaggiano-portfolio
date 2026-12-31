@@ -22,7 +22,7 @@
 
 /* ============ tipografia: un ruolo per funzione, una sola fonte di verità ============
    Una scala sola, in pixel, con le interlinee sulla griglia di 4. Desktop / telefono:
-   display    80 / 44   titoli delle stazioni, nella scena, e "Il tuo progetto qui". 64 sugli schermi bassi, 96 su quelli grandi
+   display    80 / 44   titoli delle stazioni, nella scena, e "Spazio libero". 64 sugli schermi bassi, 96 su quelli grandi
    work       72 / 34   il nome del lavoro sulla sua foto: segue la finestra, sta sempre su una riga
    display-s  48 / 32   nomi nell'elenco dei lavori e titolo della scheda (0,6 del display)
    h3         32 / 24   titoletti e citazioni dentro il racconto di un progetto
@@ -296,6 +296,16 @@ body.holding{user-select:none}
 .city.on::before{scale:1.7}
 .cities.has-on button:not(.on),.cities.has-on .city:not(.on)::before{opacity:.5}
 .cities.has-on button:hover{opacity:1}
+/* le cime della carta: il nome, la quota in persone e un filo che scende fino alla vetta */
+.peaks{position:fixed;inset:0;z-index:9;margin:0;padding:0;list-style:none;pointer-events:none;visibility:hidden;--stem:44px;--roof:calc(130px + var(--stem))}
+@media (max-aspect-ratio:1/1),(max-height:519px){.peaks{--stem:24px;--roof:calc(104px + var(--stem))}}
+/* sui telefoni stretti i nomi si toccherebbero: resta il numero, il testo sotto dice già che sono persone */
+@media (max-width:399px){.peak-who{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+.peak{position:absolute;left:0;top:0;width:0;height:0;will-change:transform,opacity}
+.peak::before{content:"";position:absolute;left:0;bottom:4px;width:1px;height:calc(var(--stem) - 12px);background:var(--ink)}
+.peak a{position:absolute;left:0;bottom:var(--stem);display:grid;justify-items:center;padding:6px 10px;color:var(--ink);text-decoration:none;white-space:nowrap;pointer-events:auto;transform:translateX(-50%);text-shadow:0 0 4px var(--bg),0 0 10px var(--bg),0 0 18px var(--bg);-webkit-tap-highlight-color:transparent}
+.peak a>.t-lead{font-weight:500;text-decoration:underline 1px;text-underline-offset:6px;transition:text-decoration-color .3s}
+.peak a:hover>.t-lead{text-decoration-color:transparent}
 .swap{display:grid}
 .swap>*{grid-area:1/1;transition:opacity .35s ease,transform .5s cubic-bezier(.2,.7,.2,1)}
 .has-city .swap-base{opacity:0;transform:translateY(-8px);visibility:hidden;transition:opacity .25s,transform .4s,visibility 0s .25s}
@@ -322,7 +332,7 @@ body.holding{user-select:none}
 .sb-work :is(a,button,input){pointer-events:auto}
 .sb-work .send{grid-area:1/2;height:56px;padding:0 30px;margin:0;justify-self:start}
 .sb-work>.t-body{grid-column:1/-1}
-.pale-low .sb-work .send{color:#ECE4CF}
+.pale-low .sb-work:not(.all) .send{color:#ECE4CF}
 .sb-work p{margin:0}
 .w-mark{display:block;height:var(--mh);max-width:100%;fill:currentColor}
 /* la prima lettera ha un po' di bianco suo: a questa misura si vede, e il nome non partirebbe dal margine */
@@ -341,20 +351,33 @@ body.holding{user-select:none}
 @media (max-aspect-ratio:1/1){.sb-open{bottom:calc(var(--bar-h) + 11px)}.sb-open>:not(.so-line){display:none}.sb-open .so-line{display:block}}
 .sb-open span{display:block}
 .so-where{align-self:flex-start;text-align:right;margin-right:176px!important}
-/* "Il tuo progetto qui": la frase dell'apertura, nello stesso punto e nella stessa misura, con il soggetto da scrivere */
-.sb-work.free{inset:0 var(--edge) 4vh;grid-template-columns:auto;place-content:center;justify-items:center;gap:0}
-.yb{display:grid;justify-items:center;gap:28px;text-align:center}
-.yb-t{font-size:calc(min(var(--display-px),9.4vw) * var(--fit,1))}
-.yb-t>span{display:block;width:fit-content;margin:0 auto;white-space:nowrap}
-.yb-t>.yb-name{position:relative;display:grid;cursor:text;border-bottom:2px solid currentColor;margin-bottom:.12em;padding:0 .06em}
-.yb-name::after{content:attr(data-text);grid-area:1/1;visibility:hidden;white-space:pre;padding-right:.07em}
-.yb-name input{grid-area:1/1;word-spacing:inherit;width:100%;padding:0;border:0;outline:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;text-align:center;cursor:text}
-.yb-name input::placeholder{color:inherit;opacity:.5}
+/* "Spazio libero": un cartellone vuoto fra le copertine. La scritta riempie il foglio da un margine all'altro; sotto, dove gli altri
+   lavori hanno il nome, c'è il campo in cui scrivere il proprio, con lo stesso pulsante e la stessa riga */
+.sb-work.free{top:calc(var(--edge) * .75);display:block}
+.yb{height:100%;display:grid;grid-template-rows:1fr auto auto;gap:8px}
+.yb-box{min-height:0;display:grid;align-content:center;margin-bottom:28px}
+/* la S ha un po' di bianco suo: a questa misura si vede. Con un margine la riga sarebbe più larga della scatola che la misura */
+.yb-big{margin:0!important;transform:translateX(-.045em);font-size:20vh}
+.yb-big.one{white-space:nowrap}
+/* sugli schermi larghi la disegna la scena, così si piega con l'onda e si increspa sotto il cursore: qui resta per chi la ascolta */
+.free .yb-big{opacity:0}
+.yb-row{display:flex;align-items:center;gap:16px 32px;min-width:0}
+.yb-name{position:relative;display:grid;cursor:text;border-bottom:2px solid currentColor;margin-left:0!important;min-width:0;white-space:nowrap}
+.yb-name::after{content:attr(data-text);grid-area:1/1;visibility:hidden;white-space:pre;padding-right:.07em;overflow:hidden}
+.yb-name input{grid-area:1/1;word-spacing:inherit;width:100%;padding:0;border:0;outline:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;cursor:text}
+.yb-name input::placeholder{color:inherit;opacity:.62}
 /* il cursore che lampeggia dice che lì si scrive, prima ancora di toccare */
 .yb-name.empty:not(:focus-within)::before{content:"";position:absolute;right:-.04em;top:.12em;bottom:.1em;width:2px;background:currentColor;animation:yb-caret 1.1s steps(1) infinite}
 @keyframes yb-caret{50%{opacity:0}}
-.yb-p{max-width:34em;text-wrap:balance}
-.sb-work.free .send{grid-area:auto;margin:4px 0 0;justify-self:center}
+.yb .send{height:56px;padding:0 30px;margin:0;flex:none}
+/* sul telefono è l'ultimo dei reel: il foglio sale col dito. Il campo sta in alto, così la tastiera non lo copre */
+.ad{position:fixed;inset:0;z-index:7;visibility:hidden;box-sizing:border-box;padding:88px var(--edge) calc(var(--bar-h) + 20px);background:#ECE4CF;color:#18181B;--ink:#18181B;transition:background-color .6s}
+.ad .yb{grid-template-rows:auto auto 1fr auto;gap:0}
+.ad .yb-box{height:min(33vh,64vw);align-content:start;margin:0}
+.ad .yb-row{display:contents}
+.ad .yb-name{justify-self:start;max-width:100%;margin-top:20px;font-size:min(8.6vw,44px)}
+.ad .yb>.t-body{grid-row:3;margin:16px 0 0;max-width:22em}
+.ad .send{grid-row:4;width:100%;height:52px;background:#18181B;color:#ECE4CF}
 /* la grana e l'ombra ai bordi sono della nebulosa: sopra una foto la sporcano */
 .vig,.grain{transition:opacity .3s}
 .in-works :is(.vig,.grain){opacity:0}
@@ -362,7 +385,7 @@ body.holding{user-select:none}
 :root:not(:has(.has-dossier)).pale-top .hud{--ink:#18181B;--ln:rgba(24,24,27,.3)}
 /* una grafica in grande, o la lettera sul telefono, prende tutto lo schermo: il nome si toglie con la barra */
 .has-view .hud{opacity:0;visibility:hidden}
-.pale-low .sb-work{--ink:#18181B}
+.pale-low .sb-work:not(.all){--ink:#18181B}
 @media (max-width:1100px){
  .sb-work{gap:6px 24px}
  .w-mark{height:calc(var(--mh) * .8)}
@@ -372,10 +395,6 @@ body.holding{user-select:none}
  .w-name{white-space:nowrap;letter-spacing:-.038em!important}
  .sb-work .t-body{margin-top:4px}
  .sb-work .send{height:52px;width:100%;margin:16px 0 0}
- .sb-work.free{inset:0 var(--edge) 6vh;display:grid}
- .yb{gap:20px}
- .sb-work.free .t-body{margin:0}
- .sb-work.free .send{width:auto;margin:4px 0 0}
  /* nei reel l'immagine cambia di colpo: il nome del sito cambia colore con lei, non dopo */
  .in-works .hud{transition-duration:.4s,0s,.06s}
 }
@@ -386,12 +405,12 @@ body.holding{user-select:none}
  .sb-contact .send{height:40px;margin-top:0}
  .sb-work .send{height:44px;padding:0 22px}
  .w-mark{height:calc(var(--mh) * .55)}
- .sb-work.free{inset:44px var(--edge) var(--bar-h)}
+ .sb-work.free{top:48px}
+ .yb-box{margin-bottom:12px}
+ .yb .send{height:44px;padding:0 22px}
+ .yb>.t-body{display:none}
  /* il CV sta già nella barra, e qui il link finirebbe dietro di lei */
  [data-w=about] .o-open{display:none}
- .sb-land{gap:10px}
- .yb{gap:10px}
- .yb-t{font-size:calc(38px * var(--fit,1))}
 }
 @media (max-height:719px) and (max-aspect-ratio:1/1){
  .sb-contact form{gap:20px}
@@ -551,12 +570,12 @@ body:has(.bar:hover,:is(.hud,.sb-work) :is(a,button):hover) .ring.open::after{op
 .d-bar,.d-text{transition:opacity .22s ease}
 .dossier.out :is(.d-bar,.d-text){opacity:0}
 /* l'interfaccia della scena si ritira subito e torna quando la grafica è di nuovo al suo posto */
-.has-dossier :is(.blocks,.cities,.hit){transition:opacity .22s ease,visibility 0s .22s!important}
+.has-dossier :is(.blocks,.cities,.peaks,.hit){transition:opacity .22s ease,visibility 0s .22s!important}
 .gl{transition:opacity .5s ease}
 /* salto dal menu: la scena si spegne in un attimo, la pagina salta, si riaccende già sulla sezione */
 .is-jump .gl{opacity:0;transition:opacity .2s ease}
-.is-jump .cap,.is-jump .blocks,.is-jump .cities{filter:opacity(0);transition:filter .2s ease}
-.has-dossier .blocks,.has-dossier .cap,.has-dossier .hit,.has-dossier .cities{opacity:0!important;visibility:hidden!important}
+.is-jump :is(.cap,.blocks,.cities,.peaks){filter:opacity(0);transition:filter .2s ease}
+.has-dossier :is(.blocks,.cap,.hit,.cities,.peaks){opacity:0!important;visibility:hidden!important}
 .d-sheet{position:absolute;inset:0 0 var(--bar-h);display:grid;grid-template-rows:auto minmax(0,1fr);pointer-events:none}
 .d-sheet>*{pointer-events:auto}
 .d-bar .snd{margin:-11px 0}
@@ -670,7 +689,7 @@ body:has(.bar:hover,:is(.hud,.sb-work) :is(a,button):hover) .ring.open::after{op
 .d-view-media .d-film video.wait{opacity:0;pointer-events:none}
 .d-view-close{position:absolute;top:18px;right:24px;z-index:2;margin:0}
 .d-view-bar{position:relative;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 24px 24px}
-/* la lettera di "Il tuo progetto qui": un pannello sopra il vetro; fuori dal pannello, un clic chiude */
+/* la lettera di "Spazio libero": un pannello sopra il vetro; fuori dal pannello, un clic chiude */
 .lm{display:grid;place-items:center;padding:24px}
 .lm-panel{position:relative;width:min(560px,100%);max-height:calc(calc(var(--svh,1svh)*100) - 48px);overflow-y:auto;overscroll-behavior:contain;display:grid;gap:32px;padding:24px 32px 32px;background:rgba(15,15,17,.86);border:1px solid var(--ln);animation:d-up .45s cubic-bezier(.2,.7,.2,1) both}
 .lm-bar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:0 -8px 0 0}
@@ -799,8 +818,8 @@ button.d-link{border:0;background-color:transparent;color:inherit;padding:0 0 6p
    Al primo movimento torna subito; ci mette di più a ritirarsi, così non sembra un errore */
 /* al risveglio i testi rientrano insieme all'onda che parte dal gesto, non dopo */
 .cap{transition:filter .9s ease}
-.blocks,.cities{transition:filter .9s ease,opacity .4s ease .3s,visibility 0s .3s}
-.is-idle .cap,.is-idle .blocks,.is-idle .cities{filter:opacity(.25);transition:filter 2.4s ease}
+.blocks,.cities,.peaks{transition:filter .9s ease,opacity .4s ease .3s,visibility 0s .3s}
+.is-idle :is(.cap,.blocks,.cities){filter:opacity(.25);transition:filter 2.4s ease}
 /* ai contatti l'idle lascia la nebulosa sola: nessun testo, solo il cuore che batte al centro.
    La dissolvenza la scrive la scena (--solo) sulla stessa curva dello spostamento al centro: niente transizione CSS */
 .is-solo .cap,.is-solo .blocks{filter:opacity(calc(1 - var(--solo)));transition:none}

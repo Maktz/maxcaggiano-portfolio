@@ -7,7 +7,7 @@ interface LetterProps {
   note: string;
   onSubmit: (e: FormEvent) => void;
   onInput: (e: FormEvent<HTMLFormElement>) => void;
-  /** il nome già scritto in "Il tuo progetto qui" */
+  /** il nome già scritto in "Spazio libero" */
   project?: string;
   /** apre il calendario; manca finché non c'è un calendario da aprire */
   onCall?: () => void;
@@ -42,7 +42,7 @@ interface ModalProps extends Omit<LetterProps, 'id'> {
 }
 
 /**
- * "Il tuo progetto qui" apre la lettera in un modal sopra la scena, invece di portare ai contatti
+ * "Spazio libero" apre la lettera in un modal sopra la scena, invece di portare ai contatti
  * attraversando tutto il sito. Si chiude da "Chiudi", con Esc o con un clic fuori dal pannello.
  */
 export default function LetterModal({ onClose, leaving, ...letter }: ModalProps) {
