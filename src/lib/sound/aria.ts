@@ -11,7 +11,7 @@ import { SIGNAL, makeSignal } from './signal';
 import { makeHang } from './hang';
 import { kitOf } from './nodes';
 import { makeRack } from './rack';
-import { golden, letterNote, moodOf, phraseOf, ROOT, semis, spreadOf, thin, tuneOf, wander, wideOf, type Mood } from './score';
+import { golden, letterNote, moodOf, phraseOf, ROOT, semis, spreadOf, thin, tuneOf, turned, wander, wideOf, type Mood } from './score';
 
 const TAU = Math.PI * 2;
 /** Le corde tese attraverso la forma, dalla più bassa alla più alta: le note dell'accordo su due ottave e mezzo, a distanze che non stridono. */
@@ -30,6 +30,8 @@ const VEIL = { scene: 1900, sheet: 5200, idle: 3400 };
 
 /** Ogni quanti secondi, in media, cade un colpo: gli accenti sul fondo, il giro di quello che si muove da solo, la melodia del riposo. */
 const EVERY = { accent: 8, motion: 1.3, song: 1.25 };
+/** Ogni quanti secondi canta la voce di mezzo: una è la sezione aurea dell'altra. */
+const INNER = [2.6, 4.2];
 /** La seconda voce del riposo ripete la prima dopo tanti passi, un'ottava più su: un canone che non si chiude mai. */
 const CANON = 13;
 /** Con quanto anticipo si scrivono le note, in secondi: abbastanza da non perderne se un fotogramma arriva tardi. */
@@ -85,8 +87,6 @@ export interface Aria {
   place: (at: Spot) => void;
   /** la partenza verso una tappa: suona insieme al gesto, non all'arrivo, e già nella tonalità di dove si va */
   step: (at: Spot, i: number) => void;
-  /** la tonalità che si sente, con il suo nome */
-  key: () => string;
   /** a ogni fotogramma: il tempo che passa. `pace` è il passo di quello che si muove da solo, null se è tutto fermo */
   tick: (pace: number | null) => void;
   /** lo scroll: quanto corre (0–1) e verso dove */
@@ -188,7 +188,7 @@ export const makeAria = (ctx: BaseAudioContext, out: AudioNode, sing?: Sing): Ar
   let chord = tune.chord(0);
   /** le canne che lo scroll apre, all'indietro e in avanti */
   let ways = [wideOf(chord, 1.9, 3), wideOf(chord, 2.9, 3)];
-  let bed: { n: number; full: boolean; tone: Tone }[] = [];
+  let bed: { n: number; tone: Tone }[] = [];
   let inside = false;
   let resting = false;
   let photos = 0;
@@ -356,21 +356,25 @@ export const makeAria = (ctx: BaseAudioContext, out: AudioNode, sing?: Sing): Ar
   };
 
   /**
-   * Il fondo cambia accordo una voce alla volta: le note che i due accordi hanno in comune restano accese, le altre se ne vanno
-   * mentre arrivano le nuove. Quelle che nella scala nuova non ci sono più escono in fretta, o la loro coda la sporcherebbe.
+   * Il fondo passa all'accordo della frase. Le voci rientrano tutte, una dopo l'altra, anche quelle che ricantano la stessa nota:
+   * prima le note in comune restavano accese, e sotto a tutto se ne sentiva una sola, sempre quella. Il basso segue la nota di base;
+   * le altre vanno alla nota più vicina a dove stanno di solito, come un coro che si sposta poco. `up` è in quanto si arriva.
    */
-  const lay = (degree: number, t: number, up: number) => {
-    chord = tune.chord(degree);
+  const lay = (t: number, up: number) => {
+    const { turn, seconds } = phraseOf(mood, phrase.n);
+    phrase.until = t + seconds;
+    tune = turned(mood, turn);
+    cold = tune.between(1.5, 15);
+    chord = tune.chord(0);
     ways = [wideOf(chord, 1.9, 3), wideOf(chord, 2.9, 3)];
-    const want = tune.bed(degree);
-    const kept = bed.filter((b) => want.some((k) => semis(k) === b.n && (tune.fifth(k) || !b.full)));
-    bed.forEach((b) => { if (!kept.includes(b)) b.tone.leave(t, tune.has(b.n) ? 4 : 1); });
+    // le note che nell'accordo nuovo non ci sono escono in fretta, o la loro coda lo sporcherebbe
+    bed.forEach((b) => b.tone.leave(t, tune.has(b.n) ? 2.6 : 0.9));
+    const seats = tuneOf(mood).bed(0);
+    const want = tune.bed(0).map((k, i) => (i ? k * 2 ** Math.round(Math.log2(seats[i] / k)) : k));
+    const notes = want.filter((k, i) => want.findIndex((o) => semis(o) === semis(k)) === i);
     // cinque voci fanno lo stesso volume di quattro
-    const g = 0.042 / Math.sqrt(want.length);
-    bed = want.map((k, i) => {
-      const n = semis(k);
-      return kept.find((b) => b.n === n) ?? { n, full: tune.fifth(k), tone: tone(k, { t: t + (bed.length ? 0.5 : 0), up, g, pan: side(i, want.length), bed: true }) };
-    });
+    const g = 0.05 / Math.sqrt(notes.length);
+    bed = notes.map((k, i) => ({ n: semis(k), tone: tone(k, { t: t + 0.15 + i * 0.32, up, g, pan: side(i, notes.length), bed: true }) }));
   };
 
   /** La firma di un luogo. */
@@ -401,15 +405,14 @@ export const makeAria = (ctx: BaseAudioContext, out: AudioNode, sing?: Sing): Ar
     mood = next;
     base = to;
     if (other) {
-      tune = tuneOf(mood);
-      cold = tune.between(1.5, 15);
       rack.set(mood.fx, first ? 0.3 : 2.6);
       light(0.8);
       // un accento caduto un attimo prima risuona ancora nella tonalità di prima: si smorza con la mano, come si fa su un tamburo
       if (!first) { far.gain.setTargetAtTime(0, t, 0.08); far.gain.setTargetAtTime(1, t + 1, 0.05); }
     }
-    phrase = { n: 0, until: t + phraseOf(0).seconds };
-    lay(base, t, 2.4);
+    // il metodo parte dall'accordo della sua fase, gli altri da casa
+    phrase = { n: mood.path ? step : 0, until: 0 };
+    lay(t, 1.6);
     if (other && !first) sign(t);
   };
 
@@ -417,6 +420,8 @@ export const makeAria = (ctx: BaseAudioContext, out: AudioNode, sing?: Sing): Ar
   const clock = { n: 0, at: 0 };
   const round = { n: 0, at: 0 };
   let sung = 0;
+  /** la voce di mezzo: quando canta la prossima nota */
+  const inner = { n: 0, at: 0 };
   /** Un accento sul fondo, una volta medio-basso e una medio-alto: da lontano, come una nota sfuggita. */
   const accent = (n: number, t: number) => {
     const high = golden(n, 0.4) < 0.45;
@@ -425,6 +430,11 @@ export const makeAria = (ctx: BaseAudioContext, out: AudioNode, sing?: Sing): Ar
     const notes = high ? spreadOf(chord, 5.9, 12.2) : spreadOf(chord, 1.5, 3.1);
     const k = notes[Math.floor(golden(n * 2, 0.2) * notes.length)];
     if (k) strike(k, t, high ? 0.03 : 0.05, 0.8 * (2 * golden(n, 0.7) - 1), true);
+  };
+  /** Una voce dentro il fondo che si muove per gradi vicini mentre l'accordo sta fermo: è lei che lo fa cantare. */
+  const murmur = (n: number, t: number) => {
+    const notes = tune.between(1.9, 4.6);
+    tone(notes[Math.round(wander(n * 2) * (notes.length - 1))], { t, up: 0.9, hold: 1.3, down: 3, g: 0.034, pan: 0.5 * Math.sin(n * 1.1), bed: true });
   };
   /** La melodia del riposo sale e scende per gradi vicini; dopo un po' una seconda voce la ripete più in alto. */
   const song = (n: number, t: number) => {
@@ -475,23 +485,24 @@ export const makeAria = (ctx: BaseAudioContext, out: AudioNode, sing?: Sing): Ar
     },
     place: (at) => go(at, false),
     step: ({ place, step }, i) => {
-      const there = moodOf(place), way = tuneOf(there);
-      // nel metodo ogni fase è una nota più su, e l'ultima è quella di casa. Altrove le tappe girano sull'accordo
+      const there = moodOf(place), stage = there.path ? Math.min(there.path.length - 1, step) : 0;
+      // la nota è già dell'accordo che si troverà arrivando; dentro lo stesso luogo, di quello che sta passando
+      const way = there === mood && !there.path ? tune : turned(there, phraseOf(there, stage).turn);
       const notes = way.chord(0), n = [1, 2, 3, 4, 3, 2][i % 6];
-      const k = there.path ? way.at(5 + there.path[Math.min(there.path.length - 1, step)]) : notes[n];
+      // nel metodo ogni fase sale, e l'ultima è sulla nota di casa. Altrove le tappe girano sull'accordo
+      const high = there.path && tuneOf(there).at(5 + there.path[stage]);
+      const k = high ? way.between(high * 0.88, high * 1.13).sort((a, b) => Math.abs(a - high) - Math.abs(b - high))[0] ?? notes[n] : notes[n];
       puff(k, 0.085, side(n, 5), 1.4);
       tone(k, { t: ctx.currentTime, up: 0.2, hold: 0.3, down: 2.6, g: 0.06, pan: side(n, 5) });
     },
-    key: () => mood.name,
     tick: (pace) => {
       const t = ctx.currentTime;
       if (!phrase.until) return;
       const next = cold.shift();
       if (next) warm(ROOT * next, tune.fifth(next));
       if (t >= phrase.until) {
-        const { degree, seconds } = phraseOf(++phrase.n);
-        phrase.until = t + seconds;
-        lay(base + degree, t, 3.2);
+        phrase.n++;
+        lay(t, 2.2);
       }
       const drift = pace ?? 1;
       rack.pace(resting ? Math.min(drift, DOZE) : drift, resting ? 0.7 : 0.06);
@@ -502,6 +513,9 @@ export const makeAria = (ctx: BaseAudioContext, out: AudioNode, sing?: Sing): Ar
         if (resting) song(n, clock.at);
         else if (golden(n, 0.5) < thin(mood.beat, EVERY.accent)) accent(n, clock.at);
       }
+      // nel riposo la melodia c'è già
+      if (inner.at < t - 1) inner.at = t + INNER[1];
+      for (; inner.at < t + AHEAD; inner.at += INNER[golden(inner.n) < 0.62 ? 0 : 1]) if (!resting) murmur(inner.n++, inner.at); else inner.n++;
       if (round.at < t - 1) round.at = t;
       if (pace === null || pace < 0.08 || resting) return;
       for (; round.at < t + AHEAD; round.at += mood.beat / Math.max(0.3, pace)) turn(round.n++, round.at, pace);

@@ -171,15 +171,13 @@ export const sound = {
   /** premendo play si guarda il sito come un video, e un video ha l'audio */
   invite: () => { if (!on && !refused) void start(); },
   isOn: () => on,
-  /** la tonalità che si sente, da scrivere accanto all'interruttore */
-  key: () => (on ? aria?.key() ?? '' : ''),
   subscribe: (f: () => void) => { heard.add(f); return () => { heard.delete(f); }; },
 
   /** il luogo dello spartito in cui si è: un progetto, o una parte del sito */
   place: (at: Spot) => {
     spot = at;
     clearTimeout(timer);
-    timer = window.setTimeout(() => { if (on) { aria?.place(spot); tell(); } }, SETTLE_MS);
+    timer = window.setTimeout(() => { if (on) aria?.place(spot); }, SETTLE_MS);
   },
   /** si parte verso la tappa `i` */
   step: (at: Spot, i: number) => { if (on) aria?.step(at, i); },

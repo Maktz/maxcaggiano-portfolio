@@ -99,11 +99,6 @@ a{color:inherit;text-decoration:none}
 .has-dossier .hud-tr{opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .2s}
 .snd{display:flex;align-items:center;gap:10px;height:44px;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;cursor:pointer;pointer-events:auto;-webkit-tap-highlight-color:transparent}
 .snd canvas{width:34px;height:22px}
-/* da acceso il posto è già quello della tonalità più lunga: cambiando progetto cambia la parola e «CV» resta dov'è */
-.snd-w{display:block;overflow:hidden;text-align:right;white-space:nowrap}
-.snd-w.on{min-width:5.9em}
-.snd-w>span{display:block;animation:snd-in .5s cubic-bezier(.2,.7,.2,1)}
-@keyframes snd-in{from{transform:translateY(100%)}}
 /* ============ la barra in fondo ============
    Un giradischi, uguale in ogni pagina e sotto le schede dei progetti: a sinistra la copertina di dove si è con il play sopra,
    in mezzo la ghiera con le sezioni, a destra «Prenota una call». Alzata, mostra una copertina per tappa.
@@ -358,8 +353,8 @@ h1.plain-t{padding-top:132px}
 .so-line{display:none;line-height:18px;max-width:calc(100% - 172px);text-wrap:balance}
 @media (max-aspect-ratio:1/1){.sb-open{bottom:calc(var(--bar-h) + 11px)}.sb-open>:not(.so-line){display:none}.sb-open .so-line{display:block}}
 .sb-open span{display:block}
-/* lo spazio è per «CV» e per la tonalità più lunga: accendendo il suono la parola cresce, e le due scritte non si devono toccare */
-.so-where{align-self:flex-start;text-align:right;margin-right:220px!important}
+/* lo spazio è per «CV» e «Suono», che stanno alla stessa altezza */
+.so-where{align-self:flex-start;text-align:right;margin-right:190px!important}
 /* "Spazio libero": un cartellone vuoto fra le copertine. La scritta riempie il foglio da un margine all'altro; sotto, dove gli altri
    lavori hanno il nome, c'è il campo in cui scrivere il proprio, con lo stesso pulsante e la stessa riga */
 .sb-work.free{top:calc(var(--edge) * .75);display:block}
