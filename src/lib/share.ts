@@ -2,6 +2,7 @@
 // il pannello di condivisione del telefono, il link copiato. Un link nudo nella storia non si vede: per questo
 // l'immagine esiste, e mentre parte il link è già negli appunti, pronto per lo sticker.
 
+import { kernText } from './kern';
 import type { Project } from '@/data/projects';
 import type { Shot } from '@/data/stage';
 import { pathOf, slugOf } from './projectPath';
@@ -106,7 +107,7 @@ export const storyOf = async (p: Project, role: string, cover: Shot | undefined)
   const spaced = g as CanvasRenderingContext2D & { letterSpacing?: string; wordSpacing?: string };
   const font = (px: number) => {
     g.font = `${tok.weight} ${px}px ${tok.family}`;
-    spaced.letterSpacing = `${-0.038 * px}px`;
+    spaced.letterSpacing = `${tok.tracking * px}px`;
     spaced.wordSpacing = `${tok.word * px}px`;
   };
   const max = W - EDGE * 2;
@@ -118,7 +119,7 @@ export const storyOf = async (p: Project, role: string, cover: Shot | undefined)
   g.textBaseline = 'alphabetic';
   const rows = [role, 'Max Caggiano'].filter(Boolean);
   const top = FOOT - rows.length * 54 - 28;
-  lines.forEach((l, i) => g.fillText(l, EDGE - px * 0.05, top - (lines.length - 1 - i) * px * tok.leading));
+  lines.forEach((l, i) => kernText(g, l, EDGE - px * 0.05, top - (lines.length - 1 - i) * px * tok.leading, px));
   g.font = `400 40px ${tok.family}`;
   spaced.letterSpacing = '0px';
   spaced.wordSpacing = '0px';

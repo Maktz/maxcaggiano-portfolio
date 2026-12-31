@@ -1,3 +1,4 @@
+import Kern from './Kern';
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent } from 'react';
 import { ArrowLeft, ArrowRight, Pause, Play } from 'lucide-react';
 import type { Voice } from '@/data/press';
@@ -40,7 +41,7 @@ function Card({ v, copy, near }: { v: Voice; copy: boolean; near: boolean }) {
   if (!v.href) {
     return (
       <li className="vo-quote" style={sized(v)}>
-        <div><p className="vo-sign">{v.text}</p><span className="t-ui"><span>{v.top}</span></span></div>
+        <div><p className="vo-sign"><Kern>{v.text}</Kern></p><span className="t-ui"><span>{v.top}</span></span></div>
       </li>
     );
   }
@@ -49,7 +50,7 @@ function Card({ v, copy, near }: { v: Voice; copy: boolean; near: boolean }) {
       <a href={v.href} target="_blank" rel="noreferrer" draggable={false} tabIndex={copy ? -1 : undefined}>
         {v.media
           ? <Still src={near ? v.media.src : undefined} alt={v.media.alt} decoding="async" draggable={false} />
-          : <blockquote cite={v.href}>«{v.text}»</blockquote>}
+          : <blockquote cite={v.href}>«<Kern>{v.text}</Kern>»</blockquote>}
         <span className="t-ui">{v.media ? <><span>{v.top}</span><span>{v.text}</span></> : <span>{v.top}</span>}</span>
       </a>
     </li>

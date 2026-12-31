@@ -1,3 +1,4 @@
+import Kern from './Kern';
 import { useEffect, useRef, useState, type FocusEvent, type KeyboardEvent, type MouseEvent, type PointerEvent } from 'react';
 import type { WorkMedia } from '@/data/allWorks';
 import Odometer from './Odometer';
@@ -124,8 +125,8 @@ export default function AllWorks({ works, tall, paused, onOpen }: Props) {
             return (
               <li key={w.name}>
                 {w.href
-                  ? <a href={w.href} {...on}>{w.name}</a>
-                  : <span role="button" tabIndex={0} {...on} onKeyDown={act(i)}>{w.name}</span>}
+                  ? <a href={w.href} {...on}><Kern>{w.name}</Kern></a>
+                  : <span role="button" tabIndex={0} {...on} onKeyDown={act(i)}><Kern>{w.name}</Kern></span>}
                 {i < works.length - 1 ? ', ' : '.'}
               </li>
             );

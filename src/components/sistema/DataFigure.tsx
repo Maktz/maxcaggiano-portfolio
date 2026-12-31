@@ -1,3 +1,4 @@
+import Kern from './Kern';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { DataRow, ProcessFigure } from '@/data/projects';
 import { amountOf } from '@/lib/resultText';
@@ -41,7 +42,7 @@ function Bars({ title, rows }: { title: string; rows: DataRow[] }) {
   const top = Math.max(...rows.map((r) => amountOf(r.value)), 1e-6);
   return (
     <div ref={ref} className="dt-group" data-on={on || undefined}>
-      <h4>{title}</h4>
+      <h4><Kern>{title}</Kern></h4>
       <dl className="t-body">
         {rows.map((r, i) => (
           <div key={r.label} style={{ '--w': amountOf(r.value) / top, '--i': i } as CSSProperties}>

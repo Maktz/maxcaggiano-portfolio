@@ -1,3 +1,4 @@
+import { kernText, kernWidth } from '@/lib/kern';
 // I titoli della scena: testo disegnato su un canvas e poi usato come texture di un piano 3D.
 // Misura, interlinea, crenatura e famiglia arrivano dai token CSS del ruolo "display"
 // (src/styles/sistema.css): la scena e la pagina leggono la stessa definizione.
@@ -52,7 +53,7 @@ export const drawSheet = (c: HTMLCanvasElement, art: SheetArt, tok: DisplayToken
   g.fillRect(0, 0, c.width, c.height);
   setDisplay(g, tok, art.px * dpr);
   g.fillStyle = '#fff';
-  for (const w of art.words) g.fillText(w.text, w.x * dpr, w.y * dpr);
+  for (const w of art.words) kernText(g, w.text, w.x * dpr, w.y * dpr, art.px * dpr);
   return c;
 };
 
@@ -94,7 +95,7 @@ export const drawTitle = (t: Title, tok: DisplayTokens): HTMLCanvasElement => {
   if (!g) return c;
   setDisplay(g, tok);
   if (!t.measured) {
-    const w = Math.max(...t.lines.map((l) => g.measureText(l).width));
+    const w = Math.max(...t.lines.map((l) => kernWidth(g, l, FPX)));
     c.width = Math.ceil(w + PAD * 2);
     c.height = Math.ceil(t.lines.length * FPX * tok.leading + PAD * 2 + FPX * 0.12);
     t.measured = true;
@@ -105,8 +106,8 @@ export const drawTitle = (t: Title, tok: DisplayTokens): HTMLCanvasElement => {
   g.textBaseline = 'alphabetic';
   g.textAlign = 'left';
   t.lines.forEach((line, i) => {
-    const x = t.align === 'left' ? PAD : (c.width - g.measureText(line).width) / 2;
-    g.fillText(line, x, PAD + FPX * 0.8 + i * FPX * tok.leading);
+    const x = t.align === 'left' ? PAD : (c.width - kernWidth(g, line, FPX)) / 2;
+    kernText(g, line, x, PAD + FPX * 0.8 + i * FPX * tok.leading, FPX);
   });
   return c;
 };

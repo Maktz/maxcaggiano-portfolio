@@ -1,3 +1,4 @@
+import Kern from './Kern';
 import { useEffect, useRef, type FormEvent } from 'react';
 import { useModal } from '@/hooks/useModal';
 
@@ -62,7 +63,7 @@ export default function LetterModal({ onClose, leaving, ...letter }: ModalProps)
             <button type="button" onClick={onClose}>Chiudi</button>
           </div>
         </div>
-        <h2 id="lm-t" className="d-title t-display">Avvia un progetto</h2>
+        <h2 id="lm-t" className="d-title t-display"><Kern>{'Avvia un progetto'}</Kern></h2>
         <Letter id="lm" {...letter} />
       </div>
     </div>

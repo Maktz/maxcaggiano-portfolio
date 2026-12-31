@@ -608,9 +608,8 @@ export class Scene {
       t.lines = lay.wide ? t.wide : t.narrow;
       t.measured = false;
       const st = lay.st[t.id];
-      // il manifesto del telefono è grande il doppio: con la stessa crenatura le lettere si fonderebbero
       const poster = st.bottom !== undefined;
-      const c = drawTitle(t, poster ? { ...this.tok, tracking: this.tok.tracking * 0.82 } : this.tok);
+      const c = drawTitle(t, this.tok);
       const mate = st.stack && this.titles.find((o) => o.id === st.stack!.with);
       const rows = t.lines.length + (mate ? (lay.wide ? mate.wide : mate.narrow).length : 0);
       return { t, st, poster, c, rows, lineH: Math.min(st.lineH, st.maxW / ((c.width - PAD * 2) / (FPX * this.tok.leading)), (st.maxH ?? 1e9) / rows) };

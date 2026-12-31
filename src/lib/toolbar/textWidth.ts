@@ -1,6 +1,6 @@
 let pen: CanvasRenderingContext2D | null = null;
 /** La spaziatura delle parole della barra, in em: la stessa di .bar button nel CSS. */
-export const TRACK = -0.012;
+export const TRACK = -0.004;
 /** Quanto è larga una parola nella barra, prima di scriverla. */
 export const textWidth = (text: string, weight: number, px: number): number => {
   pen ??= document.createElement('canvas').getContext('2d');

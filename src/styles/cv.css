@@ -23,7 +23,7 @@
 .cv-stats{display:flex;flex-wrap:wrap;gap:4px 28px;margin-top:4px!important}
 .cv-stats b{font-weight:var(--display-weight);letter-spacing:-.02em}
 /* a schermo il numero è grande sopra le sue parole; sul PDF resta in riga, o il CV non starebbe in una pagina */
-@media screen{.cv-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 16px;margin:14px 0 10px!important}.cv-stats span:has(>b){display:block;text-wrap:balance}.cv-stats b{display:block;font:var(--display-weight) 48px/52px var(--display-family),sans-serif;letter-spacing:-.045em}}
+@media screen{.cv-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 16px;margin:14px 0 10px!important}.cv-stats span:has(>b){display:block;text-wrap:balance}.cv-stats b{display:block;font:var(--display-weight) 48px/52px var(--display-family),sans-serif;letter-spacing:-.02em}}
 @media screen and (max-width:900px){.cv-stats b{font-size:32px;line-height:38px}}
 .cv-rows{margin:0;width:100%;max-width:none!important}
 .cv-rows div{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:4px 32px;padding:8px 0;border-top:1px solid var(--ln)}
@@ -88,8 +88,8 @@
  .paper p,.paper h1,.paper h2,.paper h3{margin:0}
  .paper-head{display:grid;grid-template-columns:1fr 34mm;gap:12mm;align-items:center}
  .paper-head img{width:34mm;height:34mm;display:block}
- .paper h1{font:700 30pt/1 "MC",sans-serif;letter-spacing:-.045em;margin-bottom:3mm}
- .paper h2{font:700 14pt/1.1 "MC",sans-serif;letter-spacing:-.03em;margin:3.6mm 0 1.2mm;break-after:avoid}
+ .paper h1{font:700 30pt/1 "MC",sans-serif;letter-spacing:-.02em;margin-bottom:3mm}
+ .paper h2{font:700 14pt/1.1 "MC",sans-serif;letter-spacing:-.014em;margin:3.6mm 0 1.2mm;break-after:avoid}
  .paper h3{font:600 10.5pt/1.35 "MC",sans-serif;margin-bottom:.6mm}
  .paper h3 span{font-weight:400;padding-left:1.5mm}
  .paper-head .paper-role{font-size:11pt;margin-bottom:2mm}

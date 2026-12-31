@@ -31,12 +31,13 @@
    ui         14 / 14   strumenti: navigazione, orario, dati, etichette. Interlinea 20. 15 da 1400 px, 16 sugli schermi grandi
    Nessun'altra misura: un testo nuovo prende uno di questi ruoli
    La gerarchia la fanno misura e peso: Bold solo per i titoli, e ciò che si tocca è sottolineato o è un pulsante pieno.
-   Più il titolo è grande più le lettere si stringono: sotto i 40 px lo stesso valore le farebbe toccare (tracking-s).
+   Più il titolo è grande più le lettere si stringono (tracking-s sotto i 40 px). Il limite è -.02: fra due tonde, come "eo", il
+   carattere lascia .031, e più stretto di così si toccano. Le coppie che si toccano comunque stanno in src/lib/kern.ts.
    Regole: niente corsivi, niente maiuscolo spaziato, niente parole di un altro stile dentro una riga */
 :root{
  /* interlinea dei titoli: in General Sans Bold la g scende di .203 e il puntino della i sale di .761, quindi sotto .964
     due righe possono toccarsi. 1.04 lascia fra loro un vuoto di circa mezza asta */
- --display-family:"MC";--display-weight:700;--display-tracking:-.045;--display-word:.05;--display-leading:1.04;--tracking-s:-.034em;
+ --display-family:"MC";--display-weight:700;--display-tracking:-.02;--display-word:.05;--display-leading:1.04;--tracking-s:-.014em;
  --display-size:80;--display-size-narrow:44;--display-px:calc(var(--display-size) * 1px);
  --work:clamp(40px,min(4.8vw,8.4vh),104px);
  --display-s:clamp(36px,5.6vh,48px);--h3:32px;
@@ -71,7 +72,7 @@ a{color:inherit;text-decoration:none}
    All'uscita si sfoca come un titolo che perde il fuoco */
 .is-loading,.is-loading body{overflow:hidden}
 .pre{position:fixed;inset:0;z-index:9;pointer-events:none;display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding:0 var(--edge) 34px}
-.pre-n{font:var(--display-weight) 160px/.8 var(--display-family),sans-serif;letter-spacing:calc(var(--display-tracking) * 1em);font-feature-settings:"tnum";color:var(--ink);min-width:2.2ch}
+.pre-n{font:var(--display-weight) 160px/.8 var(--display-family),sans-serif;--track:calc(var(--display-tracking) * 1em);letter-spacing:var(--track);font-feature-settings:"tnum";color:var(--ink);min-width:2.2ch}
 /* sul telefono il contatore resta un segno, non riempie lo schermo. Dopo la regola base, altrimenti la perde */
 @media (max-width:900px){.pre-n{font-size:64px}}
 .pre-l{color:var(--ink);padding-bottom:6px}
@@ -121,7 +122,7 @@ a{color:inherit;text-decoration:none}
 @media (hover:hover){.gd-play:hover span{transform:scale(1.1)}}
 .bar .gd-play:focus-visible{outline-offset:-4px}
 .bar .gd-now{position:absolute;bottom:0;z-index:1;box-sizing:border-box;height:var(--bar-h);padding:0 0 0 20px;display:grid;align-content:center;font:500 15px/20px "MC",sans-serif;white-space:nowrap}
-.gd-now strong{font:700 18px/23px "MC",sans-serif;letter-spacing:-.015em}
+.gd-now strong{font:700 18px/23px "MC",sans-serif;letter-spacing:-.004em}
 .gd-slide{display:inline-grid;overflow:hidden}
 .gd-slide>span{animation:gd-up .45s cubic-bezier(.2,.8,.2,1)}
 .gd-slide>.back{animation-name:gd-down}
@@ -134,11 +135,11 @@ a{color:inherit;text-decoration:none}
 .cv .gd-dial{touch-action:pan-y}
 .gd-dial canvas{position:absolute;left:0;bottom:0;pointer-events:none}
 .gd-knob{position:absolute;bottom:36px;width:44px;height:40px;margin-left:-22px;pointer-events:none}
-.bar .gd-w{position:absolute;left:0;bottom:0;height:46px;white-space:nowrap;font:700 28px/1 "MC",sans-serif;letter-spacing:-.012em;transform-origin:50% 62%;touch-action:inherit}
+.bar .gd-w{position:absolute;left:0;bottom:0;height:46px;white-space:nowrap;font:700 28px/1 "MC",sans-serif;letter-spacing:-.004em;transform-origin:50% 62%;touch-action:inherit}
 .gd-w::before{content:"";position:absolute;inset:-4px -16px 0}
 .gd-box{position:absolute;left:0;right:0;bottom:var(--bar-h);margin:0;padding:0;overflow:hidden;list-style:none;touch-action:none;cursor:grab}
 .bar.open .gd-box{pointer-events:auto}
-.bar .gd-c{position:absolute;top:16px;visibility:hidden;text-align:center;font:700 18px/22px "MC",sans-serif;letter-spacing:-.015em;transform-origin:50% 100%;backface-visibility:hidden;touch-action:none}
+.bar .gd-c{position:absolute;top:16px;visibility:hidden;text-align:center;font:700 18px/22px "MC",sans-serif;letter-spacing:-.004em;transform-origin:50% 100%;backface-visibility:hidden;touch-action:none}
 .gd-c img{display:block;width:100%;object-fit:cover;background:var(--bg);user-select:none;-webkit-user-drag:none}
 .gd-c span{display:block;margin:7px -30px 0;white-space:nowrap}
 /* con le copertine in vista il foglio della call sta giù: lì sopra ci sono loro */
@@ -156,7 +157,7 @@ a{color:inherit;text-decoration:none}
 .bc-up{position:absolute;left:22px;right:24px;bottom:calc(100% + 11px);display:grid;opacity:0;transform:translateY(16px);transition:opacity .2s,transform .4s ease;pointer-events:none}
 .bar-call::after{content:"";position:absolute;left:22px;right:24px;top:0;border-top:1px dashed;opacity:0;transition:opacity .25s;pointer-events:none}
 .bc-day{position:relative;display:flex;align-items:flex-end;gap:14px}
-.bc-day b{font:var(--display-weight) 56px/41px var(--display-family),sans-serif;letter-spacing:-.05em}
+.bc-day b{font:var(--display-weight) 56px/41px var(--display-family),sans-serif;--track:calc(var(--display-tracking) * 1em);letter-spacing:var(--track)}
 .bc-day>span{display:grid}
 .bc-day strong{font-weight:500;line-height:20px}
 .bc-up span:first-child,.bc-day>span>span{font-size:14px;line-height:18px;opacity:.75}
@@ -269,7 +270,7 @@ body.holding{user-select:none}
 .no-gl :is(.gl,.track){display:none}
 .no-gl .blocks{padding-bottom:calc(var(--bar-h) + 48px)}
 .no-gl header::before{content:"";position:fixed;z-index:24;top:0;left:0;right:0;height:76px;background:linear-gradient(var(--bg) 62%,transparent);pointer-events:none}
-.plain-t{margin:0 var(--edge);padding:88px 0 24px;max-width:14em;text-wrap:balance;font:var(--display-weight) clamp(34px,5vw,72px)/1.04 "MC",sans-serif;letter-spacing:calc(var(--display-tracking) * 1em)}
+.plain-t{margin:0 var(--edge);padding:88px 0 24px;max-width:14em;text-wrap:balance;font:var(--display-weight) clamp(34px,5vw,72px)/1.04 "MC",sans-serif;--track:calc(var(--display-tracking) * 1em);letter-spacing:var(--track)}
 h1.plain-t{padding-top:132px}
 /* gli stili in linea del primo fotogramma nascondono i testi: senza la scena nessuno li riaccende, quindi qui si forzano */
 .no-gl .blocks{position:static}
@@ -324,7 +325,7 @@ h1.plain-t{padding-top:132px}
    I testi già scritti nella pagina (scripts/static.ts): si leggono soltanto se JavaScript non parte */
 .st{max-width:42em;margin:0 auto;padding:48px var(--edge) 96px;font:var(--body);color:var(--ink)}
 .st :is(h1,h2,h3){margin:1.6em 0 .5em;line-height:1.1}
-.st :is(h1,h2,h3){font-weight:var(--display-weight);letter-spacing:var(--tracking-s)}
+.st :is(h1,h2,h3){font-weight:var(--display-weight);--track:var(--tracking-s);letter-spacing:var(--track)}
 .st a{text-decoration:underline 1px;text-underline-offset:4px}
 .js .st{position:fixed;visibility:hidden;pointer-events:none;height:0;overflow:hidden}
 
@@ -345,7 +346,7 @@ h1.plain-t{padding-top:132px}
    In alto a destra, di fronte al nome, di chi faccio parte e dove sto: sono dati, non una frase */
 .sb-open{position:absolute;inset:22px var(--edge) calc(var(--bar-h) + 32px);display:flex;justify-content:space-between;align-items:flex-end;gap:24px;opacity:0;visibility:hidden}
 .sb-open p{margin:0}
-.so-role{font:var(--display-weight) var(--h3)/1.1 var(--display-family),sans-serif;letter-spacing:var(--tracking-s)}
+.so-role{font:var(--display-weight) var(--h3)/1.1 var(--display-family),sans-serif;--track:var(--tracking-s);letter-spacing:var(--track)}
 .sb-open .t-lead{margin:8px 0 20px}
 /* sugli schermi grandi la frase sale a 28: il ruolo sale di un gradino, altrimenti i due livelli si confondono */
 @media (min-width:1800px) and (min-height:940px){.so-role{font-size:var(--display-s)}}
@@ -396,7 +397,7 @@ h1.plain-t{padding-top:132px}
 }
 @media (max-width:900px) and (max-aspect-ratio:1/1){
  .sb-work{bottom:calc(var(--bar-h) + 24px);display:block}
- .w-name{white-space:nowrap;letter-spacing:-.038em!important}
+ .w-name{white-space:nowrap}
  .sb-work .t-body{margin-top:4px}
  .sb-work .send{height:52px;width:100%;margin:16px 0 0}
  /* nei reel l'immagine cambia di colpo: il nome del sito cambia colore con lei, non dopo */
@@ -460,7 +461,7 @@ h1.plain-t{padding-top:132px}
 .vo li{flex:none;margin-top:calc(var(--vh) - var(--h,var(--vh)))}
 .vo a,.vo-shot,.vo-quote>div{display:grid;gap:12px;margin:0;color:inherit;cursor:inherit;outline-offset:-2px}
 .vo img{display:block;width:100%;height:var(--h,var(--vh));object-fit:cover}
-.vo blockquote,.vo-sign{margin:0;height:var(--h,var(--vh));padding:28px;box-sizing:border-box;display:grid;align-content:end;background:var(--ink);color:var(--bg);font:var(--display-weight) min(var(--h3),calc(var(--h,var(--vh))*.088))/1.1 var(--display-family),sans-serif;letter-spacing:var(--tracking-s);text-wrap:pretty}
+.vo blockquote,.vo-sign{margin:0;height:var(--h,var(--vh));padding:28px;box-sizing:border-box;display:grid;align-content:end;background:var(--ink);color:var(--bg);font:var(--display-weight) min(var(--h3),calc(var(--h,var(--vh))*.088))/1.1 var(--display-family),sans-serif;--track:var(--tracking-s);letter-spacing:var(--track);text-wrap:pretty}
 .vo-quote{width:max(calc(var(--h,var(--vh)) * 1.08),280px)}
 .vo a>span,.vo-shot>figcaption,.vo-quote>div>span{display:grid;gap:2px}
 .vo a>span>span+span,.vo-shot span+span{text-wrap:pretty}
@@ -477,13 +478,13 @@ h1.plain-t{padding-top:132px}
 .sb-work.all{inset:0;display:block}
 .aw{position:absolute;left:var(--edge);right:var(--edge);top:96px;bottom:104px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,4vw,72px)}
 .aw-box{position:relative;min-height:0;display:flex;align-items:flex-end;pointer-events:auto}
-.aw-names{margin:0;padding:0 0 .04em;list-style:none;width:100%;font:var(--display-weight) 40px/1.04 var(--display-family),sans-serif;letter-spacing:-.038em;word-spacing:.05em}
+.aw-names{margin:0;padding:0 0 .04em;list-style:none;width:100%;font:var(--display-weight) 40px/1.04 var(--display-family),sans-serif;--track:calc(var(--display-tracking) * 1em);letter-spacing:var(--track);word-spacing:.05em}
 .aw-names li{display:inline}
 .aw-name{cursor:pointer;outline-offset:2px;-webkit-tap-highlight-color:transparent;transition:color .3s}
 .aw-name.whole{white-space:nowrap}
 .aw-names,.aw-name:not([aria-current]){color:rgb(236 228 207/.4)}
 .aw-name[aria-current]{color:var(--ink)}
-.aw-view{margin:0;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:16px}
+.aw-view{margin:0;min-height:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:16px}
 .aw-stage{position:relative;min-height:0;pointer-events:auto}
 .aw-stage.open{cursor:pointer}
 .aw-shot{position:absolute;left:0;bottom:0;max-width:100%;max-height:100%;display:block;animation:aw-in .7s cubic-bezier(.2,.7,.1,1) both}
@@ -507,7 +508,7 @@ h1.plain-t{padding-top:132px}
 @media (max-width:900px),(max-aspect-ratio:1/1){.city button{height:44px}}
 @media (prefers-reduced-motion:reduce){.wi,.city-in{animation:none}.city::before,.city span{transition:none}.yb-name::before{animation:none!important}}
 
-.t-display{font-family:var(--display-family),sans-serif;font-weight:var(--display-weight);line-height:var(--display-leading);letter-spacing:calc(var(--display-tracking) * 1em);word-spacing:calc(var(--display-word) * 1em)}
+.t-display{font-family:var(--display-family),sans-serif;font-weight:var(--display-weight);line-height:var(--display-leading);--track:calc(var(--display-tracking) * 1em);letter-spacing:var(--track);word-spacing:calc(var(--display-word) * 1em)}
 /* il clic su tutta la foto. Sta sotto testi, menu e barra */
 .hit{position:fixed;inset:0;display:none;z-index:7;padding:0;border:0;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
 /* i link d'azione: sottolineati, la linea si ritira e torna al passaggio */
@@ -606,7 +607,7 @@ body:has(.bar:hover,:is(.hud,.sb-work) :is(a,button):hover) .ring.open::after{op
 .d-metrics li{display:grid;align-content:start;text-wrap:balance}
 .d-lead{min-height:20px}
 .d-metrics:not(:has(.d-lead:not(:empty))) .d-lead{display:none}
-.d-figure{font:var(--display-weight) 48px/52px var(--display-family),sans-serif;letter-spacing:-.045em;margin-bottom:4px}
+.d-figure{font:var(--display-weight) 48px/52px var(--display-family),sans-serif;--track:calc(var(--display-tracking) * 1em);letter-spacing:var(--track);margin-bottom:4px}
 /* le tavole: solo sul telefono, dove la sfera le mostra troppo piccole */
 .d-plates{display:none}
 .d-story{display:grid;gap:36px;padding-top:12px}
@@ -624,10 +625,10 @@ body:has(.bar:hover,:is(.hud,.sb-work) :is(a,button):hover) .ring.open::after{op
 .dt-big{display:grid;gap:24px 16px}
 .dt-big.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 .dt-big p{display:grid;gap:8px;margin:0;align-content:start;text-wrap:balance}
-.dt-n{font:var(--display-weight) 84px/.95 var(--display-family),sans-serif;letter-spacing:-.05em}
+.dt-n{font:var(--display-weight) 84px/.95 var(--display-family),sans-serif;--track:calc(var(--display-tracking) * 1em);letter-spacing:var(--track)}
 /* due cifre lunghe stanno affiancate solo se si misurano sulla colonna: a misura fissa si toccavano */
 .dt-big.two .dt-n{font-size:54px;font-size:min(68px,14cqw)}
-.dt-group h4{margin:0 0 14px;font:var(--display-weight) 20px/26px var(--display-family),sans-serif;letter-spacing:var(--tracking-s)}
+.dt-group h4{margin:0 0 14px;font:var(--display-weight) 20px/26px var(--display-family),sans-serif;--track:var(--tracking-s);letter-spacing:var(--track)}
 .dt-group dl{display:grid;gap:10px;margin:0}
 .dt-group dl>div{display:grid;grid-template-columns:minmax(0,132px) minmax(0,1fr);gap:12px;align-items:center}
 .dt-group dt{line-height:22px}
@@ -674,8 +675,8 @@ body:has(.bar:hover,:is(.hud,.sb-work) :is(a,button):hover) .ring.open::after{op
 .d-view-media.d-view-book img{width:min(88vw,1200px,calc((calc(var(--svh,1svh)*100) - 170px) * var(--r,1.7778)));background-size:cover;cursor:e-resize}
 .d-label{color:var(--ink)}
 /* il Racconto dallo Studio: titoletti nel font dei titoli, citazioni grandi e rientrate, elenchi asciutti */
-.d-sub{margin:12px 0 -16px;font:var(--display-weight) var(--h3)/1.125 var(--display-family),sans-serif;letter-spacing:var(--tracking-s);text-wrap:balance}
-.d-quote{margin:0 0 0 1.2em;font:var(--display-weight) var(--h3)/1.125 var(--display-family),sans-serif;letter-spacing:var(--tracking-s);text-wrap:balance}
+.d-sub{margin:12px 0 -16px;font:var(--display-weight) var(--h3)/1.125 var(--display-family),sans-serif;--track:var(--tracking-s);letter-spacing:var(--track);text-wrap:balance}
+.d-quote{margin:0 0 0 1.2em;font:var(--display-weight) var(--h3)/1.125 var(--display-family),sans-serif;--track:var(--tracking-s);letter-spacing:var(--track);text-wrap:balance}
 .d-list{margin:0;padding:0;list-style:none;display:grid;gap:10px}
 .d-list li{padding-top:10px;border-top:1px solid var(--ln)}
 .d-story strong{font-weight:inherit;color:var(--ink);background:linear-gradient(transparent 62%,color-mix(in srgb,var(--acc) 45%,transparent) 62%)}
@@ -721,7 +722,7 @@ body:has(.bar:hover,:is(.hud,.sb-work) :is(a,button):hover) .ring.open::after{op
 /* un mese può avere quattro, cinque o sei settimane: si divide sempre lo stesso spazio, così niente salta girando i mesi */
 .cm-panel{--cal:372px}
 .cm-form{grid-template-columns:minmax(0,320px) minmax(0,1fr)}
-.cm-day{margin:0;font:var(--display-weight) 24px/44px var(--display-family),sans-serif;letter-spacing:var(--tracking-s)}
+.cm-day{margin:0;font:var(--display-weight) 24px/44px var(--display-family),sans-serif;--track:var(--tracking-s);letter-spacing:var(--track)}
 .cm-day::first-letter{text-transform:uppercase}
 .cm-head{display:flex;justify-content:space-between;align-items:center}
 .cm-head>div{display:flex;margin-right:-11px}

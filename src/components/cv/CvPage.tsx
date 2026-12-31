@@ -1,3 +1,4 @@
+import Kern from '@/components/sistema/Kern';
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react';
 import { CV_ENTRIES, CV_INTRO, CV_PDF, CV_SECTIONS, LINKEDIN_URL, SATELLITES, type CvEntry, type CvMedia } from '@/data/cv';
 import { arrival, readingIndex, shares } from '@/lib/cv/mass';
@@ -66,7 +67,7 @@ function Entry({ e }: { e: CvEntry }) {
     <article className="cv-entry cv-has" data-entry onPointerMove={follow}>
       <p className="cv-when t-ui"><span>{e.period}</span>{e.place && <span>{e.place}</span>}</p>
       <div className="cv-text">
-        <h3 className="t-display cv-org">{e.org}</h3>
+        <h3 className="t-display cv-org"><Kern>{e.org}</Kern></h3>
         <p className="t-lead">{e.role}</p>
         <p className="t-body">{e.body}</p>
         {e.stats && <p className="cv-stats t-body">{e.stats.map(([n, what]) => <span key={what}><b><Odometer value={n} /></b> {what}</span>)}</p>}
@@ -253,7 +254,7 @@ export default function CvPage() {
 
         <main ref={mainRef} className="cv-main">
           <header className="cv-head" data-stop>
-            <h1 className="t-display cv-h1">{CV_INTRO.name}</h1>
+            <h1 className="t-display cv-h1"><Kern>{CV_INTRO.name}</Kern></h1>
             <p className="t-lead">{CV_INTRO.role}</p>
             <p className="t-body">{CV_INTRO.body}</p>
             <p className="cv-act">
@@ -268,7 +269,7 @@ export default function CvPage() {
           <div className="cv-secs">
             {CV_SECTIONS.map((sec) => (
               <section key={sec.title} className="cv-sec" data-stop={STOP_OF[sec.title]}>
-                <h2 className="t-display cv-org">{sec.title}</h2>
+                <h2 className="t-display cv-org"><Kern>{sec.title}</Kern></h2>
                 <dl className="cv-rows cv-rows-s t-body">
                   {sec.rows.map(([k, v]) => <div key={k + v}><dt>{k}</dt><dd>{v}</dd></div>)}
                 </dl>
@@ -277,7 +278,7 @@ export default function CvPage() {
             ))}
           </div>
           <section ref={satRef} id="satelliti" className="cv-sec cv-moons" data-stop>
-            <h2 className="t-display cv-h1">Ogni pianeta ha anche i suoi satelliti</h2>
+            <h2 className="t-display cv-h1"><Kern>{'Ogni pianeta ha anche i suoi satelliti'}</Kern></h2>
             <ul className="cv-sats">
               {SATELLITES.map((s) => (
                 <li key={s.title} data-sat>
@@ -289,7 +290,7 @@ export default function CvPage() {
                       </figure>
                     ))}
                   </div>
-                  <h3 className="t-display cv-org">{s.title}</h3>
+                  <h3 className="t-display cv-org"><Kern>{s.title}</Kern></h3>
                   <p className="t-body">{s.body}</p>
                   {s.link && <a className="o-open t-action" href={s.link.href} target="_blank" rel="noreferrer">{s.link.label}</a>}
                 </li>
@@ -297,7 +298,7 @@ export default function CvPage() {
             </ul>
           </section>
           <section ref={endRef} className="cv-end">
-            <h2 className="t-display cv-h1">Avvia un progetto</h2>
+            <h2 className="t-display cv-h1"><Kern>{'Avvia un progetto'}</Kern></h2>
             <a className="send t-action" href="/#contatti">Scrivimi</a>
           </section>
         </main>

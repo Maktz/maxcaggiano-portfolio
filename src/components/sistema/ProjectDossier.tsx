@@ -1,3 +1,4 @@
+import Kern from './Kern';
 import { Fragment, useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import Lenis from 'lenis';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
@@ -101,7 +102,11 @@ function Plates({ rows, gallery, title, onOpen }: { rows: PlateRow[]; gallery: G
  */
 function Story({ parts, onFig, plates }: { parts: StoryPiece[]; onFig: (f: ProcessFigure, page?: number) => void; plates: (rows: PlateRow[]) => JSX.Element }) {
   const out: JSX.Element[] = [];
-  const spans = (b: StoryBlock) => b.spans.map((s, i) => (s.strong ? <strong key={i}>{s.text}</strong> : <span key={i}>{s.text}</span>));
+  const spans = (b: StoryBlock) => b.spans.map((s, i) => {
+    // i titoletti e le citazioni sono in Bold stretto: hanno bisogno della loro crenatura, il testo da leggere no
+    const t = b.kind === 'h' || b.kind === 'quote' ? <Kern>{s.text}</Kern> : s.text;
+    return s.strong ? <strong key={i}>{t}</strong> : <span key={i}>{t}</span>;
+  });
   for (let i = 0; i < parts.length; i++) {
     const b = parts[i];
     if (b.kind === 'plates') out.push(<Fragment key={i}>{plates(b.rows)}</Fragment>);
@@ -355,7 +360,7 @@ export default function ProjectDossier({ projects, index, item, tag, onItem, onT
         <div className={turning ? 'd-grid turn' : 'd-grid'} key={index}>
           <div className="d-text" ref={textRef}>
             <div className="d-info">
-              <h2 id="dossier-title" className="t-display d-title">{p.title}</h2>
+              <h2 id="dossier-title" className="t-display d-title"><Kern>{p.title}</Kern></h2>
               {p.brief && !isDerivedBrief(p.brief, stripTags(p.strategy)) && <p className="t-lead">{p.brief}</p>}
               {/* i risultati prima dei dati: chi valuta un progetto cerca quelli */}
               {p.metrics.length > 0 && (

@@ -1,3 +1,4 @@
+import Kern from './Kern';
 import { forwardRef, useLayoutEffect, useRef, type FormEvent } from 'react';
 import { fitText } from '@/lib/fitText';
 import type { SheetArt } from '@/lib/scene/titles';
@@ -53,7 +54,7 @@ const YourBrand = forwardRef<HTMLInputElement, Props>(({ name, tall, onName, onS
     <form className="yb" onSubmit={submit}>
       <div ref={box} className="yb-box">
         <p ref={big} className={!tall && text.length <= ONE_LINE ? 'yb-big t-display one' : 'yb-big t-display'}>
-          {text.split(/\s+/).map((w, i, all) => [<span key={i}>{w}</span>, i < all.length - 1 ? ' ' : ''])}
+          {text.split(/\s+/).map((w, i, all) => [<span key={i}><Kern>{w}</Kern></span>, i < all.length - 1 ? ' ' : ''])}
         </p>
       </div>
       <div className="yb-row">

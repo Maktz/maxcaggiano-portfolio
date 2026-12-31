@@ -1,3 +1,4 @@
+import Kern from './Kern';
 import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent, type Ref } from 'react';
 import { LayoutGrid, Send } from 'lucide-react';
 import type { Project } from '@/data/projects';
@@ -205,7 +206,7 @@ export default function Reels({ handle, projects, works, covered, onOpen, onShar
               ? <Take key={c.key} c={c} i={k} state={k === cut ? 'on' : k === was && on ? 'was' : ''} size={size} title={p.title} />
               : null))}
             <div className="reel-over">
-              <h2 className="w-name t-display">{p.title}</h2>
+              <h2 className="w-name t-display"><Kern>{p.title}</Kern></h2>
               {works[i]?.role && <p className="t-body">{works[i].role}</p>}
               <div className="reel-go">
                 <a href={pathOf(p)} className="send t-action" data-front={on || undefined} onClick={open(i)}>Apri il progetto</a>

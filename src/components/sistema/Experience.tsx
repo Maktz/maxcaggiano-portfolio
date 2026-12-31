@@ -1,3 +1,4 @@
+import Kern from './Kern';
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent, type MouseEvent } from 'react';
 import { Scene, type FrameInfo, type NavTarget } from '@/lib/scene/engine';
 import { ABOUT_FACTS, CAPTIONS, METHOD_COPY, OPENING, SIDE, STATIONS, toWorkEntries } from '@/data/sistema';
@@ -588,7 +589,7 @@ export default function Experience() {
   // senza WebGL i titoli tornano testo, ognuno sopra la sua sezione. `ch` è il capitolo che comincia lì
   const plain = (text: string, ch?: number) => {
     const Tag = ch === 0 ? 'h1' : 'h2';
-    return noGL && <Tag className="plain-t" data-ch={ch}>{text}</Tag>;
+    return noGL && <Tag className="plain-t" data-ch={ch}><Kern>{text}</Kern></Tag>;
   };
   const captions = CAPS.map(([id, text]) => (
     <div key={id} className="cap" data-w={id}>
@@ -658,7 +659,7 @@ export default function Experience() {
         {plain(titleOf('hero'), 0)}
         <div ref={openingRef} className="sb-open">
           <div>
-            <p className="so-role">{OPENING.role}</p>
+            <p className="so-role"><Kern>{OPENING.role}</Kern></p>
             <p className="t-lead">{OPENING.claim.map((r) => <span key={r}>{r} </span>)}</p>
             <p className="t-ui">{OPENING.tools}</p>
           </div>
